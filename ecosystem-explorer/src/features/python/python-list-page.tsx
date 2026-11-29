@@ -14,19 +14,18 @@
  * limitations under the License.
  */
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle } from "lucide-react";
 import { Seo } from "@/components/seo/seo";
 import { BackButton } from "@/components/ui/back-button";
 import { Loader } from "@/components/ui/loader";
 import { PageContainer } from "@/components/layout/page-container";
-import { useLazyPagination } from "@/hooks/use-lazy-pagination";
 import { usePythonIndex } from "@/hooks/use-python-data";
 import {
-  PAGE_SIZE,
   applyFilters,
   computeCounts,
+  paginate,
   parseFilters,
   semconvOptions,
   serializeFilters,
@@ -36,10 +35,11 @@ import {
 } from "@/features/python/utils/catalogue";
 import { PythonFilterBar } from "./components/python-filter-bar";
 import { PythonPackageCard } from "./components/python-package-card";
+import { PythonPagination } from "./components/python-pagination";
 
 /**
  * Legacy-theme Python instrumentation catalogue. Reads and writes the same URL contract as
- * the V1 page (`q`, `metrics`, `semconv`), so a shared link opens the same view in either.
+ * the V1 page (`q`, `metrics`, `semconv`, `page`), so a shared link opens the same view in either.
  */
 export function PythonListPage() {
   const { t } = useTranslation("python");
@@ -47,18 +47,15 @@ export function PythonListPage() {
   const { data: index, loading, error } = usePythonIndex();
 
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
+  const location = useLocation();
 
-  // The URL holds the trimmed query, so the input keeps its own text. Otherwise typing a
-  // trailing space ("flask ") would be trimmed away before the next word could be typed. When the
-  // URL changes for another reason (back/forward, reset) the input follows it. This is synced
-  // during render, as React documents for "storing information from previous renders", because
-  // the repo's lint rules forbid setting state from an effect.
-  const [search, setSearch] = useState(filters.q);
-  const [lastQuery, setLastQuery] = useState(filters.q);
-  if (filters.q !== lastQuery) {
-    setLastQuery(filters.q);
-    if (search.trim() !== filters.q) setSearch(filters.q);
-  }
+  // The URL holds the trimmed query, so the typed text is kept here. The router updates the URL in
+  // a transition: until the location changes, the URL is still behind the draft.
+  const [draft, setDraft] = useState<{ text: string; locationKey: string } | null>(null);
+  const search =
+    draft && (draft.locationKey === location.key || draft.text.trim() === filters.q)
+      ? draft.text
+      : filters.q;
 
   function updateFilters(patch: Partial<PythonFilters>) {
     const qs = serializeFilters({ ...filters, ...patch, page: 1 }).toString();
@@ -70,12 +67,15 @@ export function PythonListPage() {
   const counts = useMemo(() => computeCounts(rows), [rows]);
   const semconv = useMemo(() => semconvOptions(rows), [rows]);
 
-  const { visibleCount, setSentinel, hasMore } = useLazyPagination({
-    totalCount: filtered.length,
-    pageSize: PAGE_SIZE,
-    resetKey: serializeFilters(filters).toString(),
-  });
-  const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  const {
+    items: visible,
+    page,
+    totalPages,
+  } = useMemo(() => paginate(filtered, filters.page), [filtered, filters.page]);
+
+  function goToPage(next: number) {
+    setSearchParams(serializeFilters({ ...filters, page: next }));
+  }
 
   return (
     <PageContainer>
@@ -96,12 +96,12 @@ export function PythonListPage() {
           semconvOptions={semconv}
           counts={counts}
           onSearchChange={(value) => {
-            setSearch(value);
+            setDraft({ text: value, locationKey: location.key });
             updateFilters({ q: value });
           }}
           onChange={updateFilters}
           onReset={() => {
-            setSearch("");
+            setDraft(null);
             updateFilters({ q: "", metrics: [], semconv: [] });
           }}
         />
@@ -150,14 +150,7 @@ export function PythonListPage() {
                     </li>
                   ))}
                 </ul>
-                {hasMore && (
-                  <div
-                    ref={setSentinel}
-                    aria-hidden
-                    data-testid="python-sentinel"
-                    className="h-px"
-                  />
-                )}
+                <PythonPagination page={page} totalPages={totalPages} onChange={goToPage} />
               </div>
             )}
           </>

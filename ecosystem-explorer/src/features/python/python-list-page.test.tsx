@@ -16,7 +16,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { pythonIndex } from "@/test/python-fixtures";
 import { PythonListPage } from "./python-list-page";
 
@@ -44,6 +44,7 @@ function renderPage(initialPath = "/python/instrumentation") {
       <Routes>
         <Route path="/python/instrumentation" element={<PythonListPage />} />
       </Routes>
+      <Link to="/python/instrumentation">Unfiltered catalogue</Link>
       <LocationProbe />
     </MemoryRouter>
   );
@@ -160,6 +161,38 @@ describe("PythonListPage", () => {
     expect(screen.getByLabelText("Search")).toHaveValue("flask inst");
     expect(screen.getByTestId("location")).toHaveTextContent("?q=flask+inst");
     expect(names()).toEqual(["opentelemetry-instrumentation-flask"]);
+  });
+
+  it("clears the search input when the URL changes for another reason", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText("Search"), "f");
+    await user.click(screen.getByRole("link", { name: "Unfiltered catalogue" }));
+
+    expect(screen.getByLabelText("Search")).toHaveValue("");
+  });
+
+  it("shows the page named by ?page= and writes page changes to the URL", async () => {
+    const user = userEvent.setup();
+    const packages = Array.from({ length: 61 }, (_, i) => ({
+      ...pythonIndex.packages[0],
+      name: `package-${String(i + 1).padStart(2, "0")}`,
+    }));
+    mockIndex.mockReturnValue({ data: { ...pythonIndex, packages }, loading: false, error: null });
+    renderPage("/python/instrumentation?page=2");
+
+    expect(names()).toEqual(["package-61"]);
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Previous page" }));
+
+    expect(names()).toHaveLength(60);
+    expect(screen.getByTestId("location")).not.toHaveTextContent("page=");
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(screen.getByTestId("location")).toHaveTextContent("?page=2");
   });
 
   it("matches the description as well as the name", async () => {

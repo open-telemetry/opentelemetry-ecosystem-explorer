@@ -206,6 +206,18 @@ describe("PythonDetailPage", () => {
     expect(mockPackage).toHaveBeenLastCalledWith("", undefined);
   });
 
+  it("replaces the previous page's metadata when the package is not found", () => {
+    document.title = "Previous page";
+
+    renderPage("/python/instrumentation/missing-package");
+
+    expect(document.title).not.toBe("Previous page");
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      expect.stringContaining("/python/instrumentation/missing-package")
+    );
+  });
+
   it("shows loading while the index loads", () => {
     mockIndex.mockReturnValue({ data: null, loading: true, error: null });
     renderPage(`/python/instrumentation/${FLASK}`);

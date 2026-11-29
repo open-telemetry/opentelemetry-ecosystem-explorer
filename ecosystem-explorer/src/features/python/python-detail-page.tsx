@@ -71,6 +71,7 @@ export function PythonDetailPage() {
     const message = (indexError ?? pkgError)?.message;
     return (
       <PageContainer>
+        <Seo />
         <div className="space-y-4">
           {back}
           <div
@@ -90,6 +91,7 @@ export function PythonDetailPage() {
   if (indexLoading || !index) {
     return (
       <PageContainer>
+        <Seo />
         <div className="space-y-4">
           {back}
           <Loader label={t("detail.loading")} />
@@ -101,6 +103,7 @@ export function PythonDetailPage() {
   if (!entry || !resolved) {
     return (
       <PageContainer>
+        <Seo />
         <div className="space-y-4">
           {back}
           <div role="alert" className="space-y-2 py-24 text-center">
@@ -115,6 +118,7 @@ export function PythonDetailPage() {
   if (pkgLoading || !pkg) {
     return (
       <PageContainer>
+        <Seo />
         <div className="space-y-4">
           {back}
           <Loader label={t("detail.loading")} />
