@@ -82,6 +82,12 @@ describe("PythonDetailPageV1", () => {
     );
   });
 
+  it("adds no main landmark, because V1App already wraps every route in one", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
+  });
+
   it("builds the breadcrumb with a link back to the catalogue", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
 

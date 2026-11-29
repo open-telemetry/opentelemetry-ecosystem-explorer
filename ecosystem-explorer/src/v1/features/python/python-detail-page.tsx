@@ -171,7 +171,7 @@ export function PythonDetailPageV1() {
           <SiblingNavigator title={t("detail.siblings")} items={siblings} activeId={entry.name} />
         </aside>
 
-        <main className="td-detail__main">
+        <div className="td-detail__main">
           {resolved.invalid && (
             <div className="td-detail-notice" role="note">
               <AlertTriangle className="td-detail-notice__icon" aria-hidden />
@@ -307,7 +307,7 @@ export function PythonDetailPageV1() {
               </>
             )}
           </section>
-        </main>
+        </div>
 
         <aside className="td-detail__rail-right" aria-label={t("detail.rightRailLabel")}>
           <VersionTimeline
