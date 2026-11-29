@@ -66,6 +66,22 @@ describe("PythonDetailPageV1", () => {
     expect(screen.getByText("0.66b2", { selector: ".td-pill" })).toBeInTheDocument();
   });
 
+  it.each([
+    [FLASK, `${FLASK} — Python instrumentation`],
+    ["missing-package", null],
+  ])("replaces the previous page's metadata for %s", (name, title) => {
+    document.title = "Previous page";
+
+    renderPage(`/python/instrumentation/${name}`);
+
+    expect(document.title).not.toBe("Previous page");
+    if (title) expect(document.title).toContain(title);
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      expect.stringContaining(`/python/instrumentation/${name}`)
+    );
+  });
+
   it("builds the breadcrumb with a link back to the catalogue", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
 

@@ -149,6 +149,30 @@ describe("PythonListPageV1", () => {
     expect(container.querySelector(".td-list--cards")).not.toBeNull();
   });
 
+  it("can switch back to compact after loading a remembered density", async () => {
+    window.localStorage.setItem("explorer:listDensity", "cards");
+    const user = userEvent.setup();
+    const { container } = renderPage();
+
+    await user.click(screen.getByRole("button", { name: /compact/i }));
+
+    expect(container.querySelector(".td-row__name")).not.toBeNull();
+    expect(container.querySelector(".td-card__name")).toBeNull();
+    expect(window.localStorage.getItem("explorer:listDensity")).toBe("compact");
+  });
+
+  it("replaces the previous page's metadata with the catalogue's", () => {
+    document.title = "Previous page";
+
+    renderPage();
+
+    expect(document.title).toContain("Python");
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/python\/instrumentation$/)
+    );
+  });
+
   it("filters on a metrics checkbox and writes it to the URL", async () => {
     const user = userEvent.setup();
     renderPage();

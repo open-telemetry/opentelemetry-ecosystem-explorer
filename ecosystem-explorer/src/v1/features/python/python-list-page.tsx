@@ -30,6 +30,7 @@ import { Filter, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Seo } from "@/components/seo/seo";
 import { usePythonIndex } from "@/hooks/use-python-data";
 import {
   DENSITIES,
@@ -76,7 +77,7 @@ export function PythonListPageV1() {
   const { data: index, loading, error } = usePythonIndex();
 
   // Same density preference the Collector list keeps, so the choice carries across ecosystems.
-  const [storedDensity] = useState<DensityMode | null>(() => {
+  const [storedDensity, setStoredDensity] = useState<DensityMode | null>(() => {
     try {
       const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
       return saved && (DENSITIES as readonly string[]).includes(saved)
@@ -96,6 +97,7 @@ export function PythonListPageV1() {
     const qs = serializeFilters(next).toString();
     void navigate({ pathname: PYTHON_LIST_PATH, search: qs ? `?${qs}` : "" });
     if (patch.density) {
+      setStoredDensity(patch.density);
       try {
         window.localStorage.setItem(DENSITY_STORAGE_KEY, patch.density);
       } catch {
@@ -138,6 +140,7 @@ export function PythonListPageV1() {
 
   return (
     <div className="td-list-page">
+      <Seo />
       <SubNav
         crumbs={[
           { label: t("breadcrumb.explorer"), href: "/" },

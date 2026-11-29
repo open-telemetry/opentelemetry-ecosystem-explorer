@@ -30,6 +30,7 @@ import { AlertCircle, AlertTriangle, ExternalLink, Loader2 } from "lucide-react"
 import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Seo } from "@/components/seo/seo";
 import { usePythonIndex, usePythonPackage } from "@/hooks/use-python-data";
 import {
   PYTHON_LIST_PATH,
@@ -91,6 +92,7 @@ export function PythonDetailPageV1() {
   if (error) {
     return (
       <div className="td-detail">
+        <Seo />
         <SubNav crumbs={crumbs(name)} />
         <div className="td-box td-box--light">
           <div className="td-box__container">
@@ -108,6 +110,7 @@ export function PythonDetailPageV1() {
   if (indexLoading || !index || (entry && resolved && (pkgLoading || !pkg))) {
     return (
       <div className="td-detail">
+        <Seo />
         <SubNav crumbs={crumbs(name)} />
         <div className="td-detail__loading" role="status" aria-live="polite">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
@@ -120,6 +123,7 @@ export function PythonDetailPageV1() {
   if (!entry || !resolved || !pkg) {
     return (
       <div className="td-detail">
+        <Seo />
         <SubNav crumbs={crumbs(name)} />
         <div className="td-box td-box--light">
           <div className="td-box__container">
@@ -156,6 +160,10 @@ export function PythonDetailPageV1() {
 
   return (
     <div className="td-detail">
+      <Seo
+        title={`${entry.name} — Python instrumentation`}
+        description={description ?? undefined}
+      />
       <SubNav crumbs={crumbs(entry.name)} />
 
       <div className="td-detail__layout td-box td-box--light">
