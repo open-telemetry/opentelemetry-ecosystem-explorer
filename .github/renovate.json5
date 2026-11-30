@@ -34,6 +34,17 @@
       matchPackageNames: ["@grafana/faro-react", "@grafana/faro-web-tracing"],
       groupName: "faro",
     },
+    // The golang-instrumentation-watcher is the only Go module and gets few updates,
+    // so batch its module, `go` directive, `toolchain`, and setup-go bumps into one PR.
+    // Separate rules because matchers within a single rule are ANDed.
+    {
+      matchManagers: ["gomod"],
+      groupName: "go",
+    },
+    {
+      matchPackageNames: ["actions/setup-go"],
+      groupName: "go",
+    },
     // The package manager resolves these, so they have no release age to wait on.
     // Gating `rollback` is actively harmful: it strands an unpublished version.
     {
