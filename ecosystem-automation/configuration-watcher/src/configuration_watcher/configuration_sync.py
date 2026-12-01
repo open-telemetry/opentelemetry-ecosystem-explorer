@@ -55,13 +55,14 @@ class ConfigurationSync:
 
     def copy_schemas_to_inventory(self, version: Version) -> list[str]:
         """
-        Copy schema files from the current repo checkout to a versioned inventory directory.
+        Copy schema files, and any example files, from the current repo checkout to a versioned
+        inventory directory.
 
         Args:
             version: Version being processed
 
         Returns:
-            List of copied filenames
+            List of copied schema filenames
 
         Raises:
             ValueError: If no schema files were found. A zero-file copy is treated as a hard error
@@ -72,6 +73,7 @@ class ConfigurationSync:
             copied = self.schema_copier.copy_schemas(self.repo_path, tmp_path)
             if not copied:
                 raise ValueError(f"No schema files found for {version}; refusing to write an empty version")
+            self.schema_copier.copy_examples(self.repo_path, tmp_path)
             self.inventory_manager.save_versioned_schemas(version, tmp_path)
             return copied
 

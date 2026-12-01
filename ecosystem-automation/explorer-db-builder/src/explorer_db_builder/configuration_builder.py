@@ -29,6 +29,8 @@ from explorer_db_builder.schema_ui_mapper import map_schema_to_ui_tree
 logger = logging.getLogger(__name__)
 
 ROOT_SCHEMA_FILE = "opentelemetry_configuration.yaml"
+# Upstream example the configuration builder's starter template is derived from.
+STARTER_EXAMPLE_FILE = "examples/otel-getting-started.yaml"
 
 REGISTRY_DIR = "ecosystem-registry/configuration"
 OUTPUT_DIR = "ecosystem-explorer/public/data/configuration"
@@ -41,6 +43,38 @@ def _load_yaml_registry(version_dir: Path) -> dict[str, Any]:
         with open(yaml_file, encoding="utf-8") as f:
             registry[yaml_file.name] = yaml.safe_load(f)
     return registry
+
+
+def _empty_keys_to_objects(value: Any) -> Any:
+    """Turn YAML empty values into {}.
+
+    Upstream examples select a plugin with a bare key (`- tracecontext:`), which YAML parses
+    as None. The builder state represents a selected plugin with no options as {}.
+    """
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return {k: _empty_keys_to_objects(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_empty_keys_to_objects(v) for v in value]
+    return value
+
+
+def _build_starter(version_dir: Path) -> dict[str, Any] | None:
+    """Build the starter template ({enabledSections, values}) from a version's upstream example.
+
+    Returns None when the version has no example; the frontend treats a missing starter as
+    an empty builder.
+    """
+    example_file = version_dir / STARTER_EXAMPLE_FILE
+    if not example_file.exists():
+        return None
+    with open(example_file, encoding="utf-8") as f:
+        example = yaml.safe_load(f)
+    # The frontend writes file_format itself from the selected schema version.
+    example.pop("file_format", None)
+    values = _empty_keys_to_objects(example)
+    return {"enabledSections": dict.fromkeys(values, True), "values": values}
 
 
 def _clean_output(output_path: Path) -> None:
@@ -81,6 +115,7 @@ def run_configuration_builder(
 
         versions_dir = output_path / "versions"
         versions_dir.mkdir(parents=True, exist_ok=True)
+        starters_dir = output_path / "starters"
 
         for version in versions:
             logger.info(f"Processing configuration schema version: {version}")
@@ -94,6 +129,15 @@ def run_configuration_builder(
             content = json.dumps(ui_tree, indent=2, sort_keys=True)
             version_file.write_text(content, encoding="utf-8")
             logger.info(f"Wrote {version_file}")
+
+            starter = _build_starter(version_dir)
+            if starter is None:
+                logger.warning(f"No {STARTER_EXAMPLE_FILE} for {version}; skipping starter template")
+            else:
+                starters_dir.mkdir(parents=True, exist_ok=True)
+                starter_file = starters_dir / f"{version}.json"
+                starter_file.write_text(json.dumps(starter, indent=2, sort_keys=True), encoding="utf-8")
+                logger.info(f"Wrote {starter_file}")
 
         version_list = [{"version": str(v), "is_latest": v == versions[0]} for v in versions]
         index_file = output_path / "versions-index.json"
