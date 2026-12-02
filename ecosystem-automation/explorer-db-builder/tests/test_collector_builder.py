@@ -1043,7 +1043,7 @@ class TestManifestMembership:
                 ("contrib", self.V_OLD): _make_contrib_inventory("0.155.0"),
             },
             manifests={
-                (d, v): [_entry("receiver", "contrib", "otlpreceiver")] if d == "otlp" else []
+                (d, v): [_entry("receiver", "core", "nopreceiver")] if d == "otlp" else []
                 for d in MANIFEST_DISTRIBUTIONS
                 for v in (self.V_NEW, self.V_OLD)
             },
@@ -1052,7 +1052,9 @@ class TestManifestMembership:
         assert run_collector_builder(inventory_manager=manager, db_writer=db_writer) == 0
 
         index = _load_index(tmp_path)
-        assert index["contrib-otlpreceiver"]["distributions"] == ["otlp"]
+        assert index["core-nopreceiver"]["distributions"] == ["otlp"]
+        # Contrib has no 0.156.0 source, but its 0.155.0 catalog stays in the active catalog.
+        assert "contrib-otlpreceiver" in index
 
     def test_fails_without_any_manifests(self, tmp_path):
         assert self._build(tmp_path, manifests={}) == 1
@@ -1092,3 +1094,69 @@ class TestManifestMembership:
         with open(tmp_path / "collector" / "versions-index.json") as f:
             listed = {v["version"]: v["distributions"] for v in json.load(f)["versions"]}
         assert listed["0.155.1"] == ["contrib"]
+
+    def test_unresolved_manifest_member_fails_the_build(self, tmp_path):
+        manifests = {(d, v): [] for d in MANIFEST_DISTRIBUTIONS for v in (self.V_NEW, self.V_OLD)}
+        manifests[("otlp", self.V_NEW)] = [_entry("receiver", "contrib", "filelogreceiver")]
+        assert self._build(tmp_path, manifests) == 1
+
+    def test_manifest_members_resolve_from_the_patch_release_of_a_repository(self, tmp_path):
+        """Contrib shipped 0.155.1 for the 0.155.0 release, so its components come from there."""
+        patch = Version("0.155.1")
+        manager = _make_mock_inventory_manager(
+            versions_by_distribution={"core": [self.V_OLD], "contrib": [patch]},
+            inventories={
+                ("core", self.V_OLD): _make_core_inventory("0.155.0"),
+                ("contrib", patch): _make_contrib_inventory("0.155.1"),
+            },
+            manifests={
+                ("core", self.V_OLD): [_entry("receiver", "core", "nopreceiver")],
+                ("otlp", self.V_OLD): [_entry("receiver", "contrib", "otlpreceiver")],
+                **{(d, self.V_OLD): [] for d in MANIFEST_DISTRIBUTIONS if d not in ("core", "otlp")},
+            },
+        )
+        db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
+        assert run_collector_builder(inventory_manager=manager, db_writer=db_writer) == 0
+
+        with open(tmp_path / "collector" / "versions-index.json") as f:
+            versions = {v["version"]: v for v in json.load(f)["versions"]}
+        assert versions["0.155.0"]["distributions"] == ["core", "contrib", "otlp", "k8s", "prometheus", "ebpf-profiler"]
+        path = tmp_path / "collector" / "bundles" / f"0.155.0-{versions['0.155.0']['bundle_hash']}.json"
+        with open(path) as f:
+            bundle = {c["id"]: c for c in json.load(f)}
+        assert bundle["contrib-otlpreceiver"]["distributions"] == ["otlp"]
+
+    def test_versions_without_manifests_carry_the_latest_earlier_membership(self, tmp_path):
+        """Details load the latest source record, so it must agree with the active catalog."""
+        patch = Version("0.155.1")
+        versions = {"core": [self.V_OLD], "contrib": [patch, self.V_OLD]}
+        manager = _make_mock_inventory_manager(
+            versions_by_distribution=versions,
+            inventories={
+                ("core", self.V_OLD): _make_core_inventory("0.155.0"),
+                ("contrib", self.V_OLD): _make_contrib_inventory("0.155.0"),
+                ("contrib", patch): _make_contrib_inventory("0.155.1"),
+            },
+            manifests={
+                **{(d, self.V_OLD): [] for d in MANIFEST_DISTRIBUTIONS},
+                ("otlp", self.V_OLD): [_entry("receiver", "contrib", "otlpreceiver")],
+            },
+        )
+        db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
+        assert run_collector_builder(inventory_manager=manager, db_writer=db_writer) == 0
+
+        with open(tmp_path / "collector" / "versions-index.json") as f:
+            listed = {v["version"]: v for v in json.load(f)["versions"]}
+        # Only the distributions the version actually published are listed.
+        assert listed["0.155.1"]["distributions"] == ["contrib"]
+        with open(tmp_path / "collector" / "versions" / "0.155.1-index.json") as f:
+            ids = json.load(f)["components"]
+        with open(
+            tmp_path
+            / "collector"
+            / "components"
+            / "contrib-otlpreceiver"
+            / f"contrib-otlpreceiver-{ids['contrib-otlpreceiver']}.json"
+        ) as f:
+            assert json.load(f)["status"]["distributions"] == ["otlp"]
+        assert _load_index(tmp_path)["contrib-otlpreceiver"]["distributions"] == ["otlp"]

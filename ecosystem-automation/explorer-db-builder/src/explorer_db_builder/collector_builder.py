@@ -198,11 +198,72 @@ def _validate_manifest_coverage(
         introduced.update(found)
 
 
+def _resolve_source_versions(
+    version: Version, source_versions: dict[str, set[Version]], published: bool
+) -> dict[str, Version]:
+    """Pick the source inventory each scanned repository contributes to ``version``.
+
+    A repository may not have tagged a release the releases repository published (contrib
+    shipped 0.164.1 for the 0.164.0 release), so a published release falls back to that
+    repository's earliest patch of the same minor. Otherwise the exact version is used.
+    """
+    resolved: dict[str, Version] = {}
+    for distribution in DISTRIBUTIONS:
+        available = source_versions[distribution]
+        resolved[distribution] = version
+        if published and version not in available:
+            patches = [v for v in available if (v.major, v.minor) == (version.major, version.minor) and v > version]
+            if patches:
+                resolved[distribution] = min(patches)
+    return resolved
+
+
+def _carry_forward_manifests(
+    manifests: dict[Version, dict[str, list]],
+) -> dict[Version, dict[str, list]]:
+    """Give versions without manifests the latest manifests published before them.
+
+    Details load the latest source record, so a source release ahead of (or without) its own
+    manifests must still carry the membership the active catalog shows. Versions that have
+    manifests keep exactly their own, preserving history.
+    """
+    effective: dict[Version, dict[str, list]] = {}
+    latest: dict[str, list] = {}
+    for version in sorted(manifests):
+        if manifests[version]:
+            latest.update(manifests[version])
+            effective[version] = manifests[version]
+        else:
+            effective[version] = dict(latest)
+    return effective
+
+
+def _verify_manifest_members(version: Version, components: list[dict], manifests: dict[str, list]) -> None:
+    """Reject manifests naming core/contrib components that have no source record.
+
+    Raises:
+        ValueError: If any manifest member does not resolve, which would silently shrink a
+            distribution before publishing.
+    """
+    known = {(c["distribution"], c["type"], c["name"]) for c in components}
+    unresolved = sorted(
+        f"{distribution}: {entry['source']}/{entry['type']}/{entry['name']}"
+        for distribution, entries in manifests.items()
+        for entry in entries
+        if (entry["source"], entry["type"], entry["name"]) not in known
+    )
+    if unresolved:
+        shown = ", ".join(unresolved[:10]) + (f" (+{len(unresolved) - 10} more)" if len(unresolved) > 10 else "")
+        raise ValueError(f"Collector version {version} has manifest members with no source component: {shown}")
+
+
 def _process_version(
     version: Version,
     inventory_manager: InventoryManager,
     db_writer: CollectorDatabaseWriter,
     manifests: dict[str, list] | None = None,
+    source_versions: dict[str, Version] | None = None,
+    published_manifests: dict[str, list] | None = None,
 ) -> tuple[dict[str, str], list[dict], str, list[str]]:
     """Load, transform, and write all components for a single version.
 
@@ -219,8 +280,12 @@ def _process_version(
         version: The version to process.
         inventory_manager: Source of raw registry data.
         db_writer: Destination writer.
-        manifests: ``{distribution: entries}`` recorded for this version, applied as the
-            components' distribution membership. None or empty leaves upstream tags untouched.
+        manifests: ``{distribution: entries}`` applied as the components' distribution
+            membership. None or empty leaves upstream tags untouched.
+        source_versions: Source inventory version to read per scanned repository; defaults to
+            ``version`` for each.
+        published_manifests: The manifests the releases repository recorded for this very
+            version, if any. Every core/contrib member they name must resolve to a component.
 
     Returns:
         Tuple of (component_map, components, bundle_hash, distributions_present) where
@@ -236,11 +301,14 @@ def _process_version(
     distributions_present: list[str] = []
 
     for distribution in DISTRIBUTIONS:
-        inventory = inventory_manager.load_versioned_inventory(distribution, version)
+        source_version = (source_versions or {}).get(distribution, version)
+        if source_version != version:
+            logger.info("  %s: using source release %s", distribution, source_version)
+        inventory = inventory_manager.load_versioned_inventory(distribution, source_version)
 
         published_readmes: dict[str, str] = {}
         try:
-            readme_map = inventory_manager.load_component_readme_map(distribution, version)
+            readme_map = inventory_manager.load_component_readme_map(distribution, source_version)
             for component_name, markdown_hash in readme_map.items():
                 try:
                     content = inventory_manager.load_component_readme_content(
@@ -268,6 +336,8 @@ def _process_version(
         logger.info("  %s: %d components", distribution, len(components))
         all_components.extend(components)
 
+    if published_manifests:
+        _verify_manifest_members(version, all_components, published_manifests)
     if manifests:
         apply_manifest_distributions(all_components, manifests)
         logger.info("  Manifest distributions: %s", ", ".join(sorted(manifests)))
@@ -317,10 +387,9 @@ def run_collector_builder(
         versions = _get_merged_release_versions(inventory_manager)
 
         manifests_by_version = _load_manifests(inventory_manager, versions)
-        _validate_manifest_coverage(
-            manifests_by_version,
-            {d: set(inventory_manager.list_release_versions(d)) for d in DISTRIBUTIONS},
-        )
+        source_versions = {d: set(inventory_manager.list_release_versions(d)) for d in DISTRIBUTIONS}
+        _validate_manifest_coverage(manifests_by_version, source_versions)
+        effective_manifests = _carry_forward_manifests(manifests_by_version)
         logger.info("Processing %d collector release version(s)", len(versions))
 
         processed_versions: list[Version] = []
@@ -336,7 +405,12 @@ def run_collector_builder(
         for version in versions:
             manifests = manifests_by_version[version]
             component_map, components, bundle_hash, dists = _process_version(
-                version, inventory_manager, db_writer, manifests
+                version,
+                inventory_manager,
+                db_writer,
+                effective_manifests[version],
+                _resolve_source_versions(version, source_versions, published=bool(manifests)),
+                manifests,
             )
             if not component_map:
                 continue
