@@ -199,7 +199,7 @@ describe("FacetPanel", () => {
     expect(receiver).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(onClose).not.toHaveBeenCalled();
-    const last = screen.getByRole("checkbox", { name: /contrib/i });
+    const last = screen.getByRole("checkbox", { name: /ebpf profiler/i });
     last.focus();
     await user.tab();
     expect(document.body).toHaveFocus();
