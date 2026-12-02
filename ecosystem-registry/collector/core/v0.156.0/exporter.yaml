@@ -87,16 +87,3 @@ components:
         - metrics
         - traces
     type: otlp_http
-- name: xexporter
-  metadata:
-    github_project: open-telemetry/opentelemetry-collector
-    status:
-      class: pkg
-      codeowners:
-        active:
-        - mx-psi
-        - dmathieu
-      stability:
-        alpha:
-        - profiles
-    type: xexporter
