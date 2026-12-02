@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from collector_watcher.inventory_manager import InventoryManager
+from collector_watcher.type_defs import MANIFEST_DISTRIBUTIONS
 from semantic_version import Version
 
 from explorer_db_builder.collector_database_writer import CollectorDatabaseWriter
@@ -28,6 +29,7 @@ from explorer_db_builder.collector_display_name_audit import (
 )
 from explorer_db_builder.collector_transformer import (
     COMPONENT_TYPES,
+    apply_manifest_distributions,
     make_index_component,
     transform_collector_components,
 )
@@ -89,23 +91,24 @@ def _build_deprecations_index(
                     )
                     continue
 
-                component_hash = component_maps_by_version.get(last_version, {}).get(component_id)
-                component = components_by_version.get(last_version, {}).get(component_id)
+                published_last = last_version
+                component_hash = component_maps_by_version.get(published_last, {}).get(component_id)
+                component = components_by_version.get(published_last, {}).get(component_id)
                 if not component_hash or not component:
                     raise ValueError(
-                        f"Deprecated component {component_id} not found in its last version {last_version}"
+                        f"Deprecated component {component_id} not found in its last version {published_last}"
                     )
                 if component.get("type") != component_type:
                     raise ValueError(
                         f"Deprecated component {component_id} is listed as {component_type}, "
-                        f"but version {last_version} records it as {component.get('type')}"
+                        f"but version {published_last} records it as {component.get('type')}"
                     )
 
                 entry = make_index_component(component)
                 entry.update(
                     {
                         "component_hash": component_hash,
-                        "last_version": str(last_version),
+                        "last_version": str(published_last),
                         "deprecated_in_version": str(removed_version),
                     }
                 )
@@ -139,10 +142,67 @@ def _get_merged_release_versions(inventory_manager: InventoryManager) -> list[Ve
     return sorted(version_set, reverse=True)
 
 
+def _load_manifests(inventory_manager: InventoryManager, versions: list[Version]) -> dict[Version, dict[str, list]]:
+    """Load every distribution manifest recorded for ``versions``.
+
+    A distribution missing from a version's entry has no manifest record there; a present
+    but empty list is an authoritative manifest that ships none of the core/contrib components.
+    """
+    manifests: dict[Version, dict[str, list]] = {}
+    for version in versions:
+        found: dict[str, list] = {}
+        for distribution in MANIFEST_DISTRIBUTIONS:
+            entries = inventory_manager.load_distribution_manifest(distribution, version)
+            if entries is not None:
+                found[distribution] = entries
+        manifests[version] = found
+    return manifests
+
+
+def _validate_manifest_coverage(
+    manifests: dict[Version, dict[str, list]], source_versions: dict[str, set[Version]]
+) -> None:
+    """Fail when manifest coverage has gaps that would silently erase distribution membership.
+
+    Two kinds of version legitimately have no manifests, and their membership is left unresolved
+    rather than erased:
+
+    - Versions newer than every recorded manifest: source releases run ahead of the releases
+      repository. The active catalog uses each distribution's latest manifest meanwhile.
+    - Versions present in only some of the scanned repositories: the releases repository tags
+      paired releases only, so a patch release of one repository never gets manifests.
+
+    Anywhere else a gap is an error: a lockstep version with no manifests, or a distribution
+    that published a manifest in an earlier version but lacks one here.
+
+    Raises:
+        ValueError: If no manifests are recorded, or coverage has an unexpected gap.
+    """
+    covered = [v for v, found in manifests.items() if found]
+    if not covered:
+        raise ValueError("No distribution manifests recorded for any collector release version")
+    latest_covered = max(covered)
+
+    introduced: set[str] = set()
+    for version in sorted(manifests):
+        found = manifests[version]
+        if not found:
+            is_lockstep = all(version in source_versions[d] for d in DISTRIBUTIONS)
+            if version < latest_covered and is_lockstep:
+                raise ValueError(f"No distribution manifests recorded for collector version {version}")
+            logger.warning("No distribution manifests for version %s; membership left unresolved", version)
+            continue
+        missing = introduced - found.keys()
+        if missing:
+            raise ValueError(f"Collector version {version} is missing manifests for: {', '.join(sorted(missing))}")
+        introduced.update(found)
+
+
 def _process_version(
     version: Version,
     inventory_manager: InventoryManager,
     db_writer: CollectorDatabaseWriter,
+    manifests: dict[str, list] | None = None,
 ) -> tuple[dict[str, str], list[dict], str, list[str]]:
     """Load, transform, and write all components for a single version.
 
@@ -159,13 +219,16 @@ def _process_version(
         version: The version to process.
         inventory_manager: Source of raw registry data.
         db_writer: Destination writer.
+        manifests: ``{distribution: entries}`` recorded for this version, applied as the
+            components' distribution membership. None or empty leaves upstream tags untouched.
 
     Returns:
         Tuple of (component_map, components, bundle_hash, distributions_present) where
         component_map is {component_id: hash}, components is the flat list of full canonical dicts
         used to assemble the active catalog index across distribution latest releases, bundle_hash identifies the
         consolidated per-version bundle, and distributions_present lists distributions
-        that have components in this version.
+        that have a source inventory with components in this version (manifest-only distributions
+        are not listed; they reuse these components).
         component_map/components are empty and bundle_hash is "" if no components were found.
     """
     logger.info("Processing collector version: %s", version)
@@ -204,6 +267,10 @@ def _process_version(
             distributions_present.append(distribution)
         logger.info("  %s: %d components", distribution, len(components))
         all_components.extend(components)
+
+    if manifests:
+        apply_manifest_distributions(all_components, manifests)
+        logger.info("  Manifest distributions: %s", ", ".join(sorted(manifests)))
 
     logger.info("  Total: %d components", len(all_components))
 
@@ -248,6 +315,12 @@ def run_collector_builder(
             db_writer.clean()
 
         versions = _get_merged_release_versions(inventory_manager)
+
+        manifests_by_version = _load_manifests(inventory_manager, versions)
+        _validate_manifest_coverage(
+            manifests_by_version,
+            {d: set(inventory_manager.list_release_versions(d)) for d in DISTRIBUTIONS},
+        )
         logger.info("Processing %d collector release version(s)", len(versions))
 
         processed_versions: list[Version] = []
@@ -258,19 +331,32 @@ def run_collector_builder(
         version_distributions: dict[Version, list[str]] = {}
         latest_components_by_dist: dict[str, list[dict]] = {}
         distribution_latest: dict[str, str] = {}
+        latest_manifests: dict[str, list] = {}
 
         for version in versions:
-            component_map, components, bundle_hash, dists = _process_version(version, inventory_manager, db_writer)
+            manifests = manifests_by_version[version]
+            component_map, components, bundle_hash, dists = _process_version(
+                version, inventory_manager, db_writer, manifests
+            )
             if not component_map:
                 continue
 
             processed_versions.append(version)
             bundle_hashes[version] = bundle_hash
-            version_distributions[version] = dists
+            version_distributions[version] = dists + [
+                d for d in MANIFEST_DISTRIBUTIONS if d in manifests and d not in DISTRIBUTIONS
+            ]
+            # Source inventories and published distributions advance independently: a source
+            # release can lack manifests, and a manifest-backed distribution reuses source records.
             for d in dists:
                 if d not in distribution_latest:
                     distribution_latest[d] = str(version)
                     latest_components_by_dist[d] = [c for c in components if c.get("distribution") == d]
+            for d in manifests:
+                if d not in latest_manifests:
+                    latest_manifests[d] = manifests[d]
+                    if d not in DISTRIBUTIONS:
+                        distribution_latest[d] = str(version)
 
             components_by_version.append(components)
             components_by_version_id[version] = {component["id"]: component for component in components}
@@ -279,10 +365,13 @@ def run_collector_builder(
         if not processed_versions:
             raise ValueError("No collector versions were successfully processed")
 
-        # Combine latest components from each distribution into the active catalog
+        # Combine each source repository's latest populated catalog into the active catalog, then
+        # apply every distribution's latest manifest regardless of how far source releases are ahead.
+        # Shallow copies keep the version records (and their content hashes) untouched.
         active_catalog_components: list[dict] = []
         for d in DISTRIBUTIONS:
-            active_catalog_components.extend(latest_components_by_dist.get(d, []))
+            active_catalog_components.extend(dict(c) for c in latest_components_by_dist.get(d, []))
+        apply_manifest_distributions(active_catalog_components, latest_manifests)
         active_catalog_components.sort(key=lambda c: c["id"])
 
         db_writer.write_version_list(processed_versions, bundle_hashes, version_distributions, distribution_latest)
@@ -315,10 +404,12 @@ def run_collector_builder(
 
             # Active catalog: components across each distribution's latest release.
             missing = find_missing_display_names(active_catalog_components)
+            # Only the scanned repositories: manifest distributions reuse their components.
+            repo_latest = {d: v for d, v in distribution_latest.items() if d in DISTRIBUTIONS}
             audit_version = (
                 f"v{processed_versions[0]}"
-                if len(set(distribution_latest.values())) <= 1
-                else ", ".join(f"{d}: v{v}" for d, v in sorted(distribution_latest.items()))
+                if len(set(repo_latest.values())) <= 1
+                else ", ".join(f"{d}: v{v}" for d, v in sorted(repo_latest.items()))
             )
             write_missing_display_name_report(audit_report_path, audit_version, missing)
             logger.info(

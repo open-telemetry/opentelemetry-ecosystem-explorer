@@ -48,6 +48,7 @@ def test_real_manager_build_publishes_readme_and_hash(tmp_path, ecosystem):
             "opentelemetry-collector",
         )
         manager.save_component_readmes("core", version, [(name, content)])
+        manager.save_distribution_manifest("core", version, "opentelemetry-collector-releases", [], [])
         assert run_collector_builder(manager, CollectorDatabaseWriter(str(output)), clean=True) == 0
     assert (output / "markdown" / filename).read_text() == content
     records = [json.loads(path.read_text()) for path in output.rglob("*.json")]

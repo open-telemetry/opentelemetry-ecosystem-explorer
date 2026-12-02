@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from collector_watcher.type_defs import MANIFEST_DISTRIBUTIONS
 from explorer_db_builder.collector_builder import (
     MINIMUM_VERSION,
     _get_merged_release_versions,
@@ -28,7 +29,12 @@ from explorer_db_builder.collector_database_writer import CollectorDatabaseWrite
 from semantic_version import Version
 
 
-def _make_mock_inventory_manager(versions_by_distribution=None, inventories=None):
+def _make_mock_inventory_manager(versions_by_distribution=None, inventories=None, manifests=None):
+    """``manifests`` maps (distribution, Version) to manifest entries; a pair left out has no record.
+
+    By default every manifest distribution has an empty (authoritative) manifest at every source
+    version, so tests that do not care about distribution membership get full coverage.
+    """
     manager = MagicMock()
 
     if versions_by_distribution is None:
@@ -38,6 +44,11 @@ def _make_mock_inventory_manager(versions_by_distribution=None, inventories=None
         }
 
     manager.list_release_versions.side_effect = lambda dist: versions_by_distribution.get(dist, [])
+
+    if manifests is None:
+        source_versions = {v for versions in versions_by_distribution.values() for v in versions}
+        manifests = {(dist, v): [] for dist in MANIFEST_DISTRIBUTIONS for v in source_versions}
+    manager.load_distribution_manifest.side_effect = lambda dist, ver: manifests.get((dist, ver))
 
     if inventories is None:
         inventories = {
@@ -325,6 +336,7 @@ class TestRunCollectorBuilder:
                 "stability",
                 "signals",
                 "has_readme",
+                "distributions",
             }
             for entry in bundle
         )
@@ -921,6 +933,7 @@ class TestReadmePublishingIsolation:
                 ("core", v_both_old): _make_core_inventory("0.155.0"),
                 ("contrib", v_both_old): _make_contrib_inventory("0.155.0"),
             },
+            manifests={(d, v): [] for d in ("core", "contrib") for v in (v_core_new, v_both_old)},
         )
 
         db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
@@ -947,3 +960,135 @@ class TestReadmePublishingIsolation:
         v_map = {entry["version"]: entry for entry in versions_data["versions"]}
         assert v_map["0.156.0"]["distributions"] == ["core"]
         assert v_map["0.155.0"]["distributions"] == ["core", "contrib"]
+
+
+def _entry(component_type, source, name):
+    return {"type": component_type, "source": source, "name": name}
+
+
+def _load_index(tmp_path):
+    with open(tmp_path / "collector" / "index.json") as f:
+        return {c["id"]: c for c in json.load(f)["components"]}
+
+
+class TestManifestMembership:
+    """Distribution membership comes from manifests, tracked apart from source inventories."""
+
+    V_OLD = Version("0.155.0")
+    V_NEW = Version("0.156.0")
+
+    def _build(self, tmp_path, manifests, versions=None):
+        versions = versions or [self.V_NEW, self.V_OLD]
+        manager = _make_mock_inventory_manager(
+            versions_by_distribution={"core": versions, "contrib": versions},
+            inventories={
+                (dist, v): make(str(v))
+                for v in versions
+                for dist, make in (("core", _make_core_inventory), ("contrib", _make_contrib_inventory))
+            },
+            manifests=manifests,
+        )
+        db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
+        return run_collector_builder(inventory_manager=manager, db_writer=db_writer)
+
+    def test_manifests_lagging_source_apply_latest_manifest_to_active_catalog(self, tmp_path):
+        # Source is at 0.156.0 but the releases repo has only tagged 0.155.0.
+        manifests = {
+            ("core", self.V_OLD): [_entry("receiver", "core", "nopreceiver")],
+            ("contrib", self.V_OLD): [_entry("receiver", "contrib", "otlpreceiver")],
+            ("otlp", self.V_OLD): [_entry("receiver", "contrib", "otlpreceiver")],
+        }
+        assert self._build(tmp_path, manifests) == 0
+
+        index = _load_index(tmp_path)
+        assert index["contrib-otlpreceiver"]["distributions"] == ["contrib", "otlp"]
+        assert index["core-nopreceiver"]["distributions"] == ["core"]
+        # Shipped nowhere: an authoritative empty list, not a fallback to the source repository.
+        assert index["contrib-prometheusreceiver"]["distributions"] == []
+
+        with open(tmp_path / "collector" / "versions-index.json") as f:
+            versions = json.load(f)
+        assert versions["distributions"]["otlp"] == {"latest": "0.155.0"}
+        assert versions["distributions"]["core"] == {"latest": "0.156.0"}
+        # The version with no manifests yet lists only its source distributions.
+        assert {v["version"]: v["distributions"] for v in versions["versions"]}["0.156.0"] == ["core", "contrib"]
+
+    def test_historical_bundles_keep_version_specific_membership(self, tmp_path):
+        manifests = {
+            ("otlp", self.V_OLD): [_entry("receiver", "contrib", "otlpreceiver")],
+            ("otlp", self.V_NEW): [_entry("receiver", "contrib", "prometheusreceiver")],
+            ("core", self.V_OLD): [],
+            ("core", self.V_NEW): [],
+            ("contrib", self.V_OLD): [],
+            ("contrib", self.V_NEW): [],
+        }
+        assert self._build(tmp_path, manifests) == 0
+
+        with open(tmp_path / "collector" / "versions-index.json") as f:
+            versions = {v["version"]: v for v in json.load(f)["versions"]}
+        for version, shipped in (("0.155.0", "contrib-otlpreceiver"), ("0.156.0", "contrib-prometheusreceiver")):
+            path = tmp_path / "collector" / "bundles" / f"{version}-{versions[version]['bundle_hash']}.json"
+            with open(path) as f:
+                bundle = {c["id"]: c for c in json.load(f)}
+            assert [i for i, c in bundle.items() if "otlp" in c["distributions"]] == [shipped]
+
+    def test_manifest_for_newer_source_version_does_not_hide_older_populated_catalog(self, tmp_path):
+        """A manifest at a version with no contrib source must not select an empty contrib catalog."""
+        versions = {"core": [self.V_NEW, self.V_OLD], "contrib": [self.V_OLD]}
+        manager = _make_mock_inventory_manager(
+            versions_by_distribution=versions,
+            inventories={
+                ("core", self.V_NEW): _make_core_inventory("0.156.0"),
+                ("core", self.V_OLD): _make_core_inventory("0.155.0"),
+                ("contrib", self.V_OLD): _make_contrib_inventory("0.155.0"),
+            },
+            manifests={
+                (d, v): [_entry("receiver", "contrib", "otlpreceiver")] if d == "otlp" else []
+                for d in MANIFEST_DISTRIBUTIONS
+                for v in (self.V_NEW, self.V_OLD)
+            },
+        )
+        db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
+        assert run_collector_builder(inventory_manager=manager, db_writer=db_writer) == 0
+
+        index = _load_index(tmp_path)
+        assert index["contrib-otlpreceiver"]["distributions"] == ["otlp"]
+
+    def test_fails_without_any_manifests(self, tmp_path):
+        assert self._build(tmp_path, manifests={}) == 1
+
+    def test_fails_when_older_version_has_no_manifests(self, tmp_path):
+        manifests = {(d, self.V_NEW): [] for d in MANIFEST_DISTRIBUTIONS}
+        assert self._build(tmp_path, manifests) == 1
+
+    def test_fails_when_introduced_distribution_loses_its_manifest(self, tmp_path):
+        manifests = {(d, self.V_OLD): [] for d in MANIFEST_DISTRIBUTIONS}
+        manifests.update({(d, self.V_NEW): [] for d in MANIFEST_DISTRIBUTIONS if d != "k8s"})
+        assert self._build(tmp_path, manifests) == 1
+
+    def test_distribution_introduced_later_is_not_a_gap(self, tmp_path):
+        manifests = {(d, self.V_OLD): [] for d in MANIFEST_DISTRIBUTIONS if d != "prometheus"}
+        manifests.update({(d, self.V_NEW): [] for d in MANIFEST_DISTRIBUTIONS})
+        assert self._build(tmp_path, manifests) == 0
+
+    def test_patch_release_of_one_repository_may_lack_manifests(self, tmp_path):
+        """The releases repo tags paired releases only, so contrib-only patch versions have none."""
+        patch = Version("0.155.1")
+        versions = {"core": [self.V_NEW, self.V_OLD], "contrib": [self.V_NEW, patch, self.V_OLD]}
+        manager = _make_mock_inventory_manager(
+            versions_by_distribution=versions,
+            inventories={
+                ("core", self.V_NEW): _make_core_inventory("0.156.0"),
+                ("core", self.V_OLD): _make_core_inventory("0.155.0"),
+                ("contrib", self.V_NEW): _make_contrib_inventory("0.156.0"),
+                ("contrib", patch): _make_contrib_inventory("0.155.1"),
+                ("contrib", self.V_OLD): _make_contrib_inventory("0.155.0"),
+            },
+            manifests={(d, v): [] for d in MANIFEST_DISTRIBUTIONS for v in (self.V_NEW, self.V_OLD)},
+        )
+        db_writer = CollectorDatabaseWriter(database_dir=str(tmp_path / "collector"))
+        assert run_collector_builder(inventory_manager=manager, db_writer=db_writer) == 0
+
+        with open(tmp_path / "collector" / "versions-index.json") as f:
+            listed = {v["version"]: v["distributions"] for v in json.load(f)["versions"]}
+        assert listed["0.155.1"] == ["contrib"]
