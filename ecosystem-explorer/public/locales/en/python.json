@@ -12,7 +12,7 @@
   },
   "semconv": {
     "label": "Semantic conventions",
-    "migration": "Migration",
+    "migration": "Supports migration plan",
     "unknown": "Not specified"
   },
   "list": {

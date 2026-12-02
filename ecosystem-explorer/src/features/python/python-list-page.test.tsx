@@ -95,7 +95,7 @@ describe("PythonListPage", () => {
     expect(badge(/instrumentation-asyncpg/)).toHaveTextContent("No metrics");
     expect(badge(/instrumentation-flask/)).toHaveTextContent("Supports metrics");
     const flask = screen.getByRole("link", { name: /instrumentation-flask/ });
-    expect(within(flask).getByText("Migration")).toBeInTheDocument();
+    expect(within(flask).getByText("Supports migration plan")).toBeInTheDocument();
   });
 
   it("shows the loading state", () => {
@@ -230,7 +230,9 @@ describe("PythonListPage", () => {
     expect(
       screen.getByRole("button", { name: "Supports metrics (1)", pressed: true })
     ).toBeVisible();
-    expect(screen.getByRole("button", { name: "Migration (1)", pressed: true })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Supports migration plan (1)", pressed: true })
+    ).toBeVisible();
   });
 
   it("filters on semantic-convention status with null counted as Not specified", async () => {
