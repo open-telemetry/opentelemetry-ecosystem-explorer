@@ -191,7 +191,9 @@ describe("PythonListPageV1", () => {
     const chips = screen.getByLabelText("Active filters");
     expect(within(chips).getByText("Search: flask")).toBeInTheDocument();
     expect(within(chips).getByText("Metrics: Supports metrics")).toBeInTheDocument();
-    expect(within(chips).getByText("Semantic conventions: Migration")).toBeInTheDocument();
+    expect(
+      within(chips).getByText("Semantic conventions: Supports migration plan")
+    ).toBeInTheDocument();
   });
 
   it("removes a single filter from its chip and clears all of them", async () => {

@@ -130,7 +130,7 @@ describe("PythonDetailPageV1", () => {
     const overview = screen.getByRole("region", { name: "Overview" });
     expect(within(overview).getByText(">=3.10")).toBeInTheDocument();
     expect(within(overview).getByText("Supports metrics")).toBeInTheDocument();
-    expect(within(overview).getByText("Migration")).toBeInTheDocument();
+    expect(within(overview).getByText("Supports migration plan")).toBeInTheDocument();
   });
 
   it("groups instrumented libraries by how upstream expects them", () => {

@@ -12,7 +12,7 @@
   },
   "semconv": {
     "label": "Convenciones semánticas",
-    "migration": "En migración",
+    "migration": "Admite el plan de migración",
     "unknown": "No especificado"
   },
   "list": {
