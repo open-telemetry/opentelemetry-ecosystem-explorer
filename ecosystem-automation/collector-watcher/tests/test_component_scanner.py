@@ -415,3 +415,23 @@ def test_excludes_known_pkg_class_interface_packages(tmp_path, component_type, n
     components = scanner.scan_component_type(component_type)
 
     assert components == []
+
+
+def test_scan_nested_dbauth_and_tailstorage_extensions(tmp_path):
+    """dbauth and tailstorage hold their extensions one level down, like storage; the manifests name them."""
+    for group, name in (("dbauth", "awsiamdbauthextension"), ("tailstorage", "pebbletailstorageextension")):
+        group_dir = tmp_path / "extension" / group
+        extension_dir = group_dir / name
+        extension_dir.mkdir(parents=True)
+        # The group directory is a shared library with its own go.mod and metadata, not a component.
+        (group_dir / "go.mod").touch()
+        (group_dir / "metadata.yaml").write_text("type: shared_library")
+        (extension_dir / "go.mod").touch()
+        (extension_dir / "metadata.yaml").write_text(f"type: {group}")
+
+    extensions = ComponentScanner(str(tmp_path)).scan_component_type("extension")
+
+    assert {(e["name"], e["subtype"]) for e in extensions} == {
+        ("awsiamdbauthextension", "dbauth"),
+        ("pebbletailstorageextension", "tailstorage"),
+    }
