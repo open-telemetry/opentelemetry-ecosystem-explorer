@@ -42,6 +42,7 @@ import {
   sourceUrl,
 } from "@/features/python/utils/catalogue";
 import type { PythonInstrumentedLibrary } from "@/types/python";
+import { METRICS_PILL } from "@/v1/components/python/metrics-pill";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import { SiblingNavigator, type SiblingItem } from "@/v1/components/detail/sibling-navigator";
 import { VersionTimeline } from "@/v1/components/detail/version-timeline";
@@ -190,7 +191,7 @@ export function PythonDetailPageV1() {
             </div>
             {description && <p className="td-detail-header__description">{description}</p>}
             <div className="td-detail-header__signals">
-              <span className="td-pill" data-metrics={metrics}>
+              <span className={`td-pill ${METRICS_PILL[metrics]}`} data-metrics={metrics}>
                 {t(`metrics.${metrics}`)}
               </span>
               {semconv !== "unknown" && (
@@ -214,9 +215,11 @@ export function PythonDetailPageV1() {
             )}
           </header>
 
-          <section aria-labelledby="python-overview">
-            <h2 id="python-overview">{t("detail.overview.title")}</h2>
-            <dl>
+          <section aria-labelledby="python-overview" className="td-detail-section">
+            <h2 id="python-overview" className="td-detail-section__title">
+              {t("detail.overview.title")}
+            </h2>
+            <dl className="td-detail-facts">
               <dt>{t("detail.overview.version")}</dt>
               <dd>
                 {resolved.version}
@@ -231,15 +234,17 @@ export function PythonDetailPageV1() {
             </dl>
           </section>
 
-          <section aria-labelledby="python-instruments">
-            <h2 id="python-instruments">{t("detail.instruments.title")}</h2>
-            <p>{t("detail.instruments.description")}</p>
+          <section aria-labelledby="python-instruments" className="td-detail-section">
+            <h2 id="python-instruments" className="td-detail-section__title">
+              {t("detail.instruments.title")}
+            </h2>
+            <p className="td-detail-section__lead">{t("detail.instruments.description")}</p>
             {instruments.length === 0 ? (
-              <p>{t("detail.instruments.empty")}</p>
+              <p className="td-detail-section__lead">{t("detail.instruments.empty")}</p>
             ) : (
               groupLibraries(instruments).map(([sourceKey, libraries]) => (
                 <div key={sourceKey}>
-                  <h3>
+                  <h3 className="td-detail-section__subtitle">
                     {t(`detail.instruments.groups.${sourceKey}`, {
                       defaultValue: t("detail.instruments.groups.other"),
                     })}
@@ -275,13 +280,15 @@ export function PythonDetailPageV1() {
             )}
           </section>
 
-          <section aria-labelledby="python-entry-points">
-            <h2 id="python-entry-points">{t("detail.entryPoints.title")}</h2>
+          <section aria-labelledby="python-entry-points" className="td-detail-section">
+            <h2 id="python-entry-points" className="td-detail-section__title">
+              {t("detail.entryPoints.title")}
+            </h2>
             {entryPoints.length === 0 ? (
-              <p>{t("detail.entryPoints.empty")}</p>
+              <p className="td-detail-section__lead">{t("detail.entryPoints.empty")}</p>
             ) : (
               <>
-                <p>{t("detail.entryPoints.description")}</p>
+                <p className="td-detail-section__lead">{t("detail.entryPoints.description")}</p>
                 <div className="td-table-wrap">
                   <table className="td-table">
                     <thead>

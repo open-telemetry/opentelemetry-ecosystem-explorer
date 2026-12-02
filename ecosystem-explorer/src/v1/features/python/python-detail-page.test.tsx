@@ -143,6 +143,21 @@ describe("PythonDetailPageV1", () => {
     expect(within(section).getByText(">= 2.0")).toBeInTheDocument();
   });
 
+  it("gives the metrics pill its colour and styles the section headings", () => {
+    const { container } = renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(container.querySelector("[data-metrics]")).toHaveClass("td-pill--stable");
+    expect(container.querySelectorAll("section.td-detail-section")).toHaveLength(3);
+    expect(container.querySelector("dl")).toHaveClass("td-detail-facts");
+  });
+
+  it("lists each package once in the rail, without repeating its name", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    const rail = screen.getByRole("complementary", { name: "Package navigation" });
+    expect(within(rail).getAllByText(FLASK)).toHaveLength(1);
+  });
+
   it("lists entry points", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
 

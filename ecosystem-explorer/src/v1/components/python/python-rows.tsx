@@ -23,19 +23,16 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PythonRow } from "@/features/python/utils/catalogue";
+import { METRICS_PILL } from "./metrics-pill";
 
 // Python rows have no type colour; the stripe keeps the row grid aligned and uses a theme token.
 const STRIPE_STYLE = { backgroundColor: "hsl(var(--primary-hsl))" };
 
-/** A neutral pill for known values; "unknown" stays unhighlighted so it never reads as a no. */
 export function PythonPills({ row }: { row: PythonRow }) {
   const { t } = useTranslation("python");
   return (
     <>
-      <span
-        className={`td-pill ${row.metrics === "supported" ? "td-pill--info" : ""}`}
-        data-metrics={row.metrics}
-      >
+      <span className={`td-pill ${METRICS_PILL[row.metrics]}`} data-metrics={row.metrics}>
         {t(`metrics.${row.metrics}`)}
       </span>
       {row.semconv !== "unknown" && (

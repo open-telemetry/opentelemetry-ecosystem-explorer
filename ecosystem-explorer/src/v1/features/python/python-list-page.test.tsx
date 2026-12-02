@@ -112,6 +112,16 @@ describe("PythonListPageV1", () => {
     ).toHaveTextContent("No metrics");
   });
 
+  it("gives every metrics pill a coloured modifier, with unknown neutral", () => {
+    renderPage();
+
+    const pill = (name: RegExp) =>
+      screen.getByRole("link", { name }).querySelector("[data-metrics]");
+    expect(pill(/instrumentation-flask/)).toHaveClass("td-pill--stable");
+    expect(pill(/instrumentation-asyncpg/)).toHaveClass("td-pill--warning");
+    expect(pill(/instrumentation-click/)).toHaveClass("td-pill--neutral");
+  });
+
   it.each([
     ["cards", ".td-list--cards"],
     ["compact", ".td-list--compact"],
@@ -275,6 +285,17 @@ describe("PythonListPageV1", () => {
 
     expect(screen.getByTestId("location")).toHaveTextContent("?page=2");
     expect(names()).toEqual(["opentelemetry-instrumentation-pkg060"]);
+  });
+
+  it("keeps the current page when the density changes", async () => {
+    const user = userEvent.setup();
+    mockIndex.mockReturnValue({ data: indexWith(61), loading: false, error: null });
+    renderPage("/python/instrumentation?page=2");
+
+    await user.click(screen.getByRole("button", { name: /table/i }));
+
+    expect(screen.getByTestId("location")).toHaveTextContent("page=2");
+    expect(screen.getByTestId("location")).toHaveTextContent("density=table");
   });
 
   it("exposes the filter drawer toggle with the active filter count", () => {

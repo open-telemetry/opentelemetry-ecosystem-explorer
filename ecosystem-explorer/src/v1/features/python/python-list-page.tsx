@@ -181,7 +181,10 @@ export function PythonListPageV1() {
               <span>{tl("facetToggle.label")}</span>
               {activeCount > 0 && <span className="td-facet-toggle__badge">{activeCount}</span>}
             </button>
-            <DensityToggle value={density} onChange={(next) => updateFilters({ density: next })} />
+            <DensityToggle
+              value={density}
+              onChange={(next) => updateFilters({ density: next, page: filters.page })}
+            />
           </div>
         </div>
       </header>
