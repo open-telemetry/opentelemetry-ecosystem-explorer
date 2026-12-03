@@ -4,7 +4,7 @@ issue: 947
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-10-06"
+last_updated: "2026-12-03"
 ---
 
 ## Next steps
@@ -22,24 +22,43 @@ the tag ruleset, and opened the bootstrap pull request,
 with the first `data-manifest.json`. The first nightly, on 2026-10-06, published the other three
 ecosystems and force-pushed the branch of
 [#1214](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1214), which merged
-too, so the manifest on `main` pins all four. The `split` pull request is next, planned in
-[`02-cache-split.md`](./02-cache-split.md), whose merge order lists the steps between phase 2's
-merge and opening it. Phases 3 and 4 have their decisions settled in
+too, so the manifest on `main` pins all four. The `split`, planned in
+[`02-cache-split.md`](./02-cache-split.md), merged on 2026-10-08 as
+[#1239](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1239). `python`
+became the fifth archived ecosystem on 2026-11-20, when the nightly first built it in
+[#1439](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1439).
+
+Phase 3 is next, as three pull requests merged in the order 3a, 3c, 3b (see the sequence below and
+the decision log). The issue's author
+[agreed on #947](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/947#issuecomment-7385562749)
+that a change report in the nightly pull request body replaces the file diff for review, and that
+pull requests changing builder output and the frontend together split into a builder pull request,
+the nightly, and a frontend pull request. Phases 3 and 4 have their decisions settled in
 [`design-decisions.md`](./design-decisions.md) but no phase document yet.
 
 ## Sequence
 
-Five pull requests on the critical path. Only the last is irreversible; everything before it reverts
-with a plain `git revert`.
+Seven pull requests on the critical path. Only the last is irreversible; everything before it
+reverts with a plain `git revert`.
 
 | #     | What ships                                                                                                                                        | Reversible | Status      |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
 | micro | Add the missing `blocking` handler to `openDB` (see known defects)                                                                                | yes        | merged      |
 | 1     | Test suite runs without the generated database, plus these initiative documents                                                                   | yes        | merged      |
 | 2     | Producer: builder emits reproducible per-ecosystem archives and the manifest; the nightly publishes releases and detects change by content digest | yes        | merged      |
-| split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | in progress |
-| 3     | Consumer: the `fetch-database` script wired in front of every consumer, inert while the data is present, plus the equivalence job                 | yes        | not planned |
+| split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | merged      |
+| 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | next        |
+| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | not planned |
+| 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | not planned |
 | 4     | **The flip** — `git rm -r --cached` plus `.gitignore`                                                                                             | **no**     | not planned |
+
+3c used to sit outside the sequence. It is now a gate for phase 4: maintainers review the nightly
+pull requests through the file diff, and `diff_build_pr.py` in `.ai/skills/database-build-review/`
+reads only from git, so both stop working at the flip. The report has to shadow-run while that diff
+still exists to check it against. Its decisions are settled in
+[`design-decisions.md` §6](./design-decisions.md#6-reviewability). 3b goes last because it is the
+step that switches production's data source; it gets its own review and its own revert while the
+committed tree still exists.
 
 Phase 0 shipped as
 [#1155](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1155): the curated
@@ -52,10 +71,6 @@ inside it.
 
 ### Deliberately not in the sequence
 
-- **Reviewability gate** (corrected per-ecosystem statistics, the name-based removal check, the
-  change report). It can be built and shadow-run against the committed data at any point, and it has
-  value on its own. Decisions are settled in
-  [`design-decisions.md` §6](./design-decisions.md#6-reviewability).
 - **Hygiene**: deleting `orphan_gc`, `_is_current`, `remove_orphans` and the builder's `--clean`
   flag, now that every build is a clean build. A follow-up, done when convenient. The workflow's
   `build_mode` input went with phase 2, because an input that no longer changes anything is worse
@@ -78,13 +93,21 @@ archive **omits**, which is the failure that matters.
 - Phase 1 landed; `bunx tsc -b` exits 0 with the generated directories removed. Done.
 - The bootstrap release exists and is **published**, not a draft. Draft assets are not downloadable
   anonymously, and Netlify builds unauthenticated. Done.
-- Phase 3's equivalence check is green on several consecutive nightly data pull requests, covering
-  at least one collector, one javaagent, one configuration and one javascript change.
+- Phase 3a's equivalence check is green on several consecutive nightly data pull requests, and a
+  one-off run over every release the manifest has pinned reproduces the committed tree for each
+  ecosystem, `python` included. Waiting instead for a change in every ecosystem could take months:
+  `configuration` has published one release since 2026-10-05.
+- Phase 3c's change report has shadow-run on the nightly data pull requests, so the maintainers who
+  review them have checked it against the file diff it replaces.
+- The contributor docs describe the order for pull requests that change builder output and the
+  frontend together: the builder pull request, then the nightly, then the frontend pull request.
+  After the flip a pull request cannot carry generated data, and a frontend sentinel for an
+  ecosystem the manifest does not pin yet fails `vite build`.
 - At least one Netlify **production** deploy has built from the release rather than from the
   committed tree.
 - Every open `otelbot/automated-explorer-database-update-*` pull request is closed or merged. They
   carry the old large diff and would conflict irreconcilably.
-- The split is merged and no workflow step edits `idb-cache.ts`.
+- The split is merged and no workflow step edits `idb-cache.ts`. Done.
 - Every `vite build` runs after the data fetch: the `Run build` step in `build-and-test.yml`, the
   `Build explorer` step in `nightly-declarative-config-test.yml`, the `build`,
   `netlify-build:preview` and `netlify-build:production` scripts, and the build steps of
@@ -103,13 +126,18 @@ the flip.
 - **Phase 3**: the fetch script takes the ecosystem list from the manifest's `ecosystems` keys, not
   from a literal. It checks the unpacked tree against `content_digest` as well as the download
   against `archive_sha256`: the latter only records what GitHub served when the block was written,
-  while the content digest derives from the reviewed build.
+  while the content digest derives from the reviewed build. The digest is computed with
+  `dataContentId()` from `ecosystem-explorer/scripts/data-content-id.ts`, which runs in plain Node
+  and is pinned to `content-digest.sh`; the shell script itself needs GNU `find`, so it stays the CI
+  oracle. The phase 3 document must say what the fetch does when a tree is already present and
+  differs from the pin, as after a local build: chained in front of `serve`, it must not silently
+  overwrite a contributor's output.
 - **Phase 4**: once the generated directories are ignored, git sees nothing under them. The two-way
   digest tripwire (`.github/scripts/check-digest-consistency.sh` and its steps in
   `build-explorer-database.yml` and `db-builder-integration.yml`) and the git-based staging in the
   nightly must change in the flip pull request itself. `git rm --cached` and the ignore rule must
-  include `javascript/`. Until then no ecosystem directory may be ignored, or the tripwire fails
-  every run.
+  include `javascript/` and `python/`. Until then no ecosystem directory may be ignored, or the
+  tripwire fails every run.
 - **Follow-ups out of #1161**: make `run_builder` table-driven so `ECOSYSTEMS` derives from it;
   remove the remaining literal ecosystem lists in `build-and-test.yml` and `AGENTS.md`; the contract
   gate has no `javascript` coverage until the frontend reads it; the automated pull request's
@@ -164,3 +192,5 @@ tracked.
 | 2026-09-23 | `data-manifest.json` lives at `ecosystem-explorer/public/data-manifest.json`                                                           | Netlify's `base` is `ecosystem-explorer` and no `ignore` command is set, so a manifest at the repository root would leave the promotion merge building nothing                                                                                                                           |
 | 2026-09-27 | READMEs stay mutable in the browser cache                                                                                              | `markdown_hash` hashes the upstream README, not the sanitizer's output, so a sanitizer change rewrites a README under the same name and an immutable one would stay stale. Hashing the sanitized README is a builder change, recorded beside the Hygiene item                            |
 | 2026-10-01 | `javascript` joins as the fourth archive ecosystem in #1161                                                                            | #1202 builds it under `--ecosystem all`, which `--emit-archives` requires, so leaving it out would build it every night and never archive or commit it                                                                                                                                   |
+| 2026-12-03 | Phase 3 ships as three pull requests, merged 3a, 3c, 3b                                                                                | Revisits "four pull requests, not eight". 3b switches production to the releases, so it gets its own review and revert; 3c must prove itself against the file diff before the flip removes it                                                                                            |
+| 2026-12-03 | The change report replaces the file diff; coupled changes land as builder pull request, then nightly, then frontend pull request       | Agreed with the issue's author on #947. After the flip a pull request cannot carry generated data, and this order is already the usual practice                                                                                                                                          |
