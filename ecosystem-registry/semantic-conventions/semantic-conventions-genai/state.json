@@ -9,7 +9,7 @@
       "reconcile": [],
       "revisions": {
         "semantic-conventions-genai@ebe3d1fb9fdd..": {
-          "commit": "622b2b6073b15e5ed886c3c12a65a892b9cd5c70",
+          "commit": "81b5d438519f868a186bff088d9de24aefdb2f6b",
           "kind": "range",
           "source": "semantic-conventions-genai",
           "status": "pending"
