@@ -78,6 +78,7 @@ export interface JavascriptFacetPanelProps {
   filters: JavascriptListFilters;
   onChange: (next: Partial<JavascriptListFilters>) => void;
   counts: JavascriptFacetCounts;
+  searchResetNonce?: number;
   isOpen?: boolean;
   onClose?: () => void;
 }
@@ -86,6 +87,7 @@ export function JavascriptFacetPanel({
   filters,
   onChange,
   counts,
+  searchResetNonce = 0,
   isOpen = false,
   onClose,
 }: JavascriptFacetPanelProps) {
@@ -209,6 +211,7 @@ export function JavascriptFacetPanel({
           title={t("list.facets.searchTitle")}
           placeholder={t("list.facets.searchPlaceholder")}
           value={filters.q}
+          resetNonce={searchResetNonce}
           onChange={(q) => change({ q })}
         />
 
@@ -373,12 +376,14 @@ function JavascriptSearchFacet({
   title,
   placeholder,
   value,
+  resetNonce = 0,
   onChange,
   debounceMs = 250,
 }: {
   title: string;
   placeholder?: string;
   value: string;
+  resetNonce?: number;
   onChange: (next: string) => void;
   debounceMs?: number;
 }) {
@@ -386,6 +391,7 @@ function JavascriptSearchFacet({
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
   const latestValueRef = useRef(value);
+  const lastResetRef = useRef(resetNonce);
   const onChangeRef = useRef(onChange);
 
   useEffect(() => {
@@ -394,17 +400,19 @@ function JavascriptSearchFacet({
 
   // Sync external URL clears/changes into the DOM input outside render without
   // wiping trailing spaces while the user pauses between words, and cancel any
-  // queued debounce so stale queries are never re-emitted.
+  // queued debounce (even when `value` stayed empty across a Clear-all click).
   useEffect(() => {
     latestValueRef.current = value;
+    const forceReset = resetNonce !== lastResetRef.current;
+    lastResetRef.current = resetNonce;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    if (inputRef.current && inputRef.current.value.trim() !== value) {
+    if (inputRef.current && (forceReset || inputRef.current.value.trim() !== value)) {
       inputRef.current.value = value;
     }
-  }, [value]);
+  }, [value, resetNonce]);
 
   useEffect(() => {
     return () => {

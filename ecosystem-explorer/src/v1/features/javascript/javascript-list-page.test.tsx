@@ -362,6 +362,21 @@ describe("JavascriptListPageV1", () => {
     expect(searchInput).toHaveValue("");
   });
 
+  it("cancels pending debounced search on Clear all even when committed query was empty", async () => {
+    const user = userEvent.setup();
+    renderPage("/javascript/instrumentation?platform=browser");
+
+    const searchInput = screen.getByRole("searchbox", { name: "Search" });
+    await user.type(searchInput, "express");
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/javascript/instrumentation");
+    expect(searchInput).toHaveValue("");
+
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(screen.getByTestId("location")).toHaveTextContent("/javascript/instrumentation");
+    expect(searchInput).toHaveValue("");
+  });
+
   it("ignores unsafe non-http related URLs and renders plain text fallback", () => {
     useJavascriptIndexMock.mockReturnValue({
       data: {

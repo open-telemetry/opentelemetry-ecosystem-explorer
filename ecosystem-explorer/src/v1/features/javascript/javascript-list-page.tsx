@@ -51,8 +51,12 @@ export function JavascriptListPageV1() {
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseJavascriptFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchResetNonce, setSearchResetNonce] = useState(0);
 
   function updateFilters(patch: Partial<JavascriptListFilters>, replace = false) {
+    if (patch.q === "") {
+      setSearchResetNonce((n) => n + 1);
+    }
     const next: JavascriptListFilters = { ...filters, ...patch };
     const preserveExplicitDensity = patch.density !== undefined || searchParams.has("density");
     const qs = serializeJavascriptFilters(next, { preserveExplicitDensity }).toString();
@@ -148,6 +152,7 @@ export function JavascriptListPageV1() {
               filters={filters}
               onChange={updateFilters}
               counts={counts}
+              searchResetNonce={searchResetNonce}
               isOpen={drawerOpen}
               onClose={() => setDrawerOpen(false)}
             />
