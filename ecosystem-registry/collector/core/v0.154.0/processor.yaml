@@ -216,16 +216,3 @@ components:
             value_type: int
           unit: '{span}'
     type: memory_limiter
-- name: xprocessor
-  metadata:
-    github_project: open-telemetry/opentelemetry-collector
-    status:
-      class: pkg
-      codeowners:
-        active:
-        - mx-psi
-        - dmathieu
-      stability:
-        alpha:
-        - profiles
-    type: xprocessor

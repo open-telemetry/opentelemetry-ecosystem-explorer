@@ -18,6 +18,7 @@ awsecsattributesprocessor: awsecsattributesprocessor-69d286756213.md
 awsecscontainermetricsreceiver: awsecscontainermetricsreceiver-2b9afade3858.md
 awsemfexporter: awsemfexporter-5bff478d784c.md
 awsfirehosereceiver: awsfirehosereceiver-b2755cd01385.md
+awsiamdbauthextension: awsiamdbauthextension-991b79b1b7e5.md
 awskinesisexporter: awskinesisexporter-d39966e61835.md
 awslambdareceiver: awslambdareceiver-d4c78320e5fc.md
 awslogsencodingextension: awslogsencodingextension-d1175c92e78c.md
@@ -170,6 +171,7 @@ otlpencodingextension: otlpencodingextension-e2a44593b306.md
 otlpjsonconnector: otlpjsonconnector-981c27fe5515.md
 otlpjsonfilereceiver: otlpjsonfilereceiver-dd45637b669f.md
 partitioningprocessor: partitioningprocessor-5787349bae03.md
+pebbletailstorageextension: pebbletailstorageextension-494151214b10.md
 podmanreceiver: podmanreceiver-88fe9c256d04.md
 postgresqlreceiver: postgresqlreceiver-e46212cf3f0b.md
 pprofextension: pprofextension-9fa7804ade7e.md

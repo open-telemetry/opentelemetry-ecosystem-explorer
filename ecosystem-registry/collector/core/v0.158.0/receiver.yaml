@@ -43,16 +43,3 @@ components:
         - metrics
         - traces
     type: otlp
-- name: xreceiver
-  metadata:
-    github_project: open-telemetry/opentelemetry-collector
-    status:
-      class: pkg
-      codeowners:
-        active:
-        - mx-psi
-        - dmathieu
-      stability:
-        alpha:
-        - profiles
-    type: xreceiver

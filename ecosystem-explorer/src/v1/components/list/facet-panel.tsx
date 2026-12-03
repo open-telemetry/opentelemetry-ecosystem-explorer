@@ -214,14 +214,19 @@ export function FacetPanel({
     values: readonly T[],
     swatches?: Record<T, string>
   ): FacetOption<T>[] {
-    return values.map((value) => ({
-      value,
-      swatch: swatches?.[value],
-      label:
-        facet === "signal"
-          ? t(`facets.signal.options.${value}`)
-          : t(`listV1.facets.${facet}.options.${value}`, { ns: "collector" }),
-    }));
+    return values.map((value) => {
+      // A key built from the generic `T` defeats i18next v27's interpolation
+      // checks, so widen it to `string` first.
+      const option: string = value;
+      return {
+        value,
+        swatch: swatches?.[value],
+        label:
+          facet === "signal"
+            ? t(`facets.signal.options.${option}`)
+            : t(`listV1.facets.${facet}.options.${option}`, { ns: "collector" }),
+      };
+    });
   }
 
   return (

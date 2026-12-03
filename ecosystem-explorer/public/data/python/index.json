@@ -7,6 +7,10 @@
       "releases": [
         {
           "hash": "0ead4a0d2080",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "0ead4a0d2080",
           "version": "0.66b2"
         },
         {
@@ -20,7 +24,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry aiohttp client instrumentation",
@@ -28,6 +32,10 @@
       "releases": [
         {
           "hash": "fab82fbb9ba4",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "fab82fbb9ba4",
           "version": "0.66b2"
         },
         {
@@ -41,7 +49,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Aiohttp server instrumentation for OpenTelemetry",
@@ -49,6 +57,10 @@
       "releases": [
         {
           "hash": "81f46e99c0ac",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "81f46e99c0ac",
           "version": "0.66b2"
         },
         {
@@ -62,7 +74,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry aiokafka instrumentation",
@@ -70,6 +82,10 @@
       "releases": [
         {
           "hash": "e1a20a045862",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "e1a20a045862",
           "version": "0.66b2"
         },
         {
@@ -83,7 +99,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry aiopg instrumentation",
@@ -91,6 +107,10 @@
       "releases": [
         {
           "hash": "f40aaf8589d3",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f40aaf8589d3",
           "version": "0.66b2"
         },
         {
@@ -104,7 +124,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "ASGI instrumentation for OpenTelemetry",
@@ -112,6 +132,10 @@
       "releases": [
         {
           "hash": "d00b8ae72e08",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "d00b8ae72e08",
           "version": "0.66b2"
         },
         {
@@ -125,7 +149,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Async Click instrumentation for OpenTelemetry",
@@ -133,6 +157,10 @@
       "releases": [
         {
           "hash": "624cee2485f2",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "624cee2485f2",
           "version": "0.66b2"
         },
         {
@@ -146,7 +174,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry instrumentation for asyncio",
@@ -154,6 +182,10 @@
       "releases": [
         {
           "hash": "04a1f0f03947",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "04a1f0f03947",
           "version": "0.66b2"
         },
         {
@@ -167,7 +199,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry instrumentation for AsyncPG",
@@ -175,6 +207,10 @@
       "releases": [
         {
           "hash": "d395ecf9644b",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "d395ecf9644b",
           "version": "0.66b2"
         },
         {
@@ -188,7 +224,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry AWS Lambda instrumentation",
@@ -196,6 +232,10 @@
       "releases": [
         {
           "hash": "b470b77e2eb3",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "b470b77e2eb3",
           "version": "0.66b2"
         },
         {
@@ -209,7 +249,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Boto3 SQS service tracing for OpenTelemetry",
@@ -217,6 +257,10 @@
       "releases": [
         {
           "hash": "ebc9f1a58f24",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "ebc9f1a58f24",
           "version": "0.66b2"
         },
         {
@@ -230,7 +274,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Botocore instrumentation",
@@ -238,6 +282,10 @@
       "releases": [
         {
           "hash": "a6b8b0ddbd95",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "a6b8b0ddbd95",
           "version": "0.66b2"
         },
         {
@@ -251,7 +299,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Cassandra instrumentation",
@@ -259,6 +307,10 @@
       "releases": [
         {
           "hash": "ad3c7c101e19",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "ad3c7c101e19",
           "version": "0.66b2"
         },
         {
@@ -272,7 +324,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Celery Instrumentation",
@@ -280,6 +332,10 @@
       "releases": [
         {
           "hash": "58948a60e6e8",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "58948a60e6e8",
           "version": "0.66b2"
         },
         {
@@ -293,7 +349,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Click instrumentation for OpenTelemetry",
@@ -301,6 +357,10 @@
       "releases": [
         {
           "hash": "9fc76661e3e6",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "9fc76661e3e6",
           "version": "0.66b2"
         },
         {
@@ -314,7 +374,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Confluent Kafka instrumentation",
@@ -322,6 +382,10 @@
       "releases": [
         {
           "hash": "65fef8671206",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "65fef8671206",
           "version": "0.66b2"
         },
         {
@@ -335,7 +399,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Database API instrumentation",
@@ -343,6 +407,10 @@
       "releases": [
         {
           "hash": "f679bf3100a1",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f679bf3100a1",
           "version": "0.66b2"
         },
         {
@@ -356,7 +424,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Instrumentation for Django",
@@ -364,6 +432,10 @@
       "releases": [
         {
           "hash": "f87fd61477f8",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f87fd61477f8",
           "version": "0.66b2"
         },
         {
@@ -377,7 +449,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry unhandled exceptions instrumentation",
@@ -385,6 +457,10 @@
       "releases": [
         {
           "hash": "bcbb1a02b3dd",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "bcbb1a02b3dd",
           "version": "0.66b2"
         },
         {
@@ -398,7 +474,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": false,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Falcon instrumentation for OpenTelemetry",
@@ -406,6 +482,10 @@
       "releases": [
         {
           "hash": "2d6f9967fa1b",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "2d6f9967fa1b",
           "version": "0.66b2"
         },
         {
@@ -419,7 +499,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry FastAPI Instrumentation",
@@ -427,6 +507,10 @@
       "releases": [
         {
           "hash": "66bbade23015",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "66bbade23015",
           "version": "0.66b2"
         },
         {
@@ -440,7 +524,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Flask instrumentation for OpenTelemetry",
@@ -448,6 +532,10 @@
       "releases": [
         {
           "hash": "1e953423ec22",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "1e953423ec22",
           "version": "0.66b2"
         },
         {
@@ -461,7 +549,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry gRPC instrumentation",
@@ -469,6 +557,10 @@
       "releases": [
         {
           "hash": "53ad6aff21bd",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "53ad6aff21bd",
           "version": "0.66b2"
         },
         {
@@ -482,7 +574,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry HTTPX Instrumentation",
@@ -490,6 +582,10 @@
       "releases": [
         {
           "hash": "184eba98423f",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "184eba98423f",
           "version": "0.66b2"
         },
         {
@@ -503,7 +599,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry jinja2 instrumentation",
@@ -511,6 +607,10 @@
       "releases": [
         {
           "hash": "451e514bf7c9",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "451e514bf7c9",
           "version": "0.66b2"
         },
         {
@@ -524,7 +624,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Kafka-Python instrumentation",
@@ -532,6 +632,10 @@
       "releases": [
         {
           "hash": "ea46cc45ab61",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "ea46cc45ab61",
           "version": "0.66b2"
         },
         {
@@ -545,7 +649,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Logging instrumentation",
@@ -553,6 +657,10 @@
       "releases": [
         {
           "hash": "9085187e0256",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "9085187e0256",
           "version": "0.66b2"
         },
         {
@@ -566,7 +674,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry MySQL instrumentation",
@@ -574,6 +682,10 @@
       "releases": [
         {
           "hash": "202be9162213",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "202be9162213",
           "version": "0.66b2"
         },
         {
@@ -587,7 +699,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry mysqlclient instrumentation",
@@ -595,6 +707,10 @@
       "releases": [
         {
           "hash": "3dc663e3fc11",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "3dc663e3fc11",
           "version": "0.66b2"
         },
         {
@@ -608,7 +724,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry pika instrumentation",
@@ -616,6 +732,10 @@
       "releases": [
         {
           "hash": "dc9595632c0d",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "dc9595632c0d",
           "version": "0.66b2"
         },
         {
@@ -629,7 +749,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry psycopg instrumentation",
@@ -637,6 +757,10 @@
       "releases": [
         {
           "hash": "1a56d823178d",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "1a56d823178d",
           "version": "0.66b2"
         },
         {
@@ -650,7 +774,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry psycopg2 instrumentation",
@@ -658,6 +782,10 @@
       "releases": [
         {
           "hash": "021ece3a0262",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "021ece3a0262",
           "version": "0.66b2"
         },
         {
@@ -671,7 +799,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry pymemcache instrumentation",
@@ -679,6 +807,10 @@
       "releases": [
         {
           "hash": "f94934f4624d",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f94934f4624d",
           "version": "0.66b2"
         },
         {
@@ -692,7 +824,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry pymongo instrumentation",
@@ -700,6 +832,10 @@
       "releases": [
         {
           "hash": "cbee06133d5d",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "cbee06133d5d",
           "version": "0.66b2"
         },
         {
@@ -713,7 +849,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry pymssql instrumentation",
@@ -721,6 +857,10 @@
       "releases": [
         {
           "hash": "d36a4809a12e",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "d36a4809a12e",
           "version": "0.66b2"
         },
         {
@@ -734,7 +874,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry PyMySQL instrumentation",
@@ -742,6 +882,10 @@
       "releases": [
         {
           "hash": "f5587d00cedc",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f5587d00cedc",
           "version": "0.66b2"
         },
         {
@@ -755,7 +899,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Pyramid instrumentation",
@@ -763,6 +907,10 @@
       "releases": [
         {
           "hash": "cb1f1766137b",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "cb1f1766137b",
           "version": "0.66b2"
         },
         {
@@ -776,7 +924,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Redis instrumentation",
@@ -784,6 +932,10 @@
       "releases": [
         {
           "hash": "d947c00cb304",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "d947c00cb304",
           "version": "0.66b2"
         },
         {
@@ -797,7 +949,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Remoulade instrumentation",
@@ -805,6 +957,10 @@
       "releases": [
         {
           "hash": "093a4e207349",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "093a4e207349",
           "version": "0.66b2"
         },
         {
@@ -818,7 +974,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry requests instrumentation",
@@ -826,6 +982,10 @@
       "releases": [
         {
           "hash": "7cb490b59645",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "7cb490b59645",
           "version": "0.66b2"
         },
         {
@@ -839,7 +999,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry SQLAlchemy instrumentation",
@@ -847,6 +1007,10 @@
       "releases": [
         {
           "hash": "288803f2f8cd",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "288803f2f8cd",
           "version": "0.66b2"
         },
         {
@@ -860,7 +1024,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry SQLite3 instrumentation",
@@ -868,6 +1032,10 @@
       "releases": [
         {
           "hash": "e1483a7d34d4",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "e1483a7d34d4",
           "version": "0.66b2"
         },
         {
@@ -881,12 +1049,16 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Starlette Instrumentation",
       "name": "opentelemetry-instrumentation-starlette",
       "releases": [
+        {
+          "hash": "95d6545a1c24",
+          "version": "0.66b3"
+        },
         {
           "hash": "95d6545a1c24",
           "version": "0.66b2"
@@ -902,7 +1074,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry structlog instrumentation",
@@ -910,6 +1082,10 @@
       "releases": [
         {
           "hash": "212f4504ab03",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "212f4504ab03",
           "version": "0.66b2"
         },
         {
@@ -923,7 +1099,7 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry System Metrics Instrumentation",
@@ -931,6 +1107,10 @@
       "releases": [
         {
           "hash": "46bb5a826540",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "46bb5a826540",
           "version": "0.66b2"
         },
         {
@@ -944,12 +1124,16 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Thread context propagation support for OpenTelemetry",
       "name": "opentelemetry-instrumentation-threading",
       "releases": [
+        {
+          "hash": "8f014625d366",
+          "version": "0.66b3"
+        },
         {
           "hash": "8f014625d366",
           "version": "0.66b2"
@@ -965,12 +1149,16 @@
       ],
       "semantic_convention_status": null,
       "supports_metrics": false,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "Tornado instrumentation for OpenTelemetry",
       "name": "opentelemetry-instrumentation-tornado",
       "releases": [
+        {
+          "hash": "51787a92802e",
+          "version": "0.66b3"
+        },
         {
           "hash": "51787a92802e",
           "version": "0.66b2"
@@ -986,12 +1174,16 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry Instrumentation for Tortoise ORM",
       "name": "opentelemetry-instrumentation-tortoiseorm",
       "releases": [
+        {
+          "hash": "71081b99ed55",
+          "version": "0.66b3"
+        },
         {
           "hash": "71081b99ed55",
           "version": "0.66b2"
@@ -1007,7 +1199,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": null,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry urllib instrumentation",
@@ -1015,6 +1207,10 @@
       "releases": [
         {
           "hash": "f7dbf6bc860b",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "f7dbf6bc860b",
           "version": "0.66b2"
         },
         {
@@ -1028,7 +1224,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "OpenTelemetry urllib3 instrumentation",
@@ -1036,6 +1232,10 @@
       "releases": [
         {
           "hash": "acacce8ac837",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "acacce8ac837",
           "version": "0.66b2"
         },
         {
@@ -1049,7 +1249,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     },
     {
       "description": "WSGI Middleware for OpenTelemetry",
@@ -1057,6 +1257,10 @@
       "releases": [
         {
           "hash": "a4ea419a9739",
+          "version": "0.66b3"
+        },
+        {
+          "hash": "a4ea419a9739",
           "version": "0.66b2"
         },
         {
@@ -1070,7 +1274,7 @@
       ],
       "semantic_convention_status": "migration",
       "supports_metrics": true,
-      "version": "0.66b2"
+      "version": "0.66b3"
     }
   ]
 }
