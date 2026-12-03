@@ -1,3 +1,4 @@
+schema_version: 2
 distribution: k8s
 version: 0.165.0
 repository: opentelemetry-collector-releases

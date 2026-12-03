@@ -1,0 +1,28 @@
+{
+  "description": null,
+  "display_name": null,
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-awsiamdbauthextension",
+  "markdown_hash": "991b79b1b7e5",
+  "name": "awsiamdbauthextension",
+  "repository": "opentelemetry-collector-contrib",
+  "source_path": "extension/dbauth/awsiamdbauthextension",
+  "status": {
+    "class": "extension",
+    "codeowners": {
+      "active": [
+        "XSAM"
+      ]
+    },
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {
+      "alpha": [
+        "extension"
+      ]
+    }
+  },
+  "type": "extension"
+}

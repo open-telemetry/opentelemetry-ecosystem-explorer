@@ -1,3 +1,4 @@
+schema_version: 2
 distribution: ebpf-profiler
 version: 0.165.0
 repository: opentelemetry-collector-releases
@@ -51,4 +52,13 @@ components:
   source: core
   name: nopreceiver
 external:
-- go.opentelemetry.io/ebpf-profiler
+- type: extension
+  source: external
+  name: ebpf-profiler-27a3d35b738846b7
+  module: go.opentelemetry.io/ebpf-profiler
+  module_version: v0.0.202645
+- type: receiver
+  source: external
+  name: ebpf-profiler-81c33f4d950b104e
+  module: go.opentelemetry.io/ebpf-profiler
+  module_version: v0.0.202645

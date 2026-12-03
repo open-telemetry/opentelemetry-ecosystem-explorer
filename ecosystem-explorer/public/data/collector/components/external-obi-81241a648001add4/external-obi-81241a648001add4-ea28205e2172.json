@@ -1,0 +1,23 @@
+{
+  "display_name": "obi",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-obi-81241a648001add4",
+  "metadata_available": false,
+  "module": "go.opentelemetry.io/obi",
+  "module_versions": {
+    "contrib": "v0.10.0"
+  },
+  "name": "obi-81241a648001add4",
+  "source_urls": {
+    "v0.10.0": "https://pkg.go.dev/go.opentelemetry.io/obi@v0.10.0#section-sourcefiles"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

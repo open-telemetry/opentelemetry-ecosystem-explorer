@@ -1,0 +1,23 @@
+{
+  "display_name": "stackdriver",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-stackdriver-61dcbec05d6d2484",
+  "metadata_available": false,
+  "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/stackdriver",
+  "module_versions": {
+    "prometheus": "v0.2.0"
+  },
+  "name": "stackdriver-61dcbec05d6d2484",
+  "source_urls": {
+    "v0.2.0": "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/stackdriver/v0.2.0/receivers/stackdriver"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "prometheus"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

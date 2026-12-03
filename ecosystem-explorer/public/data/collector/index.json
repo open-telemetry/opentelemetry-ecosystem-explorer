@@ -4664,13 +4664,149 @@
       ],
       "stability": "beta",
       "type": "extension"
+    },
+    {
+      "description": null,
+      "display_name": "blackbox",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-blackbox-49e6278bbe0a58c2",
+      "metadata_available": false,
+      "name": "blackbox-49e6278bbe0a58c2",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "collector",
+      "distribution": "external",
+      "distributions": [
+        "contrib"
+      ],
+      "has_readme": false,
+      "id": "external-collector-8a54292a4dcb50da",
+      "metadata_available": false,
+      "name": "collector-8a54292a4dcb50da",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "ebpf-profiler",
+      "distribution": "external",
+      "distributions": [
+        "ebpf-profiler"
+      ],
+      "has_readme": false,
+      "id": "external-ebpf-profiler-27a3d35b738846b7",
+      "metadata_available": false,
+      "name": "ebpf-profiler-27a3d35b738846b7",
+      "signals": [],
+      "stability": null,
+      "type": "extension"
+    },
+    {
+      "description": null,
+      "display_name": "ebpf-profiler",
+      "distribution": "external",
+      "distributions": [
+        "ebpf-profiler"
+      ],
+      "has_readme": false,
+      "id": "external-ebpf-profiler-81c33f4d950b104e",
+      "metadata_available": false,
+      "name": "ebpf-profiler-81c33f4d950b104e",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "ecs",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-ecs-a6bcb862c77b4b67",
+      "metadata_available": false,
+      "name": "ecs-a6bcb862c77b4b67",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "mysqld",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-mysqld-b63de2f10e1cacf1",
+      "metadata_available": false,
+      "name": "mysqld-b63de2f10e1cacf1",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "postgres",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-postgres-53bafcdd85d14e7a",
+      "metadata_available": false,
+      "name": "postgres-53bafcdd85d14e7a",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "stackdriver",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-stackdriver-61dcbec05d6d2484",
+      "metadata_available": false,
+      "name": "stackdriver-61dcbec05d6d2484",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": "yace",
+      "distribution": "external",
+      "distributions": [
+        "prometheus"
+      ],
+      "has_readme": false,
+      "id": "external-yace-51e2bb578a617727",
+      "metadata_available": false,
+      "name": "yace-51e2bb578a617727",
+      "signals": [],
+      "stability": null,
+      "type": "receiver"
     }
   ],
   "ecosystem": "collector",
   "taxonomy": {
     "distributions": [
       "contrib",
-      "core"
+      "core",
+      "external"
     ],
     "types": [
       "connector",

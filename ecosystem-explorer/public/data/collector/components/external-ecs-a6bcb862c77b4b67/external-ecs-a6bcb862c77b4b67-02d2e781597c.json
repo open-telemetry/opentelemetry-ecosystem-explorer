@@ -1,0 +1,23 @@
+{
+  "display_name": "ecs",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-ecs-a6bcb862c77b4b67",
+  "metadata_available": false,
+  "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/ecs",
+  "module_versions": {
+    "prometheus": "v0.3.0"
+  },
+  "name": "ecs-a6bcb862c77b4b67",
+  "source_urls": {
+    "v0.3.0": "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/ecs/v0.3.0/receivers/ecs"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "prometheus"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}
