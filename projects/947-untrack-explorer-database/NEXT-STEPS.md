@@ -139,10 +139,7 @@ the flip.
   include `javascript/` and `python/`. Until then no ecosystem directory may be ignored, or the
   tripwire fails every run.
 - **Follow-ups out of #1161**: make `run_builder` table-driven so `ECOSYSTEMS` derives from it;
-  remove the remaining literal ecosystem lists in `build-and-test.yml` and `AGENTS.md`; the contract
-  gate has no `javascript` coverage until the frontend reads it; the automated pull request's
-  `pipefail` bug is
-  [#1208](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/1208).
+  remove the remaining literal ecosystem lists in `build-and-test.yml` and `AGENTS.md`.
 
 ## The decision phase 2 owned, now closed
 
@@ -173,7 +170,7 @@ tracked.
 | `openDB` registers no `blocking` handler, so after a `DB_VERSION` bump a user with an old tab open waits on a promise that never resolves and never rejects, so nothing is logged                                                                             | `openDB` in `ecosystem-explorer/src/lib/api/idb-cache.ts`                                            | fixed in [#1158](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1158) |
 | Two open data pull requests make the identical `DB_VERSION` 28→29 edit; git's 3-way merge accepts the second silently, so the second merge never invalidates any cache                                                                                        | the `Increment DB cache schema version` step of `build-explorer-database.yml`                        | fixed by the `split` pull request                                                              |
 | Content-addressed entries expire after 24 hours like everything else, so the 63% of the cache that can never go stale is refetched daily                                                                                                                      | `CACHE_EXPIRATION_MS` in `ecosystem-explorer/src/lib/api/idb-cache.ts`                               | fixed by the `split` pull request                                                              |
-| Five `core-x*` packages are listed as deprecated in 0.159.0; they were never components and still ship upstream, so the site shows 9 deprecations where 4 are real. The root cause (#991) is fixed in #993, but only for versions extracted after that landed | `ecosystem-registry/collector/deprecations.yaml`, `ecosystem-automation/collector-watcher/README.md` | registry-side and out of scope here; needs its own issue for the already-published versions    |
+| Five `core-x*` packages are listed as deprecated in 0.159.0; they were never components and still ship upstream, so the site shows 9 deprecations where 4 are real. The root cause (#991) is fixed in #993, but only for versions extracted after that landed | `ecosystem-registry/collector/deprecations.yaml`, `ecosystem-automation/collector-watcher/README.md` | fixed by #1482 and the registry regenerated in #1481                                           |
 | Corpus files selected by mtime, which is extraction time once data arrives by untar                                                                                                                                                                           | `ecosystem-explorer/src/lib/normalize-instrumentation.test.ts`                                       | the selection was removed in phase 1, task 3                                                   |
 
 ## Decision log
