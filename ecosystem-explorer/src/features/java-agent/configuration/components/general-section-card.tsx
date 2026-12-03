@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import type { ConfigNode } from "@/types/configuration";
 import { SchemaRenderer } from "./schema-renderer";
 import { SectionCardShell } from "./section-card-shell";
@@ -30,6 +30,8 @@ interface GeneralSectionCardProps {
   defaultExpanded?: boolean;
   sectionKey?: string;
   emptyMessage?: string;
+  /** Rendered above the schema fields, e.g. builder-defined toggles the schema does not describe. */
+  leading?: ReactNode;
 }
 
 export function GeneralSectionCard({
@@ -39,6 +41,7 @@ export function GeneralSectionCard({
   defaultExpanded = false,
   sectionKey = GENERAL_SECTION_KEY,
   emptyMessage,
+  leading,
 }: GeneralSectionCardProps): JSX.Element {
   const { open, onOpenChange } = useCollapsibleExpansion(sectionKey, defaultExpanded);
 
@@ -62,6 +65,7 @@ export function GeneralSectionCard({
           <FieldSection.Label />
         </FieldSection.Header>
         <FieldSection.Body>
+          {leading ? <div className="mb-3 pl-3">{leading}</div> : null}
           {children.length === 0 && emptyMessage ? (
             <p className="text-muted-foreground text-sm">{emptyMessage}</p>
           ) : (
