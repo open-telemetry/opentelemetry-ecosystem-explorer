@@ -1,11 +1,11 @@
 {
   "ecosystems": {
     "collector": {
-      "release_tag": "data-collector-b2c5e520532f",
+      "release_tag": "data-collector-924e4cfea06c",
       "asset": "collector.tar.gz",
-      "content_digest": "b2c5e520532f18795e49bc023f37c944dc6a3f6aabd080e6ba902ad59ca45de7",
-      "archive_sha256": "a1bc3ef57339fd58219cad3e851c11ad66718c2a15a3b495d6cb20394a486f60",
-      "registry_commit": "3cc2d835d66f62f7970b1c7c7a02837aa20814be"
+      "content_digest": "924e4cfea06cd3ba2f6ab3370f892e8227be3de3df38c08fde30ce19625ddc07",
+      "archive_sha256": "3c59fec1d26517dab0e0b0afbb22f12a34d601625b4cfe93dea9bea8668c1be9",
+      "registry_commit": "a0474a1045167c78bf413fb3c83eb192b9d8f1a4"
     },
     "configuration": {
       "release_tag": "data-configuration-ff3eb0ebf3a6",
@@ -22,11 +22,11 @@
       "registry_commit": "6efe92d14419f325a4375afd1250635037718570"
     },
     "javascript": {
-      "release_tag": "data-javascript-68c9b7c652ef",
+      "release_tag": "data-javascript-0667b4d7113d",
       "asset": "javascript.tar.gz",
-      "content_digest": "68c9b7c652efaa25b6b26e7355907c7f82ad55fe635e0939da7c16bb17c69fda",
-      "archive_sha256": "bda93bcfe30b7051af1468f7a748af6682ca5ea5397f2cde7f527388b6887b01",
-      "registry_commit": "776c9c35897c27fa27a11ccfec735f778bd8cfc1"
+      "content_digest": "0667b4d7113dfed7bc5979dd2260f6abc853a28badb3690a43b5356d717929bc",
+      "archive_sha256": "2b9f731dce204e306a5883e78ed03ef2f5db8b6d6abad060c86e2209eb73f19f",
+      "registry_commit": "a0474a1045167c78bf413fb3c83eb192b9d8f1a4"
     },
     "python": {
       "release_tag": "data-python-e37fef096419",

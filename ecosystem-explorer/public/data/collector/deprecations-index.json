@@ -6,6 +6,7 @@
       "description": "The Dynamic Sampling Processor performs adaptive trace sampling using first-match rules-based routing to dynamic samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
       "display_name": "Dynamic Sampling Processor",
       "distribution": "contrib",
+      "distributions": [],
       "has_readme": true,
       "id": "contrib-dynamicsamplingprocessor",
       "last_version": "0.159.0",
@@ -17,11 +18,12 @@
       "type": "processor"
     },
     {
-      "component_hash": "f6e970092904",
+      "component_hash": "b571d7bfe347",
       "deprecated_in_version": "0.157.0",
       "description": null,
       "display_name": "JMX Receiver",
       "distribution": "contrib",
+      "distributions": [],
       "has_readme": true,
       "id": "contrib-jmxreceiver",
       "last_version": "0.156.0",
@@ -38,6 +40,9 @@
       "description": null,
       "display_name": "Kafka Topics Observer Extension",
       "distribution": "contrib",
+      "distributions": [
+        "contrib"
+      ],
       "has_readme": true,
       "id": "contrib-kafkatopicsobserver",
       "last_version": "0.158.0",
@@ -54,6 +59,9 @@
       "description": null,
       "display_name": "Mezmo Exporter",
       "distribution": "contrib",
+      "distributions": [
+        "contrib"
+      ],
       "has_readme": true,
       "id": "contrib-mezmoexporter",
       "last_version": "0.160.0",
@@ -65,11 +73,12 @@
       "type": "exporter"
     },
     {
-      "component_hash": "a5aa763999de",
+      "component_hash": "3beebdb33cea",
       "deprecated_in_version": "0.165.0",
       "description": null,
       "display_name": "SignalFx Receiver",
       "distribution": "contrib",
+      "distributions": [],
       "has_readme": true,
       "id": "contrib-signalfxreceiver",
       "last_version": "0.164.1",
@@ -87,6 +96,9 @@
       "description": null,
       "display_name": "Wavefront Receiver",
       "distribution": "contrib",
+      "distributions": [
+        "contrib"
+      ],
       "has_readme": true,
       "id": "contrib-wavefrontreceiver",
       "last_version": "0.161.0",
