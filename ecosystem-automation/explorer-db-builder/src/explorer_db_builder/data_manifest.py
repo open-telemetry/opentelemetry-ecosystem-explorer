@@ -38,6 +38,8 @@ logger = logging.getLogger(__name__)
 # root would make the promotion merge build nothing at all, with a green check.
 MANIFEST_PATH = Path("ecosystem-explorer/public/data-manifest.json")
 
+SCHEMA_VERSION = 1
+
 SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
 COMMIT_SHA = re.compile(r"^[0-9a-f]{7,40}$")
 
@@ -57,7 +59,8 @@ def read_manifest(path: Path = MANIFEST_PATH) -> dict:
         The parsed manifest, with an "ecosystems" object guaranteed present.
 
     Raises:
-        ValueError: If the file is not valid JSON or does not hold an object.
+        ValueError: If the file is not valid JSON, does not hold an object, or carries a
+            schema_version other than the supported one.
     """
     if not path.is_file():
         return {"ecosystems": {}}
@@ -70,6 +73,10 @@ def read_manifest(path: Path = MANIFEST_PATH) -> dict:
         raise ValueError(f"{path} is not valid JSON: {error}") from error
     if not isinstance(manifest, dict):
         raise ValueError(f"{path} must contain a JSON object, found {type(manifest).__name__}")
+    if "schema_version" in manifest:
+        version = manifest["schema_version"]
+        if type(version) is not int or version != SCHEMA_VERSION:
+            raise ValueError(f"{path}: unsupported schema_version {version!r}; expected {SCHEMA_VERSION}")
     ecosystems = manifest.get("ecosystems")
     if ecosystems is None:
         manifest["ecosystems"] = {}
@@ -138,7 +145,7 @@ def write_manifest(path: Path, manifest: dict) -> None:
         path: Manifest location. Parent directories are created.
         manifest: Document to serialize.
     """
-    ordered = dict(manifest)
+    ordered = {"schema_version": manifest.get("schema_version", SCHEMA_VERSION), **manifest}
     ecosystems = manifest.get("ecosystems", {})
     ordered["ecosystems"] = {name: ecosystems[name] for name in sorted(ecosystems)}
     path.parent.mkdir(parents=True, exist_ok=True)

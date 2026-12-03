@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "ecosystems": {
     "collector": {
       "release_tag": "data-collector-924e4cfea06c",
