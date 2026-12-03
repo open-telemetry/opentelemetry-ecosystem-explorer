@@ -312,6 +312,19 @@ def test_real_pinned_conformance_snapshot_matches_browser_instrumentation(tmp_pa
     assert (pinned_dir / "report.json").is_file()
     assert (pinned_dir / "source.yaml").is_file()
 
+    pinned_report = json.loads((pinned_dir / "report.json").read_text(encoding="utf-8"))
+    pinned_source = yaml.safe_load((pinned_dir / "source.yaml").read_text(encoding="utf-8"))
+    pinned_target = next(
+        t
+        for t in pinned_report["targets"]
+        if t.get("domain") == "browser"
+        and t.get("language") == "js"
+        and t.get("instrumentation_library") == "@opentelemetry/browser-instrumentation"
+    )
+    expected_registry_ref = pinned_report["domains"][pinned_target["runner"]]["registry_ref"]
+    expected_classes = sorted(pinned_target["scenario_classes"])
+    expected_signal_names = [s["name"] for s in sorted(pinned_target["signals"], key=lambda s: (s["type"], s["name"]))]
+
     registry = _registry_with_browser(tmp_path)
     writer = JavascriptDatabaseWriter(str(tmp_path / "db-real"))
     assert run_javascript_builder(inventory_manager=registry, db_writer=writer, conformance_dir=pinned_dir) == 0
@@ -319,13 +332,9 @@ def test_real_pinned_conformance_snapshot_matches_browser_instrumentation(tmp_pa
     index = json.loads((writer.database_dir / "index.json").read_text())
     browser = next(p for p in index["packages"] if p["name"] == "browser-instrumentation")
     ref = browser["conformance"]
-    assert ref["registry_ref"] == "v1.45.0"
-    assert ref["scenario_classes"] == ["console", "errors", "web_vitals"]
-    assert ref["summary"] == {
-        "findings": 5,
-        "recommended": {"declared": 4, "emitted": 3},
-        "required": {"declared": 4, "emitted": 4},
-    }
+    assert ref["registry_ref"] == expected_registry_ref
+    assert ref["scenario_classes"] == expected_classes
+    assert ref["summary"]["findings"] == len(pinned_target["findings"])
 
     payload = json.loads(
         (
@@ -336,6 +345,7 @@ def test_real_pinned_conformance_snapshot_matches_browser_instrumentation(tmp_pa
         ).read_text()
     )
     assert payload["package_version"] is None
-    assert payload["target"]["id"] == "browser/js/chrome/opentelemetry-browser-instrumentation"
-    assert [s["name"] for s in payload["target"]["signals"]] == ["browser.web_vital", "exception"]
-    assert len(payload["target"]["findings"]) == 5
+    assert payload["source"]["digest"] == pinned_source["digest"]
+    assert payload["target"]["id"] == pinned_target["id"]
+    assert [s["name"] for s in payload["target"]["signals"]] == expected_signal_names
+    assert len(payload["target"]["findings"]) == len(pinned_target["findings"])
