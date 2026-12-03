@@ -176,6 +176,7 @@
     "lead": "Disponible por última vez en {{lastVersion}}. Eliminado en {{removedVersion}}."
   },
   "detail": {
+    "metadataUnavailable": "Este componente está incluido en el manifiesto de la distribución. Los metadatos originales aún no están disponibles; se desconocen las señales compatibles y la estabilidad.",
     "loading": {
       "title": "Cargando componente...",
       "description": "Esto puede tardar un momento"
@@ -215,6 +216,7 @@
       "sourceRepositoryHint": "El repositorio del Collector en el que vive el código de este componente, no las distribuciones que lo incluyen."
     },
     "links": {
+      "viewModuleSource": "Ver archivos fuente del módulo",
       "sourceCode": "Código fuente",
       "viewOnGithub": "Ver en GitHub",
       "viewDocumentation": "Ver documentación"
@@ -234,6 +236,7 @@
       "connector": "Los conectores actúan como exportador y receptor a la vez, uniendo dos pipelines."
     },
     "stabilityLabels": {
+      "unknown": "Desconocida",
       "alpha": "Alfa",
       "beta": "Beta",
       "stable": "Estable",

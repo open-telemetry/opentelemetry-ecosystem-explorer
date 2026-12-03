@@ -168,4 +168,33 @@ describe("Collector release context", () => {
     });
     expect(releaseContrib.dataVersion()).toBe("0.150.0");
   });
+  it("uses explicit source URLs and preserves nested core/contrib paths", () => {
+    const release = collectorReleaseContext({
+      searchParams: new URLSearchParams("version=0.166.0"),
+    });
+    expect(
+      release.sourceHref({ ...component, source_url: "https://github.com/vendor/repo/tree/v1.0.0" })
+    ).toBe("https://github.com/vendor/repo/tree/v1.0.0");
+    expect(
+      release.sourceHref({ ...component, source_path: "extension/storage/filestorage" })
+    ).toContain("/tree/v0.166.0/extension/storage/filestorage");
+    expect(release.sourceHref({ ...component, module: "go.example.org/component" })).toBeNull();
+    expect(
+      release.sourceHref({
+        ...component,
+        module: "go.example.org/component",
+        source_urls: { "v1.0.0": "https://pkg.go.dev/go.example.org/component@v1.0.0" },
+      })
+    ).toBe("https://pkg.go.dev/go.example.org/component@v1.0.0");
+    expect(
+      release.sourceHref({
+        ...component,
+        module: "go.example.org/component",
+        source_urls: {
+          "v1.0.0": "https://pkg.go.dev/go.example.org/component@v1.0.0",
+          "v2.0.0": "https://pkg.go.dev/go.example.org/component@v2.0.0",
+        },
+      })
+    ).toBeNull();
+  });
 });

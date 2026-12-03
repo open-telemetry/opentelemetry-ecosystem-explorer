@@ -17,7 +17,10 @@
 import type { CollectorComponent, VersionsIndex } from "@/types/collector";
 
 type ComponentAddress = Pick<CollectorComponent, "distribution" | "name">;
-type ComponentSource = Pick<CollectorComponent, "repository" | "type" | "name">;
+type ComponentSource = Pick<
+  CollectorComponent,
+  "repository" | "type" | "name" | "source_url" | "source_urls" | "source_path" | "module"
+>;
 
 /** URL releases use bare manifest versions; blank input leaves the release implicit. */
 export function normalizeCollectorRelease(value: string | null | undefined): string | null {
@@ -66,12 +69,16 @@ export function collectorReleaseContext({
       return `/collector/components/${component.distribution}/${component.name}${suffix}`;
     },
     sourceHref(component: ComponentSource, lastVersion?: string): string | null {
-      if (!component.repository) return null;
+      if (component.source_url) return component.source_url;
+      const moduleSources = [...new Set(Object.values(component.source_urls ?? {}))];
+      if (moduleSources.length === 1) return moduleSources[0];
+      // External modules carry their own pinned URLs; never synthesize an OTel repository.
+      if (component.module || !component.repository) return null;
       const version = deprecated ? normalizeCollectorRelease(lastVersion) : selectedVersion;
       if (deprecated && !version) return null;
       // An implicit latest view follows main; an explicit release is pinned to its tag.
       const ref = version ? `v${version}` : "main";
-      return `https://github.com/open-telemetry/${component.repository}/tree/${ref}/${component.type}/${component.name}`;
+      return `https://github.com/open-telemetry/${component.repository}/tree/${ref}/${component.source_path ?? `${component.type}/${component.name}`}`;
     },
   };
 }

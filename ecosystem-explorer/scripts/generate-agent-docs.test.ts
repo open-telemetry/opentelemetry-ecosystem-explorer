@@ -282,3 +282,24 @@ describe("agent docs: static route pages", () => {
     expect(page).toContain("(/agent/javaagent/index.md)");
   });
 });
+
+it("publishes external module pins, source links, and missing metadata to agents", () => {
+  const url = "https://pkg.go.dev/go.example.org/receiver@v0.3.0#section-sourcefiles";
+  const md = buildCollectorComponentPage(
+    {
+      id: "external-test",
+      name: "test",
+      distribution: "external",
+      type: "receiver",
+      module: "go.example.org/receiver",
+      module_versions: { prometheus: "v0.3.0" },
+      source_urls: { "v0.3.0": url },
+      metadata_available: false,
+    },
+    "/data/test.json"
+  );
+  expect(md).toContain("go.example.org/receiver");
+  expect(md).toContain("**prometheus module version**: `v0.3.0`");
+  expect(md).toContain(url);
+  expect(md).toContain("signal support and stability are unknown");
+});

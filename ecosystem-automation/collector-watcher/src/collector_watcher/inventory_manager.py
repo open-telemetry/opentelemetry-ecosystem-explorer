@@ -204,21 +204,30 @@ class InventoryManager:
         """Whether this release's manifest record has been written for ``distribution``."""
         return (self.get_version_dir(distribution, version) / self.DISTRIBUTION_MANIFEST_FILE).is_file()
 
+    def distribution_manifest_is_current(self, distribution: ManifestDistributionName, version: Version) -> bool:
+        """Legacy manifests need re-extraction: their external entries lost type and version."""
+        path = self.get_version_dir(distribution, version) / self.DISTRIBUTION_MANIFEST_FILE
+        if not path.is_file():
+            return False
+        with open(path, encoding="utf-8") as f:
+            return (yaml.safe_load(f) or {}).get("schema_version") == 2
+
     def save_distribution_manifest(
         self,
         distribution: ManifestDistributionName,
         version: Version,
         repository: str,
         components: list[dict[str, str]],
-        external: list[str],
+        external: list[dict[str, str]],
     ) -> None:
-        """Write the core/contrib components a manifest distribution ships at ``version``.
+        """Write resolved and external components a manifest distribution ships at ``version``.
 
         Args:
             components: ``{type, source, name}`` entries, already sorted
-            external: Module paths shipped from outside core/contrib (no registry record)
+            external: Minimal component references with type, module and pinned version.
         """
         data = {
+            "schema_version": 2,
             "distribution": distribution,
             "version": str(version),
             "repository": repository,
@@ -235,13 +244,19 @@ class InventoryManager:
     def load_distribution_manifest(
         self, distribution: ManifestDistributionName, version: Version
     ) -> list[dict[str, str]] | None:
-        """Return the ``{type, source, name}`` components, or None if no record exists."""
+        """Return resolved and external component references, or None if no record exists."""
         path = self.get_version_dir(distribution, version) / self.DISTRIBUTION_MANIFEST_FILE
         if not path.is_file():
             return None
         with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
-        return data.get("components") or []
+        external = data.get("external") or []
+        if external and data.get("schema_version") != 2:
+            raise ValueError(
+                f"Legacy manifest {path} has unversioned external components; "
+                "run collector-watcher to re-extract manifests before building"
+            )
+        return (data.get("components") or []) + external
 
     def readme_index_exists(self, distribution: DistributionName, version: Version) -> bool:
         """Accept only a validated index as the README sync completion signal."""

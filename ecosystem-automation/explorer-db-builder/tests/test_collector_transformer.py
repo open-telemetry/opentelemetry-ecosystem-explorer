@@ -15,7 +15,9 @@
 """Tests for collector_transformer module."""
 
 from explorer_db_builder.collector_transformer import (
+    external_manifest_components,
     make_index_component,
+    module_source_url,
     transform_collector_components,
 )
 
@@ -585,3 +587,68 @@ class TestMakeIndexComponentHasReadme:
         }
         result = make_index_component(component)
         assert result["has_readme"] is False
+
+
+class TestExternalComponents:
+    def test_shared_module_keeps_each_distribution_pin_without_inventing_metadata(self):
+        entry = {
+            "source": "external",
+            "type": "receiver",
+            "name": "yace-unique",
+            "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/yace",
+            "module_version": "v0.3.0",
+        }
+        components = external_manifest_components(
+            {
+                "prometheus": [entry],
+                "contrib": [dict(entry, module_version="v0.2.0")],
+            }
+        )
+        assert len(components) == 1
+        component = components[0]
+        assert component["module_versions"] == {"contrib": "v0.2.0", "prometheus": "v0.3.0"}
+        assert set(component["source_urls"]) == {"v0.2.0", "v0.3.0"}
+        assert component["metadata_available"] is False
+        assert component["status"]["stability"] == {}
+        assert make_index_component(component)["signals"] == []
+        assert make_index_component(component)["distributions"] == ["contrib", "prometheus"]
+        assert "markdown_hash" not in component
+        assert (
+            external_manifest_components(
+                dict(
+                    reversed(
+                        list(
+                            {
+                                "prometheus": [entry],
+                                "contrib": [dict(entry, module_version="v0.2.0")],
+                            }.items()
+                        )
+                    )
+                )
+            )
+            == components
+        )
+
+    def test_nested_module_uses_its_own_tag_and_directory(self):
+        assert module_source_url(
+            "github.com/prometheus/prometheus-opentelemetry-collector/receivers/yace", "v0.3.0"
+        ) == (
+            "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.3.0/receivers/yace"
+        )
+
+    def test_vanity_module_uses_pinned_source_index(self):
+        assert module_source_url("go.opentelemetry.io/ebpf-profiler", "v0.0.202650") == (
+            "https://pkg.go.dev/go.opentelemetry.io/ebpf-profiler@v0.0.202650#section-sourcefiles"
+        )
+        assert module_source_url("github.com/vendor/receiver/v2", "v2.0.0").startswith("https://pkg.go.dev/")
+
+    def test_pseudo_version_uses_commit_not_nonexistent_tag(self):
+        assert module_source_url("github.com/vendor/repo/receiver", "v0.0.0-20261201120000-abcdef123456") == (
+            "https://github.com/vendor/repo/tree/abcdef123456/receiver"
+        )
+
+    def test_nested_core_contrib_source_paths_are_preserved(self):
+        inventory = _make_inventory(components={"extension": [{"name": "filestorage", "subtype": "storage"}]})
+        assert transform_collector_components(inventory, "contrib")[0]["source_path"] == (
+            "extension/storage/filestorage"
+        )

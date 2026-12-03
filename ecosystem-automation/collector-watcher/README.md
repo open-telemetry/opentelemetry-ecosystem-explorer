@@ -126,3 +126,31 @@ See the parent [ecosystem-automation README](../README.md) for setup and testing
 # From repository root
 uv run pytest ecosystem-automation/collector-watcher/tests --cov=collector_watcher
 ```
+
+### External manifest components
+
+Distribution manifests use `schema_version: 2`. The `components` list retains core/contrib
+references and their existing IDs. The `external` list preserves each other component's `type`,
+full Go `module`, pinned `module_version`, and a stable module-and-type-qualified `name`.
+Providers and converters remain outside the component catalog.
+
+Normal manifest sync re-extracts legacy records from their original release tags once, then skips
+completed v2 records. The builder still reads legacy manifests without external entries, but rejects
+legacy path-only external entries with a migration message rather than publishing an incomplete
+catalog. To regenerate manifests without re-scanning component metadata, run from the repo root
+with a local collector-releases clone containing the tracked release tags:
+
+```python
+from collector_watcher.distribution_manifest import DistributionManifestSync
+from collector_watcher.inventory_manager import InventoryManager
+
+DistributionManifestSync("/path/to/opentelemetry-collector-releases", InventoryManager()).sync()
+```
+
+Run this with `uv run python`, then rebuild with `uv run explorer-db-builder --ecosystem collector`.
+External records use the `external` source namespace, not a new shipping distribution. They are
+deduplicated by module and component type, preserving each shipping distribution's independent
+module version. Missing metadata is explicit; no signal support, stability, metrics, or README is
+inferred. GitHub modules link to pinned source using Go's submodule tag conventions (or the commit
+for pseudo-versions). Vanity paths and major-version suffixes link to pkg.go.dev's pinned source-file
+index until repository resolution and metadata enrichment are implemented.

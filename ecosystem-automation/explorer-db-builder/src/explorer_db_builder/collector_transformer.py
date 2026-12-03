@@ -15,7 +15,9 @@
 """Transforms raw collector registry data into the canonical output component shape."""
 
 import logging
+import re
 from typing import Any
+from urllib.parse import quote
 
 from collector_watcher.type_defs import MANIFEST_DISTRIBUTIONS
 
@@ -118,6 +120,9 @@ def transform_collector_components(
                 "status": status,
             }
 
+            if raw.get("subtype"):
+                component["source_path"] = f"{component_type}/{raw['subtype']}/{name}"
+
             attributes = metadata.get("attributes")
             if attributes:
                 component["attributes"] = attributes
@@ -140,6 +145,63 @@ def transform_collector_components(
             results.append(component)
 
     return results
+
+
+def module_source_url(module: str, version: str) -> str:
+    """Link to the pinned source using Go's nested-module tag conventions.
+
+    Vanity paths and major-version suffixes cannot be mapped to a repository directory
+    without resolving upstream metadata. pkg.go.dev provides a versioned source-file index
+    for those instead of inventing a GitHub owner, path or tag.
+    """
+    parts = module.split("/")
+    if len(parts) >= 3 and parts[0] == "github.com" and not re.fullmatch(r"v[2-9]\d*", parts[-1]):
+        repo = "/".join(parts[:3])
+        subdir = "/".join(parts[3:])
+        pseudo = re.search(r"-\d{14}-([0-9a-f]{12,})(?:\+incompatible)?$", version)
+        tag_version = version.removesuffix("+incompatible")
+        ref = pseudo.group(1) if pseudo else "/".join(part for part in (subdir, tag_version) if part)
+        return f"https://{repo}/tree/{quote(ref, safe='/')}{'/' + subdir if subdir else ''}"
+    return f"https://pkg.go.dev/{module}@{quote(version, safe='')}#section-sourcefiles"
+
+
+def external_manifest_components(manifests: dict[str, list[dict[str, str]]]) -> list[dict[str, Any]]:
+    """Publish every external manifest member without requiring metadata discovery.
+
+    A module has one stable identity across distributions and releases. Distributions may
+    pin different versions in the same Collector release; preserve each pin rather than
+    silently choosing one. No stability or signal support is inferred from membership.
+    """
+    records: dict[str, dict[str, Any]] = {}
+    for distribution, entries in sorted(manifests.items()):
+        for entry in entries:
+            if entry["source"] != "external":
+                continue
+            module, version = entry["module"], entry["module_version"]
+            component_id = _make_component_id("external", entry["name"])
+            component = records.setdefault(
+                component_id,
+                {
+                    "id": component_id,
+                    "ecosystem": "collector",
+                    "distribution": "external",
+                    "type": entry["type"],
+                    "name": entry["name"],
+                    "display_name": module.rsplit("/", 1)[-1],
+                    "module": module,
+                    "module_versions": {},
+                    "source_urls": {},
+                    "metadata_available": False,
+                    "status": {"class": entry["type"], "stability": {}, "distributions": []},
+                },
+            )
+            pins = component["module_versions"]
+            if distribution in pins and pins[distribution] != version:
+                raise ValueError(f"Conflicting module versions for {module} in {distribution}")
+            pins[distribution] = version
+            component["source_urls"][version] = module_source_url(module, version)
+            component["status"]["distributions"].append(distribution)
+    return [records[key] for key in sorted(records)]
 
 
 def apply_manifest_distributions(
@@ -201,4 +263,6 @@ def make_index_component(component: dict[str, Any]) -> dict[str, Any]:
     distributions = component.get("status", {}).get("distributions")
     if distributions is not None:
         entry["distributions"] = sorted(distributions)
+    if component.get("metadata_available") is False:
+        entry["metadata_available"] = False
     return entry
