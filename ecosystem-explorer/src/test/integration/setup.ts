@@ -29,6 +29,7 @@ import layoutEn from "../../../public/locales/en/layout.json";
 import homeEn from "../../../public/locales/en/home.json";
 import collectorEn from "../../../public/locales/en/collector.json";
 import javaAgentEn from "../../../public/locales/en/java-agent.json";
+import javascriptEn from "../../../public/locales/en/javascript.json";
 import aboutEn from "../../../public/locales/en/about.json";
 import listEn from "../../../public/locales/en/list.json";
 import detailEn from "../../../public/locales/en/detail.json";
@@ -44,6 +45,7 @@ void i18n.use(initReactI18next).init({
     "home",
     "collector",
     "java-agent",
+    "javascript",
     "about",
     "list",
     "detail",
@@ -58,6 +60,7 @@ void i18n.use(initReactI18next).init({
       home: homeEn,
       collector: collectorEn,
       "java-agent": javaAgentEn,
+      javascript: javascriptEn,
       about: aboutEn,
       list: listEn,
       detail: detailEn,

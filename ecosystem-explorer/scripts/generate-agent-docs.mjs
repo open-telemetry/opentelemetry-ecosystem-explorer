@@ -17,7 +17,11 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { STATIC_ROUTE_META } from "../src/lib/seo/derive.ts";
+import { activeStaticRouteMeta } from "../src/lib/seo/derive.ts";
+
+const V1_ENABLED = ["true", "1", "yes"].includes(
+  (process.env.VITE_FEATURE_FLAG_V1_REDESIGN ?? "").toLowerCase()
+);
 import {
   assertValidHistory,
   revisionKey,
@@ -1003,7 +1007,7 @@ function staticRouteMdPath(pathname) {
  */
 async function generateStaticRoutePages() {
   const pages = [];
-  for (const [pathname, meta] of Object.entries(STATIC_ROUTE_META)) {
+  for (const [pathname, meta] of Object.entries(activeStaticRouteMeta(V1_ENABLED))) {
     const outPath = staticRouteMdPath(pathname);
     await fs.mkdir(path.dirname(outPath), { recursive: true });
     await fs.writeFile(outPath, buildStaticRoutePage(meta.title, meta.description, pathname));

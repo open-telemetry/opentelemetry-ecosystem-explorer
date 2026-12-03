@@ -16,6 +16,7 @@
 
 import { describe, it, expect } from "vite-plus/test";
 import {
+  activeStaticRouteMeta,
   clampDescription,
   collectorDetailPath,
   instrumentationDetailPath,
@@ -123,6 +124,8 @@ describe("STATIC_ROUTE_META", () => {
       expect(meta.description.length).toBeGreaterThan(0);
     }
     expect(STATIC_ROUTE_META["/"]).toBeDefined();
+    expect(activeStaticRouteMeta(false)["/javascript/instrumentation"]).toBeUndefined();
+    expect(activeStaticRouteMeta(true)["/javascript/instrumentation"]).toBeDefined();
   });
 
   it("describes the Python instrumentation catalogue route", () => {
