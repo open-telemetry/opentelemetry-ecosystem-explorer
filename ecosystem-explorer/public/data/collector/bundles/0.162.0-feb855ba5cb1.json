@@ -17,19 +17,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xconnector",
-    "name": "xconnector",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
-    "type": "connector"
-  },
-  {
-    "description": null,
     "display_name": "Debug Exporter",
     "distribution": "core",
     "has_readme": true,
@@ -94,19 +81,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xexporter",
-    "name": "xexporter",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
-    "type": "exporter"
-  },
-  {
-    "description": null,
     "display_name": "Memory Limiter Extension",
     "distribution": "core",
     "has_readme": true,
@@ -115,20 +89,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "development",
-    "type": "extension"
-  },
-  {
-    "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xextension",
-    "name": "xextension",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
+    "stability": "beta",
     "type": "extension"
   },
   {
@@ -177,15 +138,18 @@
   },
   {
     "description": null,
-    "display_name": null,
+    "display_name": "Queue Batch Processor",
     "distribution": "core",
-    "has_readme": false,
-    "id": "core-xprocessor",
-    "name": "xprocessor",
+    "has_readme": true,
+    "id": "core-queuebatchprocessor",
+    "name": "queuebatchprocessor",
     "signals": [
+      "traces",
+      "metrics",
+      "logs",
       "profiles"
     ],
-    "stability": "alpha",
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -218,19 +182,6 @@
       "profiles"
     ],
     "stability": "stable",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xreceiver",
-    "name": "xreceiver",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -271,6 +222,8 @@
     "id": "contrib-exceptionsconnector",
     "name": "exceptionsconnector",
     "signals": [
+      "logs_to_logs",
+      "logs_to_metrics",
       "traces_to_logs",
       "traces_to_metrics"
     ],
@@ -871,15 +824,17 @@
   },
   {
     "description": null,
-    "display_name": "Mezmo Exporter",
+    "display_name": "NATS Exporter",
     "distribution": "contrib",
     "has_readme": true,
-    "id": "contrib-mezmoexporter",
-    "name": "mezmoexporter",
+    "id": "contrib-natsexporter",
+    "name": "natsexporter",
     "signals": [
+      "traces",
+      "metrics",
       "logs"
     ],
-    "stability": "beta",
+    "stability": "development",
     "type": "exporter"
   },
   {
@@ -891,6 +846,7 @@
     "name": "opensearchexporter",
     "signals": [
       "traces",
+      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -1213,6 +1169,19 @@
     "type": "extension"
   },
   {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-awsiamdbauthextension",
+    "name": "awsiamdbauthextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
     "description": "The `avrolog` encoding extension is used to unmarshal AVRO and insert it into the body of a log record. Marshalling is not supported.",
     "display_name": "AVRO Log Encoding Extension",
     "distribution": "contrib",
@@ -1353,6 +1322,19 @@
       "extension"
     ],
     "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": "The File Telemetry Policy Extension provides telemetry policies loaded from local files.",
+    "display_name": "File Telemetry Policy Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-filetelemetrypolicyextension",
+    "name": "filetelemetrypolicyextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "development",
     "type": "extension"
   },
   {
@@ -1539,19 +1521,6 @@
   },
   {
     "description": null,
-    "display_name": "Kafka Topics Observer Extension",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-kafkatopicsobserver",
-    "name": "kafkatopicsobserver",
-    "signals": [
-      "extension"
-    ],
-    "stability": "deprecated",
-    "type": "extension"
-  },
-  {
-    "description": null,
     "display_name": "OIDC Authenticator Extension",
     "distribution": "contrib",
     "has_readme": true,
@@ -1600,6 +1569,19 @@
       "extension"
     ],
     "stability": "development",
+    "type": "extension"
+  },
+  {
+    "description": null,
+    "display_name": "sd_notify Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-sdnotifyextension",
+    "name": "sdnotifyextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
     "type": "extension"
   },
   {
@@ -1681,6 +1663,32 @@
     "type": "extension"
   },
   {
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
+    "display_name": "Adaptive Tail Sampling Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-adaptivetailsamplingprocessor",
+    "name": "adaptivetailsamplingprocessor",
+    "signals": [
+      "traces"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
     "description": null,
     "display_name": "Attributes Processor",
     "distribution": "contrib",
@@ -1696,8 +1704,8 @@
     "type": "processor"
   },
   {
-    "description": null,
-    "display_name": null,
+    "description": "The `aws_ecs_attributes` processor enriches logs, metrics, traces and profiles with AWS ECS metadata for daemonset-style deployments on EC2, where a single collector runs per host and processes telemetry for all containers on that host.",
+    "display_name": "AWS ECS Attributes Processor",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-awsecsattributesprocessor",
@@ -1712,8 +1720,8 @@
     "type": "processor"
   },
   {
-    "description": null,
-    "display_name": null,
+    "description": "An OpenTelemetry Collector processor that catches metric cardinality explosions before they reach your TSDB.",
+    "display_name": "Cardinality Guardian Processor",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-cardinalityguardianprocessor",
@@ -1787,19 +1795,6 @@
       "logs"
     ],
     "stability": "alpha",
-    "type": "processor"
-  },
-  {
-    "description": "The Dynamic Sampling Processor performs adaptive trace sampling using first-match rules-based routing to dynamic samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
-    "display_name": "Dynamic Sampling Processor",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-dynamicsamplingprocessor",
-    "name": "dynamicsamplingprocessor",
-    "signals": [
-      "traces"
-    ],
-    "stability": "development",
     "type": "processor"
   },
   {
@@ -1915,7 +1910,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "beta",
+    "stability": "stable",
     "type": "processor"
   },
   {
@@ -1956,7 +1951,7 @@
       "metrics",
       "logs"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -2076,6 +2071,19 @@
   },
   {
     "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-rollingspanlatencyprocessor",
+    "name": "rollingspanlatencyprocessor",
+    "signals": [
+      "traces"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
+    "description": null,
     "display_name": "Schema Processor",
     "distribution": "contrib",
     "has_readme": true,
@@ -2087,6 +2095,19 @@
       "logs"
     ],
     "stability": "alpha",
+    "type": "processor"
+  },
+  {
+    "description": null,
+    "display_name": "Signing Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-signingprocessor",
+    "name": "signingprocessor",
+    "signals": [
+      "logs"
+    ],
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -2144,6 +2165,21 @@
     "type": "processor"
   },
   {
+    "description": "The `telemetry_policy` processor natively interprets and enforces standardized, declarative Telemetry Policies across traces, metrics, and logs for sampling, filtering, and scoped transformations, with built-in hit/miss observability.",
+    "display_name": "Telemetry Policy Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-telemetrypolicyprocessor",
+    "name": "telemetrypolicyprocessor",
+    "signals": [
+      "traces",
+      "metrics",
+      "logs"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
     "description": null,
     "display_name": "Transform Processor",
     "distribution": "contrib",
@@ -2186,8 +2222,8 @@
     "type": "receiver"
   },
   {
-    "description": null,
-    "display_name": null,
+    "description": "The Windows Active Directory Inventory receiver collects inventory data from Active Directory. This includes information such as computer names, user names, email addresses, and location information. This receiver is only supported on Windows servers.",
+    "display_name": "Windows Active Directory Inventory Receiver",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-activedirectoryinvreceiver",
@@ -2370,6 +2406,7 @@
     "id": "contrib-azurefunctionsreceiver",
     "name": "azurefunctionsreceiver",
     "signals": [
+      "metrics",
       "logs"
     ],
     "stability": "development",
@@ -2493,6 +2530,19 @@
       "logs"
     ],
     "stability": "alpha",
+    "type": "receiver"
+  },
+  {
+    "description": "The DNS Check Receiver can be used for synthetic checks against DNS servers.",
+    "display_name": "DNS Check Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-dnscheckreceiver",
+    "name": "dnscheckreceiver",
+    "signals": [
+      "metrics"
+    ],
+    "stability": "development",
     "type": "receiver"
   },
   {
@@ -2663,7 +2713,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -2797,19 +2847,6 @@
       "traces"
     ],
     "stability": "beta",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": "JMX Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-jmxreceiver",
-    "name": "jmxreceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "deprecated",
     "type": "receiver"
   },
   {
@@ -3592,19 +3629,6 @@
       "profiles"
     ],
     "stability": "development",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": "Wavefront Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-wavefrontreceiver",
-    "name": "wavefrontreceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "deprecated",
     "type": "receiver"
   },
   {

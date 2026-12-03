@@ -17,19 +17,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xconnector",
-    "name": "xconnector",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
-    "type": "connector"
-  },
-  {
-    "description": null,
     "display_name": "Debug Exporter",
     "distribution": "core",
     "has_readme": true,
@@ -94,19 +81,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xexporter",
-    "name": "xexporter",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
-    "type": "exporter"
-  },
-  {
-    "description": null,
     "display_name": "Memory Limiter Extension",
     "distribution": "core",
     "has_readme": true,
@@ -115,20 +89,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "development",
-    "type": "extension"
-  },
-  {
-    "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xextension",
-    "name": "xextension",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
+    "stability": "beta",
     "type": "extension"
   },
   {
@@ -177,15 +138,18 @@
   },
   {
     "description": null,
-    "display_name": null,
+    "display_name": "Queue Batch Processor",
     "distribution": "core",
-    "has_readme": false,
-    "id": "core-xprocessor",
-    "name": "xprocessor",
+    "has_readme": true,
+    "id": "core-queuebatchprocessor",
+    "name": "queuebatchprocessor",
     "signals": [
+      "traces",
+      "metrics",
+      "logs",
       "profiles"
     ],
-    "stability": "alpha",
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -218,19 +182,6 @@
       "profiles"
     ],
     "stability": "stable",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": null,
-    "distribution": "core",
-    "has_readme": false,
-    "id": "core-xreceiver",
-    "name": "xreceiver",
-    "signals": [
-      "profiles"
-    ],
-    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -613,7 +564,8 @@
     "signals": [
       "traces",
       "metrics",
-      "logs"
+      "logs",
+      "profiles"
     ],
     "stability": "beta",
     "type": "exporter"
@@ -878,7 +830,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "beta",
+    "stability": "deprecated",
     "type": "exporter"
   },
   {
@@ -890,6 +842,7 @@
     "name": "opensearchexporter",
     "signals": [
       "traces",
+      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -1019,7 +972,8 @@
     "signals": [
       "traces",
       "metrics",
-      "logs"
+      "logs",
+      "profiles"
     ],
     "stability": "beta",
     "type": "exporter"
@@ -1155,7 +1109,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "alpha",
+    "stability": "beta",
     "type": "extension"
   },
   {
@@ -1204,6 +1158,19 @@
     "has_readme": true,
     "id": "contrib-datadogextension",
     "name": "datadogextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-awsiamdbauthextension",
+    "name": "awsiamdbauthextension",
     "signals": [
       "extension"
     ],
@@ -1537,19 +1504,6 @@
   },
   {
     "description": null,
-    "display_name": "Kafka Topics Observer Extension",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-kafkatopicsobserver",
-    "name": "kafkatopicsobserver",
-    "signals": [
-      "extension"
-    ],
-    "stability": "deprecated",
-    "type": "extension"
-  },
-  {
-    "description": null,
     "display_name": "OIDC Authenticator Extension",
     "distribution": "contrib",
     "has_readme": true,
@@ -1594,6 +1548,19 @@
     "has_readme": true,
     "id": "contrib-remotetapextension",
     "name": "remotetapextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "development",
+    "type": "extension"
+  },
+  {
+    "description": null,
+    "display_name": "sd_notify Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-sdnotifyextension",
+    "name": "sdnotifyextension",
     "signals": [
       "extension"
     ],
@@ -1679,6 +1646,32 @@
     "type": "extension"
   },
   {
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
+    "display_name": "Adaptive Tail Sampling Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-adaptivetailsamplingprocessor",
+    "name": "adaptivetailsamplingprocessor",
+    "signals": [
+      "traces"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
     "description": null,
     "display_name": "Attributes Processor",
     "distribution": "contrib",
@@ -1694,8 +1687,8 @@
     "type": "processor"
   },
   {
-    "description": null,
-    "display_name": null,
+    "description": "The `aws_ecs_attributes` processor enriches logs, metrics, traces and profiles with AWS ECS metadata for daemonset-style deployments on EC2, where a single collector runs per host and processes telemetry for all containers on that host.",
+    "display_name": "AWS ECS Attributes Processor",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-awsecsattributesprocessor",
@@ -1710,8 +1703,8 @@
     "type": "processor"
   },
   {
-    "description": null,
-    "display_name": null,
+    "description": "An OpenTelemetry Collector processor that catches metric cardinality explosions before they reach your TSDB.",
+    "display_name": "Cardinality Guardian Processor",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-cardinalityguardianprocessor",
@@ -1719,7 +1712,7 @@
     "signals": [
       "metrics"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -2076,6 +2069,19 @@
   },
   {
     "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-signingprocessor",
+    "name": "signingprocessor",
+    "signals": [
+      "logs"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
+    "description": null,
     "display_name": "Span Processor",
     "distribution": "contrib",
     "has_readme": true,
@@ -2168,6 +2174,19 @@
       "metrics"
     ],
     "stability": "beta",
+    "type": "receiver"
+  },
+  {
+    "description": "The Windows Active Directory Inventory receiver collects inventory data from Active Directory. This includes information such as computer names, user names, email addresses, and location information. This receiver is only supported on Windows servers.",
+    "display_name": "Windows Active Directory Inventory Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-activedirectoryinvreceiver",
+    "name": "activedirectoryinvreceiver",
+    "signals": [
+      "logs"
+    ],
+    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -2342,6 +2361,7 @@
     "id": "contrib-azurefunctionsreceiver",
     "name": "azurefunctionsreceiver",
     "signals": [
+      "metrics",
       "logs"
     ],
     "stability": "development",
@@ -2465,6 +2485,19 @@
       "logs"
     ],
     "stability": "alpha",
+    "type": "receiver"
+  },
+  {
+    "description": "The DNS Check Receiver can be used for synthetic checks against DNS servers.",
+    "display_name": "DNS Check Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-dnscheckreceiver",
+    "name": "dnscheckreceiver",
+    "signals": [
+      "metrics"
+    ],
+    "stability": "development",
     "type": "receiver"
   },
   {
@@ -2635,7 +2668,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -2769,19 +2802,6 @@
       "traces"
     ],
     "stability": "beta",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": "JMX Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-jmxreceiver",
-    "name": "jmxreceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "deprecated",
     "type": "receiver"
   },
   {
@@ -2954,7 +2974,8 @@
     "id": "contrib-mongodbreceiver",
     "name": "mongodbreceiver",
     "signals": [
-      "metrics"
+      "metrics",
+      "logs"
     ],
     "stability": "beta",
     "type": "receiver"
@@ -3308,7 +3329,7 @@
     "signals": [
       "metrics"
     ],
-    "stability": "beta",
+    "stability": "unmaintained",
     "type": "receiver"
   },
   {

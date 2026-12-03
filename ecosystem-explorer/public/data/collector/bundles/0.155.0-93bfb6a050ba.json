@@ -89,7 +89,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "beta",
+    "stability": "development",
     "type": "extension"
   },
   {
@@ -134,22 +134,6 @@
       "profiles"
     ],
     "stability": "beta",
-    "type": "processor"
-  },
-  {
-    "description": null,
-    "display_name": "Queue Batch Processor",
-    "distribution": "core",
-    "has_readme": true,
-    "id": "core-queuebatchprocessor",
-    "name": "queuebatchprocessor",
-    "signals": [
-      "traces",
-      "metrics",
-      "logs",
-      "profiles"
-    ],
-    "stability": "development",
     "type": "processor"
   },
   {
@@ -222,8 +206,6 @@
     "id": "contrib-exceptionsconnector",
     "name": "exceptionsconnector",
     "signals": [
-      "logs_to_logs",
-      "logs_to_metrics",
       "traces_to_logs",
       "traces_to_metrics"
     ],
@@ -566,8 +548,7 @@
     "signals": [
       "traces",
       "metrics",
-      "logs",
-      "profiles"
+      "logs"
     ],
     "stability": "beta",
     "type": "exporter"
@@ -824,17 +805,15 @@
   },
   {
     "description": null,
-    "display_name": "NATS Exporter",
+    "display_name": "Mezmo Exporter",
     "distribution": "contrib",
     "has_readme": true,
-    "id": "contrib-natsexporter",
-    "name": "natsexporter",
+    "id": "contrib-mezmoexporter",
+    "name": "mezmoexporter",
     "signals": [
-      "traces",
-      "metrics",
       "logs"
     ],
-    "stability": "development",
+    "stability": "beta",
     "type": "exporter"
   },
   {
@@ -846,7 +825,6 @@
     "name": "opensearchexporter",
     "signals": [
       "traces",
-      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -1113,7 +1091,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "beta",
+    "stability": "alpha",
     "type": "extension"
   },
   {
@@ -1312,19 +1290,6 @@
     "type": "extension"
   },
   {
-    "description": "The File Telemetry Policy Extension provides telemetry policies loaded from local files.",
-    "display_name": "File Telemetry Policy Extension",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-filetelemetrypolicyextension",
-    "name": "filetelemetrypolicyextension",
-    "signals": [
-      "extension"
-    ],
-    "stability": "development",
-    "type": "extension"
-  },
-  {
     "description": "This extension provides Google OAuth2 Client Credentials and Metadata for gRPC and http based exporters.",
     "display_name": "Google Client Auth Extension",
     "distribution": "contrib",
@@ -1508,6 +1473,19 @@
   },
   {
     "description": null,
+    "display_name": "Kafka Topics Observer Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-kafkatopicsobserver",
+    "name": "kafkatopicsobserver",
+    "signals": [
+      "extension"
+    ],
+    "stability": "deprecated",
+    "type": "extension"
+  },
+  {
+    "description": null,
     "display_name": "OIDC Authenticator Extension",
     "distribution": "contrib",
     "has_readme": true,
@@ -1556,19 +1534,6 @@
       "extension"
     ],
     "stability": "development",
-    "type": "extension"
-  },
-  {
-    "description": null,
-    "display_name": "sd_notify Extension",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-sdnotifyextension",
-    "name": "sdnotifyextension",
-    "signals": [
-      "extension"
-    ],
-    "stability": "alpha",
     "type": "extension"
   },
   {
@@ -1650,17 +1615,17 @@
     "type": "extension"
   },
   {
-    "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
-    "display_name": "Adaptive Tail Sampling Processor",
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
     "distribution": "contrib",
     "has_readme": true,
-    "id": "contrib-adaptivetailsamplingprocessor",
-    "name": "adaptivetailsamplingprocessor",
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
     "signals": [
-      "traces"
+      "extension"
     ],
     "stability": "alpha",
-    "type": "processor"
+    "type": "extension"
   },
   {
     "description": null,
@@ -1678,8 +1643,8 @@
     "type": "processor"
   },
   {
-    "description": "The `aws_ecs_attributes` processor enriches logs, metrics, traces and profiles with AWS ECS metadata for daemonset-style deployments on EC2, where a single collector runs per host and processes telemetry for all containers on that host.",
-    "display_name": "AWS ECS Attributes Processor",
+    "description": null,
+    "display_name": null,
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-awsecsattributesprocessor",
@@ -1694,8 +1659,8 @@
     "type": "processor"
   },
   {
-    "description": "An OpenTelemetry Collector processor that catches metric cardinality explosions before they reach your TSDB.",
-    "display_name": "Cardinality Guardian Processor",
+    "description": null,
+    "display_name": null,
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-cardinalityguardianprocessor",
@@ -1884,7 +1849,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "stable",
+    "stability": "beta",
     "type": "processor"
   },
   {
@@ -1925,7 +1890,7 @@
       "metrics",
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -1965,22 +1930,6 @@
       "metrics"
     ],
     "stability": "beta",
-    "type": "processor"
-  },
-  {
-    "description": "The `partitioning` processor splits incoming batches into sub-batches using OTTL value expressions, and forwards each sub-batch with the evaluated partition keys added to the outgoing request metadata.",
-    "display_name": "Partitioning Processor",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-partitioningprocessor",
-    "name": "partitioningprocessor",
-    "signals": [
-      "traces",
-      "metrics",
-      "logs",
-      "profiles"
-    ],
-    "stability": "development",
     "type": "processor"
   },
   {
@@ -2061,19 +2010,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-rollingspanlatencyprocessor",
-    "name": "rollingspanlatencyprocessor",
-    "signals": [
-      "traces"
-    ],
-    "stability": "alpha",
-    "type": "processor"
-  },
-  {
-    "description": null,
     "display_name": "Schema Processor",
     "distribution": "contrib",
     "has_readme": true,
@@ -2085,19 +2021,6 @@
       "logs"
     ],
     "stability": "alpha",
-    "type": "processor"
-  },
-  {
-    "description": null,
-    "display_name": "Signing Processor",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-signingprocessor",
-    "name": "signingprocessor",
-    "signals": [
-      "logs"
-    ],
-    "stability": "development",
     "type": "processor"
   },
   {
@@ -2155,21 +2078,6 @@
     "type": "processor"
   },
   {
-    "description": "The `telemetry_policy` processor natively interprets and enforces standardized, declarative Telemetry Policies across traces, metrics, and logs for sampling, filtering, and scoped transformations, with built-in hit/miss observability.",
-    "display_name": "Telemetry Policy Processor",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-telemetrypolicyprocessor",
-    "name": "telemetrypolicyprocessor",
-    "signals": [
-      "traces",
-      "metrics",
-      "logs"
-    ],
-    "stability": "development",
-    "type": "processor"
-  },
-  {
     "description": null,
     "display_name": "Transform Processor",
     "distribution": "contrib",
@@ -2212,8 +2120,8 @@
     "type": "receiver"
   },
   {
-    "description": "The Windows Active Directory Inventory receiver collects inventory data from Active Directory. This includes information such as computer names, user names, email addresses, and location information. This receiver is only supported on Windows servers.",
-    "display_name": "Windows Active Directory Inventory Receiver",
+    "description": null,
+    "display_name": null,
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-activedirectoryinvreceiver",
@@ -2396,7 +2304,6 @@
     "id": "contrib-azurefunctionsreceiver",
     "name": "azurefunctionsreceiver",
     "signals": [
-      "metrics",
       "logs"
     ],
     "stability": "development",
@@ -2520,19 +2427,6 @@
       "logs"
     ],
     "stability": "alpha",
-    "type": "receiver"
-  },
-  {
-    "description": "The DNS Check Receiver can be used for synthetic checks against DNS servers.",
-    "display_name": "DNS Check Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-dnscheckreceiver",
-    "name": "dnscheckreceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "development",
     "type": "receiver"
   },
   {
@@ -2703,7 +2597,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "development",
     "type": "receiver"
   },
   {
@@ -2837,6 +2731,19 @@
       "traces"
     ],
     "stability": "beta",
+    "type": "receiver"
+  },
+  {
+    "description": null,
+    "display_name": "JMX Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-jmxreceiver",
+    "name": "jmxreceiver",
+    "signals": [
+      "metrics"
+    ],
+    "stability": "deprecated",
     "type": "receiver"
   },
   {
@@ -3009,8 +2916,7 @@
     "id": "contrib-mongodbreceiver",
     "name": "mongodbreceiver",
     "signals": [
-      "metrics",
-      "logs"
+      "metrics"
     ],
     "stability": "beta",
     "type": "receiver"
@@ -3421,7 +3327,7 @@
     "type": "receiver"
   },
   {
-    "description": "The Splunk Enterprise Receiver is a pull based tool which enables the ingestion of performance metrics describing the operational status of a user's Splunk Enterprise deployment to an appropriate observability tool. It is designed to leverage several different data sources to gather these metrics including the [introspection api endpoint](https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-reference/9.1/introspection-endpoints/introspection-endpoint-descriptions) and serializing results from ad-hoc searches. Because of this, care must be taken by users when enabling metrics as running searches can affect your Splunk Enterprise Deployment and introspection may fail to report for Splunk Cloud deployments. The primary purpose of this receiver is to empower those tasked with the maintenance and care of a Splunk Enterprise deployment to leverage opentelemetry and their observability toolset in their jobs.",
+    "description": "The Splunk Enterprise Receiver is a pull based tool which enables the ingestion of performance metrics describing the operational status of a user's Splunk Enterprise deployment to an appropriate observability tool. It is designed to leverage several different data sources to gather these metrics including the [introspection api endpoint](https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-reference/9.1/introspection-endpoints/introspection-endpoint-descriptions) and serializing results from ad-hoc searches. Because of this, care must be taken by users when enabling metrics as running searches can effect your Splunk Enterprise Deployment and introspection may fail to report for Splunk Cloud deployments. The primary purpose of this receiver is to empower those tasked with the maintenance and care of a Splunk Enterprise deployment to leverage opentelemetry and their observability toolset in their jobs.",
     "display_name": "Splunk Enterprise Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -3462,7 +3368,7 @@
     "type": "receiver"
   },
   {
-    "description": "The `sql_server` receiver grabs metrics/logs about a Microsoft SQL Server instance. The receiver works by either using the Windows Performance Counters, or by directly connecting to the instance and querying it. Windows Performance Counters are only available when running on Windows.",
+    "description": "The `sqlserver` receiver grabs metrics/logs about a Microsoft SQL Server instance. The receiver works by either using the Windows Performance Counters, or by directly connecting to the instance and querying it. Windows Performance Counters are only available when running on Windows.",
     "display_name": "Microsoft SQL Server Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -3622,6 +3528,19 @@
     "type": "receiver"
   },
   {
+    "description": null,
+    "display_name": "Wavefront Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-wavefrontreceiver",
+    "name": "wavefrontreceiver",
+    "signals": [
+      "metrics"
+    ],
+    "stability": "deprecated",
+    "type": "receiver"
+  },
+  {
     "description": "The Webhook Event Receiver is a push based event collector component meant to act as a generally available receiver for any webhook style data source. It is designed to work alongside other pipeline components like the [transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor) to allow the ingestion of generic events as logs into the opentelemetry collector.",
     "display_name": "Webhook Event Receiver",
     "distribution": "contrib",
@@ -3644,7 +3563,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "beta",
+    "stability": "alpha",
     "type": "receiver"
   },
   {
