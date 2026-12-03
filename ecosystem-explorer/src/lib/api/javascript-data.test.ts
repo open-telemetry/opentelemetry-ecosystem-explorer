@@ -17,7 +17,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test"
 import "fake-indexeddb/auto";
 import * as javascriptData from "./javascript-data";
 import * as idbCache from "./idb-cache";
-import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
+import type {
+  JavascriptIndex,
+  JavascriptPackage,
+  JavascriptPackageConformance,
+} from "@/types/javascript";
 
 declare const global: typeof globalThis;
 
@@ -213,6 +217,118 @@ describe("javascript-data", () => {
       ).resolves.toEqual(newExpress);
       expect(global.fetch).not.toHaveBeenCalled();
       vi.useRealTimers();
+    });
+  });
+
+  describe("loadConformance", () => {
+    const mockConformance: JavascriptPackageConformance = {
+      name: "browser-instrumentation",
+      npm_package: "@opentelemetry/browser-instrumentation",
+      package_version: null,
+      source: {
+        repository: "open-telemetry/semantic-conventions-conformance",
+        revision: "8ab2635b4dfbf3470016f2a4fcb85c35f7630565",
+        report_path: "docs/data/conformance.json",
+        digest: "sha256:abc",
+        schema_version: 1,
+      },
+      registry: {
+        repository: "open-telemetry/semantic-conventions",
+        ref: "v1.45.0",
+        dir: "model",
+      },
+      target: {
+        id: "browser/js/chrome/opentelemetry-browser-instrumentation",
+        path: "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation",
+        domain: "browser",
+        language: "js",
+        instrumented_library: "chrome",
+        runner: "http-conformance",
+        scenario_classes: ["console", "errors", "web_vitals"],
+        summary: {
+          findings: 5,
+          required: { declared: 4, emitted: 4 },
+          recommended: { declared: 4, emitted: 3 },
+        },
+        signals: [],
+        findings: [],
+      },
+    };
+
+    const indexWithConformance: JavascriptIndex = {
+      ecosystem: "javascript",
+      packages: [
+        ...mockIndex.packages,
+        {
+          name: "browser-instrumentation",
+          npm_package: "@opentelemetry/browser-instrumentation",
+          description: "Browser instrumentations",
+          in_auto_instrumentations_node: false,
+          platform: "browser",
+          version: "0.13.0",
+          releases: [{ version: "0.13.0", hash: "browserhash1" }],
+          conformance: {
+            hash: "confhash0001",
+            registry_ref: "v1.45.0",
+            scenario_classes: ["console", "errors", "web_vitals"],
+            summary: mockConformance.target.summary,
+          },
+        },
+      ],
+    };
+
+    it("returns null when a package has no conformance reference", async () => {
+      await expect(
+        javascriptData.loadConformance("instrumentation-express", indexWithConformance)
+      ).resolves.toBeNull();
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it("loads and caches the content-addressed conformance file", async () => {
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(respondWith(mockConformance));
+
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance)
+      ).resolves.toEqual(mockConformance);
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/data/javascript/conformance/browser-instrumentation/browser-instrumentation-confhash0001.json"
+      );
+
+      // Second read comes straight from immutable cache.
+      await javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("throws when the package is missing or path validation fails", async () => {
+      await expect(
+        javascriptData.loadConformance("does-not-exist", indexWithConformance)
+      ).rejects.toThrow('JavaScript package "does-not-exist" not found');
+
+      const unsafeIndex: JavascriptIndex = {
+        ecosystem: "javascript",
+        packages: [
+          {
+            ...indexWithConformance.packages[1],
+            conformance: {
+              ...indexWithConformance.packages[1].conformance!,
+              hash: "../escape",
+            },
+          },
+        ],
+      };
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", unsafeIndex)
+      ).rejects.toThrow("Invalid path segment");
+    });
+
+    it("rejects a conformance payload whose package name does not match", async () => {
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        respondWith({ ...mockConformance, name: "other-package" })
+      );
+
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance)
+      ).rejects.toThrow();
     });
   });
 });
