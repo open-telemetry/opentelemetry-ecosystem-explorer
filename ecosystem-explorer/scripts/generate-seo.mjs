@@ -39,9 +39,10 @@ import {
   deriveInstrumentationMeta,
 } from "../src/lib/seo/derive.ts";
 
-const V1_ENABLED = ["true", "1", "yes"].includes(
-  (process.env.VITE_FEATURE_FLAG_V1_REDESIGN ?? "").toLowerCase()
-);
+const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
+const JAVASCRIPT_ENABLED =
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,7 +163,7 @@ async function generateSeo() {
   console.log("Generating SEO manifest and sitemap...");
 
   const routes = {
-    ...activeStaticRouteMeta(V1_ENABLED),
+    ...activeStaticRouteMeta(JAVASCRIPT_ENABLED),
     ...(await collectorRoutes()),
     ...(await javaAgentRoutes()),
   };

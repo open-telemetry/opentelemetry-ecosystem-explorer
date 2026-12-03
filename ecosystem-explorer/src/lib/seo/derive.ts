@@ -189,8 +189,11 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
   },
 };
 
-/** Fixed routes served only when `VITE_FEATURE_FLAG_V1_REDESIGN` is enabled. */
-export const V1_STATIC_ROUTE_META: Record<string, SeoMeta> = {
+/**
+ * Fixed routes served only when both `VITE_FEATURE_FLAG_V1_REDESIGN` and
+ * `VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION` are enabled.
+ */
+export const JAVASCRIPT_STATIC_ROUTE_META: Record<string, SeoMeta> = {
   "/javascript/instrumentation": {
     title: "JavaScript Instrumentations — OpenTelemetry Ecosystem Explorer",
     description:
@@ -199,6 +202,8 @@ export const V1_STATIC_ROUTE_META: Record<string, SeoMeta> = {
   },
 };
 
-export function activeStaticRouteMeta(v1Enabled: boolean): Record<string, SeoMeta> {
-  return v1Enabled ? { ...STATIC_ROUTE_META, ...V1_STATIC_ROUTE_META } : STATIC_ROUTE_META;
+export function activeStaticRouteMeta(javascriptEnabled: boolean): Record<string, SeoMeta> {
+  return javascriptEnabled
+    ? { ...STATIC_ROUTE_META, ...JAVASCRIPT_STATIC_ROUTE_META }
+    : STATIC_ROUTE_META;
 }

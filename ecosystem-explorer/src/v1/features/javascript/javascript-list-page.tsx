@@ -54,7 +54,7 @@ export function JavascriptListPageV1() {
 
   function updateFilters(patch: Partial<JavascriptListFilters>, replace = false) {
     const next: JavascriptListFilters = { ...filters, ...patch };
-    const preserveExplicitDensity = patch.density === undefined && searchParams.has("density");
+    const preserveExplicitDensity = patch.density !== undefined || searchParams.has("density");
     const qs = serializeJavascriptFilters(next, { preserveExplicitDensity }).toString();
     void navigate(
       { pathname: "/javascript/instrumentation", search: qs ? `?${qs}` : "" },

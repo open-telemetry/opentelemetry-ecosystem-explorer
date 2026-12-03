@@ -60,4 +60,12 @@ describe("isEnabled", () => {
     vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
     expect(isEnabled("V1_REDESIGN")).toBe(false);
   });
+
+  it("supports the JAVASCRIPT_INSTRUMENTATION flag", () => {
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
+    expect(isEnabled("JAVASCRIPT_INSTRUMENTATION")).toBe(false);
+
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "true");
+    expect(isEnabled("JAVASCRIPT_INSTRUMENTATION")).toBe(true);
+  });
 });

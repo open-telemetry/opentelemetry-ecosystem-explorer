@@ -25,6 +25,9 @@ const FEATURE_FLAGS = [
   // screenshot CI builds enable it so the visual-regression and a11y baseline
   // can cover the design-system primitives in isolation.
   "DEV_SHOWCASE",
+
+  // JavaScript instrumentation catalogue in V1 - Off until the detail page is also ready - https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/1487
+  "JAVASCRIPT_INSTRUMENTATION",
 ] as const;
 
 const FEATURE_FLAG_PREFIX = "VITE_FEATURE_FLAG_";

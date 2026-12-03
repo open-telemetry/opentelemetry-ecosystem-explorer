@@ -158,7 +158,9 @@ export function V1App() {
                 path="/collector/components/:distribution/:name/diff"
                 element={<CollectorDiffPage />}
               />
-              <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              {isEnabled("JAVASCRIPT_INSTRUMENTATION") && (
+                <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              )}
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"

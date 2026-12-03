@@ -328,11 +328,38 @@ describe("JavascriptListPageV1", () => {
     ).toHaveTextContent("0");
 
     await user.click(screen.getByRole("button", { name: "Table" }));
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/javascript/instrumentation?platform=browser&density=table"
+    );
     expect(
       screen.getByRole("link", {
         name: "@opentelemetry/browser-instrumentation/experimental/navigation",
       })
     ).toBeInTheDocument();
+
+    // Switching back to Compact must keep density=compact in the URL so
+    // shared links override another visitor's saved density preference.
+    await user.click(screen.getByRole("button", { name: "Compact" }));
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/javascript/instrumentation?platform=browser&density=compact"
+    );
+  });
+
+  it("cancels pending debounced search input when filters are cleared externally", async () => {
+    const user = userEvent.setup();
+    renderPage("/javascript/instrumentation?q=express");
+
+    const searchInput = screen.getByRole("searchbox", { name: "Search" });
+    expect(searchInput).toHaveValue("express");
+
+    await user.type(searchInput, " stale");
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/javascript/instrumentation");
+    expect(searchInput).toHaveValue("");
+
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(screen.getByTestId("location")).toHaveTextContent("/javascript/instrumentation");
+    expect(searchInput).toHaveValue("");
   });
 
   it("ignores unsafe non-http related URLs and renders plain text fallback", () => {

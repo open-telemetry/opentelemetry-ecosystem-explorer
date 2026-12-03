@@ -16,7 +16,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
-import { beforeEach, describe, it, expect, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vite-plus/test";
 import { V1App } from "@/v1/V1App";
 import { ThemeProvider } from "@/theme-context";
 import {
@@ -35,6 +35,14 @@ vi.mock("@/hooks/use-collector-data", async (importOriginal) => ({
   useCollectorDeprecations: vi.fn(),
   useCollectorVersions: vi.fn(),
   useComponentVersions: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-javascript-data", () => ({
+  useJavascriptIndex: () => ({
+    data: { ecosystem: "javascript", packages: [] },
+    loading: false,
+    error: null,
+  }),
 }));
 
 const receiver: CollectorComponent = {
@@ -90,6 +98,10 @@ async function renderCollectorRoute(path: string) {
 }
 
 describe("V1App", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("renders the v1 navbar", async () => {
     render(
       <ThemeProvider>
@@ -113,6 +125,35 @@ describe("V1App", () => {
     );
 
     expect(container.querySelector(".v1-app")).not.toBeNull();
+  });
+
+  it("hides /javascript/instrumentation behind the JAVASCRIPT_INSTRUMENTATION flag", async () => {
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
+    const { unmount } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/javascript/instrumentation"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { name: "404 - Page Not Found" })
+    ).toBeInTheDocument();
+    unmount();
+
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "true");
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/javascript/instrumentation"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { name: /JavaScript Instrumentations/i })
+    ).toBeInTheDocument();
   });
 });
 

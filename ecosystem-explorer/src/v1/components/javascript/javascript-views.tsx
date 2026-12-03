@@ -15,9 +15,8 @@
  */
 
 import { ExternalLink, Filter, Search, X } from "lucide-react";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { JavascriptIndexPackage, JavascriptRelatedPackage } from "@/types/javascript";
 import { CheckboxFacet, type FacetOption } from "@/v1/components/list/facets";
 import {
@@ -384,24 +383,49 @@ function JavascriptSearchFacet({
   debounceMs?: number;
 }) {
   const headingId = useId();
-  const [local, setLocal] = useState(value);
-  const [lastProp, setLastProp] = useState(value);
-  const debounced = useDebouncedValue(local, debounceMs);
-
-  // Sync external URL clears/changes into the input without wiping trailing
-  // spaces while the user pauses between words.
-  if (value !== lastProp) {
-    setLastProp(value);
-    if (value !== local.trim()) {
-      setLocal(value);
-    }
-  }
+  const inputRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const latestValueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
 
   useEffect(() => {
-    const trimmed = debounced.trim();
-    if (trimmed !== value) onChange(trimmed);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  // Sync external URL clears/changes into the DOM input outside render without
+  // wiping trailing spaces while the user pauses between words, and cancel any
+  // queued debounce so stale queries are never re-emitted.
+  useEffect(() => {
+    latestValueRef.current = value;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (inputRef.current && inputRef.current.value.trim() !== value) {
+      inputRef.current.value = value;
+    }
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  function handleChange(nextRaw: string) {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      const trimmed = nextRaw.trim();
+      if (trimmed !== latestValueRef.current) {
+        onChangeRef.current(trimmed);
+      }
+    }, debounceMs);
+  }
 
   return (
     <div className="td-facet" role="search" aria-labelledby={headingId}>
@@ -411,11 +435,12 @@ function JavascriptSearchFacet({
       <div className="td-facet__search">
         <Search className="td-facet__search-icon" aria-hidden focusable="false" />
         <input
+          ref={inputRef}
           type="search"
           className="td-facet__search-input"
           placeholder={placeholder}
-          value={local}
-          onChange={(e) => setLocal(e.target.value)}
+          defaultValue={value}
+          onChange={(e) => handleChange(e.target.value)}
           aria-label={title}
         />
       </div>
