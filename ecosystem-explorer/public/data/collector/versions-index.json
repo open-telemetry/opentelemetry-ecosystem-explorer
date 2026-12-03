@@ -5,20 +5,36 @@
     },
     "core": {
       "latest": "0.166.0"
+    },
+    "ebpf-profiler": {
+      "latest": "0.166.0"
+    },
+    "k8s": {
+      "latest": "0.166.0"
+    },
+    "otlp": {
+      "latest": "0.166.0"
+    },
+    "prometheus": {
+      "latest": "0.166.0"
     }
   },
   "versions": [
     {
-      "bundle_hash": "3f52c914582f",
+      "bundle_hash": "c4cb7c367bd8",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
       ],
       "is_latest": true,
       "version": "0.166.0"
     },
     {
-      "bundle_hash": "da5b248bc0af",
+      "bundle_hash": "fefc1d640950",
       "distributions": [
         "contrib"
       ],
@@ -26,16 +42,20 @@
       "version": "0.165.1"
     },
     {
-      "bundle_hash": "98cebf7b77bc",
+      "bundle_hash": "078eec29c782",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.165.0"
     },
     {
-      "bundle_hash": "7b5b69ec76b5",
+      "bundle_hash": "b28acfa88d9d",
       "distributions": [
         "contrib"
       ],
@@ -43,99 +63,136 @@
       "version": "0.164.1"
     },
     {
-      "bundle_hash": "ce36d53d25e2",
+      "bundle_hash": "915d15f38537",
       "distributions": [
-        "core"
+        "core",
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.164.0"
     },
     {
-      "bundle_hash": "957c861d50c3",
+      "bundle_hash": "685c69e5cbaa",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.163.0"
     },
     {
-      "bundle_hash": "feb855ba5cb1",
+      "bundle_hash": "8cc1827bef5d",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.162.0"
     },
     {
-      "bundle_hash": "72b1bafe623e",
+      "bundle_hash": "955eca1eb295",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.161.0"
     },
     {
-      "bundle_hash": "6702b4af81b9",
+      "bundle_hash": "52147f100bb7",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.160.0"
     },
     {
-      "bundle_hash": "b6dc000ad58f",
+      "bundle_hash": "28f69b674dda",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.159.0"
     },
     {
-      "bundle_hash": "543a6e44b707",
+      "bundle_hash": "8fbddd58c3a6",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.158.0"
     },
     {
-      "bundle_hash": "1ee980bf37b5",
+      "bundle_hash": "8ab27edfe0f2",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.157.0"
     },
     {
-      "bundle_hash": "5db0a046bdbb",
+      "bundle_hash": "6949c4c94c86",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.156.0"
     },
     {
-      "bundle_hash": "93bfb6a050ba",
+      "bundle_hash": "74c0c46102e1",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.155.0"
     },
     {
-      "bundle_hash": "1e82b5f15324",
+      "bundle_hash": "6a5a3a0fb240",
       "distributions": [
         "core",
-        "contrib"
+        "contrib",
+        "otlp",
+        "k8s",
+        "ebpf-profiler"
       ],
       "is_latest": false,
       "version": "0.154.0"
