@@ -91,24 +91,23 @@ def _build_deprecations_index(
                     )
                     continue
 
-                published_last = last_version
-                component_hash = component_maps_by_version.get(published_last, {}).get(component_id)
-                component = components_by_version.get(published_last, {}).get(component_id)
+                component_hash = component_maps_by_version.get(last_version, {}).get(component_id)
+                component = components_by_version.get(last_version, {}).get(component_id)
                 if not component_hash or not component:
                     raise ValueError(
-                        f"Deprecated component {component_id} not found in its last version {published_last}"
+                        f"Deprecated component {component_id} not found in its last version {last_version}"
                     )
                 if component.get("type") != component_type:
                     raise ValueError(
                         f"Deprecated component {component_id} is listed as {component_type}, "
-                        f"but version {published_last} records it as {component.get('type')}"
+                        f"but version {last_version} records it as {component.get('type')}"
                     )
 
                 entry = make_index_component(component)
                 entry.update(
                     {
                         "component_hash": component_hash,
-                        "last_version": str(published_last),
+                        "last_version": str(last_version),
                         "deprecated_in_version": str(removed_version),
                     }
                 )
@@ -164,8 +163,8 @@ def _validate_manifest_coverage(
 ) -> None:
     """Fail when manifest coverage has gaps that would silently erase distribution membership.
 
-    Two kinds of version legitimately have no manifests, and their membership is left unresolved
-    rather than erased:
+    Two kinds of version legitimately have no manifests; the build carries the latest earlier
+    manifests forward onto them (see ``_carry_forward_manifests``) rather than erasing membership:
 
     - Versions newer than every recorded manifest: source releases run ahead of the releases
       repository. The active catalog uses each distribution's latest manifest meanwhile.
@@ -190,7 +189,7 @@ def _validate_manifest_coverage(
             is_lockstep = all(version in source_versions[d] for d in DISTRIBUTIONS)
             if version < latest_covered and is_lockstep:
                 raise ValueError(f"No distribution manifests recorded for collector version {version}")
-            logger.warning("No distribution manifests for version %s; membership left unresolved", version)
+            logger.warning("No distribution manifests for version %s; carrying forward earlier manifests", version)
             continue
         missing = introduced - found.keys()
         if missing:
