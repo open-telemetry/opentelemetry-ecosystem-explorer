@@ -158,7 +158,7 @@
       "signals": [
         "extension"
       ],
-      "stability": "development",
+      "stability": "unmaintained",
       "type": "extension"
     },
     {
@@ -269,6 +269,19 @@
       ],
       "stability": "alpha",
       "type": "receiver"
+    },
+    {
+      "description": null,
+      "display_name": null,
+      "distribution": "contrib",
+      "has_readme": true,
+      "id": "contrib-awsiamdbauthextension",
+      "name": "awsiamdbauthextension",
+      "signals": [
+        "extension"
+      ],
+      "stability": "alpha",
+      "type": "extension"
     },
     {
       "description": null,
@@ -1367,6 +1380,7 @@
       "name": "googlecloudstorageexporter",
       "signals": [
         "traces",
+        "metrics",
         "logs"
       ],
       "stability": "alpha",
@@ -1924,7 +1938,7 @@
         "traces",
         "logs"
       ],
-      "stability": "beta",
+      "stability": "unmaintained",
       "type": "exporter"
     },
     {
@@ -2098,7 +2112,7 @@
       "signals": [
         "logs"
       ],
-      "stability": "alpha",
+      "stability": "unmaintained",
       "type": "receiver"
     },
     {
@@ -2353,6 +2367,19 @@
       ],
       "stability": "alpha",
       "type": "processor"
+    },
+    {
+      "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+      "display_name": "Pebble Tail Storage Extension",
+      "distribution": "contrib",
+      "has_readme": true,
+      "id": "contrib-pebbletailstorageextension",
+      "name": "pebbletailstorageextension",
+      "signals": [
+        "extension"
+      ],
+      "stability": "alpha",
+      "type": "extension"
     },
     {
       "description": "The Podman Stats Receiver queries the Podman service API to fetch stats for all running containers on a configured interval. These stats are for container resource usage of cpu, memory, network, and the [blkio controller](https://www.kernel.org/doc/Documentation/cgroup-v1/blkio-controller.txt).",
@@ -2702,7 +2729,7 @@
     },
     {
       "description": null,
-      "display_name": null,
+      "display_name": "Rolling Span Latency Processor",
       "distribution": "contrib",
       "has_readme": true,
       "id": "contrib-rollingspanlatencyprocessor",
@@ -2864,6 +2891,7 @@
       "id": "contrib-signingprocessor",
       "name": "signingprocessor",
       "signals": [
+        "traces",
         "logs"
       ],
       "stability": "development",
@@ -2936,14 +2964,15 @@
       "type": "connector"
     },
     {
-      "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file.",
+      "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file. Optionally, SNMP notifications are received over UDP and emitted as logs.",
       "display_name": "SNMP Receiver",
       "distribution": "contrib",
       "has_readme": true,
       "id": "contrib-snmpreceiver",
       "name": "snmpreceiver",
       "signals": [
-        "metrics"
+        "metrics",
+        "logs"
       ],
       "stability": "alpha",
       "type": "receiver"
@@ -2971,7 +3000,7 @@
       "signals": [
         "traces"
       ],
-      "stability": "beta",
+      "stability": "unmaintained",
       "type": "receiver"
     },
     {
@@ -3393,7 +3422,7 @@
       "signals": [
         "logs"
       ],
-      "stability": "alpha",
+      "stability": "beta",
       "type": "processor"
     },
     {

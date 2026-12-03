@@ -24,13 +24,10 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useActivityFeed, type ActivityStability } from "@/v1/hooks/use-activity-feed";
 
-function formatRelative(
-  occurredAt: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-  now: Date = new Date()
-): string {
+function formatRelative(occurredAt: string, t: TFunction<"home">, now: Date = new Date()): string {
   const then = new Date(occurredAt);
   const diffMs = now.getTime() - then.getTime();
   if (Number.isNaN(diffMs) || diffMs < 0) return t("homeV1.activity.relative.justNow");

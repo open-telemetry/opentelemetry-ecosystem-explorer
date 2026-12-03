@@ -159,6 +159,20 @@ components:
       - freebsd
       - solaris
     type: datadog
+- name: awsiamdbauthextension
+  subtype: dbauth
+  metadata:
+    status:
+      class: extension
+      codeowners:
+        active:
+        - XSAM
+      distributions:
+      - contrib
+      stability:
+        alpha:
+        - extension
+    type: aws_iam_db_auth
 - name: avrologencodingextension
   subtype: encoding
   metadata:
@@ -875,3 +889,80 @@ components:
         alpha:
         - extension
     type: sumologic
+- name: pebbletailstorageextension
+  subtype: tailstorage
+  metadata:
+    attributes:
+      operation:
+        description: The Pebble tail storage operation.
+        enum:
+        - append
+        - delete
+        - take
+        type: string
+      outcome:
+        description: The operation outcome.
+        enum:
+        - failure
+        - success
+        type: string
+    description: Stores pending trace data for tail sampling in a local Pebble database.
+    display_name: Pebble Tail Storage Extension
+    status:
+      class: extension
+      codeowners:
+        active:
+        - carsonip
+        - jmacd
+        - lahsivjar
+        emeritus:
+        - axw
+      distributions:
+      - contrib
+      stability:
+        alpha:
+        - extension
+      unsupported_platforms:
+      - aix
+      - solaris
+    telemetry:
+      metrics:
+        extension_pebble_tail_storage_operations:
+          attributes:
+          - operation
+          - outcome
+          description: Count of Pebble tail storage operations by operation and outcome
+          enabled: true
+          stability: development
+          sum:
+            monotonic: true
+            value_type: int
+          unit: '{operations}'
+        extension_pebble_tail_storage_read_error_partial_returns:
+          description: Count of traces returned with partial data by Take because
+            of a read-path error while on_read_error is return_partial
+          enabled: true
+          stability: development
+          sum:
+            monotonic: true
+            value_type: int
+          unit: '{traces}'
+        extension_pebble_tail_storage_read_error_trace_drops:
+          description: Count of traces dropped by Take because of a read-path error
+            while on_read_error is drop_trace
+          enabled: true
+          stability: development
+          sum:
+            monotonic: true
+            value_type: int
+          unit: '{traces}'
+        extension_pebble_tail_storage_read_errors:
+          description: Count of Pebble tail storage read-path iterator creation, value
+            read, payload decode, and iterator terminal errors
+          enabled: true
+          stability: development
+          sum:
+            monotonic: true
+            value_type: int
+          unit: '{errors}'
+    type: pebble_tail_storage

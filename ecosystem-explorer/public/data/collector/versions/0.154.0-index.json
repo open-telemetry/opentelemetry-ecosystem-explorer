@@ -167,6 +167,7 @@
     "contrib-otlpencodingextension": "14efca1d7f9e",
     "contrib-otlpjsonconnector": "e99079a4db87",
     "contrib-otlpjsonfilereceiver": "e9c8e371c818",
+    "contrib-pebbletailstorageextension": "424f0a5fc7a2",
     "contrib-podmanreceiver": "5383eeb242dd",
     "contrib-postgresqlreceiver": "884165294c5c",
     "contrib-pprofextension": "9760a6853d68",
@@ -262,11 +263,6 @@
     "core-otlpexporter": "e2834f78ff1d",
     "core-otlphttpexporter": "1908d4c1531b",
     "core-otlpreceiver": "0d0b4eb813d0",
-    "core-xconnector": "5a07ac237fdd",
-    "core-xexporter": "be39518d8b6a",
-    "core-xextension": "a061ec4c6ec5",
-    "core-xprocessor": "729a97839957",
-    "core-xreceiver": "1bb2e858e266",
     "core-zpagesextension": "53cbeec5bf1a"
   },
   "version": "0.154.0"
