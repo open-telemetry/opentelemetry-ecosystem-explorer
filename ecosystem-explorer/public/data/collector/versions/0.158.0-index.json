@@ -19,6 +19,7 @@
     "contrib-awsecscontainermetricsreceiver": "3a673ec8ef49",
     "contrib-awsemfexporter": "991ad1e889ef",
     "contrib-awsfirehosereceiver": "8cacf697bd9c",
+    "contrib-awsiamdbauthextension": "08880d9f1449",
     "contrib-awskinesisexporter": "13d027c93d9e",
     "contrib-awslambdareceiver": "209dafd417d4",
     "contrib-awslogsencodingextension": "5fe9312a50e0",
@@ -169,6 +170,7 @@
     "contrib-otlpencodingextension": "14efca1d7f9e",
     "contrib-otlpjsonconnector": "e99079a4db87",
     "contrib-otlpjsonfilereceiver": "e9c8e371c818",
+    "contrib-pebbletailstorageextension": "40d6e231bf1d",
     "contrib-podmanreceiver": "d78d010e3153",
     "contrib-postgresqlreceiver": "46e02671b697",
     "contrib-pprofextension": "9760a6853d68",
@@ -265,11 +267,6 @@
     "core-otlphttpexporter": "1908d4c1531b",
     "core-otlpreceiver": "0d0b4eb813d0",
     "core-queuebatchprocessor": "593882aa7687",
-    "core-xconnector": "5a07ac237fdd",
-    "core-xexporter": "be39518d8b6a",
-    "core-xextension": "a061ec4c6ec5",
-    "core-xprocessor": "729a97839957",
-    "core-xreceiver": "1bb2e858e266",
     "core-zpagesextension": "53cbeec5bf1a"
   },
   "version": "0.158.0"

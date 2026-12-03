@@ -149,7 +149,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "beta",
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -717,7 +717,6 @@
     "name": "googlecloudstorageexporter",
     "signals": [
       "traces",
-      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -806,7 +805,7 @@
       "traces",
       "logs"
     ],
-    "stability": "unmaintained",
+    "stability": "alpha",
     "type": "exporter"
   },
   {
@@ -820,7 +819,7 @@
       "traces",
       "logs"
     ],
-    "stability": "unmaintained",
+    "stability": "beta",
     "type": "exporter"
   },
   {
@@ -1170,6 +1169,19 @@
     "type": "extension"
   },
   {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-awsiamdbauthextension",
+    "name": "awsiamdbauthextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
     "description": "The `avrolog` encoding extension is used to unmarshal AVRO and insert it into the body of a log record. Marshalling is not supported.",
     "display_name": "AVRO Log Encoding Extension",
     "distribution": "contrib",
@@ -1179,7 +1191,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "unmaintained",
+    "stability": "development",
     "type": "extension"
   },
   {
@@ -1235,10 +1247,10 @@
     "type": "extension"
   },
   {
-    "description": "This extension supports unmarshaling Jaeger data representing traces.",
+    "description": null,
     "display_name": "Jaeger Encoding Extension",
     "distribution": "contrib",
-    "has_readme": true,
+    "has_readme": false,
     "id": "contrib-jaegerencodingextension",
     "name": "jaegerencodingextension",
     "signals": [
@@ -1651,6 +1663,19 @@
     "type": "extension"
   },
   {
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
     "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
     "display_name": "Adaptive Tail Sampling Processor",
     "distribution": "contrib",
@@ -1981,7 +2006,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "alpha",
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -2062,7 +2087,7 @@
   },
   {
     "description": null,
-    "display_name": "Rolling Span Latency Processor",
+    "display_name": null,
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-rollingspanlatencyprocessor",
@@ -2096,7 +2121,6 @@
     "id": "contrib-signingprocessor",
     "name": "signingprocessor",
     "signals": [
-      "traces",
       "logs"
     ],
     "stability": "development",
@@ -2197,20 +2221,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "beta",
-    "type": "processor"
-  },
-  {
-    "description": null,
-    "display_name": null,
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-verifyprocessor",
-    "name": "verifyprocessor",
-    "signals": [
-      "logs"
-    ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -2643,7 +2654,7 @@
     "type": "receiver"
   },
   {
-    "description": "This receiver uses Flink's [REST API](https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/metrics/#rest-api-integration) to collect Jobmanager, Taskmanager, Job, Task and Operator metrics.",
+    "description": "This receiver uses Flink's [REST API](https://nightlies.apache.org/flink/flink-docs-release-1.14/docs/ops/metrics/#rest-api-integration) to collect Jobmanager, Taskmanager, Job, Task and Operator metrics.",
     "display_name": "FlinkMetrics Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -2693,19 +2704,6 @@
       "traces"
     ],
     "stability": "alpha",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": "gNMI Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-gnmireceiver",
-    "name": "gnmireceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "development",
     "type": "receiver"
   },
   {
@@ -3067,22 +3065,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "unmaintained",
-    "type": "receiver"
-  },
-  {
-    "description": null,
-    "display_name": "NATS Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-natsreceiver",
-    "name": "natsreceiver",
-    "signals": [
-      "traces",
-      "metrics",
-      "logs"
-    ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "receiver"
   },
   {
@@ -3367,7 +3350,7 @@
     "signals": [
       "metrics"
     ],
-    "stability": "unmaintained",
+    "stability": "beta",
     "type": "receiver"
   },
   {
@@ -3381,6 +3364,20 @@
       "metrics"
     ],
     "stability": "alpha",
+    "type": "receiver"
+  },
+  {
+    "description": null,
+    "display_name": "SignalFx Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-signalfxreceiver",
+    "name": "signalfxreceiver",
+    "signals": [
+      "metrics",
+      "logs"
+    ],
+    "stability": "deprecated",
     "type": "receiver"
   },
   {
@@ -3411,15 +3408,14 @@
     "type": "receiver"
   },
   {
-    "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file. Optionally, SNMP notifications are received over UDP and emitted as logs.",
+    "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file.",
     "display_name": "SNMP Receiver",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-snmpreceiver",
     "name": "snmpreceiver",
     "signals": [
-      "metrics",
-      "logs"
+      "metrics"
     ],
     "stability": "alpha",
     "type": "receiver"
@@ -3447,7 +3443,7 @@
     "signals": [
       "traces"
     ],
-    "stability": "unmaintained",
+    "stability": "beta",
     "type": "receiver"
   },
   {

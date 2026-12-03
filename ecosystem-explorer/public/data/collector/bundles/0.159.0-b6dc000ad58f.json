@@ -822,6 +822,19 @@
   },
   {
     "description": null,
+    "display_name": "Mezmo Exporter",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-mezmoexporter",
+    "name": "mezmoexporter",
+    "signals": [
+      "logs"
+    ],
+    "stability": "deprecated",
+    "type": "exporter"
+  },
+  {
+    "description": null,
     "display_name": "OpenSearch Exporter",
     "distribution": "contrib",
     "has_readme": true,
@@ -829,7 +842,6 @@
     "name": "opensearchexporter",
     "signals": [
       "traces",
-      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -1145,6 +1157,19 @@
     "has_readme": true,
     "id": "contrib-datadogextension",
     "name": "datadogextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-awsiamdbauthextension",
+    "name": "awsiamdbauthextension",
     "signals": [
       "extension"
     ],
@@ -1620,17 +1645,17 @@
     "type": "extension"
   },
   {
-    "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
-    "display_name": "Adaptive Tail Sampling Processor",
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
     "distribution": "contrib",
     "has_readme": true,
-    "id": "contrib-adaptivetailsamplingprocessor",
-    "name": "adaptivetailsamplingprocessor",
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
     "signals": [
-      "traces"
+      "extension"
     ],
-    "stability": "development",
-    "type": "processor"
+    "stability": "alpha",
+    "type": "extension"
   },
   {
     "description": null,
@@ -1739,6 +1764,19 @@
       "logs"
     ],
     "stability": "alpha",
+    "type": "processor"
+  },
+  {
+    "description": "The Dynamic Sampling Processor performs adaptive trace sampling using first-match rules-based routing to dynamic samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
+    "display_name": "Dynamic Sampling Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-dynamicsamplingprocessor",
+    "name": "dynamicsamplingprocessor",
+    "signals": [
+      "traces"
+    ],
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -1854,7 +1892,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "stable",
+    "stability": "beta",
     "type": "processor"
   },
   {
@@ -2015,19 +2053,6 @@
   },
   {
     "description": null,
-    "display_name": null,
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-rollingspanlatencyprocessor",
-    "name": "rollingspanlatencyprocessor",
-    "signals": [
-      "traces"
-    ],
-    "stability": "development",
-    "type": "processor"
-  },
-  {
-    "description": null,
     "display_name": "Schema Processor",
     "distribution": "contrib",
     "has_readme": true,
@@ -2039,19 +2064,6 @@
       "logs"
     ],
     "stability": "alpha",
-    "type": "processor"
-  },
-  {
-    "description": null,
-    "display_name": "Signing Processor",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-signingprocessor",
-    "name": "signingprocessor",
-    "signals": [
-      "logs"
-    ],
-    "stability": "development",
     "type": "processor"
   },
   {
@@ -2335,7 +2347,6 @@
     "id": "contrib-azurefunctionsreceiver",
     "name": "azurefunctionsreceiver",
     "signals": [
-      "metrics",
       "logs"
     ],
     "stability": "development",

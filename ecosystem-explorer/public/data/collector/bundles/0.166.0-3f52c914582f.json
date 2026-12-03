@@ -149,7 +149,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "development",
+    "stability": "beta",
     "type": "processor"
   },
   {
@@ -222,6 +222,8 @@
     "id": "contrib-exceptionsconnector",
     "name": "exceptionsconnector",
     "signals": [
+      "logs_to_logs",
+      "logs_to_metrics",
       "traces_to_logs",
       "traces_to_metrics"
     ],
@@ -715,6 +717,7 @@
     "name": "googlecloudstorageexporter",
     "signals": [
       "traces",
+      "metrics",
       "logs"
     ],
     "stability": "alpha",
@@ -803,7 +806,7 @@
       "traces",
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "unmaintained",
     "type": "exporter"
   },
   {
@@ -817,20 +820,22 @@
       "traces",
       "logs"
     ],
-    "stability": "beta",
+    "stability": "unmaintained",
     "type": "exporter"
   },
   {
     "description": null,
-    "display_name": "Mezmo Exporter",
+    "display_name": "NATS Exporter",
     "distribution": "contrib",
     "has_readme": true,
-    "id": "contrib-mezmoexporter",
-    "name": "mezmoexporter",
+    "id": "contrib-natsexporter",
+    "name": "natsexporter",
     "signals": [
+      "traces",
+      "metrics",
       "logs"
     ],
-    "stability": "deprecated",
+    "stability": "development",
     "type": "exporter"
   },
   {
@@ -1165,6 +1170,19 @@
     "type": "extension"
   },
   {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-awsiamdbauthextension",
+    "name": "awsiamdbauthextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
     "description": "The `avrolog` encoding extension is used to unmarshal AVRO and insert it into the body of a log record. Marshalling is not supported.",
     "display_name": "AVRO Log Encoding Extension",
     "distribution": "contrib",
@@ -1174,7 +1192,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "development",
+    "stability": "unmaintained",
     "type": "extension"
   },
   {
@@ -1230,10 +1248,10 @@
     "type": "extension"
   },
   {
-    "description": null,
+    "description": "This extension supports unmarshaling Jaeger data representing traces.",
     "display_name": "Jaeger Encoding Extension",
     "distribution": "contrib",
-    "has_readme": false,
+    "has_readme": true,
     "id": "contrib-jaegerencodingextension",
     "name": "jaegerencodingextension",
     "signals": [
@@ -1305,6 +1323,19 @@
       "extension"
     ],
     "stability": "alpha",
+    "type": "extension"
+  },
+  {
+    "description": "The File Telemetry Policy Extension provides telemetry policies loaded from local files.",
+    "display_name": "File Telemetry Policy Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-filetelemetrypolicyextension",
+    "name": "filetelemetrypolicyextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "development",
     "type": "extension"
   },
   {
@@ -1551,7 +1582,7 @@
     "signals": [
       "extension"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "extension"
   },
   {
@@ -1633,6 +1664,19 @@
     "type": "extension"
   },
   {
+    "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+    "display_name": "Pebble Tail Storage Extension",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-pebbletailstorageextension",
+    "name": "pebbletailstorageextension",
+    "signals": [
+      "extension"
+    ],
+    "stability": "alpha",
+    "type": "extension"
+  },
+  {
     "description": "The Adaptive Tail Sampling Processor performs adaptive trace sampling using first-match rules-based routing to adaptive samplers. Each sampler produces a known sample rate which is encoded as `ot=th` in W3C TraceState for correct downstream metric weighting.",
     "display_name": "Adaptive Tail Sampling Processor",
     "distribution": "contrib",
@@ -1642,7 +1686,7 @@
     "signals": [
       "traces"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -1867,7 +1911,7 @@
       "logs",
       "profiles"
     ],
-    "stability": "beta",
+    "stability": "stable",
     "type": "processor"
   },
   {
@@ -1908,7 +1952,7 @@
       "metrics",
       "logs"
     ],
-    "stability": "development",
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -1948,6 +1992,22 @@
       "metrics"
     ],
     "stability": "beta",
+    "type": "processor"
+  },
+  {
+    "description": "The `partitioning` processor splits incoming batches into sub-batches using OTTL value expressions, and forwards each sub-batch with the evaluated partition keys added to the outgoing request metadata.",
+    "display_name": "Partitioning Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-partitioningprocessor",
+    "name": "partitioningprocessor",
+    "signals": [
+      "traces",
+      "metrics",
+      "logs",
+      "profiles"
+    ],
+    "stability": "alpha",
     "type": "processor"
   },
   {
@@ -2028,6 +2088,19 @@
   },
   {
     "description": null,
+    "display_name": "Rolling Span Latency Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-rollingspanlatencyprocessor",
+    "name": "rollingspanlatencyprocessor",
+    "signals": [
+      "traces"
+    ],
+    "stability": "alpha",
+    "type": "processor"
+  },
+  {
+    "description": null,
     "display_name": "Schema Processor",
     "distribution": "contrib",
     "has_readme": true,
@@ -2043,12 +2116,13 @@
   },
   {
     "description": null,
-    "display_name": null,
+    "display_name": "Signing Processor",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-signingprocessor",
     "name": "signingprocessor",
     "signals": [
+      "traces",
       "logs"
     ],
     "stability": "development",
@@ -2109,6 +2183,21 @@
     "type": "processor"
   },
   {
+    "description": "The `telemetry_policy` processor natively interprets and enforces standardized, declarative Telemetry Policies across traces, metrics, and logs for sampling, filtering, and scoped transformations, with built-in hit/miss observability.",
+    "display_name": "Telemetry Policy Processor",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-telemetrypolicyprocessor",
+    "name": "telemetrypolicyprocessor",
+    "signals": [
+      "traces",
+      "metrics",
+      "logs"
+    ],
+    "stability": "development",
+    "type": "processor"
+  },
+  {
     "description": null,
     "display_name": "Transform Processor",
     "distribution": "contrib",
@@ -2134,7 +2223,20 @@
     "signals": [
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "beta",
+    "type": "processor"
+  },
+  {
+    "description": null,
+    "display_name": null,
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-verifyprocessor",
+    "name": "verifyprocessor",
+    "signals": [
+      "logs"
+    ],
+    "stability": "development",
     "type": "processor"
   },
   {
@@ -2567,7 +2669,7 @@
     "type": "receiver"
   },
   {
-    "description": "This receiver uses Flink's [REST API](https://nightlies.apache.org/flink/flink-docs-release-1.14/docs/ops/metrics/#rest-api-integration) to collect Jobmanager, Taskmanager, Job, Task and Operator metrics.",
+    "description": "This receiver uses Flink's [REST API](https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/metrics/#rest-api-integration) to collect Jobmanager, Taskmanager, Job, Task and Operator metrics.",
     "display_name": "FlinkMetrics Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -2617,6 +2719,19 @@
       "traces"
     ],
     "stability": "alpha",
+    "type": "receiver"
+  },
+  {
+    "description": null,
+    "display_name": "gNMI Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-gnmireceiver",
+    "name": "gnmireceiver",
+    "signals": [
+      "metrics"
+    ],
+    "stability": "development",
     "type": "receiver"
   },
   {
@@ -2978,7 +3093,22 @@
     "signals": [
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "unmaintained",
+    "type": "receiver"
+  },
+  {
+    "description": null,
+    "display_name": "NATS Receiver",
+    "distribution": "contrib",
+    "has_readme": true,
+    "id": "contrib-natsreceiver",
+    "name": "natsreceiver",
+    "signals": [
+      "traces",
+      "metrics",
+      "logs"
+    ],
+    "stability": "development",
     "type": "receiver"
   },
   {
@@ -3263,7 +3393,7 @@
     "signals": [
       "metrics"
     ],
-    "stability": "beta",
+    "stability": "unmaintained",
     "type": "receiver"
   },
   {
@@ -3280,20 +3410,6 @@
     "type": "receiver"
   },
   {
-    "description": null,
-    "display_name": "SignalFx Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-signalfxreceiver",
-    "name": "signalfxreceiver",
-    "signals": [
-      "metrics",
-      "logs"
-    ],
-    "stability": "deprecated",
-    "type": "receiver"
-  },
-  {
     "description": "This receiver provides a simple configuration interface to configure the prometheus receiver to scrape metrics from a single target.",
     "display_name": "Simple Prometheus Receiver",
     "distribution": "contrib",
@@ -3303,7 +3419,7 @@
     "signals": [
       "metrics"
     ],
-    "stability": "unmaintained",
+    "stability": "beta",
     "type": "receiver"
   },
   {
@@ -3321,14 +3437,15 @@
     "type": "receiver"
   },
   {
-    "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file.",
+    "description": "This receiver fetches stats from an SNMP enabled host using a [golang snmp client](https://github.com/gosnmp/gosnmp). Metrics are collected based upon different configurations in the config file. Optionally, SNMP notifications are received over UDP and emitted as logs.",
     "display_name": "SNMP Receiver",
     "distribution": "contrib",
     "has_readme": true,
     "id": "contrib-snmpreceiver",
     "name": "snmpreceiver",
     "signals": [
-      "metrics"
+      "metrics",
+      "logs"
     ],
     "stability": "alpha",
     "type": "receiver"
@@ -3356,11 +3473,11 @@
     "signals": [
       "traces"
     ],
-    "stability": "beta",
+    "stability": "unmaintained",
     "type": "receiver"
   },
   {
-    "description": "The Splunk Enterprise Receiver is a pull based tool which enables the ingestion of performance metrics describing the operational status of a user's Splunk Enterprise deployment to an appropriate observability tool. It is designed to leverage several different data sources to gather these metrics including the [introspection api endpoint](https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-reference/9.1/introspection-endpoints/introspection-endpoint-descriptions) and serializing results from ad-hoc searches. Because of this, care must be taken by users when enabling metrics as running searches can effect your Splunk Enterprise Deployment and introspection may fail to report for Splunk Cloud deployments. The primary purpose of this receiver is to empower those tasked with the maintenance and care of a Splunk Enterprise deployment to leverage opentelemetry and their observability toolset in their jobs.",
+    "description": "The Splunk Enterprise Receiver is a pull based tool which enables the ingestion of performance metrics describing the operational status of a user's Splunk Enterprise deployment to an appropriate observability tool. It is designed to leverage several different data sources to gather these metrics including the [introspection api endpoint](https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-reference/9.1/introspection-endpoints/introspection-endpoint-descriptions) and serializing results from ad-hoc searches. Because of this, care must be taken by users when enabling metrics as running searches can affect your Splunk Enterprise Deployment and introspection may fail to report for Splunk Cloud deployments. The primary purpose of this receiver is to empower those tasked with the maintenance and care of a Splunk Enterprise deployment to leverage opentelemetry and their observability toolset in their jobs.",
     "display_name": "Splunk Enterprise Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -3401,7 +3518,7 @@
     "type": "receiver"
   },
   {
-    "description": "The `sqlserver` receiver grabs metrics/logs about a Microsoft SQL Server instance. The receiver works by either using the Windows Performance Counters, or by directly connecting to the instance and querying it. Windows Performance Counters are only available when running on Windows.",
+    "description": "The `sql_server` receiver grabs metrics/logs about a Microsoft SQL Server instance. The receiver works by either using the Windows Performance Counters, or by directly connecting to the instance and querying it. Windows Performance Counters are only available when running on Windows.",
     "display_name": "Microsoft SQL Server Receiver",
     "distribution": "contrib",
     "has_readme": true,
@@ -3561,19 +3678,6 @@
     "type": "receiver"
   },
   {
-    "description": null,
-    "display_name": "Wavefront Receiver",
-    "distribution": "contrib",
-    "has_readme": true,
-    "id": "contrib-wavefrontreceiver",
-    "name": "wavefrontreceiver",
-    "signals": [
-      "metrics"
-    ],
-    "stability": "deprecated",
-    "type": "receiver"
-  },
-  {
     "description": "The Webhook Event Receiver is a push based event collector component meant to act as a generally available receiver for any webhook style data source. It is designed to work alongside other pipeline components like the [transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor) to allow the ingestion of generic events as logs into the opentelemetry collector.",
     "display_name": "Webhook Event Receiver",
     "distribution": "contrib",
@@ -3596,7 +3700,7 @@
     "signals": [
       "logs"
     ],
-    "stability": "alpha",
+    "stability": "beta",
     "type": "receiver"
   },
   {
