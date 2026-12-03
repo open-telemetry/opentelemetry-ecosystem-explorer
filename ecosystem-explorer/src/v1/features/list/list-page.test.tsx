@@ -165,6 +165,33 @@ describe("CollectorListPageV1", () => {
     }
   );
 
+  it("filters the distribution facet by membership, not source repository", () => {
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: [
+        { ...mockComponents[0], distributions: ["core", "contrib", "otlp"] },
+        { ...mockComponents[1], distributions: ["contrib", "ebpf-profiler"] },
+        // Authoritative empty list: ships nowhere, so it must not fall back to its repository.
+        { ...mockComponents[2], distributions: [] },
+        // No membership recorded: falls back to the source repository.
+        mockComponents[3],
+      ],
+      loading: false,
+      error: null,
+    });
+
+    renderPage("/collector/components?distribution=otlp");
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+    expect(screen.queryByText("Count Connector")).not.toBeInTheDocument();
+    cleanup();
+
+    renderPage("/collector/components?distribution=core");
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.getByText("Count Connector")).toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+  });
+
   it("filters by type via the URL", () => {
     renderPage("/collector/components?type=receiver");
 

@@ -67,7 +67,11 @@
       "distribution": {
         "options": {
           "core": "Core",
-          "contrib": "Contrib"
+          "contrib": "Contrib",
+          "otlp": "OTLP",
+          "k8s": "K8s",
+          "prometheus": "Prometheus",
+          "ebpf-profiler": "eBPF Profiler"
         }
       }
     }
@@ -106,7 +110,11 @@
       "label": "Distribución",
       "all": "Todas las distribuciones",
       "core": "Core",
-      "contrib": "Contrib"
+      "contrib": "Contrib",
+      "otlp": "OTLP",
+      "k8s": "K8s",
+      "prometheus": "Prometheus",
+      "ebpf-profiler": "eBPF Profiler"
     },
     "stability": {
       "label": "Estabilidad",
@@ -253,8 +261,20 @@
         "desc": "La distribución principal que contiene solo los componentes de telemetría más esenciales y con soporte oficial."
       },
       "k8s": {
-        "name": "OpenTelemetry Operator para Kubernetes",
-        "desc": "El Operador oficial de Kubernetes diseñado para gestionar y proveer el OpenTelemetry Collector."
+        "name": "OpenTelemetry Collector K8s",
+        "desc": "Una distribución para entornos Kubernetes que incluye receptores y procesadores compatibles con Kubernetes."
+      },
+      "otlp": {
+        "name": "OpenTelemetry Collector OTLP",
+        "desc": "Una distribución mínima que solo recibe y exporta OTLP, con la menor huella."
+      },
+      "prometheus": {
+        "name": "OpenTelemetry Collector Prometheus",
+        "desc": "Una distribución para exportadores de Prometheus integrados, que incluye el receptor de Prometheus."
+      },
+      "ebpf-profiler": {
+        "name": "OpenTelemetry Collector eBPF Profiler",
+        "desc": "Una distribución para el perfilado continuo basado en eBPF de hosts y cargas de trabajo."
       },
       "generic": {
         "desc": "Una distribución especializada de OpenTelemetry."
@@ -441,6 +461,22 @@
         "contrib": {
           "description": "Componentes aportados por la comunidad. Pueden tener distintos niveles de estabilidad. Mayor cobertura del ecosistema.",
           "button": "Ver componentes Contrib"
+        },
+        "otlp": {
+          "description": "Compilación mínima que solo recibe y exporta OTLP. La menor huella.",
+          "button": "Ver componentes OTLP"
+        },
+        "k8s": {
+          "description": "Componentes incluidos para entornos Kubernetes, con receptores y procesadores compatibles con Kubernetes.",
+          "button": "Ver componentes K8s"
+        },
+        "prometheus": {
+          "description": "Compilación para exportadores de Prometheus integrados, centrada en el receptor de Prometheus.",
+          "button": "Ver componentes Prometheus"
+        },
+        "ebpf-profiler": {
+          "description": "Compilación para el perfilado continuo basado en eBPF de hosts y cargas de trabajo.",
+          "button": "Ver componentes eBPF Profiler"
         }
       }
     },
