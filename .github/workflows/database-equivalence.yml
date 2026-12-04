@@ -9,6 +9,7 @@ on:
       - ecosystem-explorer/scripts/tar-reader.ts
       - ecosystem-explorer/scripts/data-content-id.ts
       - ecosystem-explorer/scripts/generated-data.ts
+      - ecosystem-automation/explorer-db-builder/src/explorer_db_builder/ecosystems.py
       - .github/workflows/database-equivalence.yml
   push:
     branches: [main]
@@ -19,6 +20,7 @@ on:
       - ecosystem-explorer/scripts/tar-reader.ts
       - ecosystem-explorer/scripts/data-content-id.ts
       - ecosystem-explorer/scripts/generated-data.ts
+      - ecosystem-automation/explorer-db-builder/src/explorer_db_builder/ecosystems.py
       - .github/workflows/database-equivalence.yml
   schedule:
     - cron: "0 12 * * *"
@@ -57,6 +59,25 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check that every committed ecosystem is pinned
+        if: github.event_name != 'schedule'
+        run: |
+          set -euo pipefail
+          ecosystems=$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from explorer_db_builder.ecosystems import ECOSYSTEMS; print(*ECOSYSTEMS)' ../ecosystem-automation/explorer-db-builder/src)
+          if [ -z "$ecosystems" ]; then
+            echo "::error::The builder lists no ecosystems"
+            exit 1
+          fi
+          unpinned=0
+          for eco in $ecosystems; do
+            if [ -n "$(git ls-files -- "public/data/$eco")" ] &&
+              ! jq -e --arg eco "$eco" '.ecosystems | has($eco)' public/data-manifest.json > /dev/null; then
+              echo "::error::public/data/$eco is committed but the manifest does not pin it"
+              unpinned=1
+            fi
+          done
+          exit "$unpinned"
+
       - name: Remove the generated database
         run: |
           set -euo pipefail
@@ -79,7 +100,7 @@ jobs:
       - name: Compare with the committed tree
         if: github.event_name != 'schedule'
         run: |
-          changes=$(git status --porcelain -- public/data)
+          changes=$(git status --porcelain --ignored=matching -- public/data)
           if [ -n "$changes" ]; then
             echo "::error::The fetched tree differs from the committed tree"
             echo "$changes"

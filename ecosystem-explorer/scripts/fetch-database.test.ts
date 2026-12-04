@@ -110,6 +110,7 @@ function block(pin: EcosystemPin) {
     asset: pin.asset,
     content_digest: pin.contentDigest,
     archive_sha256: pin.archiveSha256,
+    registry_commit: "deadbeef",
   };
 }
 
@@ -330,6 +331,56 @@ describe("fetchDatabase", () => {
     expect(outcome.detail).toContain(v2.pin.contentDigest);
     expect(calls).toEqual([releaseAssetUrl(v1.pin)]);
     unchanged();
+  });
+
+  it("refuses a tree that appears while the archive downloads", async () => {
+    const python = release("python", PYTHON_FILES);
+    const { get } = server([python]);
+    const racing: HttpGet = async (url, init) => {
+      writeTree(target("python"), OLD_TREE);
+      return get(url, init);
+    };
+
+    const [outcome] = await run(manifest([python.pin]), racing);
+
+    expect(outcome.status).toBe("failed");
+    expect(outcome.detail).toContain("changed while the archive was downloading");
+    expect(snapshot(target("python"))).toEqual(OLD_TREE);
+    expect(fetchEntries()).toEqual([]);
+  });
+
+  it("refuses a tree it installed that changes while the archive downloads", async () => {
+    const v1 = release("python", PYTHON_FILES, "v1");
+    const v2 = release("python", PYTHON_V2_FILES, "v2");
+    const { get } = server([v1, v2]);
+    await run(manifest([v1.pin]), get);
+    const local = { ...PYTHON_FILES, "index.json": '{"local":true}\n' };
+    const racing: HttpGet = async (url, init) => {
+      writeTree(target("python"), local);
+      return get(url, init);
+    };
+
+    const [outcome] = await run(manifest([v2.pin]), racing);
+
+    expect(outcome.status).toBe("failed");
+    expect(outcome.detail).toContain("changed while the archive was downloading");
+    expect(snapshot(target("python"))).toEqual(local);
+    expect(fetchEntries()).toEqual([]);
+  });
+
+  it("replaces a tree that changes while the archive downloads under --force", async () => {
+    const python = release("python", PYTHON_FILES);
+    const { get } = server([python]);
+    const racing: HttpGet = async (url, init) => {
+      writeTree(target("python"), OLD_TREE);
+      return get(url, init);
+    };
+
+    const outcomes = await run(manifest([python.pin]), racing, { force: true });
+
+    expect(outcomes).toMatchObject([{ ecosystem: "python", status: "fetched" }]);
+    expect(snapshot(target("python"))).toEqual(PYTHON_FILES);
+    expect(fetchEntries()).toEqual([]);
   });
 
   it.each([
@@ -656,4 +707,13 @@ describe("resolveCliOptions", () => {
   it("throws a usage error on an unknown flag", () => {
     expect(() => resolveCliOptions(["--nope"], explorerRoot, cwd)).toThrow(/usage/);
   });
+
+  it.each([["/tmp/explorer-db"], ["rel/data"], ["rel/public/other"], ["rel/public/data/python"]])(
+    "rejects a --data-dir that does not end in public/data: %s",
+    (dataDir) => {
+      expect(() => resolveCliOptions(["--data-dir", dataDir], explorerRoot, cwd)).toThrow(
+        /--data-dir must end in public\/data/
+      );
+    }
+  );
 });

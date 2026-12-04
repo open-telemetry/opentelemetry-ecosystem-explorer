@@ -20,6 +20,7 @@ export const RELEASES_ORIGIN =
 
 const ECOSYSTEM_KEY = /^[a-z][a-z0-9-]*$/;
 const DIGEST = /^[0-9a-f]{64}$/;
+const COMMIT = /^[0-9a-f]{7,40}$/;
 
 export interface EcosystemPin {
   ecosystem: string;
@@ -50,7 +51,7 @@ function parsePin(ecosystem: string, block: unknown): EcosystemPin | string {
   if (!isRecord(block)) {
     return "block must be an object";
   }
-  const { release_tag, asset, content_digest, archive_sha256 } = block;
+  const { release_tag, asset, content_digest, archive_sha256, registry_commit } = block;
   if (typeof release_tag !== "string" || release_tag === "") {
     return "release_tag must be a non-empty string";
   }
@@ -62,6 +63,9 @@ function parsePin(ecosystem: string, block: unknown): EcosystemPin | string {
   }
   if (typeof archive_sha256 !== "string" || !DIGEST.test(archive_sha256)) {
     return "archive_sha256 must be 64 lowercase hex characters";
+  }
+  if (typeof registry_commit !== "string" || !COMMIT.test(registry_commit)) {
+    return "registry_commit must be 7 to 40 lowercase hex characters";
   }
   return {
     ecosystem,

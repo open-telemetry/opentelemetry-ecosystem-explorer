@@ -176,8 +176,8 @@ bytes a plain header holds (56 in `collector`, 35 in `python`, 6 in `javaagent`)
 For each ecosystem in the manifest, or only those given with `--ecosystem`:
 
 1. Validate the manifest: a known `schema_version`, then for the block the five fields, both digests
-   as 64 lowercase hex characters, a non-empty `release_tag`, and `asset` equal to
-   `<ecosystem>.tar.gz`.
+   as 64 lowercase hex characters, a non-empty `release_tag`, `asset` equal to `<ecosystem>.tar.gz`,
+   and `registry_commit` as 7 to 40 lowercase hex characters, the rule the builder writes it with.
 2. Check the target directory, `public/data/<ecosystem>`, as in decision 2: absent, fetch; matching,
    skip and record it; the script's own earlier output, fetch and replace it; different, stop unless
    `--force`.
@@ -187,7 +187,9 @@ For each ecosystem in the manifest, or only those given with `--ecosystem`:
    not retried: it means the asset behind the tag was replaced.
 5. Unpack into a staging directory with the reader.
 6. Compare `dataContentId()` of the staging directory with `content_digest`.
-7. Swap the staging directory into place and record its digest (below).
+7. Without `--force`, digest the target again and stop if it changed while the archive was
+   downloading. This narrows the window for a local build landing mid-fetch to the swap itself.
+8. Swap the staging directory into place and record its digest (below).
 
 A failure in one ecosystem, including an invalid block or a different tree without `--force`, fails
 that ecosystem only. Every ecosystem is attempted and every failure reported, one line each; the
@@ -212,22 +214,33 @@ run cannot leave half a record. `ecosystem-explorer/.fetch-*` and
 `ecosystem-explorer/.data-installed/` are added to `.gitignore`, so neither a leftover nor a record
 can be committed.
 
+`--data-dir`, which the backfill uses to point at another checkout, must end in `public/data`. The
+staging directories and the record then sit beside that `public/`, so two data directories never
+share a record, and a path such as `/tmp/explorer-db` is refused before anything is downloaded.
+
 ## The equivalence workflow
 
 `.github/workflows/database-equivalence.yml`, with `contents: read` and no secrets:
 
 - Triggers: pull requests and pushes to `main` that touch
-  `ecosystem-explorer/public/data-manifest.json`, the workflow, or any file the script imports, the
-  reader and `ecosystem-explorer/scripts/data-content-id.ts` included, so a change to the digest
-  runs the check too; a daily schedule at 12:00 UTC, six hours after the nightly build; and
-  `workflow_dispatch`.
+  `ecosystem-explorer/public/data-manifest.json`, the workflow, the builder's `ecosystems.py`, or
+  any file the script imports, the reader and `ecosystem-explorer/scripts/data-content-id.ts`
+  included, so a change to the digest runs the check too; a daily schedule at 12:00 UTC, six hours
+  after the nightly build; and `workflow_dispatch`.
 - Setup: check out without persisted credentials, set up Bun from `.bun-version`, install with
-  `--frozen-lockfile`, remove `public/data/<ecosystem>` for every key in the manifest.
+  `--frozen-lockfile`.
+- Step "Check that every committed ecosystem is pinned": fail if a directory the builder's
+  `ECOSYSTEMS` names is committed but the manifest does not pin it. Without this, dropping a pin
+  would leave that directory in place and the comparison would pass.
+- Remove `public/data/<ecosystem>` for every key in the manifest.
 - Step "Fetch and verify": run the script. A failure here means a release does not match its pin.
-- Step "Compare with the committed tree": fail if `git status --porcelain -- public/data` prints
-  anything, and print that output so the mismatch is readable in the log. A failure here means the
-  committed tree and the manifest disagree.
-- The scheduled run does only "Fetch and verify". Pull requests and pushes run both steps.
+- Step "Compare with the committed tree": fail if
+  `git status --porcelain --ignored=matching -- public/data` prints anything, and print that output
+  so the mismatch is readable in the log. A failure here means the committed tree and the manifest
+  disagree. `--ignored=matching` also reports a fetched file that `.gitignore` would hide, such as a
+  `*.log`.
+- The scheduled run skips "Check that every committed ecosystem is pinned" and "Compare with the
+  committed tree". Pull requests and pushes run every step.
 - Actions are pinned to the same SHAs `build-and-test.yml` already uses.
 
 The nightly's data pull requests touch the manifest, so every promotion is checked against the
@@ -236,10 +249,11 @@ re-checks a published release only when an ecosystem's content changed and its t
 for an unchanged ecosystem it prints "content unchanged, nothing to publish" and downloads nothing,
 so without the daily run a replaced asset would go unnoticed until a build.
 
-The scheduled run skips the comparison because `main` can legitimately drift from the manifest until
-the data is untracked. A pull request such as #1477 commits generated files without touching the
-manifest, and the two agree again only once the nightly promotes that ecosystem. A daily comparison
-would stay red for that whole window and hide the replaced-asset signal the run exists for.
+The scheduled run skips both checks against the committed tree because `main` can legitimately drift
+from the manifest until the data is untracked. A pull request such as #1477 commits generated files
+without touching the manifest, and the two agree again only once the nightly promotes that
+ecosystem. A daily comparison would stay red for that whole window and hide the replaced-asset
+signal the run exists for.
 
 ## The one-off backfill
 
@@ -249,16 +263,18 @@ commit on `main` that changed `data-manifest.json` since
 [#1236](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1236): check the
 commit out in a temporary worktree, add `"schema_version": 1` to its manifest (older manifests
 predate the field), remove the ecosystem directories, fetch, and require an empty
-`git status --porcelain -- public/data`. Record one row per commit in a "What the backfill
-established" section of this document. The harness is not committed. Run it again just before merge,
-so nightlies that land during review are covered too.
+`git status --porcelain --ignored=matching -- public/data`. Record one row per commit in a "What the
+backfill established" section of this document. The harness is not committed. Run it again just
+before merge, so nightlies that land during review are covered too.
 
 ## What the backfill established
 
 On 2026-12-03 the script ran against all 22 commits that changed the manifest since #1236, from
 `f5d7bec9` to `e352f9eb`, and every row passed: the fetch downloaded and verified every ecosystem
 that commit's manifest pins, reporting each one as fetched, it exited 0, and
-`git status --porcelain -- public/data` stayed empty.
+`git status --porcelain -- public/data` stayed empty. On 2026-12-04, after the review fixes, the
+same 22 commits passed again with `registry_commit` validated and `--ignored=matching` added to the
+comparison.
 
 | Commit     | Date       | Ecosystems | Result |
 | ---------- | ---------- | ---------- | ------ |
@@ -295,9 +311,12 @@ that commit's manifest pins, reporting each one as fetched, it exited 0, and
     and with `--force`; a tree the script installed for an earlier pin, or found up to date and
     recorded, replaced without `--force`; that tree refused once changed after the install; a
     malformed or unreadable record; a record that cannot be written; a tree `dataContentId()` cannot
-    digest, refused without `--force` and replaced with it. After every failure the target is
-    unchanged and no staging directory remains;
-  - manifest validation, including a missing or unknown `schema_version`.
+    digest, refused without `--force` and replaced with it; a target that appears or changes while
+    the archive downloads, refused without `--force` and replaced with it. After every failure the
+    target is unchanged and no staging directory remains;
+  - manifest validation, including a missing or unknown `schema_version` and a missing or malformed
+    `registry_commit`;
+  - the command line, including a `--data-dir` that does not end in `public/data`.
 - Builder tests for `schema_version`: written on a fresh manifest, kept by `update_entry`, rejected
   when unknown.
 - The equivalence workflow itself runs on this pull request, because its paths include the script,

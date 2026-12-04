@@ -68,7 +68,7 @@ interface Download {
 }
 
 const USAGE =
-  "usage: bun scripts/fetch-database.ts [--manifest <path>] [--data-dir <path>] [--ecosystem <name>]... [--force]";
+  "usage: bun scripts/fetch-database.ts [--manifest <path>] [--data-dir <dir>/public/data] [--ecosystem <name>]... [--force]";
 
 const INSTALLED_DIR = ".data-installed";
 const INSTALLED_RECORD = /^([0-9a-f]{64})\n$/;
@@ -242,6 +242,11 @@ async function fetchEcosystem(
         `content_digest mismatch: pinned ${pin.contentDigest}, unpacked ${contentDigest}`
       );
     }
+    if (!options.force && existingDigest(target) !== found) {
+      throw new Error(
+        `${target} changed while the archive was downloading; rerun to check it again`
+      );
+    }
     mkdirSync(options.dataDir, { recursive: true });
     swapIntoPlace(tree, target, options.stagingRoot, ecosystem);
   } finally {
@@ -306,6 +311,9 @@ export function resolveCliOptions(argv: string[], explorerRoot: string, cwd: str
   const dataDir = values["data-dir"]
     ? path.resolve(cwd, values["data-dir"])
     : path.join(explorerRoot, "public", "data");
+  if (path.basename(dataDir) !== "data" || path.basename(path.dirname(dataDir)) !== "public") {
+    throw new Error(`--data-dir must end in public/data, got ${dataDir}\n${USAGE}`);
+  }
   return {
     manifestPath: values.manifest
       ? path.resolve(cwd, values.manifest)
