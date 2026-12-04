@@ -34,6 +34,10 @@ concurrency:
 jobs:
   database-equivalence:
     name: Fetched database matches the committed tree
+    # Restrict the scheduled trigger to the upstream repository (avoid forks)
+    if:
+      github.event_name != 'schedule' || github.repository ==
+      'open-telemetry/opentelemetry-ecosystem-explorer'
     runs-on: ubuntu-latest
     defaults:
       run:

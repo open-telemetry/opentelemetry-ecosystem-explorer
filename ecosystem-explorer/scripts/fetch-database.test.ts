@@ -406,6 +406,20 @@ describe("fetchDatabase", () => {
     expect(snapshot(target("python"))).toEqual(PYTHON_FILES);
   });
 
+  it("creates the staging root when the data dir's parents do not exist", async () => {
+    const root = join(tmp, "new-root");
+    const python = release("python", PYTHON_FILES);
+    const { get } = server([python]);
+
+    const outcomes = await run(manifest([python.pin]), get, {
+      dataDir: join(root, "public", "data"),
+      stagingRoot: root,
+    });
+
+    expect(outcomes).toMatchObject([{ ecosystem: "python", status: "fetched" }]);
+    expect(snapshot(join(root, "public", "data", "python"))).toEqual(PYTHON_FILES);
+  });
+
   it("fails a 404 after one request", async () => {
     const python = release("python", PYTHON_FILES);
     const unchanged = observe("python");

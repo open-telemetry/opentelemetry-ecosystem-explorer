@@ -231,6 +231,7 @@ async function fetchEcosystem(
   }
   const entries = readTarGz(archive);
 
+  mkdirSync(options.stagingRoot, { recursive: true });
   const staging = mkdtempSync(path.join(options.stagingRoot, `.fetch-${ecosystem}-`));
   try {
     const tree = path.join(staging, "tree");
