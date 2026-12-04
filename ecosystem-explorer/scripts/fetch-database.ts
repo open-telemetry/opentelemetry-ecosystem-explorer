@@ -177,10 +177,15 @@ function writeTree(tree: string, entries: TarEntry[]): void {
   }
 }
 
-function swapIntoPlace(tree: string, target: string, stagingRoot: string, ecosystem: string) {
+function swapIntoPlace(
+  tree: string,
+  target: string,
+  stagingRoot: string,
+  ecosystem: string
+): string | undefined {
   if (!exists(target)) {
     renameSync(tree, target);
-    return;
+    return undefined;
   }
   const aside = mkdtempSync(path.join(stagingRoot, `.fetch-${ecosystem}-old-`));
   const old = path.join(aside, "tree");
@@ -192,10 +197,17 @@ function swapIntoPlace(tree: string, target: string, stagingRoot: string, ecosys
       renameSync(old, target);
       throw error;
     }
-  } finally {
+  } catch (error) {
     if (exists(target)) {
       rmSync(aside, { recursive: true, force: true });
     }
+    throw error;
+  }
+  try {
+    rmSync(aside, { recursive: true, force: true });
+    return undefined;
+  } catch (error) {
+    return `old tree not removed from ${aside}: ${errorMessage(error)}`;
   }
 }
 
@@ -233,6 +245,7 @@ async function fetchEcosystem(
 
   mkdirSync(options.stagingRoot, { recursive: true });
   const staging = mkdtempSync(path.join(options.stagingRoot, `.fetch-${ecosystem}-`));
+  let leftover: string | undefined;
   try {
     const tree = path.join(staging, "tree");
     writeTree(tree, entries);
@@ -248,11 +261,14 @@ async function fetchEcosystem(
       );
     }
     mkdirSync(options.dataDir, { recursive: true });
-    swapIntoPlace(tree, target, options.stagingRoot, ecosystem);
+    leftover = swapIntoPlace(tree, target, options.stagingRoot, ecosystem);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
-  return recordInstalled("fetched", pin, options.stagingRoot);
+  const outcome = recordInstalled("fetched", pin, options.stagingRoot);
+  return leftover === undefined
+    ? outcome
+    : { ...outcome, detail: `${outcome.detail}; ${leftover}` };
 }
 
 export async function fetchDatabase(

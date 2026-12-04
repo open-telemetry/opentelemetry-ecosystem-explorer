@@ -15,6 +15,7 @@
  */
 import { createHash } from "node:crypto";
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -57,6 +58,7 @@ const PYTHON_V2_FILES: Files = { "index.json": '{"python":2}\n' };
 const JAVASCRIPT_FILES: Files = { "index.json": '{"javascript":true}\n' };
 const OLD_TREE: Files = { "index.json": '{"old":true}\n', "stale.json": "{}\n" };
 const WRONG_DIGEST = "0".repeat(64);
+const CAN_LOCK_DIRECTORIES = process.platform !== "win32" && process.getuid?.() !== 0;
 
 let tmp: string;
 let dataDir: string;
@@ -426,6 +428,33 @@ describe("fetchDatabase", () => {
     expect(snapshot(target("python"))).toEqual(PYTHON_FILES);
     expect(fetchEntries()).toEqual([]);
   });
+
+  it.skipIf(!CAN_LOCK_DIRECTORIES)(
+    "still records a fetched tree when it cannot remove the old one, and says so",
+    async () => {
+      const python = release("python", PYTHON_FILES);
+      writeTree(target("python"), { ...OLD_TREE, "locked/file.json": "{}\n" });
+      chmodSync(join(target("python"), "locked"), 0o555);
+      const { get } = server([python]);
+
+      try {
+        const [outcome] = await run(manifest([python.pin]), get, { force: true });
+
+        expect(outcome.status).toBe("fetched");
+        expect(outcome.detail).toContain("old tree not removed");
+        expect(snapshot(target("python"))).toEqual(PYTHON_FILES);
+        expect(snapshot(installedRecord("python"))).toBe(`${python.pin.contentDigest}\n`);
+        expect(fetchEntries()).toHaveLength(1);
+      } finally {
+        for (const name of fetchEntries()) {
+          const locked = join(tmp, name, "tree", "locked");
+          if (existsSync(locked)) {
+            chmodSync(locked, 0o755);
+          }
+        }
+      }
+    }
+  );
 
   it("--force replaces a tree dataContentId cannot digest", async () => {
     const python = release("python", PYTHON_FILES);

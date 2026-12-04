@@ -205,7 +205,9 @@ the target, so the final rename stays on one filesystem and is atomic, but outsi
 that `dataContentId()` hashes, since it walks dot-directories too. The old tree, if any, is renamed
 aside into the same kind of directory, the new one renamed into place, and the old one removed.
 Replacing the whole directory, rather than unpacking over it, matters: unpacking over an existing
-tree would hide files the archive omits.
+tree would hide files the archive omits. If the old tree cannot be removed once the new one is in
+place, the ecosystem still counts as fetched and its digest is recorded; the outcome line names the
+directory left behind.
 
 The record of decision 2 lives beside the staging directories, in
 `ecosystem-explorer/.data-installed/<ecosystem>`, also outside `public/`. Each file holds one digest
@@ -312,8 +314,9 @@ comparison.
     recorded, replaced without `--force`; that tree refused once changed after the install; a
     malformed or unreadable record; a record that cannot be written; a tree `dataContentId()` cannot
     digest, refused without `--force` and replaced with it; a target that appears or changes while
-    the archive downloads, refused without `--force` and replaced with it. After every failure the
-    target is unchanged and no staging directory remains;
+    the archive downloads, refused without `--force` and replaced with it; an old tree that cannot
+    be removed after the swap. After every failure the target is unchanged and no staging directory
+    remains;
   - manifest validation, including a missing or unknown `schema_version` and a missing or malformed
     `registry_commit`;
   - the command line, including a `--data-dir` that does not end in `public/data`.
