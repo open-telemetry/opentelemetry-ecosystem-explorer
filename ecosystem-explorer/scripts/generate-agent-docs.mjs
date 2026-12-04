@@ -18,15 +18,15 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { activeStaticRouteMeta } from "../src/lib/seo/derive.ts";
+import {
+  assertValidHistory,
+  revisionKey,
+} from "../src/features/semantic-conventions/history/accepted-history.ts";
 
 const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
 const JAVASCRIPT_ENABLED =
   isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
   isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
-import {
-  assertValidHistory,
-  revisionKey,
-} from "../src/features/semantic-conventions/history/accepted-history.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
