@@ -127,6 +127,18 @@ describe("V1App", () => {
     expect(container.querySelector(".v1-app")).not.toBeNull();
   });
 
+  it("reserves a full viewport height on the main shell to prevent loading CLS", () => {
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+
+    expect(container.querySelector(".v1-app > main")).toHaveClass("min-h-screen");
+  });
+
   it("hides /javascript/instrumentation behind the JAVASCRIPT_INSTRUMENTATION flag", async () => {
     vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
     const { unmount } = render(
