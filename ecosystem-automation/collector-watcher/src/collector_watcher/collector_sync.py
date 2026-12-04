@@ -547,11 +547,13 @@ class CollectorSync:
 
         for distribution in versions_by_dist.keys():
             keep = versions_by_dist[distribution]
-            if prune_unlisted and keep is not None:
+            if keep is None or prune_unlisted:
                 # Reset this distribution's deprecation index so it is recomputed cleanly over
-                # only the surviving versions. Otherwise entries referencing now-deleted versions
-                # would linger in deprecations.yaml (backfill_versions appends, never clears).
+                # every version being rebuilt. Otherwise entries from the old scan (e.g. for
+                # components the scanner now excludes, or for pruned versions) would linger in
+                # deprecations.yaml (backfill_versions appends, never clears).
                 self.deprecations[distribution] = {component_type: [] for component_type in COMPONENT_TYPES}
+            if prune_unlisted and keep is not None:
                 removed = self.inventory_manager.prune_release_versions_not_in(distribution, keep)
                 if removed:
                     logger.info("Pruned %d unlisted release version(s) from %s", removed, distribution)

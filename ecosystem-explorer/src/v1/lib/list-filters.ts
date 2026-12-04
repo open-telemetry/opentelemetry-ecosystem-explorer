@@ -39,7 +39,7 @@ import { normalizeCollectorRelease } from "@/v1/lib/collector-release";
 export type Signal = "traces" | "metrics" | "logs" | "baggage";
 /** Stability facet vocabulary — the canonical six OTel levels from the registry types. */
 export type StabilityFacet = Stability;
-export type Distribution = "core" | "contrib";
+export type Distribution = "core" | "contrib" | "otlp" | "k8s" | "prometheus" | "ebpf-profiler";
 export type SortMode = "name" | "updated" | "stability";
 export type DensityMode = "cards" | "compact" | "table";
 
@@ -87,7 +87,14 @@ export const STABILITIES: readonly StabilityFacet[] = [
   "deprecated",
   "unmaintained",
 ];
-export const DISTRIBUTIONS: readonly Distribution[] = ["core", "contrib"];
+export const DISTRIBUTIONS: readonly Distribution[] = [
+  "core",
+  "contrib",
+  "otlp",
+  "k8s",
+  "prometheus",
+  "ebpf-profiler",
+];
 const SORTS: readonly SortMode[] = ["name", "updated", "stability"];
 const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
 

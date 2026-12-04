@@ -23,6 +23,11 @@ import {
 } from "./list-filters";
 
 describe("listFilters", () => {
+  it("parseFilters accepts every published distribution and drops unknown ones", () => {
+    const parsed = parseFilters("?distribution=otlp,k8s,prometheus,ebpf-profiler,bogus");
+    expect(parsed.distributions).toEqual(["ebpf-profiler", "k8s", "otlp", "prometheus"]);
+  });
+
   it("parseFilters falls back to defaults when given an empty string", () => {
     expect(parseFilters("")).toEqual(DEFAULT_FILTERS);
   });

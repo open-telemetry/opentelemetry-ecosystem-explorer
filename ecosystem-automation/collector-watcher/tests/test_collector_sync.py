@@ -828,6 +828,55 @@ def test_backfill_prune_unlisted_resets_deprecations_for_distribution(
     assert collector_sync.deprecations["core"]["receiver"] == []
 
 
+def test_backfill_all_versions_resets_deprecations_for_distribution(
+    collector_sync, sample_components, temp_inventory_dir
+):
+    im = collector_sync.inventory_manager
+    _seed(im, "core", Version("0.110.0"), sample_components)
+    _seed(im, "core", Version("0.111.0"), sample_components)
+
+    # Entry from an earlier scan for a component the current scanner no longer reports.
+    collector_sync.deprecations["core"]["receiver"] = [
+        {"name": "xreceiver", "last_version": "v0.110.0", "deprecated_in_version": "v0.111.0"}
+    ]
+    collector_sync.deprecations["contrib"]["receiver"] = [
+        {"name": "untouchedreceiver", "last_version": "v0.110.0", "deprecated_in_version": "v0.111.0"}
+    ]
+
+    with patch("collector_watcher.collector_sync.ComponentScanner") as mock_scanner:
+        mock_instance = Mock()
+        mock_instance.scan_all_components.return_value = sample_components
+        mock_scanner.return_value = mock_instance
+
+        collector_sync.backfill(versions_by_dist={"core": None})
+
+    assert collector_sync.deprecations["core"]["receiver"] == []
+    # Distributions not being backfilled keep their entries.
+    assert collector_sync.deprecations["contrib"]["receiver"][0]["name"] == "untouchedreceiver"
+
+
+def test_backfill_listed_versions_without_prune_keeps_deprecations(
+    collector_sync, sample_components, temp_inventory_dir
+):
+    im = collector_sync.inventory_manager
+    keep = Version("0.112.0")
+    _seed(im, "core", Version("0.110.0"), sample_components)
+    _seed(im, "core", keep, sample_components)
+
+    existing = {"name": "gonereceiver", "last_version": "v0.110.0", "deprecated_in_version": "v0.111.0"}
+    collector_sync.deprecations["core"]["receiver"] = [existing]
+
+    with patch("collector_watcher.collector_sync.ComponentScanner") as mock_scanner:
+        mock_instance = Mock()
+        mock_instance.scan_all_components.return_value = sample_components
+        mock_scanner.return_value = mock_instance
+
+        collector_sync.backfill(versions_by_dist={"core": [keep]})
+
+    # A partial backfill cannot recompute transitions it does not replay, so entries are kept.
+    assert collector_sync.deprecations["core"]["receiver"] == [existing]
+
+
 @pytest.mark.parametrize("distribution", ["core", "contrib"])
 @pytest.mark.parametrize("failure_stage", ["store", "index"])
 def test_tracked_release_retries_readme_write_failure(

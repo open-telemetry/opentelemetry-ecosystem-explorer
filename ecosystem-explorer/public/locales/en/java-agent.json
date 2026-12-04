@@ -437,7 +437,10 @@
     },
     "general": {
       "label": "General",
-      "empty": "The schema for this version does not expose general instrumentation settings."
+      "empty": "The schema for this version does not expose general instrumentation settings.",
+      "v3Preview": {
+        "description": "Enables a preview of the behavior planned for version 3.0 of the agent, such as emitting the stable database and code semantic conventions and the new messaging semantic conventions by default, and ignoring deprecated settings. The set of changes it enables can grow in any release."
+      }
     },
     "preview": {
       "title": "Output Preview",

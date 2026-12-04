@@ -53,7 +53,7 @@ export function PythonCompactList({ rows }: PythonViewProps) {
   return (
     <div className="td-list td-list--compact">
       {rows.map((row) => (
-        <Link key={row.name} to={row.href} className="td-row td-row--compact">
+        <Link key={row.name} to={row.href} className="td-row td-row--compact td-row--python">
           <span aria-hidden className="td-row__stripe" style={STRIPE_STYLE} />
           <div className="td-row__main">
             <div className="td-row__title-line">
