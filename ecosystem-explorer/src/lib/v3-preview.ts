@@ -24,10 +24,14 @@ import { classifyScope, toValuePath } from "./declarative-name";
  */
 export const V3_PREVIEW_DECLARATIVE_NAME = "java.common.v3_preview";
 
-/** True for 2.x and older agent versions; the toggle has no meaning from 3.0 on. */
+/**
+ * True for 2.27.0 (where the flag was introduced) through the last 2.x release;
+ * the toggle has no meaning from 3.0 on.
+ */
 export function supportsV3Preview(javaAgentVersion: string): boolean {
-  const major = Number.parseInt(javaAgentVersion.replace(/^v/, ""), 10);
-  return Number.isFinite(major) && major < 3;
+  const [major, minor] = javaAgentVersion.replace(/^v/, "").split(".").map(Number);
+  if (!Number.isFinite(major) || !Number.isFinite(minor)) return false;
+  return major === 2 && minor >= 27;
 }
 
 export function v3PreviewConfig(description: string): AggregatedConfig {

@@ -20,8 +20,10 @@ import { supportsV3Preview, v3PreviewConfig, V3_PREVIEW_DECLARATIVE_NAME } from 
 describe("supportsV3Preview", () => {
   it.each([
     ["2.34.0", true],
-    ["2.26.1", true],
-    ["v2.10.0", true],
+    ["2.27.0", true],
+    ["v2.27.0", true],
+    ["2.26.1", false],
+    ["1.33.0", false],
     ["3.0.0", false],
     ["3.1.0", false],
     ["", false],

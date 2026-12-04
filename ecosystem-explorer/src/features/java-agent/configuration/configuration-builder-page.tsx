@@ -330,10 +330,12 @@ function InstrumentationTabBody({
               emptyMessage={t("builder.general.empty")}
               leading={
                 v3Preview ? (
-                  <InstrumentationConfigField
-                    config={v3Preview}
-                    onJumpToGeneral={scrollToSection}
-                  />
+                  <div data-yaml-section-key={INSTRUMENTATION_DEV_KEY}>
+                    <InstrumentationConfigField
+                      config={v3Preview}
+                      onJumpToGeneral={scrollToSection}
+                    />
+                  </div>
                 ) : null
               }
             >
