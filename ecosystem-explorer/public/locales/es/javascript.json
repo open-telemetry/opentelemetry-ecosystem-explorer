@@ -1,0 +1,67 @@
+{
+  "list": {
+    "seo": {
+      "title": "Instrumentaciones de JavaScript — OpenTelemetry Ecosystem Explorer",
+      "description": "Explora y busca paquetes de instrumentación de OpenTelemetry para JavaScript y navegador, módulos integrados y cobertura de autoinstrumentación en Node."
+    },
+    "crumbs": {
+      "explorer": "Explorador",
+      "javascript": "JavaScript"
+    },
+    "titlePrefix": "Instrumentaciones de",
+    "titleSuffix": "JavaScript",
+    "loading": "Cargando paquetes…",
+    "count": "Mostrando {{shown}} de {{filtered}} ({{total}} en total)",
+    "errorTitle": "No se pudieron cargar los paquetes de JavaScript",
+    "emptyState": {
+      "title": "No hay paquetes que coincidan",
+      "leadFiltered": "Prueba a quitar uno o dos filtros para ver más resultados.",
+      "leadUnfiltered": "No hay paquetes de JavaScript para mostrar en este momento.",
+      "clearAll": "Limpiar todos los filtros"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "name": "Nombre",
+      "releases": "Más versiones"
+    },
+    "facets": {
+      "searchTitle": "Buscar",
+      "searchPlaceholder": "Buscar paquete, descripción o módulo…",
+      "platformTitle": "Plataforma",
+      "platformOptions": {
+        "browser": "Navegador"
+      },
+      "bundleTitle": "Autoinstrumentación de Node",
+      "bundleOptions": {
+        "included": "En auto-instrumentations-node",
+        "not-included": "Independiente"
+      }
+    },
+    "chips": {
+      "platform": "Plataforma: {{value}}",
+      "bundle": "Paquete Node: {{value}}"
+    },
+    "badges": {
+      "browser": "navegador",
+      "autoNode": "auto-node",
+      "version": "v{{version}}",
+      "modules_one": "{{count}} módulo",
+      "modules_other": "{{count}} módulos",
+      "releases_one": "{{count}} versión",
+      "releases_other": "{{count}} versiones"
+    },
+    "matchedModules": "Módulos coincidentes: {{modules}}",
+    "relatedLabel": "Relacionado:",
+    "npmLinkAria": "Abrir {{name}} en npm (se abre en una pestaña nueva)",
+    "table": {
+      "package": "Paquete",
+      "version": "Última",
+      "platform": "Plataforma",
+      "bundle": "Auto-node",
+      "modules": "Módulos",
+      "yes": "Incluido",
+      "no": "No",
+      "none": "—"
+    }
+  }
+}

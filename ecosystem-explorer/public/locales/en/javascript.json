@@ -1,0 +1,67 @@
+{
+  "list": {
+    "seo": {
+      "title": "JavaScript Instrumentations — OpenTelemetry Ecosystem Explorer",
+      "description": "Browse and search OpenTelemetry JavaScript and browser instrumentation packages, bundled browser modules, and Node auto-instrumentation coverage."
+    },
+    "crumbs": {
+      "explorer": "Explorer",
+      "javascript": "JavaScript"
+    },
+    "titlePrefix": "JavaScript",
+    "titleSuffix": "instrumentations",
+    "loading": "Loading packages…",
+    "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
+    "errorTitle": "Couldn't load JavaScript packages",
+    "emptyState": {
+      "title": "No matching packages",
+      "leadFiltered": "Try removing one or two filters to see more results.",
+      "leadUnfiltered": "There are no JavaScript packages to show at the moment.",
+      "clearAll": "Clear all filters"
+    },
+    "sort": {
+      "label": "Sort by",
+      "name": "Name",
+      "releases": "Most releases"
+    },
+    "facets": {
+      "searchTitle": "Search",
+      "searchPlaceholder": "Search package, description, or module…",
+      "platformTitle": "Platform",
+      "platformOptions": {
+        "browser": "Browser"
+      },
+      "bundleTitle": "Node auto-instrumentation",
+      "bundleOptions": {
+        "included": "In auto-instrumentations-node",
+        "not-included": "Standalone"
+      }
+    },
+    "chips": {
+      "platform": "Platform: {{value}}",
+      "bundle": "Node bundle: {{value}}"
+    },
+    "badges": {
+      "browser": "browser",
+      "autoNode": "auto-node",
+      "version": "v{{version}}",
+      "modules_one": "{{count}} module",
+      "modules_other": "{{count}} modules",
+      "releases_one": "{{count}} release",
+      "releases_other": "{{count}} releases"
+    },
+    "matchedModules": "Matched modules: {{modules}}",
+    "relatedLabel": "Related:",
+    "npmLinkAria": "Open {{name}} on npm (opens in a new tab)",
+    "table": {
+      "package": "Package",
+      "version": "Latest",
+      "platform": "Platform",
+      "bundle": "Auto-node",
+      "modules": "Modules",
+      "yes": "Included",
+      "no": "No",
+      "none": "—"
+    }
+  }
+}
