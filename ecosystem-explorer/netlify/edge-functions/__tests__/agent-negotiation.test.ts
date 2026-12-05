@@ -353,6 +353,16 @@ describe("agent-negotiation HTML metadata injection", () => {
     expect(res?.status).toBe(200);
   });
 
+  it("treats a Collector component diff path as known (200)", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/collector/components/core/otlpreceiver/diff?from=0.165.0&to=0.166.0"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
   it("injects generated metadata and Markdown for a known Python package", async () => {
     const handler = await freshHandler();
     const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
