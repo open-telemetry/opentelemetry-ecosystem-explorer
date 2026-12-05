@@ -56,6 +56,24 @@ describe("SiblingNavigator", () => {
     );
   });
 
+  it("shows the slug under the display name, but not when they are the same", () => {
+    render(
+      <MemoryRouter>
+        <SiblingNavigator
+          title="Packages"
+          activeId="pkg"
+          items={[
+            { id: "pkg", name: "same-name", displayName: "same-name", href: "/pkg" },
+            { id: "other", name: "other-slug", displayName: "Other", href: "/other" },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText("same-name")).toHaveLength(1);
+    expect(screen.getByText("other-slug")).toBeInTheDocument();
+  });
+
   it("filters the list by name and shows the empty state when nothing matches", async () => {
     const user = userEvent.setup();
     renderNav();

@@ -84,6 +84,52 @@
   min-width: 0;
 }
 
+/* ---------- Detail sections (Python package page) ---------- */
+
+.td-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.td-detail-section__title {
+  margin: 0;
+  font-size: var(--td-fs-h5);
+  font-weight: 700;
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-detail-section__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: var(--td-fs-base);
+  font-weight: 600;
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-detail-section__lead {
+  margin: 0;
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-detail-facts {
+  display: grid;
+  grid-template-columns: fit-content(50%) 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  font-size: var(--td-fs-sm);
+}
+
+.td-detail-facts dt {
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-detail-facts dd {
+  margin: 0;
+  font-weight: 500;
+  color: hsl(var(--foreground-hsl));
+}
+
 /* ---------- Removed-component notice ---------- */
 
 .td-detail-notice {
