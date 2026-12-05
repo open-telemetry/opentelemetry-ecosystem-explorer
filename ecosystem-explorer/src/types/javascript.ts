@@ -39,6 +39,94 @@ export interface JavascriptRelatedPackage {
   note: string;
 }
 
+/** Counts of declared vs emitted attributes for one requirement level. */
+export interface JavascriptConformanceBucket {
+  declared: number;
+  emitted: number;
+}
+
+/** High-level counts from a pinned semantic-conventions conformance target. */
+export interface JavascriptConformanceSummary {
+  findings: number;
+  required?: JavascriptConformanceBucket;
+  recommended?: JavascriptConformanceBucket;
+  conditionally_required_conditional?: JavascriptConformanceBucket;
+  recommended_conditional?: JavascriptConformanceBucket;
+  opt_in?: JavascriptConformanceBucket;
+}
+
+/** Compact pointer in `index.json` to an unversioned scenario-level conformance file. */
+export interface JavascriptConformanceRef {
+  hash: string;
+  registry_ref: string;
+  scenario_classes: string[];
+  summary: JavascriptConformanceSummary;
+}
+
+/** Provenance metadata copied from `ecosystem-registry/conformance/source.yaml`. */
+export interface JavascriptConformanceSource {
+  repository: string;
+  revision: string;
+  report_path: string;
+  digest: string;
+  schema_version: number;
+}
+
+/** Semantic-conventions registry revision evaluated by the conformance runner. */
+export interface JavascriptConformanceRegistry {
+  repository: string;
+  ref: string;
+  dir?: string;
+}
+
+/** Emitted and missing attribute coverage for one signal in the conformance report. */
+export interface JavascriptConformanceSignal {
+  name: string;
+  type: string;
+  coverage: Record<string, JavascriptConformanceBucket>;
+  emitted: string[];
+  missing: string[];
+}
+
+/** One diagnostic finding emitted by Weaver live-check during conformance evaluation. */
+export interface JavascriptConformanceFinding {
+  id: string;
+  signal_type: string;
+  signal_name: string;
+  message: string;
+  context?: Record<string, unknown>;
+}
+
+/** Scenario-level conformance target metadata and evaluation results. */
+export interface JavascriptConformanceTarget {
+  id: string;
+  path: string;
+  domain: string;
+  language: string;
+  instrumented_library: string | null;
+  runner: string | null;
+  scenario_classes: string[];
+  summary: JavascriptConformanceSummary;
+  signals: JavascriptConformanceSignal[];
+  findings: JavascriptConformanceFinding[];
+}
+
+/**
+ * Package-level unversioned conformance payload stored at
+ * `conformance/{name}/{name}-{hash}.json`.
+ *
+ * `package_version` remains `null` until upstream conformance reports publish
+ * exact tested package versions per target.
+ */
+export interface JavascriptPackageConformance {
+  name: string;
+  npm_package: string;
+  package_version: string | null;
+  source: JavascriptConformanceSource;
+  registry: JavascriptConformanceRegistry;
+  target: JavascriptConformanceTarget;
+}
+
 /** One entry in `index.json`. Metadata comes from the package's latest release. */
 export interface JavascriptIndexPackage {
   name: string;
@@ -50,6 +138,8 @@ export interface JavascriptIndexPackage {
   module_names?: string[];
   /** Current package relationships, without changing historical release metadata. */
   related?: JavascriptRelatedPackage[];
+  /** Pinned scenario-level conformance pointer, without changing historical release hashes. */
+  conformance?: JavascriptConformanceRef;
   /** Latest version, the same as `releases[0].version`. */
   version: string;
   /** Every release, newest first. */
