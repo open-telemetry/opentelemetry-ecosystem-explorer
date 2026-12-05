@@ -1,0 +1,108 @@
+name: Database equivalence
+
+on:
+  pull_request:
+    paths:
+      - ecosystem-explorer/public/data-manifest.json
+      - ecosystem-explorer/scripts/fetch-database.ts
+      - ecosystem-explorer/scripts/data-manifest.ts
+      - ecosystem-explorer/scripts/tar-reader.ts
+      - ecosystem-explorer/scripts/data-content-id.ts
+      - ecosystem-explorer/scripts/generated-data.ts
+      - ecosystem-automation/explorer-db-builder/src/explorer_db_builder/ecosystems.py
+      - .github/workflows/database-equivalence.yml
+  push:
+    branches: [main]
+    paths:
+      - ecosystem-explorer/public/data-manifest.json
+      - ecosystem-explorer/scripts/fetch-database.ts
+      - ecosystem-explorer/scripts/data-manifest.ts
+      - ecosystem-explorer/scripts/tar-reader.ts
+      - ecosystem-explorer/scripts/data-content-id.ts
+      - ecosystem-explorer/scripts/generated-data.ts
+      - ecosystem-automation/explorer-db-builder/src/explorer_db_builder/ecosystems.py
+      - .github/workflows/database-equivalence.yml
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read # Checkout the repository source
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  database-equivalence:
+    name: Fetched database matches the committed tree
+    # Restrict the scheduled trigger to the upstream repository (avoid forks)
+    if:
+      github.event_name != 'schedule' || github.repository ==
+      'open-telemetry/opentelemetry-ecosystem-explorer'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ecosystem-explorer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+          cache: true
+          cache-dependency-path: ecosystem-explorer/bun.lock
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check that every committed ecosystem is pinned
+        if: github.event_name != 'schedule'
+        run: |
+          set -euo pipefail
+          ecosystems=$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from explorer_db_builder.ecosystems import ECOSYSTEMS; print(*ECOSYSTEMS)' ../ecosystem-automation/explorer-db-builder/src)
+          if [ -z "$ecosystems" ]; then
+            echo "::error::The builder lists no ecosystems"
+            exit 1
+          fi
+          unpinned=0
+          for eco in $ecosystems; do
+            if [ -n "$(git ls-files -- "public/data/$eco")" ] &&
+              ! jq -e --arg eco "$eco" '.ecosystems | has($eco)' public/data-manifest.json > /dev/null; then
+              echo "::error::public/data/$eco is committed but the manifest does not pin it"
+              unpinned=1
+            fi
+          done
+          exit "$unpinned"
+
+      - name: Remove the generated database
+        run: |
+          set -euo pipefail
+          ecosystems=$(jq -r '.ecosystems | keys[]' public/data-manifest.json)
+          if [ -z "$ecosystems" ]; then
+            echo "::error::The manifest lists no ecosystems, so nothing would be checked"
+            exit 1
+          fi
+          for eco in $ecosystems; do
+            if ! [[ "$eco" =~ ^[a-z][a-z0-9-]*$ ]]; then
+              echo "::error::Invalid ecosystem key in the manifest: $eco"
+              exit 1
+            fi
+            rm -rf "public/data/$eco"
+          done
+
+      - name: Fetch and verify
+        run: bun run fetch-database
+
+      - name: Compare with the committed tree
+        if: github.event_name != 'schedule'
+        run: |
+          changes=$(git status --porcelain --ignored=matching -- public/data)
+          if [ -n "$changes" ]; then
+            echo "::error::The fetched tree differs from the committed tree"
+            echo "$changes"
+            exit 1
+          fi
