@@ -112,6 +112,31 @@
   white-space: nowrap;
 }
 
+/* Package names are long, so on narrow screens the version and pills sit below the name. */
+@media (max-width: 767px) {
+  .td-row--python {
+    grid-template-columns: 4px minmax(0, 1fr);
+    row-gap: 0.375rem;
+  }
+
+  .td-row--python .td-row__stripe {
+    grid-row: 1 / span 3;
+  }
+
+  .td-row--python .td-row__main,
+  .td-row--python .td-row__meta {
+    grid-column: 2;
+  }
+
+  .td-row--python .td-row__meta {
+    flex-wrap: wrap;
+  }
+
+  .td-row--python .td-row__name {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ---------- Result cards ---------- */
 
 .td-list--cards {
