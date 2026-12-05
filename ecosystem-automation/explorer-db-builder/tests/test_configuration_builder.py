@@ -190,3 +190,62 @@ class TestRunConfigurationBuilder:
 
         assert not stale_file.exists()
         assert (output_dir / "versions" / "1.0.0.json").exists()
+
+    def test_produces_starter_from_getting_started_example(self, config_registry, output_dir):
+        examples_dir = config_registry / "v1.0.0" / "examples"
+        examples_dir.mkdir()
+        (examples_dir / "otel-getting-started.yaml").write_text(
+            'file_format: "1.0"\n'
+            "propagator:\n"
+            "  composite:\n"
+            "    - tracecontext:\n"
+            "    - baggage:\n"
+            "tracer_provider:\n"
+            "  sampler:\n"
+            "    parent_based:\n"
+            "      root:\n"
+            "        always_on:\n"
+            "  processors:\n"
+            "    - batch:\n"
+            "        exporter:\n"
+            "          otlp_http:\n"
+            "            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}/v1/traces\n"
+        )
+
+        result = run_configuration_builder(
+            registry_dir=str(config_registry),
+            output_dir=str(output_dir),
+        )
+
+        assert result == 0
+        starter = json.loads((output_dir / "starters" / "1.0.0.json").read_text())
+        assert starter == {
+            "enabledSections": {"propagator": True, "tracer_provider": True},
+            "values": {
+                "propagator": {"composite": [{"tracecontext": {}}, {"baggage": {}}]},
+                "tracer_provider": {
+                    "sampler": {"parent_based": {"root": {"always_on": {}}}},
+                    "processors": [
+                        {
+                            "batch": {
+                                "exporter": {
+                                    "otlp_http": {
+                                        "endpoint": "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}/v1/traces"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                },
+            },
+        }
+
+    def test_skips_starter_when_version_has_no_example(self, config_registry, output_dir):
+        result = run_configuration_builder(
+            registry_dir=str(config_registry),
+            output_dir=str(output_dir),
+        )
+
+        assert result == 0
+        assert (output_dir / "versions" / "1.0.0.json").exists()
+        assert not (output_dir / "starters").exists()

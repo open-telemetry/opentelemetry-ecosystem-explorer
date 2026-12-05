@@ -12,6 +12,9 @@ Process:
 
 - Clone or update a local copy of the opentelemetry-configuration repository.
 - Copy all YAML schema files from the `schema/` directory.
+- Copy all YAML example files from the `examples/` directory into an `examples/` subdirectory, when
+  present. `explorer-db-builder` derives the configuration builder's starter template from
+  `otel-getting-started.yaml`.
 - Create or update versioned releases in the `ecosystem-registry/configuration` directory.
 
 You can pass in a location of the repository via the `OTEL_CONFIGURATION_PATH` environment variable,
