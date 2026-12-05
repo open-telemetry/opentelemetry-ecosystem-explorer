@@ -42,6 +42,7 @@ export function TimelineEventMarker({
   const { event, x, left, top } = marker;
   const typeLabel = t(`timeline.filters.type.${event.type}`);
   const style = getEventTypeStyle(event.type);
+  const visibleMeta = `${formatMonthYear(event.date, locale)} · ${eventReference(event)}`;
 
   return (
     <>
@@ -57,17 +58,20 @@ export function TimelineEventMarker({
         aria-pressed={selected}
         onClick={() => onSelect(event.id)}
         title={`${typeLabel} · ${formatDate(event.date, locale)}`}
-        aria-label={`${event.title}, ${formatDate(event.date, locale)}, ${eventReference(event)}`}
+        // Lead with the visible text so the accessible name contains the label (WCAG 2.5.3).
+        aria-label={`${event.short} ${visibleMeta}, ${event.title}`}
         style={{ left, top, width: MARKER_LABEL_WIDTH, height: 36 }}
         className={`focus-visible:ring-primary absolute cursor-pointer rounded-r-md border border-l-2 px-2 py-1 text-left text-[10px] leading-tight transition-[background-color,box-shadow] focus-visible:ring-2 focus-visible:outline-none ${style.accentBorderClass} ${
           selected
-            ? "border-primary bg-primary ring-primary text-white shadow-lg ring-2"
+            ? "border-primary bg-primary ring-primary text-primary-foreground shadow-lg ring-2"
             : "border-border/60 bg-card text-foreground hover:bg-card-secondary hover:ring-primary/40 shadow-sm hover:shadow-md hover:ring-1"
         }`}
       >
-        <span className="block truncate font-semibold">{event.short}</span>
-        <span className={`block truncate ${selected ? "text-white/90" : "text-muted-foreground"}`}>
-          {formatMonthYear(event.date, locale)} · {eventReference(event)}
+        <span className="block truncate font-semibold">{event.short}</span>{" "}
+        <span
+          className={`block truncate ${selected ? "text-primary-foreground/90" : "text-muted-foreground"}`}
+        >
+          {visibleMeta}
         </span>
       </button>
     </>
