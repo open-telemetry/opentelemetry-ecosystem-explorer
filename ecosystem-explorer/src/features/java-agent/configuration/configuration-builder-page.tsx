@@ -34,7 +34,6 @@ import { useInstrumentations, useVersions } from "@/hooks/use-javaagent-data";
 import { groupByModule } from "@/lib/normalize-instrumentation";
 import { INSTRUMENTATION_DEV_KEY } from "@/lib/declarative-name";
 import { useCustomizedModules } from "@/hooks/use-customized-modules";
-import { filterSupportedConfigVersions } from "@/lib/config-schema-version";
 import type { GroupNode } from "@/types/configuration";
 import { hasMeaningfulLeaf } from "@/lib/state-hydrate";
 import { SchemaRenderer } from "./components/schema-renderer";
@@ -365,17 +364,12 @@ function InstrumentationTabBody({
 export function ConfigurationBuilderPage() {
   const { t } = useTranslation("java-agent");
   const schemaVersionsState = useConfigVersions();
-  // The Java Agent needs time to implement support for the latest schema versions.
-  const supportedSchemaVersions = useMemo(
-    () => filterSupportedConfigVersions(schemaVersionsState.data?.versions ?? []),
-    [schemaVersionsState.data]
-  );
   const latestSchemaVersion = useMemo(
     () =>
-      supportedSchemaVersions.find((v) => v.is_latest)?.version ??
-      supportedSchemaVersions[0]?.version ??
+      schemaVersionsState.data?.versions.find((v) => v.is_latest)?.version ??
+      schemaVersionsState.data?.versions[0]?.version ??
       "",
-    [supportedSchemaVersions]
+    [schemaVersionsState.data]
   );
   const [currentSchemaVersion, setCurrentSchemaVersion] = useState<string>("");
   const schemaVersion = currentSchemaVersion || latestSchemaVersion;
@@ -434,9 +428,9 @@ export function ConfigurationBuilderPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            {supportedSchemaVersions.length > 0 && schemaVersion ? (
+            {schemaVersionsState.data && schemaVersion ? (
               <VersionSelector
-                versions={supportedSchemaVersions}
+                versions={schemaVersionsState.data.versions}
                 currentVersion={schemaVersion}
                 onVersionChange={setCurrentSchemaVersion}
                 label={t("builder.sections.schema")}
