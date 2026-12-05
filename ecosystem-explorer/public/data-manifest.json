@@ -22,11 +22,11 @@
       "registry_commit": "6efe92d14419f325a4375afd1250635037718570"
     },
     "javascript": {
-      "release_tag": "data-javascript-0667b4d7113d",
+      "release_tag": "data-javascript-6c48a08a1101",
       "asset": "javascript.tar.gz",
-      "content_digest": "0667b4d7113dfed7bc5979dd2260f6abc853a28badb3690a43b5356d717929bc",
-      "archive_sha256": "2b9f731dce204e306a5883e78ed03ef2f5db8b6d6abad060c86e2209eb73f19f",
-      "registry_commit": "a0474a1045167c78bf413fb3c83eb192b9d8f1a4"
+      "content_digest": "6c48a08a1101a9c1c7e600e2b27b2b8255c61f2e1e5a2e736b6914107a9af02a",
+      "archive_sha256": "29331b2c68b0ba996f3057d718a35ab9a85b4846d163e5e936db04ee8aaa1a56",
+      "registry_commit": "39747e26b0cf1d45b3f3e0464008889f60d3f2ed"
     },
     "python": {
       "release_tag": "data-python-e37fef096419",
