@@ -233,7 +233,11 @@ export function CollectorDetailPageV1() {
 
   const componentType = component.type as CollectorComponentType;
   const displayName = displayLabel(component);
-  const stability = deprecatedView ? "deprecated" : topStability(component);
+  const stability = deprecatedView
+    ? "deprecated"
+    : component.metadata_available === false
+      ? "unknown"
+      : topStability(component);
   const signals = emittedSignals(component);
   const href = release.sourceHref(component, deprecatedEntry?.last_version);
 
@@ -311,6 +315,30 @@ export function CollectorDetailPageV1() {
                     removedVersion: deprecatedEntry.deprecated_in_version,
                   })}
                 </p>
+              </div>
+            </div>
+          )}
+          {component.metadata_available === false && (
+            <div className="td-detail-header" role="note">
+              <div className="td-detail-notice__body">
+                <p className="td-detail-notice__description">{tc("detail.metadataUnavailable")}</p>
+                <p>{component.module}</p>
+                <ul>
+                  {Object.entries(component.module_versions ?? {}).map(([dist, moduleVersion]) => (
+                    <li key={dist}>
+                      {dist}: {moduleVersion}{" "}
+                      {component.source_urls?.[moduleVersion] && (
+                        <a
+                          href={component.source_urls[moduleVersion]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {tc("detail.links.sourceCode")}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}

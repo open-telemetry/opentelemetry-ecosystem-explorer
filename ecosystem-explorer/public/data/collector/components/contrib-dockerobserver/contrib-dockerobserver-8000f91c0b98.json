@@ -1,0 +1,28 @@
+{
+  "description": null,
+  "display_name": "Docker Observer Extension",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-dockerobserver",
+  "markdown_hash": "130d30906edd",
+  "name": "dockerobserver",
+  "repository": "opentelemetry-collector-contrib",
+  "source_path": "extension/observer/dockerobserver",
+  "status": {
+    "class": "extension",
+    "codeowners": {
+      "active": [
+        "MovieStoreGuy"
+      ]
+    },
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {
+      "beta": [
+        "extension"
+      ]
+    }
+  },
+  "type": "extension"
+}

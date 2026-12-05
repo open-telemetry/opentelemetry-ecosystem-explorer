@@ -1,3 +1,4 @@
+schema_version: 2
 distribution: contrib
 version: 0.163.0
 repository: opentelemetry-collector-releases
@@ -735,4 +736,8 @@ components:
   source: core
   name: otlpreceiver
 external:
-- go.opentelemetry.io/obi/collector
+- type: receiver
+  source: external
+  name: collector-8a54292a4dcb50da
+  module: go.opentelemetry.io/obi/collector
+  module_version: v0.15.2

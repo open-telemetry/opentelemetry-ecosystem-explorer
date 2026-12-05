@@ -1,0 +1,23 @@
+{
+  "display_name": "yace",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-yace-51e2bb578a617727",
+  "metadata_available": false,
+  "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/yace",
+  "module_versions": {
+    "prometheus": "v0.2.0"
+  },
+  "name": "yace-51e2bb578a617727",
+  "source_urls": {
+    "v0.2.0": "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.2.0/receivers/yace"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "prometheus"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

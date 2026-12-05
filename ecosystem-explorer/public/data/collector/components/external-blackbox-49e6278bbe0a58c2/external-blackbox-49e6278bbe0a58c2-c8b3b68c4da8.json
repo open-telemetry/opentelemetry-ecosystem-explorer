@@ -1,0 +1,23 @@
+{
+  "display_name": "blackbox",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-blackbox-49e6278bbe0a58c2",
+  "metadata_available": false,
+  "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/blackbox",
+  "module_versions": {
+    "prometheus": "v0.2.0"
+  },
+  "name": "blackbox-49e6278bbe0a58c2",
+  "source_urls": {
+    "v0.2.0": "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/blackbox/v0.2.0/receivers/blackbox"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "prometheus"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

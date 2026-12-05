@@ -1,0 +1,23 @@
+{
+  "display_name": "collector",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-collector-8a54292a4dcb50da",
+  "metadata_available": false,
+  "module": "go.opentelemetry.io/obi/collector",
+  "module_versions": {
+    "contrib": "v0.15.2"
+  },
+  "name": "collector-8a54292a4dcb50da",
+  "source_urls": {
+    "v0.15.2": "https://pkg.go.dev/go.opentelemetry.io/obi/collector@v0.15.2#section-sourcefiles"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

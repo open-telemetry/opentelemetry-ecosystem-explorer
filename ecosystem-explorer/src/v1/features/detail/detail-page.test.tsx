@@ -529,4 +529,31 @@ describe("Collector detail release changes", () => {
       "true"
     );
   });
+  it("shows external components without inventing development stability or source repositories", () => {
+    const href =
+      "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.3.0/receivers/yace";
+    mockHooks({
+      componentState: {
+        data: {
+          id: "external-yace-unique",
+          name: "yace-unique",
+          display_name: "yace",
+          distribution: "external",
+          type: "receiver",
+          ecosystem: "collector",
+          module: "github.com/prometheus/prometheus-opentelemetry-collector/receivers/yace",
+          metadata_available: false,
+          module_versions: { prometheus: "v0.3.0" },
+          source_urls: { "v0.3.0": href },
+          status: { class: "receiver", stability: {}, distributions: ["prometheus"] },
+        },
+      },
+    });
+    renderAtRoute("/collector/components/external/yace-unique?version=0.150.0");
+    expect(screen.getByRole("heading", { name: "yace" })).toBeInTheDocument();
+    expect(screen.getByText(/upstream metadata is not available yet/i)).toBeInTheDocument();
+    expect(screen.getByText("Unknown")).toBeInTheDocument();
+    expect(screen.queryByText("Development")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Source Code" })).toHaveAttribute("href", href);
+  });
 });

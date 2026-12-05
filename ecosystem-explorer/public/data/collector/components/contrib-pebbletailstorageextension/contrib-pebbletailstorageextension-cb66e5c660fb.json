@@ -1,0 +1,33 @@
+{
+  "description": "Stores pending trace data for tail sampling in a local Pebble database.",
+  "display_name": "Pebble Tail Storage Extension",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-pebbletailstorageextension",
+  "markdown_hash": "a9245e1d418c",
+  "name": "pebbletailstorageextension",
+  "repository": "opentelemetry-collector-contrib",
+  "source_path": "extension/tailstorage/pebbletailstorageextension",
+  "status": {
+    "class": "extension",
+    "codeowners": {
+      "active": [
+        "carsonip",
+        "jmacd",
+        "lahsivjar"
+      ],
+      "emeritus": [
+        "axw"
+      ]
+    },
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {
+      "alpha": [
+        "extension"
+      ]
+    }
+  },
+  "type": "extension"
+}

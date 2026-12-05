@@ -635,4 +635,76 @@ describe("CollectorDetailPage", () => {
       "https://github.com/open-telemetry/opentelemetry-collector/tree/v0.150.0/receiver/otlpreceiver"
     );
   });
+  it("shows manifest-only components with their pinned source and unknown metadata", () => {
+    const module = "github.com/prometheus/prometheus-opentelemetry-collector/receivers/yace";
+    vi.mocked(useCollectorVersions).mockReturnValue({
+      data: { versions: [{ version: "0.166.0", is_latest: true }] },
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useCollectorComponent).mockReturnValue({
+      data: {
+        id: "external-yace-unique",
+        name: "yace-unique",
+        display_name: "yace",
+        distribution: "external",
+        type: "receiver",
+        ecosystem: "collector",
+        module,
+        metadata_available: false,
+        module_versions: { prometheus: "v0.3.0", contrib: "v0.2.0" },
+        source_urls: {
+          "v0.3.0":
+            "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.3.0/receivers/yace",
+          "v0.2.0":
+            "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.2.0/receivers/yace",
+        },
+        status: { class: "receiver", stability: {}, distributions: ["prometheus", "contrib"] },
+      },
+      loading: false,
+      error: null,
+    });
+    renderAtRoute("/collector/components/external/yace-unique?version=0.166.0");
+    expect(screen.getByRole("heading", { name: "yace" })).toBeInTheDocument();
+    expect(screen.getByText(/upstream metadata is not available yet/i)).toBeInTheDocument();
+    expect(screen.getByText("prometheus: v0.3.0")).toBeInTheDocument();
+    expect(screen.getByText("contrib: v0.2.0")).toBeInTheDocument();
+    expect(screen.getByText(module)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /source code \(v0.3.0\)/i })).toHaveAttribute(
+      "href",
+      "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/yace/v0.3.0/receivers/yace"
+    );
+    expect(screen.getAllByRole("link", { name: /source code/i })).toHaveLength(2);
+  });
+
+  it("uses the source-file index for vanity modules instead of inventing an OTel GitHub path", () => {
+    vi.mocked(useCollectorVersions).mockReturnValue({
+      data: { versions: [{ version: "0.166.0", is_latest: true }] },
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useCollectorComponent).mockReturnValue({
+      data: {
+        id: "external-profiler",
+        name: "profiler",
+        display_name: "profiler",
+        type: "receiver",
+        distribution: "external",
+        ecosystem: "collector",
+        module: "go.opentelemetry.io/ebpf-profiler",
+        source_urls: {
+          "v0.1.0":
+            "https://pkg.go.dev/go.opentelemetry.io/ebpf-profiler@v0.1.0#section-sourcefiles",
+        },
+      },
+      loading: false,
+      error: null,
+    });
+    renderAtRoute("/collector/components/external/profiler");
+    expect(screen.getByRole("link", { name: /source code/i })).toHaveAttribute(
+      "href",
+      "https://pkg.go.dev/go.opentelemetry.io/ebpf-profiler@v0.1.0#section-sourcefiles"
+    );
+    expect(screen.getByText("View module source files")).toBeInTheDocument();
+  });
 });

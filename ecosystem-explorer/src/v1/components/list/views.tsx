@@ -36,14 +36,23 @@ export interface ListRow {
   displayName: string;
   type: CollectorComponentType;
   /** The repository the component originates in. */
-  distribution: Distribution;
+  distribution: string;
   /** Every distribution that ships the component; what the distribution facet filters on. */
   distributions: Distribution[];
   description: string | null;
-  stability: StabilityFacet;
+  stability: StabilityFacet | null;
   signals: Signal[];
   href: string;
   deprecatedInVersion?: string;
+}
+
+function StabilityLabel({ stability }: { stability: StabilityFacet | null }) {
+  const { t } = useTranslation("collector");
+  return stability ? (
+    <StatusPill stability={stability} />
+  ) : (
+    <span className="td-pill td-pill--neutral">{t("detail.stabilityLabels.unknown")}</span>
+  );
 }
 
 export interface CompactRowProps {
@@ -77,7 +86,7 @@ export function CompactRow({ row }: CompactRowProps) {
           </span>
         )}
       </div>
-      <StatusPill stability={row.stability} />
+      <StabilityLabel stability={row.stability} />
     </Link>
   );
 }
@@ -109,7 +118,7 @@ export function CardView({ rows }: ListViewProps) {
           />
           <div className="td-card__head">
             <strong className="td-card__name">{row.displayName}</strong>
-            <StatusPill stability={row.stability} />
+            <StabilityLabel stability={row.stability} />
           </div>
           <code className="td-card__slug">{row.name}</code>
           {row.description && <p className="td-card__description">{row.description}</p>}
@@ -163,7 +172,7 @@ export function TableView({ rows }: ListViewProps) {
               <td>{row.signals.join(", ") || "—"}</td>
               <td>{row.distribution}</td>
               <td>
-                <StatusPill stability={row.stability} />
+                <StabilityLabel stability={row.stability} />
               </td>
             </tr>
           ))}

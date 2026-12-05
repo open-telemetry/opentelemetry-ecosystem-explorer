@@ -72,10 +72,6 @@ const DENSITY_STORAGE_KEY = "explorer:listDensity";
 const KNOWN_SIGNALS = new Set<string>(SIGNALS);
 const KNOWN_DISTRIBUTIONS = new Set<string>(DISTRIBUTIONS);
 
-function toDistribution(raw: string): Distribution {
-  return KNOWN_DISTRIBUTIONS.has(raw) ? (raw as Distribution) : "core";
-}
-
 function toDistributions(c: IndexComponent | DeprecatedIndexComponent): Distribution[] {
   // Absent means membership is unknown (e.g. a patch release without manifests), so fall back to
   // the source repository. An empty list is authoritative: the component ships nowhere.
@@ -96,10 +92,14 @@ function componentToRow(
     name: c.name,
     displayName: c.display_name?.trim() || c.name,
     type: c.type as CollectorComponentType,
-    distribution: toDistribution(c.distribution),
+    distribution: c.distribution,
     distributions: toDistributions(c),
     description: c.description ?? null,
-    stability: deprecated ? "deprecated" : ((c.stability ?? "development") as StabilityFacet),
+    stability: deprecated
+      ? "deprecated"
+      : c.metadata_available === false
+        ? null
+        : ((c.stability ?? "development") as StabilityFacet),
     signals,
     href: release.detailHref(c),
     deprecatedInVersion: deprecated
@@ -121,7 +121,10 @@ function applyFilters(rows: ListRow[], filters: ListFilters): ListRow[] {
   const q = filters.q.trim().toLowerCase();
   return rows.filter((row) => {
     if (filters.types.length > 0 && !filters.types.includes(row.type)) return false;
-    if (filters.stabilities.length > 0 && !filters.stabilities.includes(row.stability))
+    if (
+      filters.stabilities.length > 0 &&
+      (!row.stability || !filters.stabilities.includes(row.stability))
+    )
       return false;
     if (
       filters.distributions.length > 0 &&
@@ -146,7 +149,8 @@ function sortRows(rows: ListRow[], sort: ListFilters["sort"]): ListRow[] {
   if (sort === "stability") {
     sorted.sort(
       (a, b) =>
-        STABILITY_RANK[b.stability] - STABILITY_RANK[a.stability] ||
+        (b.stability ? STABILITY_RANK[b.stability] : -1) -
+          (a.stability ? STABILITY_RANK[a.stability] : -1) ||
         a.displayName.localeCompare(b.displayName)
     );
   } else if (sort === "updated") {
@@ -168,7 +172,8 @@ function computeCounts(rows: ListRow[]): FacetCounts {
   };
   for (const row of rows) {
     counts.types![row.type] = (counts.types![row.type] ?? 0) + 1;
-    counts.stabilities![row.stability] = (counts.stabilities![row.stability] ?? 0) + 1;
+    if (row.stability)
+      counts.stabilities![row.stability] = (counts.stabilities![row.stability] ?? 0) + 1;
     for (const dist of row.distributions) {
       counts.distributions![dist] = (counts.distributions![dist] ?? 0) + 1;
     }

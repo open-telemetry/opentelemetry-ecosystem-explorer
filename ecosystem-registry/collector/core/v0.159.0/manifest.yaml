@@ -1,3 +1,4 @@
+schema_version: 2
 distribution: core
 version: 0.159.0
 repository: opentelemetry-collector-releases

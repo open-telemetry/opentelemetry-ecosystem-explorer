@@ -66,6 +66,7 @@ function deriveSignals(stability?: Partial<Record<Stability, string[]>>): string
 /** Projects a full component down to the slim list shape (matches make_index_component). */
 function toIndexComponent(component: CollectorComponent): IndexComponent {
   return {
+    ...(component.metadata_available === false ? { metadata_available: false } : {}),
     id: component.id,
     name: component.name,
     distribution: component.distribution,
