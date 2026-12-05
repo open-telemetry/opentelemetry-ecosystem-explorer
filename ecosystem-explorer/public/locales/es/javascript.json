@@ -46,9 +46,7 @@
       "autoNode": "auto-node",
       "version": "v{{version}}",
       "modules_one": "{{count}} módulo",
-      "modules_other": "{{count}} módulos",
-      "releases_one": "{{count}} versión",
-      "releases_other": "{{count}} versiones"
+      "modules_other": "{{count}} módulos"
     },
     "matchedModules": "Módulos coincidentes: {{modules}}",
     "relatedLabel": "Relacionado:",
