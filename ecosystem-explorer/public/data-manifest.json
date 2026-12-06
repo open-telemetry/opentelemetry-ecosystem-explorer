@@ -22,18 +22,18 @@
       "registry_commit": "6efe92d14419f325a4375afd1250635037718570"
     },
     "javascript": {
-      "release_tag": "data-javascript-0667b4d7113d",
+      "release_tag": "data-javascript-8561ac892a31",
       "asset": "javascript.tar.gz",
-      "content_digest": "0667b4d7113dfed7bc5979dd2260f6abc853a28badb3690a43b5356d717929bc",
-      "archive_sha256": "2b9f731dce204e306a5883e78ed03ef2f5db8b6d6abad060c86e2209eb73f19f",
-      "registry_commit": "a0474a1045167c78bf413fb3c83eb192b9d8f1a4"
+      "content_digest": "8561ac892a31e53e7df49f85fe8d874efef0195d792c6904ab28ce2d1cca3035",
+      "archive_sha256": "0451ffa1450c455cf38dad2d665819ecd0376851d4750baae47cb0fafa8c7fa8",
+      "registry_commit": "22d0ee0ecdec45c9d3525e3bcdc519a31ef976b3"
     },
     "python": {
-      "release_tag": "data-python-e37fef096419",
+      "release_tag": "data-python-31b3c96eeca3",
       "asset": "python.tar.gz",
-      "content_digest": "e37fef0964192d6155e357230ffc34bea4fdc898daa85313cff1bbd6bba4bf22",
-      "archive_sha256": "e072284802e1d34eb2da60637011dad6f5f903570a7e1e86a9e6ac28a2a64cf0",
-      "registry_commit": "3cc2d835d66f62f7970b1c7c7a02837aa20814be"
+      "content_digest": "31b3c96eeca3b5441682c7db0d27998db91b302f035639bb89f7452085ac039f",
+      "archive_sha256": "141303ea2f3846a73ab893e4b0c5574b0a4804368b4443e4620645fc491f74a6",
+      "registry_commit": "22d0ee0ecdec45c9d3525e3bcdc519a31ef976b3"
     }
   }
 }

@@ -24,6 +24,10 @@
       "releases": [
         {
           "hash": "3cf0a2016da3",
+          "version": "0.13.1"
+        },
+        {
+          "hash": "3cf0a2016da3",
           "version": "0.13.0"
         },
         {
@@ -91,7 +95,7 @@
           "version": "0.2.0"
         }
       ],
-      "version": "0.13.0"
+      "version": "0.13.1"
     },
     {
       "description": "OpenTelemetry instrumentation for the `amqplib` messaging client for RabbitMQ",
@@ -99,6 +103,10 @@
       "name": "instrumentation-amqplib",
       "npm_package": "@opentelemetry/instrumentation-amqplib",
       "releases": [
+        {
+          "hash": "a487e41ebeeb",
+          "version": "0.73.1"
+        },
         {
           "hash": "a487e41ebeeb",
           "version": "0.73.0"
@@ -112,7 +120,7 @@
           "version": "0.71.0"
         }
       ],
-      "version": "0.73.0"
+      "version": "0.73.1"
     },
     {
       "description": "OpenTelemetry instrumentation for the `@anthropic-ai/sdk` Anthropic client library",
@@ -120,6 +128,10 @@
       "name": "instrumentation-anthropic",
       "npm_package": "@opentelemetry/instrumentation-anthropic",
       "releases": [
+        {
+          "hash": "940fe2387b29",
+          "version": "0.3.1"
+        },
         {
           "hash": "940fe2387b29",
           "version": "0.3.0"
@@ -133,7 +145,7 @@
           "version": "0.1.0"
         }
       ],
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "description": "OpenTelemetry instrumentation for AWS Lambda function invocations",
@@ -141,6 +153,10 @@
       "name": "instrumentation-aws-lambda",
       "npm_package": "@opentelemetry/instrumentation-aws-lambda",
       "releases": [
+        {
+          "hash": "584ad794b523",
+          "version": "0.78.1"
+        },
         {
           "hash": "584ad794b523",
           "version": "0.78.0"
@@ -158,7 +174,7 @@
           "version": "0.76.0"
         }
       ],
-      "version": "0.78.0"
+      "version": "0.78.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `aws-sdk` and `@aws-sdk/client-*` clients for various AWS services",
@@ -166,6 +182,10 @@
       "name": "instrumentation-aws-sdk",
       "npm_package": "@opentelemetry/instrumentation-aws-sdk",
       "releases": [
+        {
+          "hash": "6c45a46de161",
+          "version": "0.81.1"
+        },
         {
           "hash": "6c45a46de161",
           "version": "0.81.0"
@@ -179,7 +199,7 @@
           "version": "0.79.0"
         }
       ],
-      "version": "0.81.0"
+      "version": "0.81.1"
     },
     {
       "description": "OpenTelemetry instrumentation for browser navigation events (page load and same-document navigations)",
@@ -199,6 +219,10 @@
       "releases": [
         {
           "hash": "68af1eb57352",
+          "version": "0.20.1"
+        },
+        {
+          "hash": "68af1eb57352",
           "version": "0.20.0"
         },
         {
@@ -214,7 +238,7 @@
           "version": "0.17.0"
         }
       ],
-      "version": "0.20.0"
+      "version": "0.20.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `bunyan` logger",
@@ -224,6 +248,10 @@
       "releases": [
         {
           "hash": "7a2b38deb521",
+          "version": "0.71.1"
+        },
+        {
+          "hash": "7a2b38deb521",
           "version": "0.71.0"
         },
         {
@@ -235,7 +263,7 @@
           "version": "0.69.0"
         }
       ],
-      "version": "0.71.0"
+      "version": "0.71.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `cassandra-driver` database client library for Apache Cassandra",
@@ -245,6 +273,10 @@
       "releases": [
         {
           "hash": "2e583ca94a2f",
+          "version": "0.71.1"
+        },
+        {
+          "hash": "2e583ca94a2f",
           "version": "0.71.0"
         },
         {
@@ -256,7 +288,7 @@
           "version": "0.69.0"
         }
       ],
-      "version": "0.71.0"
+      "version": "0.71.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `connect` http middleware framework",
@@ -264,6 +296,10 @@
       "name": "instrumentation-connect",
       "npm_package": "@opentelemetry/instrumentation-connect",
       "releases": [
+        {
+          "hash": "449bee5a925d",
+          "version": "0.69.1"
+        },
         {
           "hash": "449bee5a925d",
           "version": "0.69.0"
@@ -277,7 +313,7 @@
           "version": "0.67.0"
         }
       ],
-      "version": "0.69.0"
+      "version": "0.69.1"
     },
     {
       "description": "OpenTelemetry instrumentation for Node.js `console`",
@@ -285,6 +321,10 @@
       "name": "instrumentation-console",
       "npm_package": "@opentelemetry/instrumentation-console",
       "releases": [
+        {
+          "hash": "7f117328cc8c",
+          "version": "0.8.1"
+        },
         {
           "hash": "7f117328cc8c",
           "version": "0.8.0"
@@ -298,7 +338,7 @@
           "version": "0.6.0"
         }
       ],
-      "version": "0.8.0"
+      "version": "0.8.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `@cucumber/cucumber` automated tests runner",
@@ -306,6 +346,10 @@
       "name": "instrumentation-cucumber",
       "npm_package": "@opentelemetry/instrumentation-cucumber",
       "releases": [
+        {
+          "hash": "de2b04dc6ed8",
+          "version": "0.42.1"
+        },
         {
           "hash": "de2b04dc6ed8",
           "version": "0.42.0"
@@ -319,7 +363,7 @@
           "version": "0.40.0"
         }
       ],
-      "version": "0.42.0"
+      "version": "0.42.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `dataloader` data fetching layer",
@@ -327,6 +371,10 @@
       "name": "instrumentation-dataloader",
       "npm_package": "@opentelemetry/instrumentation-dataloader",
       "releases": [
+        {
+          "hash": "db5e419458ff",
+          "version": "0.43.1"
+        },
         {
           "hash": "db5e419458ff",
           "version": "0.43.0"
@@ -340,7 +388,7 @@
           "version": "0.41.0"
         }
       ],
-      "version": "0.43.0"
+      "version": "0.43.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `node:dns` name resolution module",
@@ -348,6 +396,10 @@
       "name": "instrumentation-dns",
       "npm_package": "@opentelemetry/instrumentation-dns",
       "releases": [
+        {
+          "hash": "6b89dc1083d1",
+          "version": "0.69.1"
+        },
         {
           "hash": "6b89dc1083d1",
           "version": "0.69.0"
@@ -361,7 +413,7 @@
           "version": "0.67.0"
         }
       ],
-      "version": "0.69.0"
+      "version": "0.69.1"
     },
     {
       "description": "OpenTelemetry instrumentation for document load operations in browser applications",
@@ -370,6 +422,10 @@
       "npm_package": "@opentelemetry/instrumentation-document-load",
       "platform": "browser",
       "releases": [
+        {
+          "hash": "790a9cdbed1f",
+          "version": "0.71.1"
+        },
         {
           "hash": "790a9cdbed1f",
           "version": "0.71.0"
@@ -387,7 +443,7 @@
           "version": "0.69.0"
         }
       ],
-      "version": "0.71.0"
+      "version": "0.71.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `express` http web application framework",
@@ -395,6 +451,10 @@
       "name": "instrumentation-express",
       "npm_package": "@opentelemetry/instrumentation-express",
       "releases": [
+        {
+          "hash": "e8c022e90335",
+          "version": "0.74.1"
+        },
         {
           "hash": "e8c022e90335",
           "version": "0.74.0"
@@ -408,7 +468,7 @@
           "version": "0.72.0"
         }
       ],
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `node:fs` file system interactions module",
@@ -416,6 +476,10 @@
       "name": "instrumentation-fs",
       "npm_package": "@opentelemetry/instrumentation-fs",
       "releases": [
+        {
+          "hash": "3fa627c1318f",
+          "version": "0.45.1"
+        },
         {
           "hash": "3fa627c1318f",
           "version": "0.45.0"
@@ -429,7 +493,7 @@
           "version": "0.43.0"
         }
       ],
-      "version": "0.45.0"
+      "version": "0.45.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `generic-pool` resource pool for managing expensive resources",
@@ -437,6 +501,10 @@
       "name": "instrumentation-generic-pool",
       "npm_package": "@opentelemetry/instrumentation-generic-pool",
       "releases": [
+        {
+          "hash": "9cf8b22b6063",
+          "version": "0.69.1"
+        },
         {
           "hash": "9cf8b22b6063",
           "version": "0.69.0"
@@ -450,7 +518,7 @@
           "version": "0.67.0"
         }
       ],
-      "version": "0.69.0"
+      "version": "0.69.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `graphql` gql query language and runtime for GraphQL",
@@ -458,6 +526,10 @@
       "name": "instrumentation-graphql",
       "npm_package": "@opentelemetry/instrumentation-graphql",
       "releases": [
+        {
+          "hash": "61b75896e142",
+          "version": "0.74.1"
+        },
         {
           "hash": "61b75896e142",
           "version": "0.74.0"
@@ -471,7 +543,7 @@
           "version": "0.72.0"
         }
       ],
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `@hapi/hapi` http web application framework",
@@ -479,6 +551,10 @@
       "name": "instrumentation-hapi",
       "npm_package": "@opentelemetry/instrumentation-hapi",
       "releases": [
+        {
+          "hash": "0e280a75d4be",
+          "version": "0.72.1"
+        },
         {
           "hash": "0e280a75d4be",
           "version": "0.72.0"
@@ -492,7 +568,7 @@
           "version": "0.70.0"
         }
       ],
-      "version": "0.72.0"
+      "version": "0.72.1"
     },
     {
       "description": "OpenTelemetry Host Metrics instrumentation for Node.js",
@@ -500,6 +576,10 @@
       "name": "instrumentation-host-metrics",
       "npm_package": "@opentelemetry/instrumentation-host-metrics",
       "releases": [
+        {
+          "hash": "ef3e1ac581e3",
+          "version": "0.9.1"
+        },
         {
           "hash": "ef3e1ac581e3",
           "version": "0.9.0"
@@ -513,7 +593,7 @@
           "version": "0.7.0"
         }
       ],
-      "version": "0.9.0"
+      "version": "0.9.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `ioredis` database redis client for Redis",
@@ -521,6 +601,10 @@
       "name": "instrumentation-ioredis",
       "npm_package": "@opentelemetry/instrumentation-ioredis",
       "releases": [
+        {
+          "hash": "d9f81b5a5621",
+          "version": "0.74.1"
+        },
         {
           "hash": "d9f81b5a5621",
           "version": "0.74.0"
@@ -534,7 +618,7 @@
           "version": "0.72.0"
         }
       ],
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `kafkajs` messaging client for Apache Kafka",
@@ -542,6 +626,10 @@
       "name": "instrumentation-kafkajs",
       "npm_package": "@opentelemetry/instrumentation-kafkajs",
       "releases": [
+        {
+          "hash": "aed5254dbb39",
+          "version": "0.35.1"
+        },
         {
           "hash": "aed5254dbb39",
           "version": "0.35.0"
@@ -555,7 +643,7 @@
           "version": "0.33.0"
         }
       ],
-      "version": "0.35.0"
+      "version": "0.35.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `knex` database SQL query builder",
@@ -563,6 +651,10 @@
       "name": "instrumentation-knex",
       "npm_package": "@opentelemetry/instrumentation-knex",
       "releases": [
+        {
+          "hash": "2ab9f6be9dfc",
+          "version": "0.70.1"
+        },
         {
           "hash": "2ab9f6be9dfc",
           "version": "0.70.0"
@@ -576,7 +668,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `koa` http web application framework",
@@ -584,6 +676,10 @@
       "name": "instrumentation-koa",
       "npm_package": "@opentelemetry/instrumentation-koa",
       "releases": [
+        {
+          "hash": "956a60c0833c",
+          "version": "0.74.1"
+        },
         {
           "hash": "956a60c0833c",
           "version": "0.74.0"
@@ -597,7 +693,7 @@
           "version": "0.72.0"
         }
       ],
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     {
       "description": "OpenTelemetry instrumentation for the `langchain` LangChain.js library",
@@ -605,6 +701,10 @@
       "name": "instrumentation-langchain",
       "npm_package": "@opentelemetry/instrumentation-langchain",
       "releases": [
+        {
+          "hash": "d1dae49e825f",
+          "version": "0.18.1"
+        },
         {
           "hash": "d1dae49e825f",
           "version": "0.17.0"
@@ -622,7 +722,7 @@
           "version": "0.14.0"
         }
       ],
-      "version": "0.17.0"
+      "version": "0.18.1"
     },
     {
       "description": "OpenTelemetry instrumentation for long task Web API",
@@ -633,6 +733,10 @@
       "releases": [
         {
           "hash": "851e3a2349e8",
+          "version": "0.70.1"
+        },
+        {
+          "hash": "851e3a2349e8",
           "version": "0.70.0"
         },
         {
@@ -644,7 +748,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `lru-memoizer` function memoization using lru-cache",
@@ -654,6 +758,10 @@
       "releases": [
         {
           "hash": "a113ce448492",
+          "version": "0.70.1"
+        },
+        {
+          "hash": "a113ce448492",
           "version": "0.70.0"
         },
         {
@@ -665,7 +773,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `memcached` database client for memcached",
@@ -673,6 +781,10 @@
       "name": "instrumentation-memcached",
       "npm_package": "@opentelemetry/instrumentation-memcached",
       "releases": [
+        {
+          "hash": "9cef76042d37",
+          "version": "0.69.1"
+        },
         {
           "hash": "9cef76042d37",
           "version": "0.69.0"
@@ -686,7 +798,7 @@
           "version": "0.67.0"
         }
       ],
-      "version": "0.69.0"
+      "version": "0.69.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `mongodb` database client for MongoDB",
@@ -694,6 +806,10 @@
       "name": "instrumentation-mongodb",
       "npm_package": "@opentelemetry/instrumentation-mongodb",
       "releases": [
+        {
+          "hash": "3e6c355ffdbf",
+          "version": "0.79.1"
+        },
         {
           "hash": "3e6c355ffdbf",
           "version": "0.79.0"
@@ -707,7 +823,7 @@
           "version": "0.77.0"
         }
       ],
-      "version": "0.79.0"
+      "version": "0.79.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `mongoose` database object data modeling (ODM) library for MongoDB",
@@ -717,6 +833,10 @@
       "releases": [
         {
           "hash": "660e63a87e6a",
+          "version": "0.72.1"
+        },
+        {
+          "hash": "660e63a87e6a",
           "version": "0.72.0"
         },
         {
@@ -728,7 +848,7 @@
           "version": "0.70.0"
         }
       ],
-      "version": "0.72.0"
+      "version": "0.72.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `mysql` database client for MySQL",
@@ -738,6 +858,10 @@
       "releases": [
         {
           "hash": "4196b46db5e8",
+          "version": "0.72.1"
+        },
+        {
+          "hash": "4196b46db5e8",
           "version": "0.72.0"
         },
         {
@@ -749,7 +873,7 @@
           "version": "0.70.0"
         }
       ],
-      "version": "0.72.0"
+      "version": "0.72.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `mysql2` database client for MySQL",
@@ -759,6 +883,10 @@
       "releases": [
         {
           "hash": "0ed880e8c1ff",
+          "version": "0.72.1"
+        },
+        {
+          "hash": "0ed880e8c1ff",
           "version": "0.72.0"
         },
         {
@@ -770,7 +898,7 @@
           "version": "0.70.0"
         }
       ],
-      "version": "0.72.0"
+      "version": "0.72.1"
     },
     {
       "description": "OpenTelemetry instrumentation for NestJS server side applications framework",
@@ -778,6 +906,10 @@
       "name": "instrumentation-nestjs-core",
       "npm_package": "@opentelemetry/instrumentation-nestjs-core",
       "releases": [
+        {
+          "hash": "09960043773b",
+          "version": "0.73.1"
+        },
         {
           "hash": "09960043773b",
           "version": "0.73.0"
@@ -795,7 +927,7 @@
           "version": "0.71.0"
         }
       ],
-      "version": "0.73.0"
+      "version": "0.73.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `node:net` network API module",
@@ -803,6 +935,10 @@
       "name": "instrumentation-net",
       "npm_package": "@opentelemetry/instrumentation-net",
       "releases": [
+        {
+          "hash": "a83651b604da",
+          "version": "0.70.1"
+        },
         {
           "hash": "a83651b604da",
           "version": "0.70.0"
@@ -816,7 +952,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for the `openai` OpenAI client library",
@@ -824,6 +960,10 @@
       "name": "instrumentation-openai",
       "npm_package": "@opentelemetry/instrumentation-openai",
       "releases": [
+        {
+          "hash": "f7eabb89a418",
+          "version": "0.24.1"
+        },
         {
           "hash": "f7eabb89a418",
           "version": "0.24.0"
@@ -837,7 +977,7 @@
           "version": "0.22.0"
         }
       ],
-      "version": "0.24.0"
+      "version": "0.24.1"
     },
     {
       "description": "OpenTelemetry instrumentation for the OpenAI Agents SDK for JavaScript",
@@ -845,6 +985,10 @@
       "name": "instrumentation-openai-agents",
       "npm_package": "@opentelemetry/instrumentation-openai-agents",
       "releases": [
+        {
+          "hash": "c2d6fdc9fe60",
+          "version": "0.3.1"
+        },
         {
           "hash": "c2d6fdc9fe60",
           "version": "0.3.0"
@@ -858,7 +1002,7 @@
           "version": "0.1.0"
         }
       ],
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `oracledb` database client for Oracle DB",
@@ -866,6 +1010,10 @@
       "name": "instrumentation-oracledb",
       "npm_package": "@opentelemetry/instrumentation-oracledb",
       "releases": [
+        {
+          "hash": "754f2fb8d16a",
+          "version": "0.51.1"
+        },
         {
           "hash": "754f2fb8d16a",
           "version": "0.51.0"
@@ -879,7 +1027,7 @@
           "version": "0.49.0"
         }
       ],
-      "version": "0.51.0"
+      "version": "0.51.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `pg` and `pg-pool` database client for PostgreSQL",
@@ -887,6 +1035,10 @@
       "name": "instrumentation-pg",
       "npm_package": "@opentelemetry/instrumentation-pg",
       "releases": [
+        {
+          "hash": "0ee779a993ea",
+          "version": "0.79.1"
+        },
         {
           "hash": "0ee779a993ea",
           "version": "0.79.0"
@@ -900,7 +1052,7 @@
           "version": "0.77.0"
         }
       ],
-      "version": "0.79.0"
+      "version": "0.79.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `pino` logger",
@@ -908,6 +1060,10 @@
       "name": "instrumentation-pino",
       "npm_package": "@opentelemetry/instrumentation-pino",
       "releases": [
+        {
+          "hash": "2d1a02f18b95",
+          "version": "0.72.1"
+        },
         {
           "hash": "2d1a02f18b95",
           "version": "0.72.0"
@@ -921,7 +1077,7 @@
           "version": "0.70.0"
         }
       ],
-      "version": "0.72.0"
+      "version": "0.72.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `redis` database client for Redis",
@@ -929,6 +1085,10 @@
       "name": "instrumentation-redis",
       "npm_package": "@opentelemetry/instrumentation-redis",
       "releases": [
+        {
+          "hash": "ba8b1983aa08",
+          "version": "0.74.1"
+        },
         {
           "hash": "ba8b1983aa08",
           "version": "0.74.0"
@@ -942,7 +1102,7 @@
           "version": "0.72.0"
         }
       ],
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `restify` http web application framework",
@@ -950,6 +1110,10 @@
       "name": "instrumentation-restify",
       "npm_package": "@opentelemetry/instrumentation-restify",
       "releases": [
+        {
+          "hash": "487e7607c2b8",
+          "version": "0.71.1"
+        },
         {
           "hash": "487e7607c2b8",
           "version": "0.71.0"
@@ -963,7 +1127,7 @@
           "version": "0.69.0"
         }
       ],
-      "version": "0.71.0"
+      "version": "0.71.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `router` http middleware router",
@@ -971,6 +1135,10 @@
       "name": "instrumentation-router",
       "npm_package": "@opentelemetry/instrumentation-router",
       "releases": [
+        {
+          "hash": "3bda97fb147a",
+          "version": "0.70.1"
+        },
         {
           "hash": "3bda97fb147a",
           "version": "0.70.0"
@@ -984,7 +1152,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for Node.js Performance measurement API",
@@ -992,6 +1160,10 @@
       "name": "instrumentation-runtime-node",
       "npm_package": "@opentelemetry/instrumentation-runtime-node",
       "releases": [
+        {
+          "hash": "fb042b8a9da6",
+          "version": "0.39.1"
+        },
         {
           "hash": "fb042b8a9da6",
           "version": "0.39.0"
@@ -1005,7 +1177,7 @@
           "version": "0.37.0"
         }
       ],
-      "version": "0.39.0"
+      "version": "0.39.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `sequelize` ORM",
@@ -1013,6 +1185,10 @@
       "name": "instrumentation-sequelize",
       "npm_package": "@opentelemetry/instrumentation-sequelize",
       "releases": [
+        {
+          "hash": "4e9570b74b19",
+          "version": "0.19.1"
+        },
         {
           "hash": "4e9570b74b19",
           "version": "0.19.0"
@@ -1026,7 +1202,7 @@
           "version": "0.17.0"
         }
       ],
-      "version": "0.19.0"
+      "version": "0.19.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `socket.io` messaging server implementation for Socket.IO communication",
@@ -1034,6 +1210,10 @@
       "name": "instrumentation-socket.io",
       "npm_package": "@opentelemetry/instrumentation-socket.io",
       "releases": [
+        {
+          "hash": "c646e242e779",
+          "version": "0.73.1"
+        },
         {
           "hash": "c646e242e779",
           "version": "0.73.0"
@@ -1047,7 +1227,7 @@
           "version": "0.71.0"
         }
       ],
-      "version": "0.73.0"
+      "version": "0.73.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `tedious` database client for Microsoft SQL Server",
@@ -1055,6 +1235,10 @@
       "name": "instrumentation-tedious",
       "npm_package": "@opentelemetry/instrumentation-tedious",
       "releases": [
+        {
+          "hash": "6ad8cbe96f20",
+          "version": "0.45.1"
+        },
         {
           "hash": "6ad8cbe96f20",
           "version": "0.45.0"
@@ -1068,7 +1252,7 @@
           "version": "0.43.0"
         }
       ],
-      "version": "0.45.0"
+      "version": "0.45.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `typeorm` database data-mapper ORM",
@@ -1076,6 +1260,10 @@
       "name": "instrumentation-typeorm",
       "npm_package": "@opentelemetry/instrumentation-typeorm",
       "releases": [
+        {
+          "hash": "aeae02b7ea10",
+          "version": "0.26.1"
+        },
         {
           "hash": "aeae02b7ea10",
           "version": "0.26.0"
@@ -1089,7 +1277,7 @@
           "version": "0.24.0"
         }
       ],
-      "version": "0.26.0"
+      "version": "0.26.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `undici` http client and Node.js fetch()",
@@ -1097,6 +1285,10 @@
       "name": "instrumentation-undici",
       "npm_package": "@opentelemetry/instrumentation-undici",
       "releases": [
+        {
+          "hash": "246648609ff6",
+          "version": "0.36.1"
+        },
         {
           "hash": "246648609ff6",
           "version": "0.36.0"
@@ -1114,7 +1306,7 @@
           "version": "0.34.0"
         }
       ],
-      "version": "0.36.0"
+      "version": "0.36.1"
     },
     {
       "description": "OpenTelemetry instrumentation for user interactions as click events in a web application",
@@ -1123,6 +1315,10 @@
       "npm_package": "@opentelemetry/instrumentation-user-interaction",
       "platform": "browser",
       "releases": [
+        {
+          "hash": "88ec85ef9d99",
+          "version": "0.70.1"
+        },
         {
           "hash": "88ec85ef9d99",
           "version": "0.70.0"
@@ -1140,7 +1336,7 @@
           "version": "0.68.0"
         }
       ],
-      "version": "0.70.0"
+      "version": "0.70.1"
     },
     {
       "description": "OpenTelemetry instrumentation for web exceptions",
@@ -1149,6 +1345,10 @@
       "npm_package": "@opentelemetry/instrumentation-web-exception",
       "platform": "browser",
       "releases": [
+        {
+          "hash": "800cde677630",
+          "version": "0.19.1"
+        },
         {
           "hash": "800cde677630",
           "version": "0.19.0"
@@ -1162,7 +1362,7 @@
           "version": "0.17.0"
         }
       ],
-      "version": "0.19.0"
+      "version": "0.19.1"
     },
     {
       "description": "OpenTelemetry instrumentation for `winston` logger",
@@ -1170,6 +1370,10 @@
       "name": "instrumentation-winston",
       "npm_package": "@opentelemetry/instrumentation-winston",
       "releases": [
+        {
+          "hash": "574d81351b3c",
+          "version": "0.71.1"
+        },
         {
           "hash": "574d81351b3c",
           "version": "0.71.0"
@@ -1183,7 +1387,7 @@
           "version": "0.69.0"
         }
       ],
-      "version": "0.71.0"
+      "version": "0.71.1"
     }
   ]
 }
