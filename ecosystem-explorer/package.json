@@ -74,10 +74,10 @@
     "typescript-json-schema": "0.68.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
     "vite-plus": "1.6.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   }
 }
