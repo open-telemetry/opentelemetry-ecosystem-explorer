@@ -62,6 +62,7 @@ requesting `text/markdown`) yields real content:
 - Static routes → `dist/{route}.md` (e.g. `/collector.md`, `/about.md`).
 - Collector components → `dist/collector/components/{distribution}/{name}.md`.
 - Java instrumentations → `dist/java-agent/instrumentation/{name}.md`.
+- Python instrumentation packages → `dist/python/instrumentation/{name}.md`.
 - Section indexes → `dist/agent/collector/index.md`, `.../versions.md`, and the javaagent
   equivalents.
 - `llms.txt` (concise index) and `llms-full.txt` (index plus inlined section content).
@@ -79,10 +80,10 @@ re-parses it with a minimal converter — see below.
 - `dist/sitemap.xml` — the full crawlable URL set (app routes plus machine-readable doc resources
   such as `llms.txt` and the schemas), absolute against the production origin.
 
-Python package pages (`/python/instrumentation/:name`) are not enumerated in `routes.json`. The edge
-function recognises them with a pattern in `isDynamicKnownRoute`, so a direct load returns 200
-instead of a 404, but they carry only the default metadata and have no Markdown or sitemap entries
-yet. Only the list route, `/python/instrumentation`, is a static route.
+Python package pages (`/python/instrumentation/:name`) are enumerated from
+`public/data/python/index.json`. Their Markdown, package-specific metadata, and sitemap entries are
+generated for the latest release. Unknown package names are not present in the route manifest and
+return a real 404.
 
 ## Client-side SEO
 
