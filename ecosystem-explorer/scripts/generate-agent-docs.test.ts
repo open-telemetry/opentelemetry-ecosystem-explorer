@@ -18,6 +18,7 @@ import { describe, it, expect } from "vite-plus/test";
 import {
   buildJavaInstrumentationPage,
   buildCollectorComponentPage,
+  buildPythonInstrumentationPage,
   buildStaticRoutePage,
   collectorSignals,
   javaSignals,
@@ -221,6 +222,58 @@ describe("agent docs: stable JSON alias", () => {
     const md = buildCollectorComponentPage({ name: "x", distribution: "core" }, "/data/x.json");
     expect(md).not.toContain("**JSON (latest)**");
     expect(md).toContain("- **JSON (pinned)**: [/data/x.json](/data/x.json)");
+  });
+});
+
+describe("agent docs: Python package pages", () => {
+  it("renders latest package metadata, instrumented libraries, entry points, and data links", () => {
+    const md = buildPythonInstrumentationPage(
+      {
+        name: "opentelemetry-instrumentation-flask",
+        description: "Flask instrumentation for OpenTelemetry",
+        requires_python: ">=3.10",
+        supports_metrics: true,
+        semantic_convention_status: "migration",
+        instruments: [
+          {
+            library: "flask",
+            version_range: ">= 1.0",
+            source_key: "instruments",
+          },
+          {
+            library: "flask-restful",
+            version_range: ">= 0.3",
+            source_key: "instruments-any",
+          },
+        ],
+        entry_points: [{ name: "flask", value: "otel.instrumentation.flask:FlaskInstrumentor" }],
+      },
+      "0.66b3",
+      "/data/python/packages/opentelemetry-instrumentation-flask/opentelemetry-instrumentation-flask-abc123.json"
+    );
+
+    expect(md).toContain("# opentelemetry-instrumentation-flask");
+    expect(md).toContain("- **Version**: 0.66b3");
+    expect(md).toContain("- **Requires Python**: >=3.10");
+    expect(md).toContain("| flask | >= 1.0 | All listed libraries |");
+    expect(md).toContain("| flask-restful | >= 0.3 | Any listed library |");
+    expect(md).toContain(
+      "| flask | `otel.instrumentation.flask:FlaskInstrumentor` |"
+    );
+    expect(md).toContain(
+      "/data/python/packages/opentelemetry-instrumentation-flask/opentelemetry-instrumentation-flask-abc123.json"
+    );
+    expect(md).toContain("/python/instrumentation/opentelemetry-instrumentation-flask");
+  });
+
+  it("preserves unknown metrics support as not specified", () => {
+    const md = buildPythonInstrumentationPage(
+      { name: "opentelemetry-instrumentation-example", supports_metrics: null },
+      "1.0.0",
+      "/data/python/packages/example/example-hash.json"
+    );
+    expect(md).toContain("- **Metrics support**: Not specified");
+    expect(md).toContain("- **Semantic convention status**: Not specified");
   });
 });
 

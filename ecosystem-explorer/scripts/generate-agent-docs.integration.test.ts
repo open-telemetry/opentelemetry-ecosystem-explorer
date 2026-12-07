@@ -24,6 +24,7 @@ import {
   buildCollectorComponentPage,
   writeLatestJsonAliases,
   writeFacetArtifacts,
+  generatePythonPages,
   collectorSignals,
   javaSignals,
 } from "./generate-agent-docs.mjs";
@@ -119,6 +120,37 @@ describe("agent docs: fidelity against the registry corpus", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe("agent docs: Python package pages against the registry corpus", () => {
+  it("generates one latest-release Markdown page for every Python package", async () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), "agent-docs-python-"));
+    try {
+      const { packages } = readJson(resolve(dataDir, "python/index.json"));
+      const pages = await generatePythonPages(publicDir, outDir);
+
+      expect(pages).toHaveLength(packages.length);
+      expect(pages.map((page: { label: string }) => page.label)).toEqual(
+        packages.map((pkg: { name: string }) => pkg.name).sort()
+      );
+
+      const flask = packages.find(
+        (pkg: { name: string }) => pkg.name === "opentelemetry-instrumentation-flask"
+      );
+      expect(flask).toBeDefined();
+      const md = readFileSync(
+        resolve(outDir, "python/instrumentation", `${flask.name}.md`),
+        "utf-8"
+      );
+      expect(md).toContain(`# ${flask.name}`);
+      expect(md).toContain(`- **Version**: ${flask.releases[0].version}`);
+      expect(md).toContain(
+        `/data/python/packages/${flask.name}/${flask.name}-${flask.releases[0].hash}.json`
+      );
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
   });
 });
 
