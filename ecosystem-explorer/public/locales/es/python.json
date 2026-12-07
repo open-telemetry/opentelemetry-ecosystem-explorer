@@ -89,7 +89,7 @@
     },
     "install": {
       "title": "Instalación",
-      "description": "Instala esta versión del paquete con pip.",
+      "description": "Instala esta versión del paquete de instrumentación con pip.",
       "copy": "Copiar comando"
     },
     "instruments": {
