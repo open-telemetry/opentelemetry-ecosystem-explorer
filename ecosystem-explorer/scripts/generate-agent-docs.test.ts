@@ -257,9 +257,7 @@ describe("agent docs: Python package pages", () => {
     expect(md).toContain("- **Requires Python**: >=3.10");
     expect(md).toContain("| flask | >= 1.0 | All listed libraries |");
     expect(md).toContain("| flask-restful | >= 0.3 | Any listed library |");
-    expect(md).toContain(
-      "| flask | `otel.instrumentation.flask:FlaskInstrumentor` |"
-    );
+    expect(md).toContain("| flask | `otel.instrumentation.flask:FlaskInstrumentor` |");
     expect(md).toContain(
       "/data/python/packages/opentelemetry-instrumentation-flask/opentelemetry-instrumentation-flask-abc123.json"
     );

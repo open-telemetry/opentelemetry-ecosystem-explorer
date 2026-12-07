@@ -17,10 +17,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import {
-  STATIC_ROUTE_META,
-  pythonInstrumentationDetailPath,
-} from "../src/lib/seo/derive.ts";
+import { STATIC_ROUTE_META, pythonInstrumentationDetailPath } from "../src/lib/seo/derive.ts";
 import {
   assertValidHistory,
   revisionKey,
@@ -586,10 +583,7 @@ export function buildPythonInstrumentationPage(pkg, version, jsonUrl) {
     lines.push(pkg.description, "");
   }
 
-  lines.push(
-    `- **Package**: \`${escapeCell(pkg.name)}\``,
-    `- **Version**: ${escapeCell(version)}`
-  );
+  lines.push(`- **Package**: \`${escapeCell(pkg.name)}\``, `- **Version**: ${escapeCell(version)}`);
   if (pkg.requires_python) {
     lines.push(`- **Requires Python**: ${escapeCell(pkg.requires_python)}`);
   }

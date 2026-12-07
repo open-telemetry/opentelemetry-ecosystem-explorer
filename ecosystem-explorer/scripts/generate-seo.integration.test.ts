@@ -22,10 +22,7 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error -- untyped build script imported to verify generated artifacts.
 import { generateSeo } from "./generate-seo.mjs";
 import { SITE_ORIGIN } from "../src/lib/seo/constants";
-import {
-  derivePythonPackageMeta,
-  pythonInstrumentationDetailPath,
-} from "../src/lib/seo/derive";
+import { derivePythonPackageMeta, pythonInstrumentationDetailPath } from "../src/lib/seo/derive";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dirname, "../public");

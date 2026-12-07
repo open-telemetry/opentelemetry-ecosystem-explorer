@@ -18,6 +18,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ExternalLink } from "lucide-react";
 import { Seo } from "@/components/seo/seo";
+import { derivePythonPackageMeta } from "@/lib/seo/derive";
 import { BackButton } from "@/components/ui/back-button";
 import { Loader } from "@/components/ui/loader";
 import { PageContainer } from "@/components/layout/page-container";
@@ -129,6 +130,7 @@ export function PythonDetailPage() {
 
   const latest = entry.releases[0].version;
   const description = pkg.description?.trim() || entry.description?.trim() || null;
+  const seoMeta = derivePythonPackageMeta({ name: entry.name, description });
   const source = sourceUrl(pkg);
   const metrics = metricsFacet(pkg.supports_metrics);
   const semconv = semconvFacet(pkg.semantic_convention_status);
@@ -142,10 +144,7 @@ export function PythonDetailPage() {
 
   return (
     <PageContainer>
-      <Seo
-        title={`${entry.name} — Python instrumentation`}
-        description={description ?? undefined}
-      />
+      <Seo title={seoMeta.title} description={seoMeta.description} />
       <div className="space-y-6">
         {back}
 
