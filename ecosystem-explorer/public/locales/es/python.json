@@ -87,6 +87,11 @@
       "sourceLink": "Ver el código fuente en GitHub",
       "notSpecified": "No especificado"
     },
+    "install": {
+      "title": "Instalación",
+      "description": "Instala esta versión del paquete con pip.",
+      "copy": "Copiar comando"
+    },
     "instruments": {
       "title": "Bibliotecas instrumentadas",
       "description": "Bibliotecas que instrumenta este paquete, con los rangos de versiones compatibles.",

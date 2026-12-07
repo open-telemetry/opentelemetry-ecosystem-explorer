@@ -15,6 +15,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { clickPackage, flaskPackage, packagesByName, pythonIndex } from "@/test/python-fixtures";
 import { PythonDetailPageV1 } from "./python-detail-page";
@@ -147,7 +148,7 @@ describe("PythonDetailPageV1", () => {
     const { container } = renderPage(`/python/instrumentation/${FLASK}`);
 
     expect(container.querySelector("[data-metrics]")).toHaveClass("td-pill--stable");
-    expect(container.querySelectorAll("section.td-detail-section")).toHaveLength(3);
+    expect(container.querySelectorAll("section.td-detail-section")).toHaveLength(4);
     expect(container.querySelector("dl")).toHaveClass("td-detail-facts");
   });
 
@@ -166,6 +167,27 @@ describe("PythonDetailPageV1", () => {
         "opentelemetry.instrumentation.flask:FlaskInstrumentor"
       )
     ).toBeInTheDocument();
+  });
+
+  it("shows a pip install command pinned to the release on screen", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+    expect(screen.getByRole("heading", { level: 2, name: "Install" })).toBeInTheDocument();
+    expect(screen.getByText(`pip install ${FLASK}==0.66b2`)).toBeInTheDocument();
+
+    cleanup();
+    renderPage(`/python/instrumentation/${FLASK}?version=0.66b0`);
+    expect(screen.getByText(`pip install ${FLASK}==0.66b0`)).toBeInTheDocument();
+  });
+
+  it("copies the install command to the clipboard", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    await user.click(screen.getByRole("button", { name: "Copy command" }));
+
+    expect(writeText).toHaveBeenCalledWith(`pip install ${FLASK}==0.66b2`);
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 
   it("links to the source built from repository and source_path", () => {
