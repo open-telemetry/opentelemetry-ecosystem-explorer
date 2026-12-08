@@ -87,6 +87,11 @@
       "sourceLink": "View source on GitHub",
       "notSpecified": "Not specified"
     },
+    "install": {
+      "title": "Install",
+      "description": "Install this release of the instrumentation package with pip.",
+      "copy": "Copy command"
+    },
     "instruments": {
       "title": "Instrumented libraries",
       "description": "Libraries this package instruments, with the supported version ranges.",

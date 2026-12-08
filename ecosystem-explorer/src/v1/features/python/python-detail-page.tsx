@@ -16,8 +16,9 @@
 
 /*
  * PythonDetailPageV1 — a lightweight package page built only from what the python database
- * has: description, latest version, Python requirement, instrumented libraries, entry points,
- * metrics support, semantic-convention status and the release list.
+ * has: description, latest version, Python requirement, a pip install command for the selected
+ * release, instrumented libraries, entry points, metrics support, semantic-convention status and
+ * the release list.
  *
  * There is no telemetry, README or configuration section: the registry has no reliable
  * structured data for them yet, so they are left out rather than rendered empty.
@@ -31,6 +32,7 @@ import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
+import { CopyButton } from "@/components/ui/copy-button";
 import { derivePythonPackageMeta } from "@/lib/seo/derive";
 import { usePythonIndex, usePythonPackage } from "@/hooks/use-python-data";
 import {
@@ -148,6 +150,8 @@ export function PythonDetailPageV1() {
   const semconv = semconvFacet(pkg.semantic_convention_status);
   const instruments = pkg.instruments ?? [];
   const entryPoints = pkg.entry_points ?? [];
+  // Pinned to the release on screen, so the command installs exactly what this page describes.
+  const installCommand = `pip install ${entry.name}==${resolved.version}`;
   const releaseHref = (version: string) =>
     version === latest
       ? detailPath(entry.name)
@@ -231,6 +235,23 @@ export function PythonDetailPageV1() {
               <dt>{t("semconv.label")}</dt>
               <dd>{t(`semconv.${semconv}`, { defaultValue: semconv })}</dd>
             </dl>
+          </section>
+
+          <section aria-labelledby="python-install" className="td-detail-section">
+            <h2 id="python-install" className="td-detail-section__title">
+              {t("detail.install.title")}
+            </h2>
+            <p className="td-detail-section__lead">{t("detail.install.description")}</p>
+            <div className="flex items-center gap-2">
+              <pre className="td-example__code flex-1">
+                <code>{installCommand}</code>
+              </pre>
+              <CopyButton
+                text={installCommand}
+                label={t("detail.install.copy")}
+                className="td-btn td-btn--outline-regular"
+              />
+            </div>
           </section>
 
           <section aria-labelledby="python-instruments" className="td-detail-section">
