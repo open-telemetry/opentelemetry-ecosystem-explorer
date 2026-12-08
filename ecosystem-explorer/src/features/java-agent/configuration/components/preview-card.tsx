@@ -38,7 +38,10 @@ import {
 import { YamlCodeBlock } from "./yaml-code-block";
 
 interface HeaderActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+  icon: React.ComponentType<{
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+  }>;
   label: string;
 }
 
@@ -67,12 +70,18 @@ interface PreviewActionsProps {
   hasErrors: boolean;
 }
 
-function PreviewActions({ yaml, filename, onValidate, hasErrors }: PreviewActionsProps) {
+function PreviewActions({
+  yaml,
+  filename,
+  onValidate,
+  hasErrors,
+}: PreviewActionsProps) {
   const { t } = useTranslation("java-agent");
   return (
     <>
       <CopyButton
         text={yaml}
+        trackingId="config-builder-preview"
         onClick={onValidate}
         className="border-border/60 bg-card text-foreground hover:bg-muted/50 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       />
@@ -104,7 +113,8 @@ export function PreviewCard({
   target = "javaagent",
 }: PreviewCardProps): JSX.Element {
   const { t } = useTranslation("java-agent");
-  const { state, enableAllSections, resetToDefaults, validateAll } = useConfigurationBuilder();
+  const { state, enableAllSections, resetToDefaults, validateAll } =
+    useConfigurationBuilder();
   const hasErrors = Object.keys(state.validationErrors).length > 0;
   // Hide instrumentation/development.java.* values and module enable/disable
   // flags the selected agent version doesn't have. Filtering here instead of in
@@ -127,14 +137,16 @@ export function PreviewCard({
         target,
         ...versionFilters,
       }),
-    [state, schema, javaAgentVersion, target, versionFilters]
+    [state, schema, javaAgentVersion, target, versionFilters],
   );
 
   const yaml = useMemo(() => structuredToString(structured), [structured]);
 
   const handleReset = () => {
     if (state.isDirty) {
-      const ok = window.confirm("Reset to defaults? This will clear your changes.");
+      const ok = window.confirm(
+        "Reset to defaults? This will clear your changes.",
+      );
       if (!ok) return;
     }
     resetToDefaults();
@@ -148,7 +160,9 @@ export function PreviewCard({
       className="border-border/50 bg-surface-card shadow-surface space-y-3 rounded-xl border p-5 lg:sticky lg:top-20 lg:self-start"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-foreground text-sm font-medium">{t("builder.preview.title")}</h3>
+        <h3 className="text-foreground text-sm font-medium">
+          {t("builder.preview.title")}
+        </h3>
         <div className="flex flex-wrap items-center gap-2">
           <PreviewActions
             yaml={yaml}
@@ -198,7 +212,10 @@ export function PreviewCard({
                 </div>
               </header>
               <div className="bg-code-bg border-border/30 min-h-0 flex-1 overflow-auto rounded-md border p-4">
-                <YamlCodeBlock code={yaml} className="text-code-fg font-mono text-xs" />
+                <YamlCodeBlock
+                  code={yaml}
+                  className="text-code-fg font-mono text-xs"
+                />
               </div>
             </DialogContent>
           </Dialog>

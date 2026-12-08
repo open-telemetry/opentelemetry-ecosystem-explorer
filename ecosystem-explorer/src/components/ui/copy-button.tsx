@@ -22,6 +22,8 @@ interface CopyButtonProps {
   text: string;
   label?: string;
   copiedLabel?: string;
+  /** Identifies what was copied in the `copy_snippet` event. */
+  trackingId?: string;
   className?: string;
   onClick?: () => void;
   onCopy?: () => void;
@@ -36,6 +38,7 @@ export function CopyButton({
   text,
   label,
   copiedLabel,
+  trackingId,
   className,
   onClick,
   onCopy,
@@ -59,7 +62,7 @@ export function CopyButton({
       () => {
         setCopied(true);
         trackEvent("copy_snippet", {
-          label: label ?? "",
+          id: trackingId ?? "",
           path: window.location.pathname,
           length: String(text.length),
         });
@@ -74,11 +77,13 @@ export function CopyButton({
       },
       () => {
         // Clipboard write rejected (permissions, insecure context). Stay silent.
-      }
+      },
     );
   };
 
-  const visibleLabel = copied ? (copiedLabel ?? t("copied")) : (label ?? t("copy"));
+  const visibleLabel = copied
+    ? (copiedLabel ?? t("copied"))
+    : (label ?? t("copy"));
 
   return (
     <button

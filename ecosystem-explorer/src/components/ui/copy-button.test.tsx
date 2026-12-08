@@ -14,9 +14,18 @@
  * limitations under the License.
  */
 import { afterEach, describe, it, expect, vi } from "vite-plus/test";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CopyButton } from "@/components/ui/copy-button";
+import { trackEvent } from "@/lib/telemetry";
+
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn() }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -24,9 +33,26 @@ afterEach(() => {
 });
 
 describe("CopyButton", () => {
+  it("tracks the copy with its tracking id", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    vi.mocked(trackEvent).mockClear();
+
+    render(<CopyButton text="hello" trackingId="config:otel.foo" />);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("copy_snippet", {
+      id: "config:otel.foo",
+      path: window.location.pathname,
+      length: "5",
+    });
+  });
+
   it("writes the text prop to the clipboard on click", async () => {
     const user = userEvent.setup();
-    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue(undefined);
 
     render(<CopyButton text="hello" />);
     await user.click(screen.getByRole("button", { name: "Copy" }));
@@ -67,7 +93,7 @@ describe("CopyButton", () => {
   it("does not flash or call onCopy when the clipboard write rejects", async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, "writeText").mockImplementation(() =>
-      Promise.reject(new Error("denied"))
+      Promise.reject(new Error("denied")),
     );
     const onCopy = vi.fn();
 
@@ -84,7 +110,9 @@ describe("CopyButton", () => {
 
   it("renders custom labels when provided", () => {
     render(<CopyButton text="x" label="Copy YAML" copiedLabel="Done" />);
-    expect(screen.getByRole("button", { name: "Copy YAML" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Copy YAML" }),
+    ).toBeInTheDocument();
   });
 
   it("clears the previous flash timeout when clicked again before it fires", async () => {
@@ -101,7 +129,9 @@ describe("CopyButton", () => {
     // Second click while still in the "Copied" window
     await user.click(screen.getByRole("button", { name: "Copied" }));
     await waitFor(() => {
-      expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(callsAfterFirstClick);
+      expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(
+        callsAfterFirstClick,
+      );
     });
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
   });

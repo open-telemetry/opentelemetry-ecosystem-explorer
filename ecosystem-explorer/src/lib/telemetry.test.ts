@@ -13,7 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 const mockFaro = vi.hoisted(() => ({
   api: undefined as
@@ -44,12 +51,14 @@ describe("isLikelyBot", () => {
     expect(isLikelyBot({ webdriver: true, userAgent: chrome })).toBe(true);
   });
 
-  it.each(["HeadlessChrome/130.0.0.0", "Googlebot/2.1", "AhrefsBot", "Chrome-Lighthouse"])(
-    "is true for crawler user agent %s",
-    (ua) => {
-      expect(isLikelyBot({ webdriver: false, userAgent: ua })).toBe(true);
-    }
-  );
+  it.each([
+    "HeadlessChrome/130.0.0.0",
+    "Googlebot/2.1",
+    "AhrefsBot",
+    "Chrome-Lighthouse",
+  ])("is true for crawler user agent %s", (ua) => {
+    expect(isLikelyBot({ webdriver: false, userAgent: ua })).toBe(true);
+  });
 });
 
 describe("trackEvent / setTrackedView", () => {
@@ -68,6 +77,16 @@ describe("trackEvent / setTrackedView", () => {
     expect(mockFaro.api.pushEvent).toHaveBeenCalledWith("search", {
       query: "x".repeat(100),
       source: "home",
+    });
+  });
+
+  it("allows longer href values so source links stay distinct", () => {
+    mockFaro.api = { pushEvent: vi.fn(), setView: vi.fn() };
+    const href = `https://github.com/${"x".repeat(200)}`;
+    trackEvent("outbound_click", { href, path: "y".repeat(150) });
+    expect(mockFaro.api.pushEvent).toHaveBeenCalledWith("outbound_click", {
+      href,
+      path: "y".repeat(100),
     });
   });
 

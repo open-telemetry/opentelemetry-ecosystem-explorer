@@ -32,11 +32,18 @@ interface ConfigurationCardProps {
   instrumentations?: string[];
 }
 
-export function ConfigurationCard({ config, format, instrumentations }: ConfigurationCardProps) {
+export function ConfigurationCard({
+  config,
+  format,
+  instrumentations,
+}: ConfigurationCardProps) {
   const { t } = useTranslation("java-agent");
-  const stability = config.declarative_name ? getStabilityLabel(config.declarative_name) : null;
+  const stability = config.declarative_name
+    ? getStabilityLabel(config.declarative_name)
+    : null;
 
-  const showDeclarative = format === "declarative" && Boolean(config.declarative_name);
+  const showDeclarative =
+    format === "declarative" && Boolean(config.declarative_name);
   const yamlCode = config.declarative_name
     ? formatDeclarativeYaml(config.declarative_name, "<value>")
     : "";
@@ -86,8 +93,10 @@ export function ConfigurationCard({ config, format, instrumentations }: Configur
             <GlowBadge variant="info" withGlow>
               {config.type}
             </GlowBadge>
-            {stability === "development" && <StabilityBadge stability="development" />}
-            <CopyButton text={copyText} />
+            {stability === "development" && (
+              <StabilityBadge stability="development" />
+            )}
+            <CopyButton text={copyText} trackingId={`config:${config.name}`} />
           </div>
         </div>
 
@@ -112,7 +121,10 @@ export function ConfigurationCard({ config, format, instrumentations }: Configur
               {t("configCard.examples")}
             </span>
             {config.examples.map((ex, i) => (
-              <div key={i} className="border-border/30 bg-muted/30 rounded-lg border px-3 py-2">
+              <div
+                key={i}
+                className="border-border/30 bg-muted/30 rounded-lg border px-3 py-2"
+              >
                 <code className="text-xs break-all">{ex}</code>
               </div>
             ))}

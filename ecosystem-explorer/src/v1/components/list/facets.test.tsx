@@ -15,12 +15,36 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import { trackEvent } from "@/lib/telemetry";
 import { CheckboxFacet, SearchFacet, SelectFacet } from "./facets";
 
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(trackEvent).mockClear();
+});
+
 const TYPE_OPTIONS = [
-  { value: "receiver", label: "Receiver", count: 98, swatch: "hsl(200 85% 45%)" },
-  { value: "processor", label: "Processor", count: 28, swatch: "hsl(265 70% 55%)" },
+  {
+    value: "receiver",
+    label: "Receiver",
+    count: 98,
+    swatch: "hsl(200 85% 45%)",
+  },
+  {
+    value: "processor",
+    label: "Processor",
+    count: 28,
+    swatch: "hsl(265 70% 55%)",
+  },
   { value: "exporter", label: "Exporter", count: 64 },
 ];
 
@@ -29,7 +53,9 @@ const VERSION_OPTIONS = [
   { value: "0.149.0", label: "0.149.0" },
 ];
 
-const renderCheckbox = (props: Partial<Parameters<typeof CheckboxFacet>[0]> = {}) =>
+const renderCheckbox = (
+  props: Partial<Parameters<typeof CheckboxFacet>[0]> = {},
+) =>
   render(
     <CheckboxFacet
       title="Component type"
@@ -37,7 +63,7 @@ const renderCheckbox = (props: Partial<Parameters<typeof CheckboxFacet>[0]> = {}
       selected={[]}
       onChange={vi.fn()}
       {...props}
-    />
+    />,
   );
 
 const renderSearch = (props: Partial<Parameters<typeof SearchFacet>[0]> = {}) =>
@@ -52,15 +78,19 @@ const renderSelect = (props: Partial<Parameters<typeof SelectFacet>[0]> = {}) =>
       onChange={vi.fn()}
       emptyLabel="Latest"
       {...props}
-    />
+    />,
   );
 
 describe("CheckboxFacet", () => {
   it("labels the group by its title and renders each option with its count", () => {
     renderCheckbox();
 
-    expect(screen.getByRole("group", { name: "Component type" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /receiver/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Component type" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: /receiver/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText("98")).toBeInTheDocument();
     expect(screen.getByText("28")).toBeInTheDocument();
     expect(screen.getByText("64")).toBeInTheDocument();
@@ -70,7 +100,9 @@ describe("CheckboxFacet", () => {
     renderCheckbox({ selected: ["receiver"] });
 
     expect(screen.getByRole("checkbox", { name: /receiver/i })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: /processor/i })).not.toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: /processor/i }),
+    ).not.toBeChecked();
   });
 
   it("adds a value to the selection when an unchecked option is toggled", async () => {
@@ -90,6 +122,21 @@ describe("CheckboxFacet", () => {
     await user.click(screen.getByRole("checkbox", { name: /receiver/i }));
     expect(onChange).toHaveBeenCalledWith([]);
   });
+
+  it("tracks filter changes under the telemetry key rather than the localized title", async () => {
+    const user = userEvent.setup();
+    renderCheckbox({
+      title: "Tipo",
+      telemetryKey: "type",
+      selected: ["receiver"],
+    });
+
+    await user.click(screen.getByRole("checkbox", { name: /processor/i }));
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("filter_change", {
+      facet: "type",
+      values: "processor,receiver",
+    });
+  });
 });
 
 describe("SearchFacet", () => {
@@ -102,7 +149,7 @@ describe("SearchFacet", () => {
 
     expect(screen.getByRole("searchbox", { name: "Filter" })).toHaveAttribute(
       "placeholder",
-      "Type to filter"
+      "Type to filter",
     );
     expect(screen.getByRole("search", { name: "Filter" })).toBeInTheDocument();
   });
@@ -124,8 +171,12 @@ describe("SearchFacet", () => {
   });
 
   it("syncs the input when the upstream value is cleared externally", () => {
-    const { rerender } = render(<SearchFacet title="Search" value="redis" onChange={vi.fn()} />);
-    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("redis");
+    const { rerender } = render(
+      <SearchFacet title="Search" value="redis" onChange={vi.fn()} />,
+    );
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue(
+      "redis",
+    );
 
     rerender(<SearchFacet title="Search" value="" onChange={vi.fn()} />);
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
@@ -135,19 +186,65 @@ describe("SearchFacet", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();
     const { rerender } = render(
-      <SearchFacet title="Search" value="redis" onChange={onChange} debounceMs={250} />
+      <SearchFacet
+        title="Search"
+        value="redis"
+        onChange={onChange}
+        debounceMs={250}
+      />,
     );
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "redisx" },
     });
-    rerender(<SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />);
+    rerender(
+      <SearchFacet
+        title="Search"
+        value=""
+        onChange={onChange}
+        debounceMs={250}
+      />,
+    );
 
     act(() => {
       vi.advanceTimersByTime(250);
     });
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
     expect(onChange).not.toHaveBeenCalled();
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it("tracks the trimmed query once the edit settles", () => {
+    vi.useFakeTimers();
+    renderSearch({ debounceMs: 250 });
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "  otlp " },
+    });
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("search", {
+      source: "list",
+      query: "otlp",
+    });
+  });
+
+  it("does not track whitespace-only queries", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    renderSearch({ onChange, debounceMs: 250 });
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "   " },
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("   ");
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 });
 
@@ -167,7 +264,10 @@ describe("SelectFacet", () => {
     const user = userEvent.setup();
     renderSelect({ onChange });
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "0.149.0");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Version" }),
+      "0.149.0",
+    );
     expect(onChange).toHaveBeenCalledWith("0.149.0");
   });
 
@@ -176,7 +276,10 @@ describe("SelectFacet", () => {
     const user = userEvent.setup();
     renderSelect({ onChange, value: "0.150.0" });
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "Latest");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Version" }),
+      "Latest",
+    );
     expect(onChange).toHaveBeenCalledWith(null);
   });
 });

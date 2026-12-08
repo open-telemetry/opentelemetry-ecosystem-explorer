@@ -40,6 +40,8 @@ export interface FacetOption<T extends string = string> {
 
 export interface CheckboxFacetProps<T extends string = string> {
   title: string;
+  /** Untranslated facet name for telemetry; `title` is localized. Defaults to `title`. */
+  telemetryKey?: string;
   options: FacetOption<T>[];
   selected: T[];
   onChange: (next: T[]) => void;
@@ -47,6 +49,7 @@ export interface CheckboxFacetProps<T extends string = string> {
 
 export function CheckboxFacet<T extends string = string>({
   title,
+  telemetryKey,
   options,
   selected,
   onChange,
@@ -61,7 +64,10 @@ export function CheckboxFacet<T extends string = string>({
     // Sorted to match the canonical order `listFilters` serialize/parse uses,
     // so checkbox-emitted state equals what a URL round-trip produces.
     const values = Array.from(next).sort();
-    trackEvent("filter_change", { facet: title, values: values.join(",") });
+    trackEvent("filter_change", {
+      facet: telemetryKey ?? title,
+      values: values.join(","),
+    });
     onChange(values);
   }
 
@@ -135,7 +141,8 @@ export function SearchFacet({
   // `value` would re-fire the stale pre-clear text when the parent clears.
   useEffect(() => {
     if (debounced !== value) {
-      if (debounced.trim()) trackEvent("search", { source: "list", query: debounced.trim() });
+      if (debounced.trim())
+        trackEvent("search", { source: "list", query: debounced.trim() });
       onChange(debounced);
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -147,7 +154,11 @@ export function SearchFacet({
         {title}
       </div>
       <div className="td-facet__search">
-        <Search className="td-facet__search-icon" aria-hidden focusable="false" />
+        <Search
+          className="td-facet__search-icon"
+          aria-hidden
+          focusable="false"
+        />
         <input
           type="search"
           className="td-facet__search-input"
@@ -170,7 +181,13 @@ export interface SelectFacetProps {
   emptyLabel: string;
 }
 
-export function SelectFacet({ title, options, value, onChange, emptyLabel }: SelectFacetProps) {
+export function SelectFacet({
+  title,
+  options,
+  value,
+  onChange,
+  emptyLabel,
+}: SelectFacetProps) {
   const headingId = useId();
   return (
     <div className="td-facet" aria-labelledby={headingId}>
@@ -180,7 +197,9 @@ export function SelectFacet({ title, options, value, onChange, emptyLabel }: Sel
       <select
         className="td-facet__select"
         value={value ?? ""}
-        onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)}
+        onChange={(e) =>
+          onChange(e.target.value === "" ? null : e.target.value)
+        }
         aria-label={title}
       >
         <option value="">{emptyLabel}</option>
