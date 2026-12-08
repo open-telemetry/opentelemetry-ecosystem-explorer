@@ -15,7 +15,7 @@
  */
 
 import { describe, it, expect } from "vite-plus/test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +50,53 @@ describe("SEO generation: Python package pages", () => {
       }
 
       expect(routes["/python/instrumentation/unknown-package"]).toBeUndefined();
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("SEO generation: semantic-conventions resources", () => {
+  it("adds index, history JSON, schema, and dynamic lane URLs once each to the sitemap", async () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), "seo-semconv-"));
+    try {
+      const semconvDir = resolve(outDir, "data/semantic-conventions");
+      mkdirSync(semconvDir, { recursive: true });
+      writeFileSync(
+        resolve(semconvDir, "accepted-history.json"),
+        JSON.stringify({
+          lanes: [{ id: "gen_ai" }, { id: "http" }, { id: "custom_lane" }],
+        })
+      );
+
+      await generateSeo(publicDir, outDir);
+
+      const sitemap = readFileSync(resolve(outDir, "sitemap.xml"), "utf-8");
+      const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+      expect(new Set(locs).size).toBe(locs.length);
+
+      const expectedUrls = [
+        "/agent/semantic-conventions/index.md",
+        "/data/semantic-conventions/accepted-history.json",
+        "/schemas/semantic-conventions-history.schema.json",
+        "/agent/semantic-conventions/gen_ai.md",
+        "/agent/semantic-conventions/http.md",
+        "/agent/semantic-conventions/custom_lane.md",
+      ];
+
+      for (const url of expectedUrls) {
+        const expectedLoc = `${SITE_ORIGIN}${url}`;
+        expect(locs.filter((loc) => loc === expectedLoc)).toHaveLength(1);
+        expect(sitemap).toContain(
+          [
+            "  <url>",
+            `    <loc>${expectedLoc}</loc>`,
+            "    <changefreq>weekly</changefreq>",
+            "    <priority>0.5</priority>",
+            "  </url>",
+          ].join("\n")
+        );
+      }
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

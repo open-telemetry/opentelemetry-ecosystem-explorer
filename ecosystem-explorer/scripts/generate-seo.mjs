@@ -149,12 +149,34 @@ async function pythonRoutes(publicPath) {
 
 const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const DOC_RESOURCE_SET = new Set(DOC_RESOURCE_URLS);
+async function semanticConventionsDocUrls(outputDir) {
+  try {
+    const raw = await fs.readFile(
+      path.join(outputDir, "data/semantic-conventions/accepted-history.json"),
+      "utf-8"
+    );
+    const history = JSON.parse(raw);
+    const laneUrls = (history.lanes ?? []).map(
+      (lane) => `/agent/semantic-conventions/${lane.id}.md`
+    );
+    return [
+      "/agent/semantic-conventions/index.md",
+      "/data/semantic-conventions/accepted-history.json",
+      "/schemas/semantic-conventions-history.schema.json",
+      ...laneUrls,
+    ];
+  } catch {
+    console.warn(
+      "[WARN] No semantic-conventions accepted-history.json in dist; skipping semantic-conventions sitemap entries."
+    );
+    return [];
+  }
+}
 
-function buildSitemap(pathnames) {
+function buildSitemap(pathnames, docResourceSet) {
   const urls = pathnames
     .map((pathname) => {
-      const hint = DOC_RESOURCE_SET.has(pathname)
+      const hint = docResourceSet.has(pathname)
         ? DOC_RESOURCE_HINT
         : (STATIC_SITEMAP_HINTS[pathname] ?? DETAIL_SITEMAP_HINT);
       return [
@@ -194,12 +216,14 @@ export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
 
   // Sitemap: app routes + machine-readable doc resources. Home first, then
   // everything else sorted for stable diffs.
-  const pathnames = [...Object.keys(routes), ...DOC_RESOURCE_URLS].sort((a, b) => {
+  const docResourceUrls = [...DOC_RESOURCE_URLS, ...(await semanticConventionsDocUrls(outputDir))];
+  const docResourceSet = new Set(docResourceUrls);
+  const pathnames = [...new Set([...Object.keys(routes), ...docResourceUrls])].sort((a, b) => {
     if (a === "/") return -1;
     if (b === "/") return 1;
     return a.localeCompare(b);
   });
-  await fs.writeFile(path.join(outputDir, "sitemap.xml"), buildSitemap(pathnames));
+  await fs.writeFile(path.join(outputDir, "sitemap.xml"), buildSitemap(pathnames, docResourceSet));
   console.log(` - Generated dist/sitemap.xml (${pathnames.length} URLs)`);
 }
 
