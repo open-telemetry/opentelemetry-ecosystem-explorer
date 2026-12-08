@@ -35,5 +35,7 @@ describe("ExploreSection", () => {
     expect(
       screen.getByRole("heading", { name: "OpenTelemetry Python Instrumentation" })
     ).toBeInTheDocument();
+    // The icon is decorative, so it must not add untranslated text to the link's name.
+    expect(screen.getByRole("link", { name: /Python/ })).not.toHaveAccessibleName(/Icon/);
   });
 });

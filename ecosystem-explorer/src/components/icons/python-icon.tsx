@@ -17,7 +17,7 @@ const BODY = "M 138 58 H 78 C 48 58 48 101 78 101 H 122 C 152 101 152 146 122 14
 
 export function PythonIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 200" className={className} aria-label="Python Icon" role="img">
+    <svg viewBox="0 0 200 200" className={className} aria-hidden="true" focusable="false">
       {/* Keeps only the rim of the body stroke, so the snake reads as an outline */}
       <defs>
         <mask id="python-body-rim" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
