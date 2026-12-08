@@ -33,6 +33,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
 import { CopyButton } from "@/components/ui/copy-button";
+import { derivePythonPackageMeta } from "@/lib/seo/derive";
 import { usePythonIndex, usePythonPackage } from "@/hooks/use-python-data";
 import {
   PYTHON_LIST_PATH,
@@ -143,6 +144,7 @@ export function PythonDetailPageV1() {
 
   const latest = entry.releases[0].version;
   const description = pkg.description?.trim() || entry.description?.trim() || null;
+  const seoMeta = derivePythonPackageMeta({ name: entry.name, description });
   const source = sourceUrl(pkg);
   const metrics = metricsFacet(pkg.supports_metrics);
   const semconv = semconvFacet(pkg.semantic_convention_status);
@@ -165,10 +167,7 @@ export function PythonDetailPageV1() {
 
   return (
     <div className="td-detail">
-      <Seo
-        title={`${entry.name} — Python instrumentation`}
-        description={description ?? undefined}
-      />
+      <Seo title={seoMeta.title} description={seoMeta.description} />
       <SubNav crumbs={crumbs(entry.name)} />
 
       <div className="td-detail__layout td-box td-box--light">
