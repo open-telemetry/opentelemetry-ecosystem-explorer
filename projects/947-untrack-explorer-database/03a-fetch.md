@@ -229,8 +229,8 @@ share a record, and a path such as `/tmp/explorer-db` is refused before anything
   any file the script imports, the reader and `ecosystem-explorer/scripts/data-content-id.ts`
   included, so a change to the digest runs the check too; a daily schedule at 12:00 UTC, six hours
   after the nightly build; and `workflow_dispatch`.
-- Setup: check out without persisted credentials, set up Bun from `.bun-version`, install with
-  `--frozen-lockfile`.
+- Setup: check out without persisted credentials and set up Bun from `.bun-version`. There is no
+  `bun install`: the script and everything it imports use only Node built-ins.
 - Step "Check that every committed ecosystem is pinned": fail if a directory the builder's
   `ECOSYSTEMS` names is committed but the manifest does not pin it. Without this, dropping a pin
   would leave that directory in place and the comparison would pass.
