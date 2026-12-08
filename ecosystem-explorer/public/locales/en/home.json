@@ -14,6 +14,10 @@
       "title": "OpenTelemetry Collector",
       "description": "Navigate Collector components like receivers, processors, and exporters."
     },
+    "python": {
+      "title": "OpenTelemetry Python Instrumentation",
+      "description": "Browse Python instrumentation packages, the libraries they support, and their metrics and semantic convention status."
+    },
     "semanticConventions": {
       "title": "Semantic Conventions",
       "description": "Follow the shared attribute vocabulary and how it evolved — with an interactive convention-history timeline."
@@ -64,6 +68,12 @@
           "tagline": "Auto-instrumentation",
           "description": "Discover supported libraries, configuration options, and emitted telemetry for the Java auto-instrumentation agent.",
           "unit": "instrumentations"
+        },
+        "python": {
+          "name": "OpenTelemetry Python Instrumentation",
+          "tagline": "Auto-instrumentation",
+          "description": "Browse the Python contrib instrumentation packages, the libraries they support, and their metrics and semantic convention status.",
+          "unit": "packages"
         }
       },
       "metricLabels": {

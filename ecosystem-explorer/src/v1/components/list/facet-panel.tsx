@@ -34,28 +34,13 @@
  */
 
 import { X } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
-import {
-  DISTRIBUTIONS,
-  SIGNALS,
-  STABILITIES,
-  TYPES,
-} from "@/v1/lib/list-filters";
-import type {
-  Distribution,
-  ListFilters,
-  Signal,
-  StabilityFacet,
-} from "@/v1/lib/list-filters";
-import {
-  CheckboxFacet,
-  type FacetOption,
-  SearchFacet,
-  SelectFacet,
-} from "./facets";
+import { DISTRIBUTIONS, SIGNALS, STABILITIES, TYPES } from "@/v1/lib/list-filters";
+import type { Distribution, ListFilters, Signal, StabilityFacet } from "@/v1/lib/list-filters";
+import { CheckboxFacet, type FacetOption, SearchFacet, SelectFacet } from "./facets";
 
 // Keep this boundary aligned with facet-panel.css: desktop is a persistent rail.
 const DESKTOP_QUERY = "(min-width: 992px)";
@@ -71,11 +56,7 @@ function subscribeViewport(onChange: () => void) {
 }
 
 function isVisible(element: HTMLElement): boolean {
-  for (
-    let current: HTMLElement | null = element;
-    current;
-    current = current.parentElement
-  ) {
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
     const style = getComputedStyle(current);
     if (
       current.hidden ||
@@ -91,17 +72,9 @@ function isVisible(element: HTMLElement): boolean {
 
 function findFocusable(elements: NodeListOf<HTMLElement>, backwards = false) {
   const step = backwards ? -1 : 1;
-  for (
-    let i = backwards ? elements.length - 1 : 0;
-    i >= 0 && i < elements.length;
-    i += step
-  ) {
+  for (let i = backwards ? elements.length - 1 : 0; i >= 0 && i < elements.length; i += step) {
     const element = elements[i];
-    if (
-      element.tabIndex >= 0 &&
-      !element.matches(":disabled") &&
-      isVisible(element)
-    ) {
+    if (element.tabIndex >= 0 && !element.matches(":disabled") && isVisible(element)) {
       return element;
     }
   }
@@ -137,28 +110,29 @@ export interface FacetPanelProps {
 
 function withCounts<T extends string>(
   options: FacetOption<T>[],
-  counts?: Partial<Record<T, number>>,
+  counts?: Partial<Record<T, number>>
 ): FacetOption<T>[] {
   if (!counts) return options;
   return options.map((opt) => ({ ...opt, count: counts[opt.value] }));
 }
 
-export function FacetPanel({
-  filters,
-  onChange,
-  versions,
-  counts,
-  isOpen = false,
-  onClose,
-}: FacetPanelProps) {
-  const { t } = useTranslation(["list", "collector"]);
+export interface FacetPanelShellProps {
+  /** Mobile: when true the panel is rendered inside a drawer overlay. */
+  isOpen?: boolean;
+  onClose?: () => void;
+  children: ReactNode;
+}
+
+/**
+ * The rail-or-drawer behaviour shared by every list page's facet panel: complementary rail on
+ * desktop, modal drawer (scrim, focus trap, Escape, scroll lock) on mobile. The caller supplies the
+ * facets as children.
+ */
+export function FacetPanelShell({ isOpen = false, onClose, children }: FacetPanelShellProps) {
+  const { t } = useTranslation("list");
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const isDesktop = useSyncExternalStore(
-    subscribeViewport,
-    isDesktopViewport,
-    () => true,
-  );
+  const isDesktop = useSyncExternalStore(subscribeViewport, isDesktopViewport, () => true);
   const isDrawer = !isDesktop && isOpen && onClose !== undefined;
   // Filter/URL updates can replace onClose without starting a new focus session.
   const closeDrawer = useEffectEvent(() => onClose?.());
@@ -174,15 +148,13 @@ export function FacetPanel({
 
     const candidates = () =>
       panel.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
 
     // Retain the original opener across desktop/mobile crossings while the
     // caller still requests an open drawer; rail controls may be hidden on close.
     openerRef.current ??=
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     findFocusable(candidates())?.focus();
     let lastFocused = document.activeElement;
     const onFocus = (event: FocusEvent) => {
@@ -226,55 +198,19 @@ export function FacetPanel({
         // focused, moving off Close if the breakpoint just hid it.
         // Browsers may blur Close to body as CSS hides it, before this cleanup.
         const active =
-          document.activeElement === document.body
-            ? lastFocused
-            : document.activeElement;
-        if (
-          active instanceof HTMLElement &&
-          panel.contains(active) &&
-          !isVisible(active)
-        ) {
+          document.activeElement === document.body ? lastFocused : document.activeElement;
+        if (active instanceof HTMLElement && panel.contains(active) && !isVisible(active)) {
           findFocusable(candidates())?.focus();
         }
-      } else if (
-        openerRef.current?.isConnected &&
-        isVisible(openerRef.current)
-      ) {
+      } else if (openerRef.current?.isConnected && isVisible(openerRef.current)) {
         openerRef.current.focus();
       }
     };
   }, [isDrawer]);
 
-  // Every facet edit resets pagination: a new filter set is a new result set.
-  const change = (next: Partial<ListFilters>) => onChange({ ...next, page: 1 });
-
-  // Signal's vocabulary lives in the `list` namespace (it's ecosystem-agnostic,
-  // defined by `list-filters.ts`'s SIGNALS array); type/stability/distribution
-  // are collector-domain terms and stay in `collector`.
-  function facetOptions<T extends string>(
-    facet: "type" | "signal" | "stability" | "distribution",
-    values: readonly T[],
-    swatches?: Record<T, string>,
-  ): FacetOption<T>[] {
-    return values.map((value) => ({
-      value,
-      swatch: swatches?.[value],
-      label:
-        facet === "signal"
-          ? t(`facets.signal.options.${value}`)
-          : t(`listV1.facets.${facet}.options.${value}`, { ns: "collector" }),
-    }));
-  }
-
   return (
     <>
-      {isDrawer && (
-        <div
-          className="td-facet-panel__scrim"
-          aria-hidden="true"
-          onClick={onClose}
-        />
-      )}
+      {isDrawer && <div className="td-facet-panel__scrim" aria-hidden="true" onClick={onClose} />}
       {/* A `div` with explicit roles rather than `aside`: ARIA in HTML forbids
           `role="dialog"` on `aside`, and the element must switch between rail
           (complementary) and modal drawer (dialog) semantics. */}
@@ -297,67 +233,103 @@ export function FacetPanel({
           </button>
         )}
 
-        <SearchFacet
-          title={t("facets.search.title")}
-          placeholder={t("facets.search.placeholder")}
-          value={filters.q}
-          onChange={(q) => change({ q })}
-        />
-
-        <CheckboxFacet
-          title={t("facets.type.title")}
-          telemetryKey="type"
-          options={withCounts(
-            facetOptions("type", TYPES, TYPE_STRIPE_COLORS),
-            counts?.types,
-          )}
-          selected={filters.types}
-          onChange={(types) => change({ types })}
-        />
-
-        <CheckboxFacet
-          title={t("facets.signal.title")}
-          telemetryKey="signal"
-          options={withCounts(facetOptions("signal", SIGNALS), counts?.signals)}
-          selected={filters.signals}
-          onChange={(signals) => change({ signals })}
-        />
-
-        <CheckboxFacet
-          title={t("facets.stability.title")}
-          telemetryKey="stability"
-          options={withCounts(
-            facetOptions("stability", STABILITIES, STABILITY_SWATCHES),
-            counts?.stabilities,
-          )}
-          selected={filters.stabilities}
-          onChange={(stabilities) => change({ stabilities })}
-        />
-
-        <CheckboxFacet
-          title={t("facets.distribution.title")}
-          telemetryKey="distribution"
-          options={withCounts(
-            facetOptions("distribution", DISTRIBUTIONS),
-            counts?.distributions,
-          )}
-          selected={filters.distributions}
-          onChange={(distributions) => change({ distributions })}
-        />
-
-        {versions && versions.length > 0 && (
-          <SelectFacet
-            title={t("facets.version.title")}
-            options={versions.map((v) => ({
-              value: v,
-              label: v === "deprecated" ? t("facets.version.deprecated") : v,
-            }))}
-            value={filters.version}
-            onChange={(version) => change({ version })}
-            emptyLabel={t("facets.version.latest")}
-          />
-        )}
+        {children}
       </div>
     </>
+  );
+}
+
+export function FacetPanel({
+  filters,
+  onChange,
+  versions,
+  counts,
+  isOpen = false,
+  onClose,
+}: FacetPanelProps) {
+  const { t } = useTranslation(["list", "collector"]);
+  // Every facet edit resets pagination: a new filter set is a new result set.
+  const change = (next: Partial<ListFilters>) => onChange({ ...next, page: 1 });
+
+  // Signal's vocabulary lives in the `list` namespace (it's ecosystem-agnostic,
+  // defined by `list-filters.ts`'s SIGNALS array); type/stability/distribution
+  // are collector-domain terms and stay in `collector`.
+  function facetOptions<T extends string>(
+    facet: "type" | "signal" | "stability" | "distribution",
+    values: readonly T[],
+    swatches?: Record<T, string>
+  ): FacetOption<T>[] {
+    return values.map((value) => {
+      // A key built from the generic `T` defeats i18next v27's interpolation
+      // checks, so widen it to `string` first.
+      const option: string = value;
+      return {
+        value,
+        swatch: swatches?.[value],
+        label:
+          facet === "signal"
+            ? t(`facets.signal.options.${option}`)
+            : t(`listV1.facets.${facet}.options.${option}`, { ns: "collector" }),
+      };
+    });
+  }
+
+  return (
+    <FacetPanelShell isOpen={isOpen} onClose={onClose}>
+      <SearchFacet
+        title={t("facets.search.title")}
+        placeholder={t("facets.search.placeholder")}
+        value={filters.q}
+        onChange={(q) => change({ q })}
+      />
+
+      <CheckboxFacet
+        title={t("facets.type.title")}
+        telemetryKey="type"
+        options={withCounts(facetOptions("type", TYPES, TYPE_STRIPE_COLORS), counts?.types)}
+        selected={filters.types}
+        onChange={(types) => change({ types })}
+      />
+
+      <CheckboxFacet
+        title={t("facets.signal.title")}
+        telemetryKey="signal"
+        options={withCounts(facetOptions("signal", SIGNALS), counts?.signals)}
+        selected={filters.signals}
+        onChange={(signals) => change({ signals })}
+      />
+
+      <CheckboxFacet
+        title={t("facets.stability.title")}
+        telemetryKey="stability"
+        options={withCounts(
+          facetOptions("stability", STABILITIES, STABILITY_SWATCHES),
+          counts?.stabilities
+        )}
+        selected={filters.stabilities}
+        onChange={(stabilities) => change({ stabilities })}
+      />
+
+      <CheckboxFacet
+        title={t("facets.distribution.title")}
+        telemetryKey="distribution"
+        options={withCounts(facetOptions("distribution", DISTRIBUTIONS), counts?.distributions)}
+        selected={filters.distributions}
+        onChange={(distributions) => change({ distributions })}
+      />
+
+      {versions && versions.length > 0 && (
+        <SelectFacet
+          title={t("facets.version.title")}
+          options={versions.map((v) => ({
+            value: v,
+            label: v === "deprecated" ? t("facets.version.deprecated") : v,
+          }))}
+          value={filters.version}
+          onChange={(version) => change({ version })}
+          emptyLabel={t("facets.version.latest")}
+        />
+      )}
+    </FacetPanelShell>
   );
 }

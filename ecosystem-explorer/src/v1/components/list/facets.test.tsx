@@ -15,14 +15,7 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { trackEvent } from "@/lib/telemetry";
 import { CheckboxFacet, SearchFacet, SelectFacet } from "./facets";
 
@@ -53,9 +46,7 @@ const VERSION_OPTIONS = [
   { value: "0.149.0", label: "0.149.0" },
 ];
 
-const renderCheckbox = (
-  props: Partial<Parameters<typeof CheckboxFacet>[0]> = {},
-) =>
+const renderCheckbox = (props: Partial<Parameters<typeof CheckboxFacet>[0]> = {}) =>
   render(
     <CheckboxFacet
       title="Component type"
@@ -63,7 +54,7 @@ const renderCheckbox = (
       selected={[]}
       onChange={vi.fn()}
       {...props}
-    />,
+    />
   );
 
 const renderSearch = (props: Partial<Parameters<typeof SearchFacet>[0]> = {}) =>
@@ -78,19 +69,15 @@ const renderSelect = (props: Partial<Parameters<typeof SelectFacet>[0]> = {}) =>
       onChange={vi.fn()}
       emptyLabel="Latest"
       {...props}
-    />,
+    />
   );
 
 describe("CheckboxFacet", () => {
   it("labels the group by its title and renders each option with its count", () => {
     renderCheckbox();
 
-    expect(
-      screen.getByRole("group", { name: "Component type" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("checkbox", { name: /receiver/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Component type" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /receiver/i })).toBeInTheDocument();
     expect(screen.getByText("98")).toBeInTheDocument();
     expect(screen.getByText("28")).toBeInTheDocument();
     expect(screen.getByText("64")).toBeInTheDocument();
@@ -100,9 +87,7 @@ describe("CheckboxFacet", () => {
     renderCheckbox({ selected: ["receiver"] });
 
     expect(screen.getByRole("checkbox", { name: /receiver/i })).toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: /processor/i }),
-    ).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /processor/i })).not.toBeChecked();
   });
 
   it("adds a value to the selection when an unchecked option is toggled", async () => {
@@ -149,7 +134,7 @@ describe("SearchFacet", () => {
 
     expect(screen.getByRole("searchbox", { name: "Filter" })).toHaveAttribute(
       "placeholder",
-      "Type to filter",
+      "Type to filter"
     );
     expect(screen.getByRole("search", { name: "Filter" })).toBeInTheDocument();
   });
@@ -171,12 +156,8 @@ describe("SearchFacet", () => {
   });
 
   it("syncs the input when the upstream value is cleared externally", () => {
-    const { rerender } = render(
-      <SearchFacet title="Search" value="redis" onChange={vi.fn()} />,
-    );
-    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue(
-      "redis",
-    );
+    const { rerender } = render(<SearchFacet title="Search" value="redis" onChange={vi.fn()} />);
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("redis");
 
     rerender(<SearchFacet title="Search" value="" onChange={vi.fn()} />);
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
@@ -186,25 +167,13 @@ describe("SearchFacet", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();
     const { rerender } = render(
-      <SearchFacet
-        title="Search"
-        value="redis"
-        onChange={onChange}
-        debounceMs={250}
-      />,
+      <SearchFacet title="Search" value="redis" onChange={onChange} debounceMs={250} />
     );
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "redisx" },
     });
-    rerender(
-      <SearchFacet
-        title="Search"
-        value=""
-        onChange={onChange}
-        debounceMs={250}
-      />,
-    );
+    rerender(<SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />);
 
     act(() => {
       vi.advanceTimersByTime(250);
@@ -264,10 +233,7 @@ describe("SelectFacet", () => {
     const user = userEvent.setup();
     renderSelect({ onChange });
 
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Version" }),
-      "0.149.0",
-    );
+    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "0.149.0");
     expect(onChange).toHaveBeenCalledWith("0.149.0");
   });
 
@@ -276,10 +242,7 @@ describe("SelectFacet", () => {
     const user = userEvent.setup();
     renderSelect({ onChange, value: "0.150.0" });
 
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Version" }),
-      "Latest",
-    );
+    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "Latest");
     expect(onChange).toHaveBeenCalledWith(null);
   });
 });

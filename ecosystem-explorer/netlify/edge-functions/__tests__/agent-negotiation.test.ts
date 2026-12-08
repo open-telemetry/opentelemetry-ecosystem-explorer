@@ -353,6 +353,73 @@ describe("agent-negotiation HTML metadata injection", () => {
     expect(res?.status).toBe(200);
   });
 
+  it("treats a Collector component diff path as known (200)", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/collector/components/core/otlpreceiver/diff?from=0.165.0&to=0.166.0"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("injects generated metadata and Markdown for a known Python package", async () => {
+    const handler = await freshHandler();
+    const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+    const res = await handler(
+      get(packagePath),
+      htmlContextWithMd(
+        {
+          [packagePath]: {
+            title: "opentelemetry-instrumentation-flask — Python instrumentation",
+            description: "Flask instrumentation for OpenTelemetry.",
+          },
+        },
+        { [`${packagePath}.md`]: "# Flask instrumentation" }
+      )
+    );
+    expect(res?.status).toBe(200);
+    const html = await res!.text();
+    expect(html).toContain(
+      "<title>opentelemetry-instrumentation-flask — Python instrumentation</title>"
+    );
+    expect(html).toContain("Flask instrumentation for OpenTelemetry.");
+    expect(html).toContain(
+      `type="text/markdown" href="https://explorer.opentelemetry.io${packagePath}.md"`
+    );
+    expect(html).toContain("<h1>Flask instrumentation</h1>");
+  });
+
+  it("returns a real 404 for an unknown Python package", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/python/instrumentation/opentelemetry-instrumentation-does-not-exist"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+
+  it("serves the Python list page its own metadata from the manifest", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/python/instrumentation"),
+      htmlContext({
+        "/python/instrumentation": { title: "Python Instrumentation — X", description: "d" },
+      })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).toContain("<title>Python Instrumentation — X</title>");
+  });
+
+  it("still returns a real 404 for paths under /python that are not Python routes", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    const bare = await handler(get("/python"), context);
+    expect(bare?.status).toBe(404);
+    const deep = await handler(get("/python/instrumentation/flask/extra"), context);
+    expect(deep?.status).toBe(404);
+  });
+
   it("normalizes /index.html and trailing slashes to the canonical route", async () => {
     const routes = {
       "/": { title: "Home", description: "d" },
@@ -647,6 +714,53 @@ describe("agent-negotiation section-index fallback is gated on real routes", () 
     );
     expect(res?.status).toBe(404);
     expect(await res!.text()).not.toContain(COLLECTOR_INDEX);
+  });
+
+  describe("agent-negotiation Python package Markdown", () => {
+    it("serves a known package's own Markdown when requested", async () => {
+      const handler = await freshHandler();
+      const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+      const md = "# Flask instrumentation";
+      const res = await handler(
+        get(packagePath, { accept: "text/markdown" }),
+        htmlContextWithMd(
+          { [packagePath]: { title: "Flask", description: "d" } },
+          { [`${packagePath}.md`]: md }
+        )
+      );
+
+      expect(res?.status).toBe(200);
+      expect(res?.headers.get("content-type")).toBe("text/markdown; charset=UTF-8");
+      expect(await res!.text()).toBe(md);
+    });
+
+    it("returns 404 for Markdown requests for unknown Python packages", async () => {
+      const handler = await freshHandler();
+      const res = await handler(
+        get("/python/instrumentation/opentelemetry-instrumentation-does-not-exist", {
+          accept: "text/markdown",
+        }),
+        htmlContext({ "/": { title: "Home", description: "d" } })
+      );
+
+      expect(res?.status).toBe(404);
+    });
+
+    it("advertises a known package's Markdown alternate on HEAD", async () => {
+      const handler = await freshHandler();
+      const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+      const routes = { [packagePath]: { title: "Flask", description: "d" } };
+      const res = await handler(
+        head(packagePath),
+        headContextWithMd(routes, [`${packagePath}.md`])
+      );
+
+      expect(res?.status).toBe(200);
+      expect(res?.body).toBeNull();
+      expect(res?.headers.get("link")).toBe(
+        `<https://explorer.opentelemetry.io${packagePath}.md>; rel="alternate"; type="text/markdown"`
+      );
+    });
   });
 
   it("still serves the section index for a known route with no Markdown page", async () => {

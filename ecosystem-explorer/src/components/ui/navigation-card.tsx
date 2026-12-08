@@ -24,11 +24,10 @@ interface NavigationCardProps {
   icon: React.ReactNode;
   /**
    * "default" puts the icon beside the text once the card is wide enough (used for the two-up
-   * landing grids). "featured" stacks the icon above the text and trails the description with a
-   * circular arrow button, for a single hero-style card. "compact" is a dense icon+text row with
-   * the arrow as a circular button at the end, for cards that share a column.
+   * landing grids). "compact" is a dense icon+text row with the arrow as a circular button at the
+   * end, for grids with more cards.
    */
-  variant?: "default" | "featured" | "compact";
+  variant?: "default" | "compact";
 }
 
 function GridPattern({ patternId }: { patternId: string }) {
@@ -94,22 +93,14 @@ export function NavigationCard({
     );
   }
 
-  const featured = variant === "featured";
-
   return (
     <Link to={href} className="group block h-full">
       <div className="border-border/60 bg-surface-card shadow-surface hover:border-primary/50 hover:bg-card hover:shadow-primary/15 hover:shadow-surface-hover relative flex h-full flex-col overflow-hidden rounded-lg border p-5 transition-all duration-300 hover:-translate-y-1 sm:p-8">
         <GridPattern patternId={patternId} />
 
-        <div
-          className={`relative z-10 flex flex-1 flex-col gap-4 ${featured ? "" : "sm:flex-row"}`}
-        >
+        <div className="relative z-10 flex flex-1 flex-col gap-4 sm:flex-row">
           <div className="flex-shrink-0">
-            <div
-              className={`border-border/50 bg-background/50 text-primary group-hover:border-primary/50 group-hover:bg-primary/10 flex items-center justify-center rounded-lg border transition-colors ${
-                featured ? "h-20 w-20" : "h-24 w-24 sm:h-32 sm:w-32"
-              }`}
-            >
+            <div className="border-border/50 bg-background/50 text-primary group-hover:border-primary/50 group-hover:bg-primary/10 flex h-24 w-24 items-center justify-center rounded-lg border transition-colors sm:h-32 sm:w-32">
               {icon}
             </div>
           </div>
@@ -120,20 +111,12 @@ export function NavigationCard({
                 {title}
               </h3>
 
-              {!featured && (
-                <ArrowRight className="text-muted-foreground group-hover:text-primary h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:translate-x-1" />
-              )}
+              <ArrowRight className="text-muted-foreground group-hover:text-primary h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:translate-x-1" />
             </div>
 
             <p className="text-muted-foreground text-base leading-relaxed">{description}</p>
           </div>
         </div>
-
-        {featured && (
-          <div className="relative z-10 mt-4">
-            <ArrowButton />
-          </div>
-        )}
 
         <div className="absolute -right-1 -bottom-1 h-20 w-20 opacity-0 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100">
           <svg viewBox="0 0 64 64" className="h-full w-full">

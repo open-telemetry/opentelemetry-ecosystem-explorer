@@ -21,6 +21,7 @@ import { useConfigurationBuilder } from "@/hooks/use-configuration-builder";
 import { useInstrumentations } from "@/hooks/use-javaagent-data";
 import { collectVersionedDeclarativeNames } from "@/lib/configurations-aggregate";
 import { groupByModule } from "@/lib/normalize-instrumentation";
+import { supportsV3Preview, V3_PREVIEW_DECLARATIVE_NAME } from "@/lib/v3-preview";
 import {
   generateYamlSections,
   structuredToString,
@@ -38,10 +39,7 @@ import {
 import { YamlCodeBlock } from "./yaml-code-block";
 
 interface HeaderActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: React.ComponentType<{
-    className?: string;
-    "aria-hidden"?: boolean | "true" | "false";
-  }>;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
   label: string;
 }
 
@@ -70,12 +68,7 @@ interface PreviewActionsProps {
   hasErrors: boolean;
 }
 
-function PreviewActions({
-  yaml,
-  filename,
-  onValidate,
-  hasErrors,
-}: PreviewActionsProps) {
+function PreviewActions({ yaml, filename, onValidate, hasErrors }: PreviewActionsProps) {
   const { t } = useTranslation("java-agent");
   return (
     <>
@@ -113,8 +106,7 @@ export function PreviewCard({
   target = "javaagent",
 }: PreviewCardProps): JSX.Element {
   const { t } = useTranslation("java-agent");
-  const { state, enableAllSections, resetToDefaults, validateAll } =
-    useConfigurationBuilder();
+  const { state, enableAllSections, resetToDefaults, validateAll } = useConfigurationBuilder();
   const hasErrors = Object.keys(state.validationErrors).length > 0;
   // Hide instrumentation/development.java.* values and module enable/disable
   // flags the selected agent version doesn't have. Filtering here instead of in
@@ -125,11 +117,14 @@ export function PreviewCard({
   const versionFilters = useMemo(() => {
     if (!instrumentations) return undefined;
     const modules = groupByModule(instrumentations);
+    const validJavaDevNames = new Set(collectVersionedDeclarativeNames(modules));
+    // Not referenced by any module, so the inventory-derived allowlist never has it.
+    if (supportsV3Preview(javaAgentVersion)) validJavaDevNames.add(V3_PREVIEW_DECLARATIVE_NAME);
     return {
-      validJavaDevNames: new Set(collectVersionedDeclarativeNames(modules)),
+      validJavaDevNames,
       validJavaagentModules: new Set(modules.map((m) => m.name)),
     };
-  }, [instrumentations]);
+  }, [instrumentations, javaAgentVersion]);
   const structured = useMemo(
     () =>
       generateYamlSections(state, schema, {
@@ -137,16 +132,14 @@ export function PreviewCard({
         target,
         ...versionFilters,
       }),
-    [state, schema, javaAgentVersion, target, versionFilters],
+    [state, schema, javaAgentVersion, target, versionFilters]
   );
 
   const yaml = useMemo(() => structuredToString(structured), [structured]);
 
   const handleReset = () => {
     if (state.isDirty) {
-      const ok = window.confirm(
-        "Reset to defaults? This will clear your changes.",
-      );
+      const ok = window.confirm("Reset to defaults? This will clear your changes.");
       if (!ok) return;
     }
     resetToDefaults();
@@ -160,9 +153,7 @@ export function PreviewCard({
       className="border-border/50 bg-surface-card shadow-surface space-y-3 rounded-xl border p-5 lg:sticky lg:top-20 lg:self-start"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-foreground text-sm font-medium">
-          {t("builder.preview.title")}
-        </h3>
+        <h3 className="text-foreground text-sm font-medium">{t("builder.preview.title")}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <PreviewActions
             yaml={yaml}
@@ -212,10 +203,7 @@ export function PreviewCard({
                 </div>
               </header>
               <div className="bg-code-bg border-border/30 min-h-0 flex-1 overflow-auto rounded-md border p-4">
-                <YamlCodeBlock
-                  code={yaml}
-                  className="text-code-fg font-mono text-xs"
-                />
+                <YamlCodeBlock code={yaml} className="text-code-fg font-mono text-xs" />
               </div>
             </DialogContent>
           </Dialog>

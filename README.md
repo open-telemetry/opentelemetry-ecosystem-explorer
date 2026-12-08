@@ -61,6 +61,7 @@ For more information about the approver role, see the
 ## Triagers
 
 - [Aditya Kr. Nayak](https://github.com/Adii-45)
+- [Aditya Reddy](https://github.com/adityareddy-dev), Independent
 
 For more information about the triager role, see the
 [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#triager).

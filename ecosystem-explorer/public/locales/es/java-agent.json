@@ -437,7 +437,10 @@
     },
     "general": {
       "label": "General",
-      "empty": "El esquema de esta versión no expone configuraciones generales de instrumentación."
+      "empty": "El esquema de esta versión no expone configuraciones generales de instrumentación.",
+      "v3Preview": {
+        "description": "Habilita una vista previa del comportamiento previsto para la versión 3.0 del agente, como emitir por defecto las convenciones semánticas estables de base de datos y de código y las nuevas convenciones semánticas de mensajería, e ignorar las configuraciones obsoletas. El conjunto de cambios que habilita puede crecer en cualquier versión."
+      }
     },
     "preview": {
       "title": "Vista previa de salida",
