@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchesSearch } from "./matching";
+import { matchesSearch, sortResults } from "./matching";
 
 describe("matchesSearch", () => {
   it("matches text across multiple fields case-insensitively", () => {
@@ -38,5 +38,25 @@ describe("matchesSearch", () => {
     expect(matchesSearch("redis instrumentation", "Redis instrumentation for Java")).toBe(true);
     expect(matchesSearch("redis", "Jedis", "Redis client")).toBe(true);
     expect(matchesSearch("instrumentation", "Redis client", "Java instrumentation")).toBe(true);
+  });
+
+  it("sorts unmatched results after split-term matches and alphabetically among themselves", () => {
+    const results = [
+      { title: "Zebra", description: "No matching terms", path: "/zebra", type: "page" as const },
+      {
+        title: "Jedis",
+        description: "Redis client",
+        path: "/jedis",
+        type: "item" as const,
+        keywords: ["Java instrumentation"],
+      },
+      { title: "Alpha", description: "No matching terms", path: "/alpha", type: "page" as const },
+    ];
+
+    expect(sortResults(results, "redis instrumentation").map((result) => result.title)).toEqual([
+      "Jedis",
+      "Alpha",
+      "Zebra",
+    ]);
   });
 });

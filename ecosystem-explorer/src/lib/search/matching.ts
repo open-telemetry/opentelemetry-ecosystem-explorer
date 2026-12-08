@@ -46,7 +46,7 @@ function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   });
   return termRanks.every(Number.isFinite)
     ? 3 + termRanks.reduce((total, rank) => total + rank, 0)
-    : 3;
+    : Number.MAX_SAFE_INTEGER;
 }
 
 /** Sorts by match rank, breaking ties alphabetically by title. Mutates in place. */
