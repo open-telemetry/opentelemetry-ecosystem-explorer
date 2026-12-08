@@ -55,8 +55,10 @@ tip and retries, with a limit of three attempts. It uses no force push.
 
 Resolve conflicts through the repository's review process with a normal merge of `main` into `v1`,
 preserving the preview flags. For a rejected push, check token expiry, revocation, organization
-approval, permissions, and branch rules. Rerun the workflow on `main` after fixing the cause. To
-stop future jobs, set `V1_SYNC_ENABLED=false` and cancel any active run.
+approval, permissions, and branch rules. Rerun the workflow on `main` after fixing the cause. When a
+non-skipped sync run fails, the `notify` job opens or comments on a failure-tracking issue through
+`reusable-workflow-notification.yml`, and the next successful run closes it. To stop future jobs,
+set `V1_SYNC_ENABLED=false` and cancel any active run.
 
 ## Triggers and Netlify
 

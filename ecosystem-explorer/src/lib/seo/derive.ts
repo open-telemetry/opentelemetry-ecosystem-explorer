@@ -47,6 +47,11 @@ export interface InstrumentationLike {
   description?: string | null;
 }
 
+export interface PythonPackageLike {
+  name: string;
+  description?: string | null;
+}
+
 const MAX_DESCRIPTION = 160;
 
 /**
@@ -85,6 +90,13 @@ export function instrumentationDetailPath(
   return `/java-agent/instrumentation/${instrumentation.name}`;
 }
 
+/** Canonical detail path for a Python instrumentation package. */
+export function pythonInstrumentationDetailPath(
+  packageInfo: Pick<PythonPackageLike, "name">
+): string {
+  return `/python/instrumentation/${encodeURIComponent(packageInfo.name)}`;
+}
+
 /** SEO title + description for a Collector component detail page. */
 export function deriveCollectorMeta(component: CollectorComponentLike): SeoMeta {
   const label = component.display_name || component.name;
@@ -106,6 +118,15 @@ export function deriveInstrumentationMeta(instrumentation: InstrumentationLike):
   const description = instrumentation.description
     ? clampDescription(instrumentation.description)
     : clampDescription(`${label} auto-instrumentation for the OpenTelemetry Java agent.`);
+  return { title, description };
+}
+
+/** SEO title + description for a Python instrumentation package detail page. */
+export function derivePythonPackageMeta(packageInfo: PythonPackageLike): SeoMeta {
+  const title = `${packageInfo.name} — Python instrumentation`;
+  const description = packageInfo.description
+    ? clampDescription(packageInfo.description)
+    : clampDescription(`${packageInfo.name} instrumentation package for OpenTelemetry Python.`);
   return { title, description };
 }
 
@@ -139,6 +160,12 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
     description:
       "Browse and search all OpenTelemetry Collector components — receivers, processors, " +
       "exporters, and connectors — by distribution, type, and stability.",
+  },
+  "/python/instrumentation": {
+    title: "Python Instrumentation — OpenTelemetry Ecosystem Explorer",
+    description:
+      "Browse and search OpenTelemetry Python contrib instrumentation packages: instrumented " +
+      "libraries, supported versions, metrics and semantic convention status.",
   },
   "/java-agent": {
     title: "OpenTelemetry Java Agent — Ecosystem Explorer",

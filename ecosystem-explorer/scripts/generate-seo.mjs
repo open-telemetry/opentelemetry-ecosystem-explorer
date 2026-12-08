@@ -35,8 +35,10 @@ import {
   STATIC_ROUTE_META,
   collectorDetailPath,
   instrumentationDetailPath,
+  pythonInstrumentationDetailPath,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
+  derivePythonPackageMeta,
 } from "../src/lib/seo/derive.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -53,6 +55,7 @@ const STATIC_SITEMAP_HINTS = {
   "/java-agent": { changefreq: "daily", priority: "0.9" },
   "/collector/components": { changefreq: "daily", priority: "0.8" },
   "/java-agent/instrumentation": { changefreq: "daily", priority: "0.8" },
+  "/python/instrumentation": { changefreq: "daily", priority: "0.8" },
   "/java-agent/configuration": { changefreq: "weekly", priority: "0.7" },
   "/java-agent/configuration/builder": { changefreq: "weekly", priority: "0.6" },
   "/java-agent/releases": { changefreq: "weekly", priority: "0.7" },
@@ -75,23 +78,23 @@ const DOC_RESOURCE_URLS = [
 ];
 const DOC_RESOURCE_HINT = { changefreq: "weekly", priority: "0.5" };
 
-const readJson = async (relPath) =>
-  JSON.parse(await fs.readFile(path.join(publicDir, relPath), "utf-8"));
+const readJson = async (publicPath, relPath) =>
+  JSON.parse(await fs.readFile(path.join(publicPath, relPath), "utf-8"));
 
 const latestVersion = (versionsIndex) => versionsIndex.versions.find((v) => v.is_latest)?.version;
 
 /** Resolves the latest-version Collector components to canonical path -> meta. */
-async function collectorRoutes() {
+async function collectorRoutes(publicPath) {
   const routes = {};
-  const versionsIndex = await readJson("data/collector/versions-index.json");
+  const versionsIndex = await readJson(publicPath, "data/collector/versions-index.json");
   const version = latestVersion(versionsIndex);
   if (!version) {
     console.warn("[WARN] No latest Collector version found; skipping collector detail routes.");
     return routes;
   }
 
-  const manifest = await readJson(`data/collector/versions/${version}-index.json`);
-  const index = await readJson("data/collector/index.json");
+  const manifest = await readJson(publicPath, `data/collector/versions/${version}-index.json`);
+  const index = await readJson(publicPath, "data/collector/index.json");
   const byId = new Map(index.components.map((c) => [c.id, c]));
 
   for (const id of Object.keys(manifest.components || {})) {
@@ -106,17 +109,17 @@ async function collectorRoutes() {
 }
 
 /** Resolves the latest-version Java instrumentations to canonical path -> meta. */
-async function javaAgentRoutes() {
+async function javaAgentRoutes(publicPath) {
   const routes = {};
-  const versionsIndex = await readJson("data/javaagent/versions-index.json");
+  const versionsIndex = await readJson(publicPath, "data/javaagent/versions-index.json");
   const version = latestVersion(versionsIndex);
   if (!version) {
     console.warn("[WARN] No latest Java agent version found; skipping instrumentation routes.");
     return routes;
   }
 
-  const manifest = await readJson(`data/javaagent/versions/${version}-index.json`);
-  const index = await readJson("data/javaagent/index.json");
+  const manifest = await readJson(publicPath, `data/javaagent/versions/${version}-index.json`);
+  const index = await readJson(publicPath, "data/javaagent/index.json");
   const byName = new Map(index.components.map((c) => [c.name, c]));
 
   const names = [
@@ -130,14 +133,50 @@ async function javaAgentRoutes() {
   return routes;
 }
 
+async function pythonRoutes(publicPath) {
+  const index = await readJson(publicPath, "data/python/index.json");
+  if (!Array.isArray(index.packages)) {
+    throw new Error("Python index does not contain a packages array");
+  }
+
+  return Object.fromEntries(
+    index.packages.map((pkg) => [
+      pythonInstrumentationDetailPath(pkg),
+      derivePythonPackageMeta(pkg),
+    ])
+  );
+}
+
 const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const DOC_RESOURCE_SET = new Set(DOC_RESOURCE_URLS);
+async function semanticConventionsDocUrls(outputDir) {
+  try {
+    const raw = await fs.readFile(
+      path.join(outputDir, "data/semantic-conventions/accepted-history.json"),
+      "utf-8"
+    );
+    const history = JSON.parse(raw);
+    const laneUrls = (history.lanes ?? []).map(
+      (lane) => `/agent/semantic-conventions/${lane.id}.md`
+    );
+    return [
+      "/agent/semantic-conventions/index.md",
+      "/data/semantic-conventions/accepted-history.json",
+      "/schemas/semantic-conventions-history.schema.json",
+      ...laneUrls,
+    ];
+  } catch {
+    console.warn(
+      "[WARN] No semantic-conventions accepted-history.json in dist; skipping semantic-conventions sitemap entries."
+    );
+    return [];
+  }
+}
 
-function buildSitemap(pathnames) {
+function buildSitemap(pathnames, docResourceSet) {
   const urls = pathnames
     .map((pathname) => {
-      const hint = DOC_RESOURCE_SET.has(pathname)
+      const hint = docResourceSet.has(pathname)
         ? DOC_RESOURCE_HINT
         : (STATIC_SITEMAP_HINTS[pathname] ?? DETAIL_SITEMAP_HINT);
       return [
@@ -152,13 +191,14 @@ function buildSitemap(pathnames) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-async function generateSeo() {
+export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
   console.log("Generating SEO manifest and sitemap...");
 
   const routes = {
     ...STATIC_ROUTE_META,
-    ...(await collectorRoutes()),
-    ...(await javaAgentRoutes()),
+    ...(await collectorRoutes(publicPath)),
+    ...(await javaAgentRoutes(publicPath)),
+    ...(await pythonRoutes(publicPath)),
   };
 
   // routes.json — sorted keys for stable diffs.
@@ -167,25 +207,30 @@ async function generateSeo() {
       .sort()
       .map((k) => [k, routes[k]])
   );
-  await fs.mkdir(path.join(distDir, "seo"), { recursive: true });
+  await fs.mkdir(path.join(outputDir, "seo"), { recursive: true });
   await fs.writeFile(
-    path.join(distDir, "seo/routes.json"),
+    path.join(outputDir, "seo/routes.json"),
     `${JSON.stringify(sortedRoutes, null, 2)}\n`
   );
   console.log(` - Generated dist/seo/routes.json (${Object.keys(sortedRoutes).length} routes)`);
 
   // Sitemap: app routes + machine-readable doc resources. Home first, then
   // everything else sorted for stable diffs.
-  const pathnames = [...Object.keys(routes), ...DOC_RESOURCE_URLS].sort((a, b) => {
+  const docResourceUrls = [...DOC_RESOURCE_URLS, ...(await semanticConventionsDocUrls(outputDir))];
+  const docResourceSet = new Set(docResourceUrls);
+  const pathnames = [...new Set([...Object.keys(routes), ...docResourceUrls])].sort((a, b) => {
     if (a === "/") return -1;
     if (b === "/") return 1;
     return a.localeCompare(b);
   });
-  await fs.writeFile(path.join(distDir, "sitemap.xml"), buildSitemap(pathnames));
+  await fs.writeFile(path.join(outputDir, "sitemap.xml"), buildSitemap(pathnames, docResourceSet));
   console.log(` - Generated dist/sitemap.xml (${pathnames.length} URLs)`);
 }
 
-generateSeo().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isMain) {
+  generateSeo().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+}
