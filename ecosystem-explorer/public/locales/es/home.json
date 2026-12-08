@@ -14,6 +14,10 @@
       "title": "OpenTelemetry Collector",
       "description": "Navega los componentes del Collector como receptores, procesadores y exportadores."
     },
+    "python": {
+      "title": "Instrumentación de OpenTelemetry Python",
+      "description": "Explora los paquetes de instrumentación de Python, las bibliotecas compatibles y el estado de sus métricas y convenciones semánticas."
+    },
     "semanticConventions": {
       "title": "Semantic Conventions",
       "description": "Follow the shared attribute vocabulary and how it evolved — with an interactive convention-history timeline."

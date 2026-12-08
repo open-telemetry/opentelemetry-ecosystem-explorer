@@ -7,7 +7,7 @@
       "evidence": [
         {
           "label": "model: model/gen-ai/spans.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/81b5d438519f868a186bff088d9de24aefdb2f6b/model/gen-ai/spans.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml"
         }
       ],
       "fromStates": {
@@ -19,12 +19,12 @@
       "namespace": "gen_ai",
       "proposedType": "deprecation",
       "reasons": [
-        "1 of 134 gen_ai.* subjects became deprecated."
+        "1 of 135 gen_ai.* subjects became deprecated."
       ],
       "requiresReview": true,
       "scope": {
         "changed": 1,
-        "total": 134
+        "total": 135
       },
       "subjects": [
         "gen_ai.retrieval.client"
@@ -41,11 +41,11 @@
       "evidence": [
         {
           "label": "model: model/a2a/registry.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/81b5d438519f868a186bff088d9de24aefdb2f6b/model/a2a/registry.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/a2a/registry.yaml"
         },
         {
           "label": "model: model/a2a/spans.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/81b5d438519f868a186bff088d9de24aefdb2f6b/model/a2a/spans.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/a2a/spans.yaml"
         }
       ],
       "fromStates": {},
@@ -149,25 +149,37 @@
   ],
   "changelogFragments": [
     "Clarify that streaming timing metrics should include `gen_ai.response.service_tier` only when available by the first chunk, with the same value on all measurements from that response.",
+    "Define span names as ordered weaver name templates using `{gen_ai.operation.name}` and add operation-only fallbacks for inference, embeddings, and create agent spans.",
     "Add `error.type` to the five inference usage counters to distinguish token consumption from failed operations.",
     "Use decimal `1, 2.5, 5` subdivisions and boundaries aligned with minutes, hours, and days for GenAI and MCP duration histogram recommendations.",
     "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
     "Make non-discriminator fields optional in the `gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`, `gen_ai.tool.definitions`, and `gen_ai.memory.records` JSON schemas.",
+    "Add the `gen_ai.agent.invocation.root` attribute to the `gen_ai.invoke_agent.internal` span and the `gen_ai.invoke_agent.duration` metric.",
     "Relax `gen_ai.provider.name` on the `gen_ai.client.invoke_agent` span and the `gen_ai.client.invoke_agent.duration` metric to `Conditionally Required`, so a remote agent whose GenAI provider is not known to the client, such as a self-hosted A2A endpoint, can be reported without one.",
     "Remove `openai.request.service_tier` and `openai.response.service_tier`. Use `gen_ai.request.service_tier` and `gen_ai.response.service_tier` instead.",
     "Add `gen_ai.request.service_tier` and `gen_ai.response.service_tier` to `gen_ai.client.inference` spans, and `gen_ai.response.service_tier` to the client inference duration, streaming, and token metrics.",
     "Align `gen_ai.client.inference.time_per_output_chunk` with the existing output chunk definition and clarify interval measurement boundaries.",
+    "Remove the OpenAI-specific refinement of `gen_ai.client.operation.duration`.",
     "Replace the 5-hour bucket boundary for `gen_ai.invoke_agent.duration` with a 6-hour boundary. All other boundaries stay the same.",
-    "Clarify that the `tool_call_response` message part holds a tool call result sent to the model, and that the outcome of a built-in tool executed by the provider is recorded in a `server_tool_call_response` part."
+    "Clarify that the `tool_call_response` message part holds a tool call result sent to the model, and that the outcome of a built-in tool executed by the provider is recorded in a `server_tool_call_response` part.",
+    "Clarify that instrumentations record the message `role` supplied by the API, including on messages with tool call responses, and leave it unset when the API doesn't supply one.",
+    "Set `error.type` to `_OTHER` instead of `tool_error` on MCP spans and operation metrics when `CallToolResult.isError` is `true`.",
+    "Record `error.type` on `gen_ai.execute_tool` spans and `gen_ai.execute_tool.duration` metrics, `Error` span status, and `gen_ai.tool.call.result` when a tool result indicates an error.",
+    "Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it SHOULD be `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
+    "Replace the 5-hour bucket boundary for `gen_ai.client.invoke_agent.duration` with a 6-hour boundary, matching `gen_ai.invoke_agent.duration`. All other boundaries stay the same."
   ],
-  "commit": "81b5d438519f868a186bff088d9de24aefdb2f6b",
-  "compareUrl": "https://github.com/open-telemetry/semantic-conventions-genai/compare/ebe3d1fb9fdda3398099e11ef91c4c490912f88d...81b5d438519f868a186bff088d9de24aefdb2f6b",
-  "date": "2026-11-25",
+  "commit": "366c18d5cae0644756042093a0b14061bfa47788",
+  "compareUrl": "https://github.com/open-telemetry/semantic-conventions-genai/compare/ebe3d1fb9fdda3398099e11ef91c4c490912f88d...366c18d5cae0644756042093a0b14061bfa47788",
+  "date": "2026-12-04",
   "dateBasis": "commit-date",
   "gaps": [
     {
       "kind": "ambiguity",
       "message": "Changelog entry for (no scope) suggests a milestone ('Remove `openai.request.service_tier` and `openai.response.service_tier`. Use `gen_ai.request.service_tier` and `gen_ai.r') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for (no scope) suggests a milestone ('Remove the OpenAI-specific refinement of `gen_ai.client.operation.duration`.') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
     }
   ],
   "incomplete": false,
@@ -176,11 +188,11 @@
     "extractor": "model-stability-diff",
     "filesParsed": 17,
     "filesUnparsed": [],
-    "relevantCommitCount": 135,
+    "relevantCommitCount": 144,
     "structure": {
       "groupsAdded": 46,
       "groupsRemoved": 13,
-      "subjectsAddedToExistingNamespaces": 79
+      "subjectsAddedToExistingNamespaces": 80
     }
   },
   "noMilestone": null,

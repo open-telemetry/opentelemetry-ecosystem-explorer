@@ -17,7 +17,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { activeStaticRouteMeta } from "../src/lib/seo/derive.ts";
+import { activeStaticRouteMeta, pythonInstrumentationDetailPath } from "../src/lib/seo/derive.ts";
 import {
   assertValidHistory,
   revisionKey,
@@ -170,15 +170,12 @@ function buildJavaAgentVersions(versions) {
 /**
  * Builds the root llms.txt markdown.
  *
- * `collectorPages` / `javaPages` are `{ label, pageUrl }` lists for every
+ * `collectorPages`, `javaPages`, and `pythonPages` are `{ label, pageUrl }` lists for every
  * latest-version detail page. They are listed here (matching the sitemap URLs)
  * so the file provides full coverage of the site's documented pages; each page
- * URL also serves Markdown when its `.md` suffix is appended. (The edge function
- * only negotiates `Accept: text/markdown` for the section index pages, not for
- * individual component/instrumentation or top-level pages, so those are
- * documented with the `.md` suffix only.)
+ * URL also serves Markdown when its `.md` suffix is appended.
  */
-function buildLlmsTxt(staticPages, collectorPages, javaPages, semconvPages = []) {
+function buildLlmsTxt(staticPages, collectorPages, javaPages, pythonPages = [], semconvPages = []) {
   const pageList = (pages) =>
     pages.map(({ label, pageUrl }) => `- [${label}](${pageUrl})`).join("\n");
 
@@ -218,8 +215,9 @@ Agents can fetch specific component data using the following URL patterns:
 
 - **Collector Components**: \`/data/collector/components/{id}/latest.json\`
 - **Java Agent Instrumentations**: \`/data/javaagent/instrumentations/{id}/latest.json\`
+- **Python Instrumentation Packages**: look up the latest release hash in \`/data/python/index.json\`, then fetch \`/data/python/packages/{name}/{name}-{hash}.json\`
 
-\`latest.json\` always serves the current release, so \`{id}\` is the only thing you need to know. To pin a specific build instead, use the content-addressed sibling, which never changes once published:
+Collector and Java Agent \`latest.json\` aliases serve the current release. Python package files are content-addressed; use the package's latest release hash from \`/data/python/index.json\`. To pin a specific build, use its content-addressed JSON URL, which never changes once published:
 
 - **Collector Components**: \`/data/collector/components/{id}/{id}-{hash}.json\`
 - **Java Agent Instrumentations**: \`/data/javaagent/instrumentations/{id}/{id}-{hash}.json\`
@@ -267,6 +265,12 @@ ${pageList(collectorPages)}
 Every instrumentation below has a Markdown page (append \`.md\` to the URL):
 
 ${pageList(javaPages)}
+
+## Python Instrumentation Packages
+
+Every package below has a Markdown page (append \`.md\` to the URL):
+
+${pageList(pythonPages)}
 `;
 }
 
@@ -563,6 +567,82 @@ export function buildJavaInstrumentationPage(instr, jsonUrl, latestJsonUrl) {
   }
   lines.push(
     `- **JSON (pinned)**: [${jsonUrl}](${jsonUrl})`,
+    `- **Explore**: [${pageUrl}](${pageUrl})`,
+    ""
+  );
+  return lines.join("\n");
+}
+
+export function buildPythonInstrumentationPage(pkg, version, jsonUrl) {
+  const pageUrl = pythonInstrumentationDetailPath(pkg);
+  const lines = [
+    `# ${escapeCell(pkg.name)}`,
+    "",
+    "<!-- llms-txt-link: /llms.txt -->",
+    "",
+    "> OpenTelemetry Python instrumentation package",
+    "",
+  ];
+
+  if (pkg.description) {
+    lines.push(pkg.description, "");
+  }
+
+  lines.push(`- **Package**: \`${escapeCell(pkg.name)}\``, `- **Version**: ${escapeCell(version)}`);
+  if (pkg.requires_python) {
+    lines.push(`- **Requires Python**: ${escapeCell(pkg.requires_python)}`);
+  }
+  lines.push(
+    `- **Metrics support**: ${
+      pkg.supports_metrics === true
+        ? "Yes"
+        : pkg.supports_metrics === false
+          ? "No"
+          : "Not specified"
+    }`,
+    `- **Semantic convention status**: ${escapeCell(pkg.semantic_convention_status) || "Not specified"}`
+  );
+  if (pkg.repository) {
+    lines.push(`- **Repository**: \`${escapeCell(pkg.repository)}\``);
+  }
+  lines.push("");
+
+  const instruments = Array.isArray(pkg.instruments) ? pkg.instruments : [];
+  if (instruments.length) {
+    lines.push(
+      "## Instrumented libraries",
+      "",
+      "| Library | Supported versions | Requirement group |",
+      "| --- | --- | --- |"
+    );
+    for (const instrument of instruments) {
+      const sourceKey = instrument.source_key;
+      const requirementGroup =
+        sourceKey === "instruments"
+          ? "All listed libraries"
+          : sourceKey === "instruments-any"
+            ? "Any listed library"
+            : escapeCell(sourceKey);
+      lines.push(
+        `| ${escapeCell(instrument.library)} | ${escapeCell(instrument.version_range) || "Not specified"} | ${requirementGroup} |`
+      );
+    }
+    lines.push("");
+  }
+
+  const entryPoints = Array.isArray(pkg.entry_points) ? pkg.entry_points : [];
+  if (entryPoints.length) {
+    lines.push("## Entry points", "", "| Name | Value |", "| --- | --- |");
+    for (const entryPoint of entryPoints) {
+      lines.push(`| ${escapeCell(entryPoint.name)} | \`${escapeCell(entryPoint.value)}\` |`);
+    }
+    lines.push("");
+  }
+
+  lines.push(
+    "## Data",
+    "",
+    `- **JSON**: [${jsonUrl}](${jsonUrl})`,
     `- **Explore**: [${pageUrl}](${pageUrl})`,
     ""
   );
@@ -1124,6 +1204,59 @@ async function generateJavaPages(publicPath) {
   return pages;
 }
 
+function assertSafePythonPackageName(name) {
+  if (typeof name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
+    throw new Error(`Invalid Python package name in index: ${name}`);
+  }
+}
+
+export async function generatePythonPages(publicPath, outputRoot = distDir) {
+  const index = JSON.parse(
+    await fs.readFile(path.join(publicPath, "data/python/index.json"), "utf-8")
+  );
+  if (!Array.isArray(index.packages)) {
+    throw new Error("Python index does not contain a packages array");
+  }
+
+  const outDir = path.join(outputRoot, "python/instrumentation");
+  await fs.mkdir(outDir, { recursive: true });
+  const pages = [];
+  const packages = [...index.packages].sort((a, b) => byCodeUnit(a.name, b.name));
+  for (const entry of packages) {
+    assertSafePythonPackageName(entry.name);
+    const release = entry.releases?.[0];
+    if (!release?.hash) {
+      throw new Error(`Python package ${entry.name} has no latest release hash`);
+    }
+
+    const pkg = JSON.parse(
+      await fs.readFile(
+        path.join(
+          publicPath,
+          "data/python/packages",
+          entry.name,
+          `${entry.name}-${release.hash}.json`
+        ),
+        "utf-8"
+      )
+    );
+    if (pkg.name !== entry.name) {
+      throw new Error(`Python package file for ${entry.name} contains a different package name`);
+    }
+
+    const jsonUrl = `/data/python/packages/${entry.name}/${entry.name}-${release.hash}.json`;
+    await fs.writeFile(
+      path.join(outDir, `${entry.name}.md`),
+      buildPythonInstrumentationPage(pkg, release.version, jsonUrl)
+    );
+    pages.push({
+      label: entry.name,
+      pageUrl: pythonInstrumentationDetailPath(entry),
+    });
+  }
+  return pages;
+}
+
 /**
  * Generates agent-accessible documentation in the dist directory.
  */
@@ -1162,11 +1295,13 @@ async function generateDocs() {
   console.log(` - Generated ${collectorPages.length} Collector component pages`);
   const javaPages = await generateJavaPages(publicDir);
   console.log(` - Generated ${javaPages.length} Java agent instrumentation pages`);
+  const pythonPages = await generatePythonPages(publicDir);
+  console.log(` - Generated ${pythonPages.length} Python instrumentation package pages`);
   await writeLatestJsonAliases(publicDir);
   const semconv = await writeSemanticConventionsHistory(publicDir);
   console.log(` - Generated ${semconv.pages.length} semantic convention history pages`);
 
-  const llmsTxt = buildLlmsTxt(staticPages, collectorPages, javaPages, semconv.pages);
+  const llmsTxt = buildLlmsTxt(staticPages, collectorPages, javaPages, pythonPages, semconv.pages);
 
   await fs.writeFile(path.join(collectorAgentDir, "index.md"), collectorIndexMd);
   console.log(" - Generated dist/agent/collector/index.md");

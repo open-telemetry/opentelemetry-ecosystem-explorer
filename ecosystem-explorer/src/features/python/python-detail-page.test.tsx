@@ -218,6 +218,28 @@ describe("PythonDetailPage", () => {
     );
   });
 
+  it("uses the shared fallback description when package descriptions are missing", () => {
+    mockIndex.mockReturnValue({
+      data: {
+        ...pythonIndex,
+        packages: pythonIndex.packages.map((pkg) =>
+          pkg.name === FLASK ? { ...pkg, description: "" } : pkg
+        ),
+      },
+      loading: false,
+      error: null,
+    });
+    mockPackage.mockReturnValue({ data: { name: FLASK }, loading: false, error: null });
+
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(document.title).toBe(`${FLASK} — Python instrumentation`);
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      "content",
+      `${FLASK} instrumentation package for OpenTelemetry Python.`
+    );
+  });
+
   it("shows loading while the index loads", () => {
     mockIndex.mockReturnValue({ data: null, loading: true, error: null });
     renderPage(`/python/instrumentation/${FLASK}`);
