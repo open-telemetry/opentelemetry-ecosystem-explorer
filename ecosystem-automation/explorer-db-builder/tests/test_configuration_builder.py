@@ -31,6 +31,12 @@ def config_registry(tmp_path):
         "type": "object",
         "properties": {
             "file_format": {"type": "string"},
+            "log_level": {"type": ["string", "null"]},
+            "attribute_limits": {
+                "type": "object",
+                "properties": {"attribute_value_length_limit": {"type": ["integer", "null"]}},
+            },
+            "sampler": {"$ref": "#/$defs/Sampler"},
             "propagator": {
                 "$ref": "#/$defs/Propagator",
                 "description": "Configure propagators.",
@@ -38,6 +44,18 @@ def config_registry(tmp_path):
         },
         "$defs": {
             "Propagator": {"$ref": "propagator.yaml"},
+            "Sampler": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "properties": {
+                    "always_on": {"type": ["object", "null"], "additionalProperties": False},
+                    "parent_based": {
+                        "type": ["object", "null"],
+                        "properties": {"root": {"$ref": "#/$defs/Sampler"}},
+                    },
+                },
+            },
         },
     }
     propagator_schema = {
@@ -45,7 +63,15 @@ def config_registry(tmp_path):
         "properties": {
             "composite": {
                 "type": "array",
-                "items": {"type": "string"},
+                "items": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 1,
+                    "properties": {
+                        "tracecontext": {"type": ["object", "null"], "additionalProperties": False},
+                        "baggage": {"type": ["object", "null"], "additionalProperties": False},
+                    },
+                },
             },
         },
     }
@@ -196,20 +222,17 @@ class TestRunConfigurationBuilder:
         examples_dir.mkdir()
         (examples_dir / "otel-getting-started.yaml").write_text(
             'file_format: "1.0"\n'
+            "log_level: info\n"
+            "attribute_limits:\n"
+            "  attribute_value_length_limit:\n"
             "propagator:\n"
             "  composite:\n"
             "    - tracecontext:\n"
             "    - baggage:\n"
-            "tracer_provider:\n"
-            "  sampler:\n"
-            "    parent_based:\n"
-            "      root:\n"
-            "        always_on:\n"
-            "  processors:\n"
-            "    - batch:\n"
-            "        exporter:\n"
-            "          otlp_http:\n"
-            "            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}/v1/traces\n"
+            "sampler:\n"
+            "  parent_based:\n"
+            "    root:\n"
+            "      always_on:\n"
         )
 
         result = run_configuration_builder(
@@ -220,25 +243,27 @@ class TestRunConfigurationBuilder:
         assert result == 0
         starter = json.loads((output_dir / "starters" / "1.0.0.json").read_text())
         assert starter == {
-            "enabledSections": {"propagator": True, "tracer_provider": True},
+            "enabledSections": {"attribute_limits": True, "propagator": True},
             "values": {
+                "log_level": "info",
+                "attribute_limits": {"attribute_value_length_limit": None},
                 "propagator": {"composite": [{"tracecontext": {}}, {"baggage": {}}]},
-                "tracer_provider": {
-                    "sampler": {"parent_based": {"root": {"always_on": {}}}},
-                    "processors": [
-                        {
-                            "batch": {
-                                "exporter": {
-                                    "otlp_http": {
-                                        "endpoint": "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}/v1/traces"
-                                    }
-                                }
-                            }
-                        }
-                    ],
-                },
+                "sampler": {"parent_based": {"root": {"always_on": {}}}},
             },
         }
+
+    def test_skips_starter_when_example_is_empty(self, config_registry, output_dir):
+        examples_dir = config_registry / "v1.0.0" / "examples"
+        examples_dir.mkdir()
+        (examples_dir / "otel-getting-started.yaml").write_text("")
+
+        result = run_configuration_builder(
+            registry_dir=str(config_registry),
+            output_dir=str(output_dir),
+        )
+
+        assert result == 0
+        assert not (output_dir / "starters").exists()
 
     def test_skips_starter_when_version_has_no_example(self, config_registry, output_dir):
         result = run_configuration_builder(
