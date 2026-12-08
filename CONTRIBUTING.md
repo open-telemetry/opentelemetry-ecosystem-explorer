@@ -225,6 +225,10 @@ Before making changes, create a new branch:
 git checkout -b your-feature-branch
 ```
 
+If your change targets the V1 redesign, prefix the branch name with `v1-migration-` (for example,
+`v1-migration-search-page`). Netlify deploy previews for those branches build the V1 app instead of
+the legacy one.
+
 ## Local Development
 
 ### Project Structure
