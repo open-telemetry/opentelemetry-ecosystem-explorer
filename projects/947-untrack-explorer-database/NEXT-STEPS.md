@@ -28,13 +28,14 @@ too, so the manifest on `main` pins all four. The `split`, planned in
 became the fifth archived ecosystem on 2026-11-20, when the nightly first built it in
 [#1439](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1439).
 
-Phase 3 is next, as three pull requests merged in the order 3a, 3c, 3b (see the sequence below and
-the decision log). The issue's author
+Phase 3 is under way, as three pull requests merged in the order 3a, 3c, 3b; 3a has merged (see the
+sequence below and the decision log). The issue's author
 [agreed on #947](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/947#issuecomment-7385562749)
 that a change report in the nightly pull request body replaces the file diff for review, and that
 pull requests changing builder output and the frontend together split into a builder pull request,
-the nightly, and a frontend pull request. Phases 3 and 4 have their decisions settled in
-[`design-decisions.md`](./design-decisions.md) but no phase document yet.
+the nightly, and a frontend pull request. 3a is written up in [`03a-fetch.md`](./03a-fetch.md); 3b,
+3c and 4 have their decisions settled in [`design-decisions.md`](./design-decisions.md) but no phase
+document yet.
 
 ## Sequence
 
@@ -47,8 +48,8 @@ reverts with a plain `git revert`.
 | 1     | Test suite runs without the generated database, plus these initiative documents                                                                   | yes        | merged      |
 | 2     | Producer: builder emits reproducible per-ecosystem archives and the manifest; the nightly publishes releases and detects change by content digest | yes        | merged      |
 | split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | merged      |
-| 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | next        |
-| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | not planned |
+| 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | merged      |
+| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | next        |
 | 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | not planned |
 | 4     | **The flip** — `git rm -r --cached` plus `.gitignore`                                                                                             | **no**     | not planned |
 
@@ -132,6 +133,13 @@ the flip.
   oracle. The phase 3 document must say what the fetch does when a tree is already present and
   differs from the pin, as after a local build: chained in front of `serve`, it must not silently
   overwrite a contributor's output.
+- **Phase 3b**: the fetch never downloads a tree that already matches the pin, so the consumers that
+  must prove the release path, Netlify and CI, remove the ecosystem directories before fetching, or
+  the script gains a mode that replaces unconditionally; 3b decides which. Without either, a build
+  from a checkout that still carries the data, as every checkout does before the flip, never touches
+  a release, and the phase 4 gate on a Netlify production deploy cannot be met. 3b also decides how
+  a chained `serve` behaves before the flip during a drift window like #1477's, when the committed
+  tree has changed and the manifest is not yet promoted: the fetch then stops on a clean `main`.
 - **Phase 4**: once the generated directories are ignored, git sees nothing under them. The two-way
   digest tripwire (`.github/scripts/check-digest-consistency.sh` and its steps in
   `build-explorer-database.yml` and `db-builder-integration.yml`) and the git-based staging in the

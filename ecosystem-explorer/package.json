@@ -16,6 +16,7 @@
     "generate-schemas": "bun scripts/generate-schemas.mjs && vp fmt public/schemas",
     "generate-agent-docs": "bun scripts/generate-agent-docs.mjs",
     "generate-seo": "bun scripts/generate-seo.mjs",
+    "fetch-database": "bun scripts/fetch-database.ts",
     "netlify-build:preview": "tsc -b && bun run generate-schemas && vp build && bun scripts/generate-agent-docs.mjs && bun scripts/generate-seo.mjs",
     "netlify-build:production": "tsc -b && bun run generate-schemas && vp build && bun scripts/generate-agent-docs.mjs && bun scripts/generate-seo.mjs",
     "typecheck": "tsc -b",
