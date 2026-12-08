@@ -36,7 +36,17 @@ function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   if (title.includes(normalizedQuery)) return 0;
   if (description.includes(normalizedQuery)) return 1;
   if (keywords.some((keyword) => keyword.includes(normalizedQuery))) return 2;
-  return 3;
+
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  const termRanks = terms.map((term) => {
+    if (title.includes(term)) return 0;
+    if (description.includes(term)) return 1;
+    if (keywords.some((keyword) => keyword.includes(term))) return 2;
+    return Number.POSITIVE_INFINITY;
+  });
+  return termRanks.every(Number.isFinite)
+    ? 3 + termRanks.reduce((total, rank) => total + rank, 0)
+    : 3;
 }
 
 /** Sorts by match rank, breaking ties alphabetically by title. Mutates in place. */
@@ -56,5 +66,9 @@ export function matchesSearch(query: string, ...values: Array<string | null | un
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) return true;
 
-  return values.some((value) => normalizeText(value ?? "").includes(normalizedQuery));
+  const fields = values.map((value) => normalizeText(value ?? ""));
+  if (fields.some((field) => field.includes(normalizedQuery))) return true;
+
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  return terms.every((term) => fields.some((field) => field.includes(term)));
 }

@@ -47,6 +47,12 @@ describe("search (orchestration)", () => {
           description: "Messaging instrumentation for Kafka",
           search_terms: ["Messaging instrumentation for Kafka"],
         },
+        {
+          name: "jedis",
+          display_name: "Jedis",
+          description: "Redis client instrumentation",
+          search_terms: ["Java Agent support"],
+        },
       ],
     });
 
@@ -66,6 +72,15 @@ describe("search (orchestration)", () => {
           description: "Receives telemetry over OTLP",
           stability: "stable",
         },
+        {
+          id: "contrib-redisreceiver",
+          name: "redisreceiver",
+          distribution: "contrib",
+          type: "receiver",
+          display_name: "Redis Receiver",
+          description: "Collects metrics from Redis",
+          stability: "beta",
+        },
       ],
     });
 
@@ -80,6 +95,23 @@ describe("search (orchestration)", () => {
       ecosystem: "java-agent",
       version: "1.2.3",
     });
+
+    const multiwordResults = await search("redis instrumentation");
+    expect(multiwordResults[0]).toMatchObject({
+      title: "Jedis",
+      ecosystem: "java-agent",
+      version: "1.2.3",
+    });
+    expect(multiwordResults.some((result) => result.title === "Redis Receiver")).toBe(false);
+
+    const redisResults = await search("redis");
+    expect(redisResults).toContainEqual(
+      expect.objectContaining({
+        title: "Redis Receiver",
+        ecosystem: "collector",
+        path: "/collector/components/contrib/redisreceiver?version=2.0.0",
+      })
+    );
 
     // The instrumentation path itself is searchable via its keywords.
     const pathQuery = "/java-agent/instrumentation/kafka-client?version=1.2.3";

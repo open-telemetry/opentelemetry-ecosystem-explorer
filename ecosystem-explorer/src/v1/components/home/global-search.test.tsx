@@ -78,7 +78,7 @@ describe("GlobalSearch", () => {
   it("renders suggestion chips below the input", () => {
     renderSearch();
     expect(screen.getByRole("button", { name: /otlp exporter/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /redis instrumentation/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^redis$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /kafka receiver/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /trace sampling/i })).toBeInTheDocument();
   });
@@ -98,6 +98,22 @@ describe("GlobalSearch", () => {
     renderSearch();
     fireEvent.click(screen.getByRole("button", { name: /otlp exporter/i }));
     expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
+  });
+
+  it("searches for Redis entries when the Redis suggestion is clicked", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({
+        title: "Redis Receiver",
+        description: "Collects metrics from Redis",
+        path: "/collector/components/contrib/redisreceiver?version=v0.150.0",
+      }),
+    ]);
+    renderSearch();
+
+    fireEvent.click(screen.getByRole("button", { name: /^redis$/i }));
+
+    expect(await screen.findByRole("option", { name: /Redis Receiver/i })).toBeInTheDocument();
+    expect(mockedSearch).toHaveBeenCalledWith("redis");
   });
 
   it("renders engine results with ecosystem + stability pills, description, and meta line", async () => {

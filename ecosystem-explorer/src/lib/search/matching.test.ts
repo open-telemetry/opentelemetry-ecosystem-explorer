@@ -24,4 +24,19 @@ describe("matchesSearch", () => {
     expect(matchesSearch("kafka-client", "Kafka Client", "Messaging instrumentation")).toBe(false);
     expect(matchesSearch("", "Anything", "Else")).toBe(true);
   });
+
+  it("matches every term in a multiword query across searchable fields", () => {
+    expect(
+      matchesSearch("redis instrumentation", "Jedis", "Redis client", "Java instrumentation")
+    ).toBe(true);
+    expect(matchesSearch("redis instrumentation", "Jedis", "Redis client", "Java agent")).toBe(
+      false
+    );
+  });
+
+  it("preserves exact phrase and single-term matching", () => {
+    expect(matchesSearch("redis instrumentation", "Redis instrumentation for Java")).toBe(true);
+    expect(matchesSearch("redis", "Jedis", "Redis client")).toBe(true);
+    expect(matchesSearch("instrumentation", "Redis client", "Java instrumentation")).toBe(true);
+  });
 });
