@@ -100,7 +100,7 @@ describe("GlobalSearch", () => {
     expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
   });
 
-  it("searches for Redis entries when the Redis suggestion is clicked", async () => {
+  it("calls search with the suggestion label and renders its returned results", async () => {
     mockedSearch.mockResolvedValueOnce([
       makeResult({
         title: "Redis Receiver",

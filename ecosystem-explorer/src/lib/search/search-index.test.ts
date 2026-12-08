@@ -118,6 +118,9 @@ describe("search (orchestration)", () => {
     const pathResults = await search(pathQuery);
     expect(pathResults[0]).toMatchObject({ title: "Kafka Client", path: pathQuery, type: "item" });
 
+    const javaVersionResults = await search("java version");
+    expect(javaVersionResults.filter((result) => result.ecosystem === "java-agent")).toEqual([]);
+
     // Collector source flows through end-to-end, facet and stability intact.
     const collectorResults = await search("otlp");
     expect(collectorResults[0]).toMatchObject({

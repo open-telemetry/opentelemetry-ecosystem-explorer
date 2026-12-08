@@ -15,9 +15,10 @@
  */
 
 /*
- * Ecosystem-agnostic matching engine: normalization, substring matching, and
- * relevance ranking. Knows nothing about any ecosystem — it operates purely on
- * the generic `SearchResult` shape, so every source ranks by the same rules.
+ * Ecosystem-agnostic matching engine: case-insensitive substring matching,
+ * per-term fallback matching, and relevance ranking. Knows nothing about any
+ * ecosystem — it operates purely on the generic `SearchResult` shape, so every
+ * source ranks by the same rules.
  */
 
 import type { SearchResult } from "./types";
@@ -27,21 +28,26 @@ export function normalizeText(value: string): string {
   return value.trim().toLowerCase();
 }
 
+function queryTerms(normalizedQuery: string): string[] {
+  return normalizedQuery.split(/\s+/).filter(Boolean);
+}
+
 /** Lower rank = better match. Title beats description beats keyword. */
 function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   const title = normalizeText(result.title);
   const description = normalizeText(result.description);
   const keywords = (result.keywords ?? []).map(normalizeText);
+  const termKeywords = keywords.filter((keyword) => keyword !== normalizeText(result.path));
 
   if (title.includes(normalizedQuery)) return 0;
   if (description.includes(normalizedQuery)) return 1;
   if (keywords.some((keyword) => keyword.includes(normalizedQuery))) return 2;
 
-  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  const terms = queryTerms(normalizedQuery);
   const termRanks = terms.map((term) => {
     if (title.includes(term)) return 0;
     if (description.includes(term)) return 1;
-    if (keywords.some((keyword) => keyword.includes(term))) return 2;
+    if (termKeywords.some((keyword) => keyword.includes(term))) return 2;
     return Number.POSITIVE_INFINITY;
   });
   return termRanks.every(Number.isFinite)
@@ -61,7 +67,10 @@ export function sortResults(results: SearchResult[], normalizedQuery: string): S
   });
 }
 
-/** True when the query is empty or appears (case-insensitively) in any value. */
+/**
+ * True when the full query appears in any value or every query term appears in
+ * at least one value. Matching is case-insensitive.
+ */
 export function matchesSearch(query: string, ...values: Array<string | null | undefined>): boolean {
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) return true;
@@ -69,6 +78,6 @@ export function matchesSearch(query: string, ...values: Array<string | null | un
   const fields = values.map((value) => normalizeText(value ?? ""));
   if (fields.some((field) => field.includes(normalizedQuery))) return true;
 
-  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  const terms = queryTerms(normalizedQuery);
   return terms.every((term) => fields.some((field) => field.includes(term)));
 }

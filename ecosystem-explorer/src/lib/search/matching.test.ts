@@ -59,4 +59,24 @@ describe("matchesSearch", () => {
       "Zebra",
     ]);
   });
+
+  it("does not use path-only terms to rank split-term matches", () => {
+    const pathOnly = {
+      title: "Jedis",
+      description: "Jedis database instrumentation",
+      path: "/java-agent/instrumentation/jedis?version=1.0.0",
+      type: "item" as const,
+      keywords: ["/java-agent/instrumentation/jedis?version=1.0.0"],
+    };
+    const contentMatch = {
+      title: "Java version compatibility",
+      description: "Supported Java versions",
+      path: "/docs/java-versions",
+      type: "page" as const,
+    };
+
+    expect(
+      sortResults([pathOnly, contentMatch], "java version").map((result) => result.title)
+    ).toEqual(["Java version compatibility", "Jedis"]);
+  });
 });

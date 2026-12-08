@@ -57,7 +57,7 @@ export function toJavaAgentResult(
     description: entry.description ?? "OpenTelemetry Java Agent instrumentation",
     path,
     type: resultType,
-    // The full instrumentation path is indexed as a keyword so path queries match.
+    // Keep the full path searchable as a phrase, but outside split-term matching.
     keywords: [...getInstrumentationSearchTerms(entry), path],
     ecosystem: "java-agent",
     version,
