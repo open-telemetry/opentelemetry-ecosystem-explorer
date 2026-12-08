@@ -162,12 +162,55 @@ describe("CollectorExploreLanding", () => {
 
     const stats = screen.getByLabelText("Collector summary statistics");
     expect(within(stats).getAllByText("5")).toHaveLength(2);
-    expect(within(stats).getByText("2")).toBeInTheDocument();
+    expect(within(stats).getByText("6")).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: /View OTLP Components/i })).toHaveAttribute(
+      "href",
+      "/collector/components?distribution=otlp"
+    );
+    expect(screen.getByRole("link", { name: /View eBPF Profiler Components/i })).toHaveAttribute(
+      "href",
+      "/collector/components?distribution=ebpf-profiler"
+    );
 
     expect(screen.getByRole("link", { name: /Official Documentation/i })).toHaveAttribute(
       "href",
       "https://opentelemetry.io/docs/collector/"
     );
+  });
+
+  it("counts each distribution by membership, matching the components list filter", () => {
+    vi.mocked(useCollectorIndex).mockReturnValue({
+      data: {
+        ...collectorIndex,
+        components: [
+          { ...collectorIndex.components[0], distributions: ["core", "contrib", "otlp", "k8s"] },
+          { ...collectorIndex.components[1], distributions: ["contrib", "k8s"] },
+          // Authoritative empty list: ships nowhere, so it must not fall back to its repository.
+          { ...collectorIndex.components[2], distributions: [] },
+          // No membership recorded (e.g. a patch release): fall back to the source repository.
+          collectorIndex.components[3],
+        ],
+      },
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <MemoryRouter>
+        <CollectorExploreLanding />
+      </MemoryRouter>
+    );
+
+    const countFor = (button: RegExp) =>
+      within(screen.getByRole("link", { name: button }).closest("article")!).getByText(
+        /\d+ components?/
+      ).textContent;
+    expect(countFor(/View Core Components/i)).toBe("1 component");
+    expect(countFor(/View Contrib Components/i)).toBe("3 components");
+    expect(countFor(/View OTLP Components/i)).toBe("1 component");
+    expect(countFor(/View K8s Components/i)).toBe("2 components");
+    expect(countFor(/View Prometheus Components/i)).toBe("0 components");
   });
 
   it("renders a loading state while Collector data is loading", () => {

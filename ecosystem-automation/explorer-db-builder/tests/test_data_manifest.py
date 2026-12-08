@@ -140,9 +140,50 @@ def test_write_manifest_sorts_ecosystems_and_matches_prettier(tmp_path):
     # An exact comparison, not a substring: `'  "ecosystems"' in body` is also satisfied by four
     # and eight space indentation, so it would not catch the change that breaks format:check.
     body = path.read_text()
-    expected = {"ecosystems": {"collector": entry_for("collector", "d" * 64), "javaagent": entry_for()}}
+    expected = {
+        "schema_version": 1,
+        "ecosystems": {"collector": entry_for("collector", "d" * 64), "javaagent": entry_for()},
+    }
     assert body == json.dumps(expected, indent=2) + "\n"
     assert list(json.loads(body)["ecosystems"]) == ["collector", "javaagent"]
+
+
+def test_read_manifest_rejects_an_unknown_schema_version(tmp_path):
+    path = tmp_path / "data-manifest.json"
+    for value in (2, "1", True, None):
+        path.write_text(json.dumps({"schema_version": value, "ecosystems": {}}))
+        with pytest.raises(ValueError, match="schema_version"):
+            read_manifest(path)
+
+
+def test_read_manifest_accepts_schema_version_1_or_an_absent_key(tmp_path):
+    path = tmp_path / "data-manifest.json"
+    for document in ({"schema_version": 1, "ecosystems": {}}, {"ecosystems": {}}):
+        path.write_text(json.dumps(document))
+        assert read_manifest(path)["ecosystems"] == {}
+
+
+def test_write_manifest_puts_schema_version_first(tmp_path):
+    path = tmp_path / "data-manifest.json"
+    write_manifest(path, {"ecosystems": {"javaagent": entry_for()}})
+    assert path.read_text().startswith('{\n  "schema_version": 1,\n  "ecosystems": {')
+
+
+def test_update_entry_and_write_keep_schema_version_and_unknown_keys(tmp_path):
+    path = tmp_path / "data-manifest.json"
+    manifest = {"schema_version": 1, "ecosystems": {}, "extra": "x"}
+    updated = update_entry(
+        manifest,
+        ecosystem="javaagent",
+        release_tag="data-javaagent-aaaaaaaaaaaa",
+        content_digest="a" * 64,
+        archive_sha256="b" * 64,
+        registry_commit="c" * 40,
+    )
+    write_manifest(path, updated)
+    reread = read_manifest(path)
+    assert set(reread) == {"schema_version", "ecosystems", "extra"}
+    assert reread["schema_version"] == 1
 
 
 def valid_fields():

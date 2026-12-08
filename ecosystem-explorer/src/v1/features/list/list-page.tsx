@@ -76,6 +76,13 @@ function toDistribution(raw: string): Distribution {
   return KNOWN_DISTRIBUTIONS.has(raw) ? (raw as Distribution) : "core";
 }
 
+function toDistributions(c: IndexComponent | DeprecatedIndexComponent): Distribution[] {
+  // Absent means membership is unknown (e.g. a patch release without manifests), so fall back to
+  // the source repository. An empty list is authoritative: the component ships nowhere.
+  const raw = c.distributions ?? [c.distribution];
+  return raw.filter((d): d is Distribution => KNOWN_DISTRIBUTIONS.has(d));
+}
+
 function componentToRow(
   c: IndexComponent | DeprecatedIndexComponent,
   release: CollectorReleaseContext
@@ -90,6 +97,7 @@ function componentToRow(
     displayName: c.display_name?.trim() || c.name,
     type: c.type as CollectorComponentType,
     distribution: toDistribution(c.distribution),
+    distributions: toDistributions(c),
     description: c.description ?? null,
     stability: deprecated ? "deprecated" : ((c.stability ?? "development") as StabilityFacet),
     signals,
@@ -115,7 +123,10 @@ function applyFilters(rows: ListRow[], filters: ListFilters): ListRow[] {
     if (filters.types.length > 0 && !filters.types.includes(row.type)) return false;
     if (filters.stabilities.length > 0 && !filters.stabilities.includes(row.stability))
       return false;
-    if (filters.distributions.length > 0 && !filters.distributions.includes(row.distribution))
+    if (
+      filters.distributions.length > 0 &&
+      !filters.distributions.some((d) => row.distributions.includes(d))
+    )
       return false;
     if (filters.signals.length > 0) {
       const rowSignals = new Set(row.signals);
@@ -158,7 +169,9 @@ function computeCounts(rows: ListRow[]): FacetCounts {
   for (const row of rows) {
     counts.types![row.type] = (counts.types![row.type] ?? 0) + 1;
     counts.stabilities![row.stability] = (counts.stabilities![row.stability] ?? 0) + 1;
-    counts.distributions![row.distribution] = (counts.distributions![row.distribution] ?? 0) + 1;
+    for (const dist of row.distributions) {
+      counts.distributions![dist] = (counts.distributions![dist] ?? 0) + 1;
+    }
     for (const sig of row.signals) {
       counts.signals![sig] = (counts.signals![sig] ?? 0) + 1;
     }

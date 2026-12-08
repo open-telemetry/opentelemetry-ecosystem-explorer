@@ -4,7 +4,7 @@ issue: 947
 type: index
 phase: meta
 status: in-progress
-last_updated: "2026-10-06"
+last_updated: "2026-12-03"
 ---
 
 > [!NOTE]
@@ -23,7 +23,7 @@ Tracking issue:
 
 ## Why
 
-The generated database is 2,046 files and 19.6 MB of JSON and Markdown. Filenames are
+On 2026-09-23 the generated database was 2,046 files and 19.6 MB of JSON and Markdown. Filenames are
 content-addressed, so a content change is a new path plus a deletion, never a modification, which is
 what makes the rebuild diffs large: across 23 merged automated updates the median is 117 changed
 files and the largest is 1,003.
@@ -33,9 +33,11 @@ The issue gives four reasons. Three of them carry this change on their own:
 - **Review cost.** At the top of that range the diff is not a practical place to notice one
   unintended change. Evidence, and what replaces the diff as a control, in
   [`design-decisions.md` §6](./design-decisions.md#6-reviewability).
-- **Deploy pinning.** Nothing today records which database a given deploy was built from, so
-  previews and rollbacks are not reproducible. A committed manifest gives that for free.
-- **Checkout weight.** 2,046 files, up 21% from 1,688 in the seven weeks to 2026-09-23.
+- **Deploy pinning.** While the data is committed, each commit pins its database, but nothing
+  records which registry commit produced it. The manifest records `registry_commit` per ecosystem,
+  and once the data leaves git it is what keeps the pin.
+- **Checkout weight.** 3,040 files and 31.8 MB on 2026-12-03, up from 2,046 files on 2026-09-23 and
+  1,688 seven weeks before that.
 
 The fourth, repository size, is smaller than the raw figure suggests. The issue records 28.5 MB of
 `public/data` blob bytes reachable from `HEAD`; the same measure at `979b9046` is 45.4 MB, so the
@@ -54,14 +56,15 @@ and never re-stored, and the history-to-tree ratio has fallen from 2.7x to 2.3x.
 
 ## What lives here
 
-| Phase | File                                           | Purpose                                                              | Status      |
-| ----- | ---------------------------------------------- | -------------------------------------------------------------------- | ----------- |
-| meta  | [`_index.md`](./_index.md)                     | This file. Stable folder landing page.                               | —           |
-| meta  | [`NEXT-STEPS.md`](./NEXT-STEPS.md)             | Rolling roadmap: sequence, gates, known defects, decision log.       | —           |
-| meta  | [`design-decisions.md`](./design-decisions.md) | The six design decisions, alternatives considered, and the evidence. | —           |
-| 1     | [`01-test-suite.md`](./01-test-suite.md)       | Make the test suite independent of the generated database.           | complete    |
-| 2     | [`02-producer.md`](./02-producer.md)           | Emit reproducible archives and the manifest; publish the releases.   | complete    |
-| split | [`02-cache-split.md`](./02-cache-split.md)     | Make `DB_VERSION` schema-only; stamp entries with the content id.    | in-progress |
+| Phase | File                                           | Purpose                                                              | Status   |
+| ----- | ---------------------------------------------- | -------------------------------------------------------------------- | -------- |
+| meta  | [`_index.md`](./_index.md)                     | This file. Stable folder landing page.                               | —        |
+| meta  | [`NEXT-STEPS.md`](./NEXT-STEPS.md)             | Rolling roadmap: sequence, gates, known defects, decision log.       | —        |
+| meta  | [`design-decisions.md`](./design-decisions.md) | The six design decisions, alternatives considered, and the evidence. | —        |
+| 1     | [`01-test-suite.md`](./01-test-suite.md)       | Make the test suite independent of the generated database.           | complete |
+| 2     | [`02-producer.md`](./02-producer.md)           | Emit reproducible archives and the manifest; publish the releases.   | complete |
+| split | [`02-cache-split.md`](./02-cache-split.md)     | Make `DB_VERSION` schema-only; stamp entries with the content id.    | complete |
+| 3a    | [`03a-fetch.md`](./03a-fetch.md)               | Fetch and verify the pinned releases; the equivalence workflow.      | complete |
 
 `status` reflects the work the document describes, not the document itself. The `split` pull request
 between phases 2 and 3 has its own document; those for pull requests 3 and 4 are added as each is

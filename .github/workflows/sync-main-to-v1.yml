@@ -85,3 +85,15 @@ jobs:
 
           echo "::error::v1 kept changing after three attempts. Retry this workflow on main."
           exit 1
+
+  notify:
+    name: Notify on sync-main-to-v1 failure
+    permissions:
+      contents: read # Checkout reusable workflow source
+      issues: write # Open or comment on the sync-main-to-v1 failure-tracking issue
+    needs: [sync]
+    if: ${{ !cancelled() && needs.sync.result != 'skipped' }}
+    uses: $/.github/workflows/reusable-workflow-notification.yml
+    with:
+      success: ${{ needs.sync.result == 'success' }}
+      watcher-name: "sync-main-to-v1"

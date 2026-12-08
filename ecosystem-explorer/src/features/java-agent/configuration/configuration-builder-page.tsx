@@ -48,6 +48,8 @@ import {
 import { GeneralSectionCard, GENERAL_SECTION_KEY } from "./components/general-section-card";
 import { InstrumentationBrowser } from "./components/instrumentation-browser";
 import { useActiveSection } from "./hooks/use-active-section";
+import { InstrumentationConfigField } from "./components/instrumentation-config-field";
+import { supportsV3Preview, v3PreviewConfig } from "@/lib/v3-preview";
 import {
   SectionExpansionProvider,
   useSectionExpansion,
@@ -266,6 +268,14 @@ function InstrumentationTabBody({
   const customizedSet = useCustomizedModules(modules);
   const customizationCount = customizedSet.size;
 
+  const v3Preview = useMemo(
+    () =>
+      supportsV3Preview(javaAgentVersion)
+        ? v3PreviewConfig(t("builder.general.v3Preview.description"))
+        : null,
+    [javaAgentVersion, t]
+  );
+
   const devSection = state.values[INSTRUMENTATION_DEV_KEY];
   const hasDevContent = useMemo(() => hasMeaningfulLeaf(devSection), [devSection]);
   const isDevEnabled = state.enabledSections[INSTRUMENTATION_DEV_KEY] === true;
@@ -317,6 +327,16 @@ function InstrumentationTabBody({
               pathPrefix={`${INSTRUMENTATION_DEV_KEY}.${GENERAL_SUBKEY}`}
               defaultExpanded={true}
               emptyMessage={t("builder.general.empty")}
+              leading={
+                v3Preview ? (
+                  <div data-yaml-section-key={INSTRUMENTATION_DEV_KEY}>
+                    <InstrumentationConfigField
+                      config={v3Preview}
+                      onJumpToGeneral={scrollToSection}
+                    />
+                  </div>
+                ) : null
+              }
             >
               {generalNode?.children ?? []}
             </GeneralSectionCard>

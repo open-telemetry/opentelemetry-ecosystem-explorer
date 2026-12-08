@@ -79,7 +79,9 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
               aria-current={item.id === activeId ? "page" : undefined}
             >
               <span className="td-sibling-nav__name">{item.displayName}</span>
-              <code className="td-sibling-nav__slug">{item.name}</code>
+              {item.name !== item.displayName && (
+                <code className="td-sibling-nav__slug">{item.name}</code>
+              )}
             </Link>
           </li>
         ))}

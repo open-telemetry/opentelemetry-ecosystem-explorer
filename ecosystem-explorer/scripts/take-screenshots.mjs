@@ -76,13 +76,19 @@ function resolveLatestVersion(indexPath) {
   return latest.version;
 }
 
-// Resolve the two most recent Collector versions for the diff route. `to` is
+// Resolve the two most recent Collector versions that include `distribution` for the diff route. `to` is
 // the latest release; `from` is the next-newest so the comparison spans a real
 // version gap. Falls back to the single available version if only one exists.
-function resolveCollectorDiffPair(indexPath) {
+function resolveCollectorDiffPair(indexPath, distribution) {
   const index = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
-  const versions = index.versions.map((v) => v.version);
-  const to = index.versions.find((v) => v.is_latest)?.version ?? versions[0];
+  const matching = distribution
+    ? index.versions.filter(
+        (v) => !Array.isArray(v.distributions) || v.distributions.includes(distribution)
+      )
+    : index.versions;
+  const pool = matching.length > 0 ? matching : index.versions;
+  const versions = pool.map((v) => v.version);
+  const to = pool.find((v) => v.is_latest)?.version ?? versions[0];
   const from = versions.find((v) => v !== to) ?? to;
   return { from, to };
 }
@@ -94,7 +100,8 @@ const DETAIL_NAME = "spring-webmvc-6.0";
 const COLLECTOR_DISTRIBUTION = "core";
 const COLLECTOR_DETAIL_NAME = "otlpreceiver";
 const COLLECTOR_DIFF = resolveCollectorDiffPair(
-  path.resolve("public/data/collector/versions-index.json")
+  path.resolve("public/data/collector/versions-index.json"),
+  COLLECTOR_DISTRIBUTION
 );
 
 // Collector list densities (Phase 4). The bare URL renders the default
