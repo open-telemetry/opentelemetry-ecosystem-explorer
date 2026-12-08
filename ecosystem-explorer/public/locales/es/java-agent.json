@@ -256,6 +256,7 @@
     },
     "spans": "Spans",
     "metrics": "Métricas",
+    "events": "Eventos",
     "javaAgent": "Java Agent",
     "standalone": "Independiente",
     "status": {
@@ -286,6 +287,11 @@
       "label": "Métricas",
       "tooltip": "Produce telemetría de métricas para monitoreo.",
       "ariaLabel": "Tiene telemetría de métricas"
+    },
+    "events": {
+      "label": "Eventos",
+      "tooltip": "Produce eventos con nombre, emitidos como registros de log.",
+      "ariaLabel": "Tiene telemetría de eventos"
     }
   },
   "attributeTable": {
@@ -327,10 +333,11 @@
     "collapseAll": "Contraer todo",
     "metrics": "Métricas",
     "spans": "Spans",
+    "events": "Eventos",
     "unit": "Unidad",
     "attributes": "Atributos",
     "spanTitle": "Span {{kind}}",
-    "empty": "No hay métricas ni spans definidos para esta configuración."
+    "empty": "No hay telemetría definida para esta configuración."
   },
   "versionSelectorPanel": {
     "banner": "Compara telemetría entre dos versiones",
