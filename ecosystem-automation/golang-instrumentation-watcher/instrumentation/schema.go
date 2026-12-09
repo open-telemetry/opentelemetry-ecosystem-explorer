@@ -1,9 +1,5 @@
 package instrumentation
 
-import (
-	"gopkg.in/yaml.v3"
-)
-
 // SpanKind is the OpenTelemetry span kind of a [Span].
 type SpanKind string
 
@@ -69,19 +65,4 @@ type Metric struct {
 	Type       MetricType  `yaml:"type"`
 	Unit       string      `yaml:"unit,omitempty"`
 	Attributes []Attribute `yaml:"attributes,omitempty"`
-}
-
-// MarshalYAML implements [yaml.Marshaler], encoding the [Attribute] as a
-// minimal name/type mapping.
-func (a Attribute) MarshalYAML() (interface{}, error) {
-	node := &yaml.Node{
-		Kind: yaml.MappingNode,
-		Content: []*yaml.Node{
-			{Kind: yaml.ScalarNode, Value: "name"},
-			{Kind: yaml.ScalarNode, Value: a.Name},
-			{Kind: yaml.ScalarNode, Value: "type"},
-			{Kind: yaml.ScalarNode, Value: string(a.Type)},
-		},
-	}
-	return node, nil
 }

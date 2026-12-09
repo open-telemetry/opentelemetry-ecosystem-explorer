@@ -35,6 +35,16 @@ on:
         type: string
         required: false
         default: ""
+      runtime:
+        description: 'Runtime to set up for the watcher ("python" or "go")'
+        type: string
+        required: false
+        default: "python"
+      working-directory:
+        description: "Working directory for running the watcher command"
+        type: string
+        required: false
+        default: "."
     secrets:
       OTELBOT_PRIVATE_KEY:
         description: "Private key for the otelbot GitHub App. Optional to support forks."
@@ -97,19 +107,30 @@ jobs:
             tmp-repos-${{ inputs.cache-key-suffix }}-
 
       - name: Install uv
+        if: inputs.runtime == 'python'
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
 
       - name: Set up Python
+        if: inputs.runtime == 'python'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: ".python-version"
 
       - name: Install dependencies
+        if: inputs.runtime == 'python'
         run: uv sync --locked
 
+      - name: Set up Go
+        if: inputs.runtime == 'go'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ecosystem-automation/golang-instrumentation-watcher/go.mod
+          cache-dependency-path: ecosystem-automation/golang-instrumentation-watcher/go.sum
+
       - name: Run watcher
+        working-directory: ${{ inputs.working-directory }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WATCHER_COMMAND: ${{ inputs.watcher-command }}

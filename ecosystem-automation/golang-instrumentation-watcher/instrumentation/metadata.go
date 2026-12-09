@@ -75,7 +75,7 @@ func DeriveMetadata(r ContribRequire) *metadata.Metadata {
 		DisplayName:         inferDisplayName(leaf),
 		SourcePath:          sourcePath,
 		Scope:               metadata.Scope{Name: r.Path},
-		Modules:             []metadata.Module{{Path: r.Path, Version: r.Version}},
+		Module:              metadata.Module{Path: r.Path, Version: r.Version},
 		TargetModule:        inferTarget(r.Path, leaf),
 		GoMinVersion:        r.GoVersion,
 		LibraryLink:         "https://pkg.go.dev/" + r.Path,

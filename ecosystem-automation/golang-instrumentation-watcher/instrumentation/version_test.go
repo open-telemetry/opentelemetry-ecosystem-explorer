@@ -34,25 +34,43 @@ func TestApplyModuleVersions(t *testing.T) {
 		{Metadata: metadata.Metadata{
 			Name:       "otelgin",
 			SourcePath: "instrumentation/github.com/gin-gonic/gin/otelgin",
-			Modules:    []metadata.Module{{Path: "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"}},
+			Module:     metadata.Module{Path: "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"},
 		}},
 		{Metadata: metadata.Metadata{
 			Name:       "otelunknown",
 			SourcePath: "instrumentation/example/otelunknown",
-			Modules:    []metadata.Module{{Path: "go.opentelemetry.io/contrib/instrumentation/example/otelunknown"}},
+			Module:     metadata.Module{Path: "go.opentelemetry.io/contrib/instrumentation/example/otelunknown"},
+		}},
+		{Metadata: metadata.Metadata{
+			Name:       "otelchttp-client",
+			SourcePath: "instrumentation/net/http/otelchttp/client",
+			Module:     metadata.Module{Path: "go.opentelemetry.io/otelc-contrib/instrumentation/net/http/otelchttp"},
+		}},
+		{Metadata: metadata.Metadata{
+			Name:       "otelchttp-parent-source",
+			SourcePath: "instrumentation/net/http",
+			Module:     metadata.Module{Path: "go.opentelemetry.io/otelc-contrib/instrumentation/net/http/otelchttp/server"},
 		}},
 	}
 	versions := map[string]string{
 		"instrumentation/github.com/gin-gonic/gin/otelgin": "v0.62.0",
+		"instrumentation/net/http/otelchttp":               "v1.2.3",
+		"instrumentation/net/http/otelchttp/server":        "v1.4.0",
 	}
 
 	ApplyModuleVersions(libs, versions)
 
-	if len(libs[0].Modules) == 0 || libs[0].Modules[0].Version != "v0.62.0" {
-		t.Errorf("otelgin version = %v, want v0.62.0", libs[0].Modules)
+	if libs[0].Module.Version != "v0.62.0" {
+		t.Errorf("otelgin version = %q, want v0.62.0", libs[0].Module.Version)
 	}
-	if len(libs[1].Modules) == 0 || libs[1].Modules[0].Version != "" {
-		t.Errorf("otelunknown version = %v, want empty (no matching tag)", libs[1].Modules)
+	if libs[1].Module.Version != "" {
+		t.Errorf("otelunknown version = %q, want empty (no matching tag)", libs[1].Module.Version)
+	}
+	if libs[2].Module.Version != "v1.2.3" {
+		t.Errorf("otelchttp-client version = %q, want v1.2.3", libs[2].Module.Version)
+	}
+	if libs[3].Module.Version != "v1.4.0" {
+		t.Errorf("otelchttp-parent-source version = %q, want v1.4.0", libs[3].Module.Version)
 	}
 }
 
@@ -62,19 +80,19 @@ func TestApplyModuleVersions_StabilityInference(t *testing.T) {
 			Name:       "stable-lib",
 			SourcePath: "otelc/stable",
 			Stability:  metadata.StabilityUnknown,
-			Modules:    []metadata.Module{{Path: "go.opentelemetry.io/otelc/stable"}},
+			Module:     metadata.Module{Path: "go.opentelemetry.io/otelc/stable"},
 		}},
 		{Metadata: metadata.Metadata{
 			Name:       "experimental-lib",
 			SourcePath: "otelc/experimental",
 			Stability:  metadata.StabilityUnknown,
-			Modules:    []metadata.Module{{Path: "go.opentelemetry.io/otelc/experimental"}},
+			Module:     metadata.Module{Path: "go.opentelemetry.io/otelc/experimental"},
 		}},
 		{Metadata: metadata.Metadata{
 			Name:       "explicitly-stable-lib",
 			SourcePath: "otelc/explicit",
 			Stability:  metadata.StabilityStable, // Explicitly set to stable, should not be inferred
-			Modules:    []metadata.Module{{Path: "go.opentelemetry.io/otelc/explicit"}},
+			Module:     metadata.Module{Path: "go.opentelemetry.io/otelc/explicit"},
 		}},
 	}
 	versions := map[string]string{

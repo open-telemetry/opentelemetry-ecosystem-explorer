@@ -169,8 +169,8 @@ func TestScanMetadataRepo(t *testing.T) {
 			name:      "infers GoMinVersion from go.mod",
 			goVersion: "1.25.0",
 			metaConfig: `name: test-lib
-modules:
-  - path: go.opentelemetry.io/otelc/dummy
+module:
+  path: go.opentelemetry.io/otelc/dummy
 `,
 			wantLibs: 1,
 			assertLib: func(t *testing.T, l Library) {
@@ -184,8 +184,8 @@ modules:
 			goVersion: "1.25.0",
 			metaConfig: `name: test-lib
 go_min_version: "1.20"
-modules:
-  - path: go.opentelemetry.io/otelc/dummy
+module:
+  path: go.opentelemetry.io/otelc/dummy
 `,
 			wantLibs: 1,
 			assertLib: func(t *testing.T, l Library) {
@@ -195,21 +195,33 @@ modules:
 			},
 		},
 		{
-			name:      "multi-module picks highest go version",
-			goVersion: "1.20.0", // Ignored because we define two specific modules
-			metaConfig: `name: multi-lib
-modules:
-  - path: go.opentelemetry.io/otelc/mod1
-  - path: go.opentelemetry.io/otelc/mod2
-`,
-			wantLibs: 1,
+			name:       "infers module.path, scope.name, library_link, go_min_version, and otelc_min_version from sibling files",
+			goVersion:  "1.25.0",
+			metaConfig: "name: inferred-lib\ntarget_module: net/http\n",
+			wantLibs:   1,
 			setupOverride: func(t *testing.T, root string) {
-				writeGoMod(t, root, "instrumentation/mod1", "module go.opentelemetry.io/otelc/mod1\n\ngo 1.20\n")
-				writeGoMod(t, root, "instrumentation/mod2", "module go.opentelemetry.io/otelc/mod2\n\ngo 1.25.0\n")
+				t.Helper()
+				writeGoMod(t, root, "instrumentation/dummy", "module go.opentelemetry.io/otelc/dummy\n\ngo 1.25.0\n")
+				otelcPath := filepath.Join(root, "instrumentation/dummy", "otelc.yaml")
+				if err := os.WriteFile(otelcPath, []byte("version: \"v1.2.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
 			},
 			assertLib: func(t *testing.T, l Library) {
+				if l.Module.Path != "go.opentelemetry.io/otelc/dummy" {
+					t.Errorf("Module.Path = %q, want go.opentelemetry.io/otelc/dummy", l.Module.Path)
+				}
+				if l.Scope.Name != "go.opentelemetry.io/otelc/dummy" {
+					t.Errorf("Scope.Name = %q, want go.opentelemetry.io/otelc/dummy", l.Scope.Name)
+				}
+				if l.LibraryLink != "https://pkg.go.dev/net/http" {
+					t.Errorf("LibraryLink = %q, want https://pkg.go.dev/net/http", l.LibraryLink)
+				}
 				if l.GoMinVersion != "1.25.0" {
 					t.Errorf("GoMinVersion = %q, want 1.25.0", l.GoMinVersion)
+				}
+				if l.OtelcMinVersion != "v1.2.0" {
+					t.Errorf("OtelcMinVersion = %q, want v1.2.0", l.OtelcMinVersion)
 				}
 				if l.SourcePath == "" {
 					t.Errorf("SourcePath was not injected")
@@ -217,23 +229,168 @@ modules:
 			},
 		},
 		{
+			name:       "infers module.path and go_min_version from ancestor go.mod for subpackage metadata.yaml",
+			goVersion:  "1.25.0",
+			metaConfig: "name: subpkg-lib\n",
+			wantLibs:   1,
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				writeGoMod(t, root, "instrumentation", "module go.opentelemetry.io/otelc/parent\n\ngo 1.24.0\n")
+			},
+			assertLib: func(t *testing.T, l Library) {
+				if l.Module.Path != "go.opentelemetry.io/otelc/parent" {
+					t.Errorf("Module.Path = %q, want go.opentelemetry.io/otelc/parent", l.Module.Path)
+				}
+				if l.GoMinVersion != "1.24.0" {
+					t.Errorf("GoMinVersion = %q, want 1.24.0", l.GoMinVersion)
+				}
+				if l.SourcePath != "instrumentation/dummy" {
+					t.Errorf("SourcePath = %q, want instrumentation/dummy", l.SourcePath)
+				}
+			},
+		},
+		{
+			name:       "infers otelc_min_version from *.otelc.yml",
+			goVersion:  "1.25.0",
+			metaConfig: "name: yml-lib\n",
+			wantLibs:   1,
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				writeGoMod(t, root, "instrumentation/dummy", "module go.opentelemetry.io/otelc/dummy\n\ngo 1.25.0\n")
+				otelcPath := filepath.Join(root, "instrumentation/dummy", "custom.otelc.yml")
+				if err := os.WriteFile(otelcPath, []byte("version: \"v1.3.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			assertLib: func(t *testing.T, l Library) {
+				if l.OtelcMinVersion != "v1.3.0" {
+					t.Errorf("OtelcMinVersion = %q, want v1.3.0", l.OtelcMinVersion)
+				}
+			},
+		},
+		{
+			name:      "respects explicitly authored module.path, scope.name, library_link, and otelc_min_version",
+			goVersion: "1.25.0",
+			metaConfig: `name: explicit-lib
+target_module: net/http
+library_link: https://example.com/custom-docs
+otelc_min_version: v0.9.0
+scope:
+  name: custom.scope.name
+module:
+  path: custom.example.com/explicit/mod
+`,
+			wantLibs: 1,
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				writeGoMod(t, root, "instrumentation/dummy", "module go.opentelemetry.io/otelc/dummy\n\ngo 1.25.0\n")
+				if err := os.WriteFile(filepath.Join(root, "instrumentation/dummy/otelc.yaml"), []byte("version: \"v1.9.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			assertLib: func(t *testing.T, l Library) {
+				if l.Module.Path != "custom.example.com/explicit/mod" {
+					t.Errorf("Module.Path = %q, want custom.example.com/explicit/mod", l.Module.Path)
+				}
+				if l.Scope.Name != "custom.scope.name" {
+					t.Errorf("Scope.Name = %q, want custom.scope.name", l.Scope.Name)
+				}
+				if l.LibraryLink != "https://example.com/custom-docs" {
+					t.Errorf("LibraryLink = %q, want https://example.com/custom-docs", l.LibraryLink)
+				}
+				if l.OtelcMinVersion != "v0.9.0" {
+					t.Errorf("OtelcMinVersion = %q, want v0.9.0", l.OtelcMinVersion)
+				}
+			},
+		},
+		{
+			name:       "picks highest otelc_min_version across multiple rule files",
+			goVersion:  "1.25.0",
+			metaConfig: "name: multi-otelc-lib\n",
+			wantLibs:   1,
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				writeGoMod(t, root, "instrumentation/dummy", "module go.opentelemetry.io/otelc/dummy\n\ngo 1.25.0\n")
+				dir := filepath.Join(root, "instrumentation/dummy")
+				if err := os.WriteFile(filepath.Join(dir, "a.otelc.yaml"), []byte("version: \"v1.1.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "b.otelc.yml"), []byte("version: \"v1.5.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			assertLib: func(t *testing.T, l Library) {
+				if l.OtelcMinVersion != "v1.5.0" {
+					t.Errorf("OtelcMinVersion = %q, want v1.5.0", l.OtelcMinVersion)
+				}
+			},
+		},
+		{
+			name:       "infers otelc_min_version from non-submodule subdir and skips nested go.mod",
+			goVersion:  "1.25.0",
+			metaConfig: "name: subdir-lib\n",
+			wantLibs:   1,
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				writeGoMod(t, root, "instrumentation/dummy", "module go.opentelemetry.io/otelc/dummy\n\ngo 1.25.0\n")
+				subDir := filepath.Join(root, "instrumentation/dummy/sub")
+				if err := os.MkdirAll(subDir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(subDir, "server.otelc.yaml"), []byte("version: \"v1.4.0\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				// Nested submodule should be skipped by rulesFromDir-style walk.
+				writeGoMod(t, root, "instrumentation/dummy/nested", "module go.opentelemetry.io/otelc/dummy/nested\n\ngo 1.25.0\n")
+				if err := os.WriteFile(filepath.Join(root, "instrumentation/dummy/nested/otelc.yaml"), []byte("version: \"v9.9.9\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			assertLib: func(t *testing.T, l Library) {
+				if l.OtelcMinVersion != "v1.4.0" {
+					t.Errorf("OtelcMinVersion = %q, want v1.4.0", l.OtelcMinVersion)
+				}
+			},
+		},
+		{
+			name:       "invalid otelc.yaml version fails validation",
+			goVersion:  "1.25.0",
+			metaConfig: "name: bad-otelc-version\n",
+			setupOverride: func(t *testing.T, root string) {
+				t.Helper()
+				dir := filepath.Join(root, "instrumentation/dummy")
+				if err := os.MkdirAll(dir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				otelcPath := filepath.Join(dir, "otelc.yaml")
+				if err := os.WriteFile(otelcPath, []byte("version: \"not-semver\"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			wantError: true,
+		},
+		{
 			name:      "round-trips new fields and respects authored source_path",
 			goVersion: "1.25.0",
 			metaConfig: `name: exhaustive-lib
 source_path: custom/path
+group: net/http
 hidden: true
 otelc_min_version: v0.10.0
 installation:
   methods:
     - automatic
     - wrapper
-modules:
-  - path: go.opentelemetry.io/otelc/exhaustive
+module:
+  path: go.opentelemetry.io/otelc/exhaustive
 `,
 			wantLibs: 1,
 			assertLib: func(t *testing.T, l Library) {
 				if l.SourcePath != "custom/path" {
 					t.Errorf("SourcePath = %q, want custom/path", l.SourcePath)
+				}
+				if l.Group != "net/http" {
+					t.Errorf("Group = %q, want net/http", l.Group)
 				}
 				if !l.Hidden {
 					t.Errorf("Hidden = false, want true")
@@ -723,5 +880,26 @@ func TestScanRepo(t *testing.T) {
 				t.Errorf("ScanRepo() names = %v, want %v", got, tt.wantNames)
 			}
 		})
+	}
+}
+
+func TestAttributeYAMLRoundTrip(t *testing.T) {
+	attr := Attribute{
+		ID:       "attr.http.method",
+		Ref:      "http.request.method",
+		Name:     "http.request.method",
+		Type:     AttributeTypeString,
+		Examples: []string{"GET", "POST"},
+	}
+	data, err := yaml.Marshal(attr)
+	if err != nil {
+		t.Fatalf("yaml.Marshal(Attribute): %v", err)
+	}
+	var got Attribute
+	if err := yaml.Unmarshal(data, &got); err != nil {
+		t.Fatalf("yaml.Unmarshal(Attribute): %v", err)
+	}
+	if !reflect.DeepEqual(got, attr) {
+		t.Errorf("Attribute round-trip = %+v, want %+v", got, attr)
 	}
 }
