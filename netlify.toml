@@ -1,7 +1,7 @@
 [build]
 base = "ecosystem-explorer"
 publish = "dist"
-# Preview deploys of `v1-migration-*` branches build the V1 redesign instead of the legacy app.
+# Previews of branches starting with `v1-migration-` show the V1 redesign instead of the current site.
 command = """
   if [[ "$HEAD" == v1-migration-* || "$BRANCH" == v1-migration-* ]]; then
     export VITE_FEATURE_FLAG_V1_REDESIGN=true
