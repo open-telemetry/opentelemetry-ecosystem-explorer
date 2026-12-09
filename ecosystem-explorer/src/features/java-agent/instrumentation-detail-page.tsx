@@ -42,7 +42,7 @@ import {
   getSemanticConventionInfo,
   getFeatureInfo,
 } from "./utils/format";
-import { isSafeUrl } from "./utils/url";
+import { buildSourceUrl, isSafeUrl } from "./utils/url";
 import { TelemetrySection } from "./components/telemetry-section";
 import { TelemetryComparisonSection } from "./components/telemetry-comparison/telemetry-comparison-section";
 import { VersionSelector } from "./components/version-selector";
@@ -62,17 +62,6 @@ function parseTabParam(value: string | null): DetailTab {
     return value as DetailTab;
   }
   return "details";
-}
-
-function buildSourceUrl(sourcePath: string): string {
-  try {
-    new URL(sourcePath);
-    return sourcePath;
-  } catch {
-    const baseUrl =
-      "https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/";
-    return new URL(sourcePath, baseUrl).toString();
-  }
 }
 
 export function InstrumentationDetailPage() {
@@ -234,6 +223,8 @@ export function InstrumentationDetailPage() {
     );
   }
 
+  const sourcePath = instrumentation.source_path;
+  const sourceUrl = sourcePath ? buildSourceUrl(sourcePath) : null;
   const displayName = getInstrumentationDisplayName(instrumentation);
   const showRawName =
     instrumentation.display_name && instrumentation.display_name !== instrumentation.name;
@@ -541,7 +532,7 @@ export function InstrumentationDetailPage() {
                   </div>
                 )}
 
-                {(instrumentation.library_link || instrumentation.source_path) && (
+                {(instrumentation.library_link || sourceUrl) && (
                   <div>
                     <SectionHeader>{t("detail.sections.links")}</SectionHeader>
                     <div className="grid gap-4 md:grid-cols-2">
@@ -569,30 +560,29 @@ export function InstrumentationDetailPage() {
                         </DetailCard>
                       )}
 
-                      {instrumentation.source_path &&
-                        isSafeUrl(buildSourceUrl(instrumentation.source_path)) && (
-                          <DetailCard withHoverEffect>
-                            <div className="flex items-start gap-3">
-                              <Code
-                                className="text-secondary mt-0.5 h-5 w-5 flex-shrink-0"
-                                aria-hidden="true"
-                              />
-                              <div className="flex-1 space-y-1">
-                                <h3 className="text-muted-foreground text-sm font-medium">
-                                  {t("detail.fields.sourcePath")}
-                                </h3>
-                                <a
-                                  href={buildSourceUrl(instrumentation.source_path)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-secondary text-sm break-all hover:underline"
-                                >
-                                  {instrumentation.source_path}
-                                </a>
-                              </div>
+                      {sourceUrl && sourcePath && (
+                        <DetailCard withHoverEffect>
+                          <div className="flex items-start gap-3">
+                            <Code
+                              className="text-secondary mt-0.5 h-5 w-5 flex-shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="flex-1 space-y-1">
+                              <h3 className="text-muted-foreground text-sm font-medium">
+                                {t("detail.fields.sourcePath")}
+                              </h3>
+                              <a
+                                href={sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-secondary text-sm break-all hover:underline"
+                              >
+                                {instrumentation.source_path}
+                              </a>
                             </div>
-                          </DetailCard>
-                        )}
+                          </div>
+                        </DetailCard>
+                      )}
                     </div>
                   </div>
                 )}
