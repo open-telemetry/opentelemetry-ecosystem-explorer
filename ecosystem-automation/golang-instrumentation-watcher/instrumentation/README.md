@@ -19,8 +19,8 @@ descriptor field from a module's go-contrib path, version, and declared Go versi
 and the bridge lookup tables live in `parser.go` and `metadata.go`. For repositories using
 `ScanMetadataRepo` (like go-compile-instrumentation), fields are read directly from the authored
 `metadata.yaml` (with `module.path` and `go_min_version` inferred from the enclosing `go.mod`, and
-`otelc_min_version` inferred by walking `metadata.yaml`'s directory and non-submodule
-subdirectories for `otelc.yaml` / `*.otelc.yaml` / `otelc.yml` / `*.otelc.yml` when unset).
+`otelc_min_version` inferred by walking `metadata.yaml`'s directory and non-submodule subdirectories
+for `otelc.yaml` / `*.otelc.yaml` / `otelc.yml` / `*.otelc.yml` when unset).
 
 | Metadata field         | Derived from                                                                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
