@@ -23,7 +23,7 @@ import { V1App } from "@/v1";
  * Single V1_REDESIGN boundary read. See
  * `projects/84-ui-ux-design/v1-routing-pivot.md` for the routing pivot context.
  * Both sub-apps share canonical paths under a single <BrowserRouter>; per-deploy
- * bundle selection is driven by netlify.toml's `feat/84-*` branch pattern.
+ * bundle selection is driven by netlify.toml's `v1-migration-*` branch pattern.
  */
 export default function App() {
   return (

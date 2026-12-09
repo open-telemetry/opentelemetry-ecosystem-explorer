@@ -100,7 +100,7 @@ const DevComponentsPage = lazy(() =>
  * `src/App.tsx`. The route table below MUST stay in sync with the table in
  * `src/v1/V1App.tsx` until the cleanup deletes this file. Any new global
  * route added here must also be added there, otherwise it's reachable only in
- * legacy builds and 404s on `feat/84-*` preview deploys.
+ * legacy builds and 404s on `v1-migration-*` preview deploys.
  *
  * When the cleanup PR removes this file, the route-sync warning becomes moot:
  * v1's table becomes the only table.
