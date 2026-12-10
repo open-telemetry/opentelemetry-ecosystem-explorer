@@ -39,7 +39,13 @@ export function buildSourceUrl(sourcePath: string): string | null {
     new URL(sourcePath);
     return isSafeUrl(sourcePath) ? sourcePath : null;
   } catch {
-    const hasTraversalSegment = sourcePath.split(/[\\/]/).some((segment) => {
+    const path = sourcePath
+      .trim()
+      .replaceAll("\t", "")
+      .replaceAll("\n", "")
+      .replaceAll("\r", "")
+      .split(/[?#]/, 1)[0];
+    const hasTraversalSegment = path.split(/[\\/]/).some((segment) => {
       try {
         const decoded = decodeURIComponent(segment);
         return decoded === "." || decoded === "..";
