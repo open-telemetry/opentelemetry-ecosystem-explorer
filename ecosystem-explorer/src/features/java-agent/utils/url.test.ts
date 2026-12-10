@@ -59,6 +59,8 @@ describe("buildSourceUrl", () => {
     expect(buildSourceUrl("/source")).toBeNull();
     expect(buildSourceUrl("../source")).toBeNull();
     expect(buildSourceUrl("instrumentation/%2e%2e/source")).toBeNull();
+    expect(buildSourceUrl("..?x")).toBeNull();
+    expect(buildSourceUrl(" //example.com/source")).toBeNull();
   });
 
   it("rejects unsafe schemes", () => {

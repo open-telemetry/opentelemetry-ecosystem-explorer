@@ -54,7 +54,7 @@ export function buildSourceUrl(sourcePath: string): string | null {
 
     try {
       const resolvedUrl = new URL(sourcePath, SOURCE_BASE_URL);
-      return isSafeUrl(resolvedUrl.toString()) ? resolvedUrl.toString() : null;
+      return resolvedUrl.href.startsWith(SOURCE_BASE_URL) ? resolvedUrl.href : null;
     } catch {
       return null;
     }
