@@ -139,7 +139,46 @@
       "error": "Couldn't reach the search index right now. Please try again.",
       "searching": "Searching…",
       "noMatches": "No matches for \"{{query}}\". Try one of the suggestions below.",
-      "overflowFooter": "Showing {{visible}} of {{total}} matches"
+      "overflowFooter": "Showing {{visible}} of {{total}} matches",
+      "seeAll": "See all {{total}} results"
+    }
+  },
+  "searchPage": {
+    "seo": {
+      "title": "Search — OpenTelemetry Ecosystem Explorer",
+      "description": "Search across OpenTelemetry Collector components, Java agent instrumentations, and explorer pages."
+    },
+    "breadcrumb": {
+      "explorer": "Explorer",
+      "search": "Search"
+    },
+    "title": "Search",
+    "titleWithQuery": "Results for \"{{query}}\"",
+    "inputLabel": "Search",
+    "placeholder": "Search components, instrumentations, pages…",
+    "count_one": "{{count}} match",
+    "count_other": "{{count}} matches",
+    "countFiltered_one": "{{count}} of {{total}} matches",
+    "countFiltered_other": "{{count}} of {{total}} matches",
+    "ecosystemFilterAriaLabel": "Filter results by ecosystem",
+    "ecosystems": {
+      "all": "All",
+      "java-agent": "Java Agent",
+      "collector": "Collector",
+      "page": "Pages"
+    },
+    "prompt": {
+      "title": "Search the ecosystem",
+      "lead": "Enter a component, instrumentation, or page name to see every match."
+    },
+    "noMatches": {
+      "title": "No matches for \"{{query}}\"",
+      "lead": "Try a shorter or different search term.",
+      "leadFiltered": "Nothing in this ecosystem matches. Show results from every ecosystem instead.",
+      "showAll": "Show all ecosystems"
+    },
+    "error": {
+      "title": "Search is unavailable"
     }
   }
 }

@@ -22,12 +22,17 @@ import { search, type SearchResult } from "@/lib/search";
  * a `DataState` snapshot. Blank queries short-circuit to an empty array
  * without hitting the engine. Callers should debounce the query if the
  * input source is a typeahead.
+ *
+ * `loading` is true from the first render of a new query, before the effect
+ * starts the search, so a caller never reads the previous query's results
+ * (or an empty array) as this query's answer.
  */
 export function useSearch(query: string): DataState<SearchResult[]> {
-  const [state, setState] = useState<DataState<SearchResult[]>>({
+  const [state, setState] = useState<DataState<SearchResult[]> & { settledQuery: string }>({
     data: [],
     loading: false,
     error: null,
+    settledQuery: "",
   });
 
   useEffect(() => {
@@ -35,21 +40,22 @@ export function useSearch(query: string): DataState<SearchResult[]> {
 
     async function run() {
       if (!query.trim()) {
-        setState({ data: [], loading: false, error: null });
+        setState({ data: [], loading: false, error: null, settledQuery: query });
         return;
       }
 
-      setState((prev) => ({ data: prev.data, loading: true, error: null }));
+      setState((prev) => ({ ...prev, loading: true, error: null }));
       try {
         const results = await search(query);
         if (cancelled) return;
-        setState({ data: results, loading: false, error: null });
+        setState({ data: results, loading: false, error: null, settledQuery: query });
       } catch (err) {
         if (cancelled) return;
         setState({
           data: [],
           loading: false,
           error: err instanceof Error ? err : new Error(String(err)),
+          settledQuery: query,
         });
       }
     }
@@ -60,5 +66,10 @@ export function useSearch(query: string): DataState<SearchResult[]> {
     };
   }, [query]);
 
-  return state;
+  const settled = state.settledQuery === query;
+  return {
+    data: state.data,
+    loading: state.loading || !settled,
+    error: settled ? state.error : null,
+  };
 }
