@@ -18,6 +18,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
 import yaml
 from explorer_db_builder.javascript_builder import run_javascript_builder
 from explorer_db_builder.javascript_database_writer import JavascriptDatabaseWriter
@@ -221,6 +222,47 @@ def test_writes_unversioned_browser_conformance_without_changing_release_hashes(
     assert payload["target"]["scenario_classes"] == ["console", "errors", "web_vitals"]
     assert [s["name"] for s in payload["target"]["signals"]] == ["browser.web_vital", "exception"]
     assert len(payload["target"]["findings"]) == 2
+
+
+def test_findings_without_signal_metadata_survive_the_build(tmp_path):
+    report = _sample_report()
+    finding = {"id": "missing_attribute", "message": "Attribute missing."}
+    expected = [
+        finding,
+        {**finding, "signal_name": "browser.console"},
+        {**finding, "signal_type": "log", "context": {"attribute": "event.name"}},
+        {**finding, "signal_type": "resource"},
+    ]
+    target = report["targets"][0]
+    target["findings"] = list(reversed(expected))
+    target["summary"]["findings"] = len(expected)
+    conformance_dir = tmp_path / "conformance"
+    _write_conformance_fixture(conformance_dir, report)
+    writer = JavascriptDatabaseWriter(str(tmp_path / "db"))
+    assert (
+        run_javascript_builder(
+            inventory_manager=_registry_with_browser(tmp_path), db_writer=writer, conformance_dir=conformance_dir
+        )
+        == 0
+    )
+    (output,) = (writer.database_dir / "conformance" / "browser-instrumentation").glob("*.json")
+    assert json.loads(output.read_text())["target"]["findings"] == expected
+
+
+@pytest.mark.parametrize("finding", [None, {"id": "", "message": "Missing."}, {"id": "missing_attribute"}])
+def test_rejects_malformed_findings(tmp_path, finding):
+    report = _sample_report()
+    report["targets"][0]["findings"] = [finding]
+    conformance_dir = tmp_path / "conformance"
+    _write_conformance_fixture(conformance_dir, report)
+    assert (
+        run_javascript_builder(
+            inventory_manager=_registry_with_browser(tmp_path),
+            db_writer=JavascriptDatabaseWriter(str(tmp_path / "db")),
+            conformance_dir=conformance_dir,
+        )
+        == 1
+    )
 
 
 def test_conformance_output_is_deterministic_across_input_order(tmp_path):

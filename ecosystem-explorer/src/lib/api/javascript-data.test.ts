@@ -246,12 +246,16 @@ describe("javascript-data", () => {
         runner: "http-conformance",
         scenario_classes: ["console", "errors", "web_vitals"],
         summary: {
-          findings: 5,
+          findings: 3,
           required: { declared: 4, emitted: 4 },
           recommended: { declared: 4, emitted: 3 },
         },
         signals: [],
-        findings: [],
+        findings: [
+          { id: "missing_attribute", signal_type: "log", message: "Missing event.name" },
+          { id: "missing_attribute", signal_type: "resource", message: "Missing service.name" },
+          { id: "missing_attribute", message: "Attribute missing" },
+        ],
       },
     };
 

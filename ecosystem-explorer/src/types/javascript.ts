@@ -91,8 +91,8 @@ export interface JavascriptConformanceSignal {
 /** One diagnostic finding emitted by Weaver live-check during conformance evaluation. */
 export interface JavascriptConformanceFinding {
   id: string;
-  signal_type: string;
-  signal_name: string;
+  signal_type?: string;
+  signal_name?: string;
   message: string;
   context?: Record<string, unknown>;
 }

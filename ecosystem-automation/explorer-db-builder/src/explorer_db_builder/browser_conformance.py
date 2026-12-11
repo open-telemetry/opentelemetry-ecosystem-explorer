@@ -131,10 +131,13 @@ def _normalize_finding(finding: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Conformance finding entry must be a JSON object")
     normalized: dict[str, Any] = {
         "id": _require_non_empty_str(finding, "id", "finding"),
-        "signal_type": _require_non_empty_str(finding, "signal_type", "finding"),
-        "signal_name": _require_non_empty_str(finding, "signal_name", "finding"),
         "message": _require_non_empty_str(finding, "message", "finding"),
     }
+    # Log and resource findings can describe an attribute without naming a signal.
+    for field in ("signal_type", "signal_name"):
+        value = finding.get(field)
+        if isinstance(value, str) and value:
+            normalized[field] = value
     if "context" in finding and finding["context"] is not None:
         normalized["context"] = finding["context"]
     return normalized
@@ -192,8 +195,8 @@ def build_browser_conformance(package: dict[str, Any], snapshot: Optional[dict[s
         (_normalize_finding(f) for f in (target.get("findings") or [])),
         key=lambda f: (
             f["id"],
-            f["signal_type"],
-            f["signal_name"],
+            f.get("signal_type", ""),
+            f.get("signal_name", ""),
             f["message"],
             json.dumps(f.get("context"), sort_keys=True),
         ),
