@@ -15,7 +15,7 @@
  */
 import type { SearchResult, SearchResultEcosystem } from "@/lib/search";
 
-export const SEARCH_PATH = "/search";
+const SEARCH_PATH = "/search";
 export const SEARCH_PAGE_SIZE = 25;
 
 // Listed in display order. Keying by the union makes a new ecosystem fail typecheck until it is
@@ -48,16 +48,18 @@ export function parseSearchPageParams(params: URLSearchParams): SearchPageParams
   };
 }
 
+// `q` is stored as typed, not trimmed: the page's input reads it back from the URL, so trimming
+// here would delete a trailing space while the user is still typing the next word.
 export function serializeSearchPageParams({ q, ecosystem, page }: SearchPageParams) {
   const params = new URLSearchParams();
-  if (q.trim()) params.set("q", q.trim());
+  if (q.trim()) params.set("q", q);
   if (ecosystem) params.set("ecosystem", ecosystem);
   if (page > 1) params.set("page", String(page));
   return params;
 }
 
 export function searchPageHref(q: string): string {
-  const qs = serializeSearchPageParams({ q, ecosystem: null, page: 1 }).toString();
+  const qs = serializeSearchPageParams({ q: q.trim(), ecosystem: null, page: 1 }).toString();
   return qs ? `${SEARCH_PATH}?${qs}` : SEARCH_PATH;
 }
 

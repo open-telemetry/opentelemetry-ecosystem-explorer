@@ -47,10 +47,16 @@ describe("parseSearchPageParams", () => {
 });
 
 describe("serializeSearchPageParams", () => {
-  it("trims the query and omits default values", () => {
-    expect(serializeSearchPageParams({ q: "  kafka ", ecosystem: null, page: 1 }).toString()).toBe(
+  it("omits default values and a blank query", () => {
+    expect(serializeSearchPageParams({ q: "kafka", ecosystem: null, page: 1 }).toString()).toBe(
       "q=kafka"
     );
+    expect(serializeSearchPageParams({ q: "  ", ecosystem: null, page: 1 }).toString()).toBe("");
+  });
+
+  it("keeps the query as typed, so a trailing space survives the URL round trip", () => {
+    const params = { q: "kafka ", ecosystem: null, page: 1 };
+    expect(parseSearchPageParams(serializeSearchPageParams(params)).q).toBe("kafka ");
   });
 
   it("round-trips through parseSearchPageParams", () => {
