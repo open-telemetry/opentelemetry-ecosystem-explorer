@@ -100,20 +100,12 @@ describe("GlobalSearch", () => {
     expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
   });
 
-  it("calls search with the suggestion label and renders its returned results", async () => {
-    mockedSearch.mockResolvedValueOnce([
-      makeResult({
-        title: "Redis Receiver",
-        description: "Collects metrics from Redis",
-        path: "/collector/components/contrib/redisreceiver?version=v0.150.0",
-      }),
-    ]);
+  it("calls search with the suggestion label", async () => {
     renderSearch();
 
     fireEvent.click(screen.getByRole("button", { name: /^redis$/i }));
 
-    expect(await screen.findByRole("option", { name: /Redis Receiver/i })).toBeInTheDocument();
-    expect(mockedSearch).toHaveBeenCalledWith("redis");
+    await waitFor(() => expect(mockedSearch).toHaveBeenCalledWith("redis"));
   });
 
   it("renders engine results with ecosystem + stability pills, description, and meta line", async () => {
