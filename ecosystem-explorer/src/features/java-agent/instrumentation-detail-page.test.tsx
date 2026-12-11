@@ -173,6 +173,7 @@ describe("InstrumentationDetailPage", () => {
       "More information about Instrumentation Scope",
     ]) {
       const trigger = screen.getByRole("button", { name });
+      expect(trigger.tagName).toBe("BUTTON");
       expect(trigger).toHaveAttribute("type", "button");
       expect(trigger).toHaveProperty("tabIndex", 0);
     }
