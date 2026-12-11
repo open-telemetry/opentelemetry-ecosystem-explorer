@@ -183,6 +183,12 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     expect(res?.headers.get("link")).toBeNull();
   });
 
+  it("serves the search results page with 200 on a cold load, though routes.json omits it", async () => {
+    const res = await runCold("/search?q=http");
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
   it("404s a fabricated route on a cold HEAD, when nothing has parsed the manifest yet", async () => {
     const res = await runCold("/nope-xyz-does-not-exist", { method: "HEAD" });
     expect(res?.status).toBe(404);
