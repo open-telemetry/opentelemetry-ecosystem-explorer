@@ -106,8 +106,10 @@ function parseCsv(raw: readonly string[]): string[] {
 
 function parsePage(raw: string | null): number {
   if (!raw) return 1;
-  const n = Number.parseInt(raw, 10);
-  return Number.isFinite(n) && n >= 1 ? n : 1;
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return 1;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : 1;
 }
 
 /** Reads the filters from a query string. Unknown or malformed values fall back to defaults. */

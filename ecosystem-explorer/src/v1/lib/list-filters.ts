@@ -124,9 +124,10 @@ function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], 
 
 function parsePage(raw: string | null): number {
   if (!raw) return 1;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n < 1) return 1;
-  return n;
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return 1;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : 1;
 }
 
 export function parseFilters(input: string | URLSearchParams): ListFilters {
