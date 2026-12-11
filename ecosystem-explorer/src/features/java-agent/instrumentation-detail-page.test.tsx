@@ -159,6 +159,25 @@ describe("InstrumentationDetailPage", () => {
     expect(screen.getByRole("tab", { name: /Configuration/i })).toBeInTheDocument();
   });
 
+  it("renders tooltip triggers as labeled native buttons", () => {
+    vi.mocked(useInstrumentation).mockReturnValue({
+      data: mockInstrumentation,
+      loading: false,
+      error: null,
+    });
+
+    renderWithRouter("/java-agent/instrumentation/jdbc");
+
+    for (const name of [
+      "More information about Target Versions",
+      "More information about Instrumentation Scope",
+    ]) {
+      const trigger = screen.getByRole("button", { name });
+      expect(trigger).toHaveAttribute("type", "button");
+      expect(trigger).toHaveProperty("tabIndex", 0);
+    }
+  });
+
   it("renders version selector with available versions", () => {
     vi.mocked(useInstrumentation).mockReturnValue({
       data: mockInstrumentation,
