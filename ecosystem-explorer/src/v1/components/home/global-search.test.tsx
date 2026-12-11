@@ -78,7 +78,7 @@ describe("GlobalSearch", () => {
   it("renders suggestion chips below the input", () => {
     renderSearch();
     expect(screen.getByRole("button", { name: /otlp exporter/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /redis instrumentation/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^redis$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /kafka receiver/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /trace sampling/i })).toBeInTheDocument();
   });
@@ -98,6 +98,14 @@ describe("GlobalSearch", () => {
     renderSearch();
     fireEvent.click(screen.getByRole("button", { name: /otlp exporter/i }));
     expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
+  });
+
+  it("calls search with the suggestion label", async () => {
+    renderSearch();
+
+    fireEvent.click(screen.getByRole("button", { name: /^redis$/i }));
+
+    await waitFor(() => expect(mockedSearch).toHaveBeenCalledWith("redis"));
   });
 
   it("renders engine results with ecosystem + stability pills, description, and meta line", async () => {

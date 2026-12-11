@@ -15,9 +15,10 @@
  */
 
 /*
- * Ecosystem-agnostic matching engine: normalization, substring matching, and
- * relevance ranking. Knows nothing about any ecosystem — it operates purely on
- * the generic `SearchResult` shape, so every source ranks by the same rules.
+ * Ecosystem-agnostic matching engine: case-insensitive substring matching,
+ * per-term fallback matching, and relevance ranking. Knows nothing about any
+ * ecosystem — it operates purely on the generic `SearchResult` shape, so every
+ * source ranks by the same rules.
  */
 
 import type { SearchResult } from "./types";
@@ -27,34 +28,65 @@ export function normalizeText(value: string): string {
   return value.trim().toLowerCase();
 }
 
+export function isPathKeyword(keyword: string, path: string): boolean {
+  return normalizeText(keyword) === normalizeText(path);
+}
+
+function queryTerms(normalizedQuery: string): string[] {
+  return normalizedQuery.split(/\s+/).filter(Boolean);
+}
+
 /** Lower rank = better match. Title beats description beats keyword. */
 function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   const title = normalizeText(result.title);
   const description = normalizeText(result.description);
   const keywords = (result.keywords ?? []).map(normalizeText);
+  const termKeywords = keywords.filter((keyword) => !isPathKeyword(keyword, result.path));
 
   if (title.includes(normalizedQuery)) return 0;
   if (description.includes(normalizedQuery)) return 1;
   if (keywords.some((keyword) => keyword.includes(normalizedQuery))) return 2;
-  return 3;
+
+  const terms = queryTerms(normalizedQuery);
+  const termRanks = terms.map((term) => {
+    if (title.includes(term)) return 0;
+    if (description.includes(term)) return 1;
+    if (termKeywords.some((keyword) => keyword.includes(term))) return 2;
+    return Number.POSITIVE_INFINITY;
+  });
+  return termRanks.every(Number.isFinite)
+    ? 3 + termRanks.reduce((total, rank) => total + rank, 0)
+    : Number.MAX_SAFE_INTEGER;
 }
 
 /** Sorts by match rank, breaking ties alphabetically by title. Mutates in place. */
 export function sortResults(results: SearchResult[], normalizedQuery: string): SearchResult[] {
-  return results.sort((left, right) => {
-    const rankDifference =
-      getMatchRank(left, normalizedQuery) - getMatchRank(right, normalizedQuery);
-    if (rankDifference !== 0) {
-      return rankDifference;
-    }
-    return left.title.localeCompare(right.title);
+  const rankedResults = results.map((result) => ({
+    result,
+    rank: getMatchRank(result, normalizedQuery),
+  }));
+  rankedResults.sort((left, right) => {
+    const rankDifference = left.rank - right.rank;
+    return rankDifference || left.result.title.localeCompare(right.result.title);
   });
+
+  for (let index = 0; index < rankedResults.length; index++) {
+    results[index] = rankedResults[index].result;
+  }
+  return results;
 }
 
-/** True when the query is empty or appears (case-insensitively) in any value. */
+/**
+ * True when the full query appears in any value or every query term appears in
+ * at least one value. Matching is case-insensitive.
+ */
 export function matchesSearch(query: string, ...values: Array<string | null | undefined>): boolean {
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) return true;
 
-  return values.some((value) => normalizeText(value ?? "").includes(normalizedQuery));
+  const fields = values.map((value) => normalizeText(value ?? ""));
+  if (fields.some((field) => field.includes(normalizedQuery))) return true;
+
+  const terms = queryTerms(normalizedQuery);
+  return terms.every((term) => fields.some((field) => field.includes(term)));
 }

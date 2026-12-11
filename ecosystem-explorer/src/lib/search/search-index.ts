@@ -15,16 +15,12 @@
  */
 
 /*
- * Cross-ecosystem search index used by `<GlobalSearch>` on the v1 home.
- *
- * Lazily builds an in-memory index from every registered `SearchSource` (static
- * pages plus the latest version of each data-backed ecosystem), then memoizes
- * it under module scope so subsequent queries are synchronous filters over an
- * in-memory array. No external dependency: the matcher is a case-insensitive
- * substring scan, ranked by title > description > keyword.
+ * Pages and data-backed ecosystem entries are indexed in memory.
+ * Search uses case-insensitive substring matching, with an all-terms
+ * fallback for multiword queries. Results are ranked by relevance.
  */
 
-import { matchesSearch, normalizeText, sortResults } from "./matching";
+import { isPathKeyword, matchesSearch, normalizeText, sortResults } from "./matching";
 import { SEARCH_SOURCES } from "./sources";
 import type { SearchResult } from "./types";
 
@@ -60,8 +56,17 @@ export async function search(query: string): Promise<SearchResult[]> {
   if (!normalizedQuery) return [];
 
   const searchIndex = await getSearchIndex();
-  const filtered = searchIndex.filter((item) =>
-    matchesSearch(normalizedQuery, item.title, item.description, ...(item.keywords ?? []))
-  );
+  const filtered = searchIndex.filter((item) => {
+    const pathIsKeyword = item.keywords?.some((keyword) => isPathKeyword(keyword, item.path));
+    const keywords = (item.keywords ?? []).filter((keyword) => !isPathKeyword(keyword, item.path));
+    const matchesContent = matchesSearch(
+      normalizedQuery,
+      item.title,
+      item.description,
+      ...keywords
+    );
+    const matchesIndexedPath = pathIsKeyword && normalizeText(item.path).includes(normalizedQuery);
+    return matchesContent || matchesIndexedPath;
+  });
   return sortResults(filtered, normalizedQuery);
 }
