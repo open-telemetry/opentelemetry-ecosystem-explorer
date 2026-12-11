@@ -17,11 +17,16 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { STATIC_ROUTE_META, pythonInstrumentationDetailPath } from "../src/lib/seo/derive.ts";
+import { activeStaticRouteMeta, pythonInstrumentationDetailPath } from "../src/lib/seo/derive.ts";
 import {
   assertValidHistory,
   revisionKey,
 } from "../src/features/semantic-conventions/history/accepted-history.ts";
+
+const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
+const JAVASCRIPT_ENABLED =
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1083,7 +1088,7 @@ function staticRouteMdPath(pathname) {
  */
 async function generateStaticRoutePages() {
   const pages = [];
-  for (const [pathname, meta] of Object.entries(STATIC_ROUTE_META)) {
+  for (const [pathname, meta] of Object.entries(activeStaticRouteMeta(JAVASCRIPT_ENABLED))) {
     const outPath = staticRouteMdPath(pathname);
     await fs.mkdir(path.dirname(outPath), { recursive: true });
     await fs.writeFile(outPath, buildStaticRoutePage(meta.title, meta.description, pathname));
