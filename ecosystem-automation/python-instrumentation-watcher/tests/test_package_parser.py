@@ -1252,3 +1252,109 @@ def test_parse_uses_first_package_py_when_multiple_found(repo, pkg_dir):
 
     # Deterministic: sorted candidate paths, first one wins.
     assert result["semantic_convention_status"] == "stable"
+
+
+# --- display_name from the README title -------------------------------------------------------
+
+
+def write_readme(pkg_dir: Path, content: str) -> None:
+    (pkg_dir / "README.rst").write_text(textwrap.dedent(content), encoding="utf-8")
+
+
+def parse_display_name(repo, pkg_dir, readme: str | None) -> str | None:
+    write_pyproject(pkg_dir, BASIC_PYPROJECT)
+    if readme is not None:
+        write_readme(pkg_dir, readme)
+    result = PackageParser(package_path=pkg_dir, repo_path=repo).parse()
+    assert result is not None
+    return result["display_name"]
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("OpenTelemetry Flask Tracing", "Flask"),
+        ("OpenTelemetry aiohttp client Integration", "aiohttp client"),
+        ("OpenTelemetry AWS Lambda Tracing", "AWS Lambda"),
+        ("OpenTelemetry WSGI Middleware", "WSGI"),
+        ("OpenTelemetry Database API instrumentation", "Database API"),
+        ("OpenTelemetry unhandled exceptions instrumentation", "unhandled exceptions"),
+        ("OpenTelemetry Boto3 SQS Instrumentation", "Boto3 SQS"),
+    ],
+)
+def test_display_name_drops_the_prefix_and_the_trailing_word(repo, pkg_dir, title, expected):
+    assert parse_display_name(repo, pkg_dir, underlined(title) + "\n|pypi|\n") == expected
+
+
+def underlined(title: str, char: str = "=") -> str:
+    return f"{title}\n{char * len(title)}\n"
+
+
+def test_display_name_keeps_the_authored_casing(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, underlined("OpenTelemetry PyMySQL INSTRUMENTATION")) == "PyMySQL"
+
+
+def test_display_name_matches_the_prefix_and_suffix_case_insensitively(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, underlined("OPENTELEMETRY Redis integration")) == "Redis"
+
+
+def test_display_name_only_drops_one_trailing_word(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, underlined("OpenTelemetry Tracing Instrumentation")) == "Tracing"
+
+
+def test_display_name_keeps_a_title_without_the_prefix_or_suffix(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, underlined("Flask")) == "Flask"
+
+
+def test_display_name_accepts_any_rst_underline_character(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, underlined("OpenTelemetry Flask Tracing", "-")) == "Flask"
+
+
+def test_display_name_skips_blank_lines_and_a_byte_order_mark_before_the_title(repo, pkg_dir):
+    write_pyproject(pkg_dir, BASIC_PYPROJECT)
+    (pkg_dir / "README.rst").write_bytes("﻿\n\nOpenTelemetry Flask Tracing\n===========================\n".encode())
+
+    result = PackageParser(package_path=pkg_dir, repo_path=repo).parse()
+
+    assert result["display_name"] == "Flask"
+
+
+def test_display_name_is_none_without_a_readme(repo, pkg_dir):
+    assert parse_display_name(repo, pkg_dir, None) is None
+
+
+@pytest.mark.parametrize(
+    "readme",
+    [
+        "",
+        "\n\n",
+        "OpenTelemetry Flask Tracing\n",
+        "OpenTelemetry Flask Tracing\n\nThis library builds on the WSGI middleware.\n",
+        # The underline is shorter than the title, so RST does not treat it as one.
+        "OpenTelemetry Flask Tracing\n=====\n",
+        "OpenTelemetry\n=============\n",
+        "OpenTelemetry Instrumentation\n=============================\n",
+        "Instrumentation\n===============\n",
+    ],
+)
+def test_display_name_is_none_without_a_usable_title(repo, pkg_dir, readme):
+    assert parse_display_name(repo, pkg_dir, readme) is None
+
+
+def test_display_name_is_none_when_the_readme_cannot_be_decoded(repo, pkg_dir, caplog):
+    write_pyproject(pkg_dir, BASIC_PYPROJECT)
+    (pkg_dir / "README.rst").write_bytes(b"\xff\xfe\x00bad")
+
+    result = PackageParser(package_path=pkg_dir, repo_path=repo).parse()
+
+    assert result is not None
+    assert result["display_name"] is None
+    assert "Could not read README.rst" in caplog.text
+
+
+def test_display_name_key_is_always_present(repo, pkg_dir):
+    write_pyproject(pkg_dir, BASIC_PYPROJECT)
+
+    result = PackageParser(package_path=pkg_dir, repo_path=repo).parse()
+
+    assert "display_name" in result

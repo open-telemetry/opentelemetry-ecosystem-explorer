@@ -89,6 +89,7 @@ upstream state): `python/opentelemetry-instrumentation-example/v0.48b0.yaml`
 
 ```yaml
 name: opentelemetry-instrumentation-example
+display_name: Example
 version: 0.48b0
 description: OpenTelemetry instrumentation for the Example framework
 requires_python: ">=3.9"
@@ -121,6 +122,7 @@ than data.
 | :--------------------------- | :----------------- | :---------------------------------------------------------------------------------------------------- |
 | `name`                       | yes                | PyPI distribution name; also the `instrumentation/` directory name.                                   |
 | `version`                    | yes                | This package's own resolved version for this file (see [§6](#6-versioning-model)).                    |
+| `display_name`               | no (may be `null`) | Name of the instrumented library, from the README title; `null` if there is no usable title.          |
 | `description`                | yes                | One-line package summary.                                                                             |
 | `requires_python`            | yes                | Python version support constraint, as a PEP 440-style specifier string.                               |
 | `repository`                 | yes                | Constant: `open-telemetry/opentelemetry-python-contrib`.                                              |
@@ -168,6 +170,7 @@ dotted class path).
 | :--------------------------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                       | `pyproject.toml` (`[project.name]`)                                                  | Matches the `instrumentation/` directory name.                                                                                                                     |
 | `version`                    | `version.py` / package `__version__` (resolved)                                      | Not read literally off `pyproject.toml`, which may declare the version as dynamic.                                                                                 |
+| `display_name`               | Package `README.rst` title                                                           | Leading `OpenTelemetry` and one trailing `Instrumentation`/`Integration`/`Tracing`/`Middleware` dropped; authored casing kept.                                     |
 | `description`                | `pyproject.toml` (`[project.description]`)                                           |                                                                                                                                                                    |
 | `requires_python`            | `pyproject.toml` (`requires-python`)                                                 |                                                                                                                                                                    |
 | `instruments`                | `pyproject.toml` (`[project.optional-dependencies].instruments` / `instruments-any`) | `package.py`'s `_instruments` duplicates this. Treated as a cross-check only, never primary — the audit found no CI enforcement guaranteeing the two stay in sync. |
@@ -178,9 +181,9 @@ dotted class path).
 | `homepage`                   | `pyproject.toml` (`[project.urls]`)                                                  | Exact key name (`Homepage`, `Repository`, etc.) varies by package; best-effort.                                                                                    |
 | `repository`                 | Constant                                                                             | `open-telemetry/opentelemetry-python-contrib`, same convention as JS's `repository` field.                                                                         |
 
-**Source not used:** the generated `instrumentation/README.md` and individual package READMEs. The
-audit found they aggregate/duplicate the structured sources above without adding Explorer-relevant
-data, so no field derives from README parsing.
+**Source not used:** the generated `instrumentation/README.md`. The audit found it aggregates the
+structured sources above without adding Explorer-relevant data. Individual package READMEs are read
+only for their title, which gives `display_name`; no other field derives from README parsing.
 
 **When `pyproject.toml` and `package.py` disagree:** `pyproject.toml` is authoritative for
 `instruments`, because it's the standard Python packaging-metadata mechanism and the source

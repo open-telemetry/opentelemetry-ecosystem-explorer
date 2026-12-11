@@ -77,7 +77,9 @@ parse, so releases are ordered with `packaging.version` and the registry's own v
 kept in `index.json`. Every release is listed, prereleases included, because every published
 python-contrib version so far is a beta. `supports_metrics` and `semantic_convention_status` are
 published exactly as the registry has them: `null` means upstream does not say, and is never turned
-into `false`. The published fields are listed in `PACKAGE_FIELDS` in `python_builder.py`.
+into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
+release that has none, such as one extracted before the field existed. The published fields are
+listed in `PACKAGE_FIELDS` in `python_builder.py`.
 
 ## Usage
 

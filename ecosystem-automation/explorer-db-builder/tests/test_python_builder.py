@@ -36,6 +36,7 @@ def _release(name: str, version: str, **extra) -> dict:
     short = name.removeprefix("opentelemetry-instrumentation-")
     return {
         "name": name,
+        "display_name": short.title(),
         "version": version,
         "description": f"{short} instrumentation for OpenTelemetry",
         "repository": "open-telemetry/opentelemetry-python-contrib",
@@ -106,6 +107,7 @@ def test_index_entry_shape(registry, writer):
     entry = _index_entry(writer, FLASK)
     assert set(entry) == {
         "name",
+        "display_name",
         "description",
         "supports_metrics",
         "semantic_convention_status",
@@ -113,6 +115,7 @@ def test_index_entry_shape(registry, writer):
         "releases",
     }
     assert entry["version"] == "0.66b2"
+    assert entry["display_name"] == "Flask"
     assert entry["supports_metrics"] is True
     assert entry["semantic_convention_status"] == "migration"
     assert all(set(r) == {"version", "hash"} for r in entry["releases"])
@@ -145,6 +148,61 @@ def test_package_file_drops_unpublished_fields(registry, writer):
 
 def test_make_package_omits_absent_fields_instead_of_inventing_them():
     assert make_package({"name": FLASK, "version": "0.66b2"}) == {"name": FLASK}
+
+
+# --- display name -----------------------------------------------------------------------------
+
+
+def test_package_file_publishes_the_display_name_as_the_registry_has_it(registry, writer):
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _package_for(writer, FLASK, "0.66b2")["display_name"] == "Flask"
+
+
+def test_index_display_name_comes_from_newest_release(registry, writer):
+    registry.save(FLASK, "0.67b0", _release(FLASK, "0.67b0", display_name="Flask web framework"))
+
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _index_entry(writer, FLASK)["display_name"] == "Flask web framework"
+
+
+@pytest.mark.parametrize("registry_value", [None, ""])
+def test_index_display_name_falls_back_to_the_package_name(registry, writer, registry_value):
+    pg = "opentelemetry-instrumentation-pg"
+    registry.save(pg, "0.66b2", _release(pg, "0.66b2", display_name=registry_value))
+
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _index_entry(writer, pg)["display_name"] == pg
+
+
+def test_a_release_extracted_before_the_field_existed_still_builds(registry, writer):
+    pg = "opentelemetry-instrumentation-pg"
+    old_release = _release(pg, "0.66b2")
+    del old_release["display_name"]
+    registry.save(pg, "0.66b2", old_release)
+
+    assert run_python_builder(inventory_manager=registry, db_writer=writer) == 0
+
+    assert _index_entry(writer, pg)["display_name"] == pg
+    # The package file publishes what the registry has, so the fallback is not baked into it.
+    assert "display_name" not in _package_for(writer, pg, "0.66b2")
+
+
+def test_null_display_name_stays_null_in_the_package_file(registry, writer):
+    pg = "opentelemetry-instrumentation-pg"
+    registry.save(pg, "0.66b2", _release(pg, "0.66b2", display_name=None))
+
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _package_for(writer, pg, "0.66b2")["display_name"] is None
+
+
+def test_index_display_name_is_the_package_name_when_the_release_has_no_such_key():
+    entry = make_index_package({"name": FLASK}, [{"version": "0.66b2", "hash": "abc"}])
+
+    assert entry["display_name"] == FLASK
 
 
 # --- identical releases and hashing -----------------------------------------------------------
