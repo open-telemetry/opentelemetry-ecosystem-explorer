@@ -28,6 +28,10 @@ export function normalizeText(value: string): string {
   return value.trim().toLowerCase();
 }
 
+export function isPathKeyword(keyword: string, path: string): boolean {
+  return normalizeText(keyword) === normalizeText(path);
+}
+
 function queryTerms(normalizedQuery: string): string[] {
   return normalizedQuery.split(/\s+/).filter(Boolean);
 }
@@ -37,7 +41,7 @@ function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   const title = normalizeText(result.title);
   const description = normalizeText(result.description);
   const keywords = (result.keywords ?? []).map(normalizeText);
-  const termKeywords = keywords.filter((keyword) => keyword !== normalizeText(result.path));
+  const termKeywords = keywords.filter((keyword) => !isPathKeyword(keyword, result.path));
 
   if (title.includes(normalizedQuery)) return 0;
   if (description.includes(normalizedQuery)) return 1;

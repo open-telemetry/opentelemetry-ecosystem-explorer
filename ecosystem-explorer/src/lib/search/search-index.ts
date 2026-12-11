@@ -20,7 +20,7 @@
  * fallback for multiword queries. Results are ranked by relevance.
  */
 
-import { matchesSearch, normalizeText, sortResults } from "./matching";
+import { isPathKeyword, matchesSearch, normalizeText, sortResults } from "./matching";
 import { SEARCH_SOURCES } from "./sources";
 import type { SearchResult } from "./types";
 
@@ -57,8 +57,8 @@ export async function search(query: string): Promise<SearchResult[]> {
 
   const searchIndex = await getSearchIndex();
   const filtered = searchIndex.filter((item) => {
-    const pathIsKeyword = item.keywords?.includes(item.path) ?? false;
-    const keywords = (item.keywords ?? []).filter((keyword) => keyword !== item.path);
+    const pathIsKeyword = item.keywords?.some((keyword) => isPathKeyword(keyword, item.path));
+    const keywords = (item.keywords ?? []).filter((keyword) => !isPathKeyword(keyword, item.path));
     const matchesContent = matchesSearch(
       normalizedQuery,
       item.title,

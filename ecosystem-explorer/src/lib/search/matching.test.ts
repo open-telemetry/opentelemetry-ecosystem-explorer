@@ -16,7 +16,16 @@
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchesSearch, sortResults } from "./matching";
+import { isPathKeyword, matchesSearch, sortResults } from "./matching";
+
+describe("isPathKeyword", () => {
+  it("compares keyword paths case-insensitively", () => {
+    expect(
+      isPathKeyword("/Java-Agent/Instrumentation/Kafka", "/java-agent/instrumentation/kafka")
+    ).toBe(true);
+    expect(isPathKeyword("kafka", "/java-agent/instrumentation/kafka")).toBe(false);
+  });
+});
 
 describe("matchesSearch", () => {
   it("matches text across multiple fields case-insensitively", () => {
