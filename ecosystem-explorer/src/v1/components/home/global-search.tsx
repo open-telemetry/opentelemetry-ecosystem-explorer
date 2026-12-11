@@ -24,21 +24,20 @@
  * fetch lives in `useSearch()`; this component is render + interaction
  * only.
  *
- * Row template (locked 2026-05-25): `[ecosystem pill] title [stability pill]`
- * on row 1; 2-line-clamped description on row 2; `ecosystem · type · version`
- * meta on row 3. Cap of 10 visible results with a "Showing 10 of N" footer.
+ * Rows render through the shared `<SearchResultRow>`. Cap of 10 visible
+ * results with a "Showing 10 of N" footer that links to the full results
+ * page at `/search?q=…`.
  */
 
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GlowBadge } from "@/components/ui/glow-badge";
-import { StatusPill } from "@/components/ui/status-pill";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import type { SearchResult, SearchResultEcosystem } from "@/lib/search";
+import { SearchResultRow } from "@/v1/components/search/search-result-row";
 import { useSearch } from "@/v1/hooks/use-search";
 import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
+import { searchPageHref } from "@/v1/lib/search-page-params";
 
 const STORAGE_KEY = "explorer:lastSearch";
 const SEARCH_DEBOUNCE_MS = 200;
@@ -56,24 +55,6 @@ const DEFAULT_SUGGESTIONS = [
   { label: "trace sampling" },
 ];
 
-type GlowVariant = "accent" | "secondary" | "success" | "info" | "warning" | "error" | "muted";
-
-const ECOSYSTEM_VARIANT: Record<SearchResultEcosystem, GlowVariant> = {
-  collector: "info", // blue family — Collector is the technical-platform face
-  "java-agent": "accent", // OTel-secondary (orange) — Java Agent is brand-forward
-  page: "muted", // navigational chrome, low emphasis
-};
-
-function metaLine(result: SearchResult, ecosystemLabel: (id: string) => string): string {
-  return [
-    result.ecosystem && ecosystemLabel(result.ecosystem),
-    ...(result.facets ?? []),
-    result.version,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 export interface GlobalSearchProps {
   placeholder?: string;
   /** Override navigation (mostly for tests). Default uses react-router's navigate. */
@@ -82,8 +63,6 @@ export interface GlobalSearchProps {
 
 export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const { t } = useTranslation("home");
-  // Display names for ecosystem ids; ids without a translation fall back to the raw id.
-  const ecosystemLabel = (id: string) => t(`homeV1.ecosystemNames.${id}`, { defaultValue: id });
   const resolvedPlaceholder =
     placeholder ?? t("homeV1.search.placeholder", { total: INTEGRATIONS_STAT_VALUE });
   const [query, setQuery] = useState<string>(() => {
@@ -325,21 +304,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         selectResult(r.path);
                       }}
                     >
-                      <div className="td-search__result-pill td-search__result-pill--lead">
-                        {r.ecosystem ? (
-                          <GlowBadge variant={ECOSYSTEM_VARIANT[r.ecosystem]}>
-                            {ecosystemLabel(r.ecosystem)}
-                          </GlowBadge>
-                        ) : null}
-                      </div>
-                      <div className="td-search__result-body">
-                        <div className="td-search__result-title">{r.title}</div>
-                        <div className="td-search__result-description">{r.description}</div>
-                        <div className="td-search__result-meta">{metaLine(r, ecosystemLabel)}</div>
-                      </div>
-                      <div className="td-search__result-pill td-search__result-pill--trail">
-                        {r.stability ? <StatusPill stability={r.stability} /> : null}
-                      </div>
+                      <SearchResultRow result={r} />
                     </Link>
                   );
                 })}
@@ -349,7 +314,14 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                   {t("homeV1.search.overflowFooter", {
                     visible: visibleResults.length,
                     total: totalMatches,
-                  })}
+                  })}{" "}
+                  <Link
+                    to={searchPageHref(query)}
+                    className="td-search__result-footer-link"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {t("homeV1.search.seeAll", { total: totalMatches })}
+                  </Link>
                 </p>
               )}
             </>

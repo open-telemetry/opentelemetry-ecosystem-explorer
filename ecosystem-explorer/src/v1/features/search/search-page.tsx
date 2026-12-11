@@ -1,0 +1,199 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * SearchPageV1 — every match for a GlobalSearch query, at `/search?q=…`.
+ *
+ * Runs the same engine and ranking as the home-page dropdown through
+ * `useSearch`, and renders rows with the shared `<SearchResultRow>`. The query,
+ * ecosystem filter and page live in the URL (`search-page-params.ts`).
+ *
+ * Metadata comes from `<Seo>` props rather than `STATIC_ROUTE_META`: the route
+ * exists only in V1, and every `STATIC_ROUTE_META` entry is also published in
+ * the sitemap, `llms.txt` and `routes.json` of the legacy production build.
+ */
+
+import { Loader2 } from "lucide-react";
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Seo } from "@/components/seo/seo";
+import { SubNav } from "@/v1/components/layout/sub-nav";
+import { Pagination } from "@/v1/components/list/controls";
+import { SearchFacet } from "@/v1/components/list/facets";
+import { SearchResultRow } from "@/v1/components/search/search-result-row";
+import { useSearch } from "@/v1/hooks/use-search";
+import {
+  SEARCH_ECOSYSTEMS,
+  SEARCH_PAGE_SIZE,
+  type SearchPageParams,
+  countByEcosystem,
+  parseSearchPageParams,
+  serializeSearchPageParams,
+} from "@/v1/lib/search-page-params";
+
+export function SearchPageV1() {
+  const { t } = useTranslation("home");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const params = useMemo(() => parseSearchPageParams(searchParams), [searchParams]);
+  const query = params.q.trim();
+  const { data, loading, error } = useSearch(query);
+
+  const results = useMemo(() => data ?? [], [data]);
+  const counts = useMemo(() => countByEcosystem(results), [results]);
+  const filtered = useMemo(
+    () => (params.ecosystem ? results.filter((r) => r.ecosystem === params.ecosystem) : results),
+    [results, params.ecosystem]
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / SEARCH_PAGE_SIZE));
+  const page = Math.min(params.page, totalPages);
+  const pageResults = filtered.slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE);
+  const hasResults = results.length > 0;
+
+  function update(patch: Partial<SearchPageParams>, replace = false) {
+    setSearchParams(serializeSearchPageParams({ ...params, page: 1, ...patch }), { replace });
+  }
+
+  const ecosystems = SEARCH_ECOSYSTEMS.filter((e) => counts[e] > 0 || e === params.ecosystem);
+
+  return (
+    <div className="td-list-page td-search-page">
+      <Seo title={t("searchPage.seo.title")} description={t("searchPage.seo.description")} />
+      <SubNav
+        crumbs={[
+          { label: t("searchPage.breadcrumb.explorer"), href: "/" },
+          { label: t("searchPage.breadcrumb.search") },
+        ]}
+      />
+
+      <header className="td-list-page__header td-box td-box--light">
+        <div className="td-box__container">
+          <div className="td-list-page__heading">
+            <h1 className="td-list-page__title">
+              {query ? t("searchPage.titleWithQuery", { query }) : t("searchPage.title")}
+            </h1>
+            {query && !error && hasResults && !(loading && filtered.length === 0) && (
+              <p className="td-list-page__count" aria-live="polite">
+                {params.ecosystem
+                  ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
+                  : t("searchPage.count", { count: results.length })}
+              </p>
+            )}
+          </div>
+          <SearchFacet
+            title={t("searchPage.inputLabel")}
+            placeholder={t("searchPage.placeholder")}
+            value={params.q}
+            onChange={(q) => update({ q }, true)}
+          />
+          {query && hasResults && (
+            <div
+              className="td-density td-search-page__ecosystems"
+              role="group"
+              aria-label={t("searchPage.ecosystemFilterAriaLabel")}
+            >
+              <button
+                type="button"
+                className={`td-density__btn ${params.ecosystem ? "" : "td-density__btn--active"}`}
+                aria-pressed={!params.ecosystem}
+                onClick={() => update({ ecosystem: null })}
+              >
+                {t("searchPage.ecosystems.all")}{" "}
+                <span className="td-search-page__ecosystem-count">{results.length}</span>
+              </button>
+              {ecosystems.map((ecosystem) => (
+                <button
+                  key={ecosystem}
+                  type="button"
+                  className={`td-density__btn ${params.ecosystem === ecosystem ? "td-density__btn--active" : ""}`}
+                  aria-pressed={params.ecosystem === ecosystem}
+                  onClick={() => update({ ecosystem })}
+                >
+                  {t(`searchPage.ecosystems.${ecosystem}`, { defaultValue: ecosystem })}{" "}
+                  <span className="td-search-page__ecosystem-count">{counts[ecosystem]}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="td-box td-box--light td-list-page__body">
+        <div className="td-box__container">
+          {!query ? (
+            <div className="td-empty" role="status">
+              <p className="td-empty__title">{t("searchPage.prompt.title")}</p>
+              <p className="td-empty__lead">{t("searchPage.prompt.lead")}</p>
+            </div>
+          ) : error ? (
+            <div className="td-empty" role="alert">
+              <p className="td-empty__title">{t("searchPage.error.title")}</p>
+              <p className="td-empty__lead">{t("homeV1.search.error")}</p>
+            </div>
+          ) : loading && filtered.length === 0 ? (
+            <div className="td-list-loading" role="status" aria-live="polite">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              <span>{t("homeV1.search.searching")}</span>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="td-empty" role="status" aria-live="polite">
+              <p className="td-empty__title">{t("searchPage.noMatches.title", { query })}</p>
+              <p className="td-empty__lead">
+                {params.ecosystem
+                  ? t("searchPage.noMatches.leadFiltered")
+                  : t("searchPage.noMatches.lead")}
+              </p>
+              {params.ecosystem && (
+                <button
+                  type="button"
+                  className="td-btn td-btn--outline-regular"
+                  onClick={() => update({ ecosystem: null })}
+                >
+                  {t("searchPage.noMatches.showAll")}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul
+                className={`td-search-page__results${loading ? " td-search-page__results--stale" : ""}`}
+                aria-label={t("homeV1.search.resultsAriaLabel")}
+                aria-busy={loading}
+              >
+                {pageResults.map((result) => (
+                  <li key={`${result.type}:${result.path}`}>
+                    <Link
+                      to={result.path}
+                      className="td-search__result-item"
+                      title={result.description}
+                    >
+                      <SearchResultRow result={result} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                onChange={(next) => update({ page: next })}
+              />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
