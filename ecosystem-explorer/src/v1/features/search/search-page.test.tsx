@@ -163,6 +163,21 @@ describe("SearchPageV1", () => {
     await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
   });
 
+  it("keeps a trailing space in the input after the edit settles", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches");
+    const input = screen.getByRole("searchbox", { name: "Search" });
+
+    fireEvent.change(input, { target: { value: "kafka " } });
+    await waitFor(() => expect(location()).toBe("/search?q=kafka+"));
+
+    // The URL write re-renders the input from `q`; a trimmed `q` would drop the space here and
+    // run the next word into this one.
+    expect(input).toHaveValue("kafka ");
+    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
+  });
+
   it("says so when nothing matches", async () => {
     mockedSearch.mockResolvedValue([]);
     renderPage("/search?q=zzz");
