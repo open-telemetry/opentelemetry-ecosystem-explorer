@@ -49,7 +49,8 @@
     --otel-purple-hsl: 230 38% 49%;
 
     /* Semantic role tokens */
-    --primary-hsl: var(--otel-blue-hsl); /* structural / navbar / buttons */
+    --primary-hsl: 228 37% 72%; /* OTel blue hue and saturation, lightened so primary text clears WCAG AA on dark surfaces */
+    --primary-foreground-hsl: 210 11% 15%; /* #212529: text and marks painted on a primary fill */
     --secondary-hsl: var(--otel-orange-hsl); /* accents / hover / CTAs */
 
     /* Ornament accents — flip per theme (compass, hero glow, ambient radial) */
@@ -94,6 +95,7 @@
 
     /* Semantic role tokens */
     --primary-hsl: 228 75% 45%; /* Deepened from brand blue for light-mode contrast */
+    --primary-foreground-hsl: 0 0% 100%;
     --secondary-hsl: 230 60% 45%; /* Swapped to Purple for modern aesthetic */
 
     /* Ornament accents — flip per theme (compass, hero glow, ambient radial) */

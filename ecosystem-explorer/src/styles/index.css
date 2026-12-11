@@ -45,6 +45,7 @@
   --color-otel-blue: hsl(var(--otel-blue-hsl));
   --color-otel-orange: hsl(var(--otel-orange-hsl));
   --color-primary: hsl(var(--primary-hsl));
+  --color-primary-foreground: hsl(var(--primary-foreground-hsl));
   --color-secondary: hsl(var(--secondary-hsl));
   --color-background: hsl(var(--background-hsl));
   --color-foreground: hsl(var(--foreground-hsl));
