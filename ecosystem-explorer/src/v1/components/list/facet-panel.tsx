@@ -46,10 +46,12 @@ import { CheckboxFacet, type FacetOption, SearchFacet, SelectFacet } from "./fac
 const DESKTOP_QUERY = "(min-width: 992px)";
 
 function isDesktopViewport() {
+  if (typeof window.matchMedia !== "function") return true;
   return window.matchMedia(DESKTOP_QUERY).matches;
 }
 
 function subscribeViewport(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
   const media = window.matchMedia(DESKTOP_QUERY);
   media.addEventListener("change", onChange);
   return () => media.removeEventListener("change", onChange);
