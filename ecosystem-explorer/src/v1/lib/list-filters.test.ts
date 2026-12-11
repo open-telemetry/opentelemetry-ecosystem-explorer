@@ -68,10 +68,24 @@ describe("listFilters", () => {
     expect(parsed.page).toBe(3);
   });
 
-  it("parseFilters clamps invalid page numbers to 1", () => {
+  it("parseFilters accepts valid positive integer page strings", () => {
+    expect(parseFilters("?page=2").page).toBe(2);
+    expect(parseFilters("?page=%202%20").page).toBe(2);
+    expect(parseFilters("?page=001").page).toBe(1);
+    expect(parseFilters("?page=9007199254740991").page).toBe(9007199254740991);
+  });
+
+  it("parseFilters clamps empty, invalid, negative, zero, or unsafe page numbers to 1", () => {
+    expect(parseFilters("?page=").page).toBe(1);
+    expect(parseFilters("?page=%20%20").page).toBe(1);
+    expect(parseFilters("?page=abc").page).toBe(1);
     expect(parseFilters("?page=0").page).toBe(1);
     expect(parseFilters("?page=-5").page).toBe(1);
-    expect(parseFilters("?page=abc").page).toBe(1);
+    expect(parseFilters("?page=2abc").page).toBe(1);
+    expect(parseFilters("?page=2.5").page).toBe(1);
+    expect(parseFilters("?page=1e2").page).toBe(1);
+    expect(parseFilters("?page=9007199254740992").page).toBe(1);
+    expect(parseFilters("?page=999999999999999999999").page).toBe(1);
   });
 
   it("serializeFilters omits default values from the URL", () => {
