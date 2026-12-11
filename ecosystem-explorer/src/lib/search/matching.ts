@@ -61,14 +61,19 @@ function getMatchRank(result: SearchResult, normalizedQuery: string): number {
 
 /** Sorts by match rank, breaking ties alphabetically by title. Mutates in place. */
 export function sortResults(results: SearchResult[], normalizedQuery: string): SearchResult[] {
-  return results.sort((left, right) => {
-    const rankDifference =
-      getMatchRank(left, normalizedQuery) - getMatchRank(right, normalizedQuery);
-    if (rankDifference !== 0) {
-      return rankDifference;
-    }
-    return left.title.localeCompare(right.title);
+  const rankedResults = results.map((result) => ({
+    result,
+    rank: getMatchRank(result, normalizedQuery),
+  }));
+  rankedResults.sort((left, right) => {
+    const rankDifference = left.rank - right.rank;
+    return rankDifference || left.result.title.localeCompare(right.result.title);
   });
+
+  for (let index = 0; index < rankedResults.length; index++) {
+    results[index] = rankedResults[index].result;
+  }
+  return results;
 }
 
 /**
