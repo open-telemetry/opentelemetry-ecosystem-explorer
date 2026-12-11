@@ -363,6 +363,25 @@ describe("agent-negotiation HTML metadata injection", () => {
     expect(await res!.text()).not.toContain("Page not found");
   });
 
+  it("treats the search results page as known (200) without a manifest entry", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/search?q=http&ecosystem=collector&page=2"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("still 404s paths under /search", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/search/http"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+
   it("injects generated metadata and Markdown for a known Python package", async () => {
     const handler = await freshHandler();
     const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
