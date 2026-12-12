@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname } from "node:path";
@@ -22,13 +22,55 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error -- untyped build script imported to verify generated artifacts.
 import { generateSeo } from "./generate-seo.mjs";
 import { SITE_ORIGIN } from "../src/lib/seo/constants";
-import { derivePythonPackageMeta, pythonInstrumentationDetailPath } from "../src/lib/seo/derive";
+import {
+  derivePythonPackageMeta,
+  pythonInstrumentationDetailPath,
+  deriveJavascriptMeta,
+  javascriptDetailPath,
+} from "../src/lib/seo/derive";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dirname, "../public");
 const packages = JSON.parse(
   readFileSync(resolve(publicDir, "data/python/index.json"), "utf-8")
 ).packages;
+
+describe("SEO generation: JavaScript package pages", () => {
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])("gates direct links on V1=%s and JavaScript=%s", async (v1, javascript) => {
+    const outDir = mkdtempSync(resolve(tmpdir(), "seo-javascript-"));
+    try {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", String(v1));
+      vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", String(javascript));
+      await generateSeo(publicDir, outDir);
+      const routes = JSON.parse(readFileSync(resolve(outDir, "seo/routes.json"), "utf-8"));
+      const sitemap = readFileSync(resolve(outDir, "sitemap.xml"), "utf-8");
+      const paths = Object.keys(routes).filter((route) => route.startsWith("/javascript/"));
+      if (!v1 || !javascript) {
+        expect(paths).toHaveLength(0);
+        expect(sitemap).not.toContain("/javascript/instrumentation");
+        return;
+      }
+      const index = JSON.parse(
+        readFileSync(resolve(publicDir, "data/javascript/index.json"), "utf-8")
+      );
+      expect(paths).toHaveLength(index.packages.length + 1);
+      expect(paths).toContain("/javascript/instrumentation");
+      for (const pkg of index.packages) {
+        const route = javascriptDetailPath(pkg);
+        expect(routes[route]).toEqual(deriveJavascriptMeta(pkg));
+        expect(sitemap).toContain(`<loc>${SITE_ORIGIN}${route}</loc>`);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("SEO generation: Python package pages", () => {
   it("adds package metadata to the routes manifest and package URLs to the sitemap", async () => {

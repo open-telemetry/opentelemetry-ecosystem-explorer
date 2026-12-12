@@ -35,16 +35,15 @@ import {
   activeStaticRouteMeta,
   collectorDetailPath,
   instrumentationDetailPath,
+  javascriptDetailPath,
   pythonInstrumentationDetailPath,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
+  deriveJavascriptMeta,
   derivePythonPackageMeta,
 } from "../src/lib/seo/derive.ts";
 
 const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
-const JAVASCRIPT_ENABLED =
-  isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
-  isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -139,6 +138,17 @@ async function javaAgentRoutes(publicPath) {
   return routes;
 }
 
+async function javascriptRoutes(publicPath) {
+  const index = await readJson(publicPath, "data/javascript/index.json");
+  if (!Array.isArray(index.packages)) {
+    throw new Error("JavaScript index does not contain a packages array");
+  }
+
+  return Object.fromEntries(
+    index.packages.map((pkg) => [javascriptDetailPath(pkg), deriveJavascriptMeta(pkg)])
+  );
+}
+
 async function pythonRoutes(publicPath) {
   const index = await readJson(publicPath, "data/python/index.json");
   if (!Array.isArray(index.packages)) {
@@ -200,8 +210,12 @@ function buildSitemap(pathnames, docResourceSet) {
 export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
   console.log("Generating SEO manifest and sitemap...");
 
+  const javascriptEnabled =
+    isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
+    isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
   const routes = {
-    ...activeStaticRouteMeta(JAVASCRIPT_ENABLED),
+    ...activeStaticRouteMeta(javascriptEnabled),
+    ...(javascriptEnabled ? await javascriptRoutes(publicPath) : {}),
     ...(await collectorRoutes(publicPath)),
     ...(await javaAgentRoutes(publicPath)),
     ...(await pythonRoutes(publicPath)),

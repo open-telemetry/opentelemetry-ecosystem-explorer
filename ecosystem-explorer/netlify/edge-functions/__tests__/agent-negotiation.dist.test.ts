@@ -112,6 +112,45 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     return coldHandler(request, contextFor(request));
   };
 
+  it.each(["GET", "HEAD"])(
+    "serves direct JavaScript package links only when enabled (%s)",
+    async (method) => {
+      const routes = JSON.parse(readFileSync(join(distDir, "seo/routes.json"), "utf-8"));
+      const enabled = "/javascript/instrumentation" in routes;
+      const path = "/javascript/instrumentation/browser-instrumentation";
+      const res = await runCold(`${path}?version=0.13.0`, { method });
+      expect(res?.status).toBe(enabled ? 200 : 404);
+      if (enabled) expect(res?.headers.get("link")).toContain(`${path}/0.13.0.md`);
+      if (method === "HEAD") expect(await res?.text()).toBe("");
+      const markdown = { method, headers: { accept: "text/markdown" } };
+      const older = await run(`${path}?version=0.11.0`, markdown);
+      expect(older?.status).toBe(enabled ? 200 : 404);
+      if (enabled && method === "GET")
+        expect(await older?.text()).toContain("**Selected version**: `0.11.0`");
+      for (const [query, document] of [
+        ["latest", `${path}.md`],
+        ["%20latest%20", `${path}.md`],
+        ["%20", `${path}.md`],
+        ["%200.2.0%20", `${path}/0.2.0.md`],
+      ]) {
+        const url = `${path}?version=${query}`;
+        const page = await run(url, { method });
+        const doc = await run(url, markdown);
+        expect(page?.status).toBe(enabled ? 200 : 404);
+        expect(doc?.status).toBe(enabled ? 200 : 404);
+        if (enabled) {
+          expect(page?.headers.get("link")).toContain(document);
+          if (method === "GET")
+            expect(await doc?.text()).toBe(readFileSync(join(distDir, document), "utf-8"));
+        }
+      }
+      const missing = await run(`${path}?version=999.999.999`, markdown);
+      expect(missing?.status).toBe(404);
+      const unknown = await run("/javascript/instrumentation/does-not-exist", { method });
+      expect(unknown?.status).toBe(404);
+    }
+  );
+
   it("injects the route's real Markdown and advertises the alternate on GET", async () => {
     const res = await run("/collector");
     expect(res?.status).toBe(200);

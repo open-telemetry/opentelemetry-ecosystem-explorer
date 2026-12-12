@@ -61,5 +61,144 @@
       "no": "No",
       "none": "—"
     }
+  },
+  "detail": {
+    "crumbs": {
+      "list": "JavaScript instrumentations"
+    },
+    "loading": "Loading package…",
+    "railLabel": "JavaScript packages and page sections",
+    "rightRailLabel": "Releases",
+    "siblingsTitle": "JavaScript packages",
+    "anchors": {
+      "overview": "Overview",
+      "related": "Related packages",
+      "supported": "Supported versions",
+      "tested": "Tested versions",
+      "modules": "Bundled modules",
+      "conformance": "Browser conformance"
+    },
+    "notFound": {
+      "title": "Package not found",
+      "lead": "There is no JavaScript package named “{{name}}” in the catalogue.",
+      "cta": "Browse JavaScript packages"
+    },
+    "releaseNotFound": {
+      "title": "Release not found",
+      "lead": "{{name}} has no release {{version}} in the catalogue.",
+      "cta": "View the latest release ({{version}})"
+    },
+    "error": {
+      "title": "Couldn't load this package",
+      "lead": "Something went wrong while loading the package data. Try again in a moment."
+    },
+    "header": {
+      "eyebrow": "JavaScript package",
+      "release": "Release",
+      "latestOption": "{{version}} (latest)",
+      "npm": "npm",
+      "source": "Source",
+      "olderRelease": "You are viewing release {{version}}. The latest release is {{latest}}.",
+      "viewLatest": "View the latest release"
+    },
+    "badges": {
+      "browser": "browser",
+      "autoNode": "auto-node",
+      "modules_one": "{{count}} module",
+      "modules_other": "{{count}} modules"
+    },
+    "overview": {
+      "title": "Overview",
+      "release": "Release",
+      "latest": "latest",
+      "releases_one": "{{count}} release",
+      "releases_other": "{{count}} releases",
+      "npmPackage": "npm package",
+      "repository": "Repository",
+      "sourcePath": "Source path",
+      "nodeEngine": "Node.js engine",
+      "autoNode": "Node auto-instrumentation",
+      "autoNodeIncluded": "Included in @opentelemetry/auto-instrumentations-node",
+      "autoNodeNotIncluded": "Not included, install it on its own",
+      "platform": "Platform",
+      "platformBrowser": "Browser",
+      "platformAny": "Node.js",
+      "notSpecified": "Not specified"
+    },
+    "related": {
+      "title": "Related packages",
+      "lead": "Current relationships from the latest registry metadata. They apply to every release.",
+      "importPath": "Import path",
+      "source": "Source",
+      "reference": "Reference"
+    },
+    "supported": {
+      "title": "Supported versions",
+      "lead": "Library versions the package README says it supports.",
+      "empty": "This release lists no supported version ranges.",
+      "library": "Library",
+      "range": "Version range",
+      "source": "Source"
+    },
+    "tested": {
+      "title": "Tested versions",
+      "lead": "Library versions the package is tested against.",
+      "empty": "This release lists no tested version ranges.",
+      "library": "Library",
+      "range": "Range",
+      "mode": "Mode",
+      "exclude": "Excluded",
+      "source": "Source"
+    },
+    "modules": {
+      "title": "Bundled modules",
+      "lead_one": "This release bundles {{count}} instrumentation module.",
+      "lead_other": "This release bundles {{count}} instrumentation modules.",
+      "name": "Module",
+      "importPath": "Import path",
+      "sourcePath": "Source path",
+      "scopeName": "Scope name"
+    },
+    "conformance": {
+      "title": "Browser conformance",
+      "badge": "unversioned · scenario-level",
+      "notice": "Scenario-level coverage from a pinned conformance run. It is not tied to a package release, so it stays the same when you switch releases.",
+      "loading": "Loading conformance coverage…",
+      "error": "Couldn't load conformance coverage.",
+      "target": "Scenario target",
+      "scenarios": "Scenario classes",
+      "semconv": "Semantic conventions",
+      "library": "Instrumented library",
+      "runner": "Runner",
+      "report": "Conformance report",
+      "packageVersion": "Package version",
+      "packageVersionUnknown": "Not recorded by the conformance report",
+      "findings": "Findings",
+      "coverageTitle": "Attribute coverage",
+      "level": "Requirement level",
+      "emitted": "Emitted",
+      "declared": "Declared",
+      "levels": {
+        "required": "Required",
+        "conditionally_required_conditional": "Conditionally required",
+        "recommended": "Recommended",
+        "recommended_conditional": "Recommended (conditional)",
+        "opt_in": "Opt-in"
+      },
+      "signalsTitle": "Signals",
+      "signal": "Signal",
+      "type": "Type",
+      "emittedAttributes": "Emitted attributes",
+      "missingAttributes": "Missing attributes",
+      "findingsSummary_one": "Show {{count}} finding",
+      "findingsSummary_other": "Show {{count}} findings",
+      "unmeasured": "Release {{version}} is unmeasured.",
+      "missing": "No scenario report is available for this package."
+    },
+    "releases": {
+      "latest": "Latest release",
+      "sameAsLatest": "Same metadata as latest"
+    },
+    "none": "—"
   }
 }

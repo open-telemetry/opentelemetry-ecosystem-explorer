@@ -15,12 +15,17 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { useJavascriptIndex, useJavascriptPackage } from "./use-javascript-data";
+import {
+  useJavascriptIndex,
+  useJavascriptPackage,
+  useJavascriptConformance,
+} from "./use-javascript-data";
 import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
 
 vi.mock("@/lib/api/javascript-data", () => ({
   loadIndex: vi.fn(),
   loadPackage: vi.fn(),
+  loadConformance: vi.fn(),
 }));
 
 import * as javascriptData from "@/lib/api/javascript-data";
@@ -33,6 +38,66 @@ const express: JavascriptPackage = { name: "instrumentation-express" };
 
 beforeEach(() => {
   vi.resetAllMocks();
+});
+
+describe("useJavascriptConformance", () => {
+  const name = "browser-instrumentation";
+  const withReport = (hash: string): JavascriptIndex => ({
+    ecosystem: "javascript",
+    packages: [
+      {
+        name,
+        version: "0.13.0",
+        releases: [{ version: "0.13.0", hash: "release" }],
+        npm_package: "@opentelemetry/browser-instrumentation",
+        description: null,
+        in_auto_instrumentations_node: false,
+        conformance: {
+          hash,
+          registry_ref: "v1",
+          scenario_classes: ["console"],
+          summary: { findings: 0 },
+        },
+      },
+    ],
+  });
+  const load = vi.mocked(javascriptData.loadConformance);
+
+  it("skips a missing pointer and reports a failed request without losing the package", async () => {
+    load.mockRejectedValueOnce(new Error("report unavailable"));
+    const { result, rerender } = renderHook((db) => useJavascriptConformance(name, db), {
+      initialProps: index,
+    });
+    expect(result.current).toEqual({ data: null, loading: false, error: null });
+    expect(load).not.toHaveBeenCalled();
+    rerender(withReport("present"));
+    await waitFor(() => expect(result.current.error?.message).toBe("report unavailable"));
+    rerender(index);
+    expect(result.current).toEqual({ data: null, loading: false, error: null });
+  });
+
+  it("ignores an earlier report that settles after the index changed", async () => {
+    let fail!: (reason: Error) => void;
+    load
+      .mockReturnValueOnce(
+        new Promise((_, reject) => {
+          fail = reject;
+        })
+      )
+      .mockResolvedValueOnce(null);
+    const { result, rerender } = renderHook((db) => useJavascriptConformance(name, db), {
+      initialProps: withReport("first"),
+    });
+    expect(result.current.loading).toBe(true);
+    const current = withReport("latest");
+    rerender(current);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      fail(new Error("old report"));
+    });
+    expect(load).toHaveBeenLastCalledWith(name, current);
+    expect(result.current).toEqual({ data: null, loading: false, error: null });
+  });
 });
 
 describe("useJavascriptIndex", () => {

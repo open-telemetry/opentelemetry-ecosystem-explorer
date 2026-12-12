@@ -76,6 +76,11 @@ const JavascriptListPage = lazy(() =>
     default: m.JavascriptListPageV1,
   }))
 );
+const JavascriptDetailPage = lazy(() =>
+  import("@/v1/features/javascript/javascript-detail-page").then((m) => ({
+    default: m.JavascriptDetailPageV1,
+  }))
+);
 const NotFoundPage = lazy(() =>
   import("@/features/not-found/not-found-page").then((m) => ({
     default: m.NotFoundPage,
@@ -186,6 +191,12 @@ export function V1App() {
               <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
               {javascriptEnabled && (
                 <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              )}
+              {isEnabled("JAVASCRIPT_INSTRUMENTATION") && (
+                <Route
+                  path="/javascript/instrumentation/:name"
+                  element={<JavascriptDetailPage />}
+                />
               )}
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route

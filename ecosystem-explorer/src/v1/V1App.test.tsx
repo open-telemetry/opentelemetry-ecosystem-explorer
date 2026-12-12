@@ -38,11 +38,32 @@ vi.mock("@/hooks/use-collector-data", async (importOriginal) => ({
 }));
 
 vi.mock("@/hooks/use-javascript-data", () => ({
+  useJavascriptConformance: () => ({ data: null, loading: false, error: null }),
   useJavascriptIndex: () => ({
-    data: { ecosystem: "javascript", packages: [] },
+    data: {
+      ecosystem: "javascript",
+      packages: [
+        {
+          name: "instrumentation-express",
+          npm_package: "@opentelemetry/instrumentation-express",
+          description: "Express instrumentation.",
+          in_auto_instrumentations_node: true,
+          version: "0.74.0",
+          releases: [{ version: "0.74.0", hash: "e8c" }],
+        },
+      ],
+    },
     loading: false,
     error: null,
   }),
+  useJavascriptPackage: (name: string) =>
+    name
+      ? {
+          data: { name, npm_package: "@opentelemetry/instrumentation-express" },
+          loading: false,
+          error: null,
+        }
+      : { data: null, loading: false, error: null },
 }));
 
 const receiver: CollectorComponent = {
@@ -166,6 +187,40 @@ describe("V1App", () => {
     expect(
       await screen.findByRole("heading", { name: /JavaScript Instrumentations/i })
     ).toBeInTheDocument();
+  });
+
+  it("hides /javascript/instrumentation/:name behind the JAVASCRIPT_INSTRUMENTATION flag", async () => {
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
+    const { unmount } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/javascript/instrumentation/instrumentation-express"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { name: "404 - Page Not Found" })
+    ).toBeInTheDocument();
+    unmount();
+
+    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "true");
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/javascript/instrumentation/instrumentation-express"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "@opentelemetry/instrumentation-express",
+      })
+    ).toBeInTheDocument();
+    // The app shell owns the only <main>; the detail page must not add another.
+    expect(container.querySelectorAll("main")).toHaveLength(1);
   });
 });
 

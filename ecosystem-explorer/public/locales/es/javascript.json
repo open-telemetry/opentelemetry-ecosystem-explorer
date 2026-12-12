@@ -61,5 +61,144 @@
       "no": "No",
       "none": "—"
     }
+  },
+  "detail": {
+    "crumbs": {
+      "list": "Instrumentaciones de JavaScript"
+    },
+    "loading": "Cargando paquete…",
+    "railLabel": "Paquetes de JavaScript y secciones de la página",
+    "rightRailLabel": "Versiones",
+    "siblingsTitle": "Paquetes de JavaScript",
+    "anchors": {
+      "overview": "Resumen",
+      "related": "Paquetes relacionados",
+      "supported": "Versiones compatibles",
+      "tested": "Versiones probadas",
+      "modules": "Módulos incluidos",
+      "conformance": "Conformidad en navegador"
+    },
+    "notFound": {
+      "title": "Paquete no encontrado",
+      "lead": "No hay ningún paquete de JavaScript llamado «{{name}}» en el catálogo.",
+      "cta": "Ver paquetes de JavaScript"
+    },
+    "releaseNotFound": {
+      "title": "Versión no encontrada",
+      "lead": "{{name}} no tiene la versión {{version}} en el catálogo.",
+      "cta": "Ver la última versión ({{version}})"
+    },
+    "error": {
+      "title": "No se pudo cargar este paquete",
+      "lead": "Algo salió mal al cargar los datos del paquete. Inténtalo de nuevo en un momento."
+    },
+    "header": {
+      "eyebrow": "Paquete de JavaScript",
+      "release": "Versión",
+      "latestOption": "{{version}} (última)",
+      "npm": "npm",
+      "source": "Código fuente",
+      "olderRelease": "Estás viendo la versión {{version}}. La última versión es {{latest}}.",
+      "viewLatest": "Ver la última versión"
+    },
+    "badges": {
+      "browser": "navegador",
+      "autoNode": "auto-node",
+      "modules_one": "{{count}} módulo",
+      "modules_other": "{{count}} módulos"
+    },
+    "overview": {
+      "title": "Resumen",
+      "release": "Versión",
+      "latest": "última",
+      "releases_one": "{{count}} versión",
+      "releases_other": "{{count}} versiones",
+      "npmPackage": "Paquete npm",
+      "repository": "Repositorio",
+      "sourcePath": "Ruta del código",
+      "nodeEngine": "Motor de Node.js",
+      "autoNode": "Autoinstrumentación de Node",
+      "autoNodeIncluded": "Incluido en @opentelemetry/auto-instrumentations-node",
+      "autoNodeNotIncluded": "No incluido, se instala por separado",
+      "platform": "Plataforma",
+      "platformBrowser": "Navegador",
+      "platformAny": "Node.js",
+      "notSpecified": "Sin especificar"
+    },
+    "related": {
+      "title": "Paquetes relacionados",
+      "lead": "Relaciones actuales según los últimos metadatos del registro. Se aplican a todas las versiones.",
+      "importPath": "Ruta de importación",
+      "source": "Código fuente",
+      "reference": "Referencia"
+    },
+    "supported": {
+      "title": "Versiones compatibles",
+      "lead": "Versiones de la biblioteca que el README del paquete declara compatibles.",
+      "empty": "Esta versión no indica rangos de versiones compatibles.",
+      "library": "Biblioteca",
+      "range": "Rango de versiones",
+      "source": "Fuente"
+    },
+    "tested": {
+      "title": "Versiones probadas",
+      "lead": "Versiones de la biblioteca con las que se prueba el paquete.",
+      "empty": "Esta versión no indica rangos de versiones probadas.",
+      "library": "Biblioteca",
+      "range": "Rango",
+      "mode": "Modo",
+      "exclude": "Excluidas",
+      "source": "Fuente"
+    },
+    "modules": {
+      "title": "Módulos incluidos",
+      "lead_one": "Esta versión incluye {{count}} módulo de instrumentación.",
+      "lead_other": "Esta versión incluye {{count}} módulos de instrumentación.",
+      "name": "Módulo",
+      "importPath": "Ruta de importación",
+      "sourcePath": "Ruta del código",
+      "scopeName": "Nombre del ámbito"
+    },
+    "conformance": {
+      "title": "Conformidad en navegador",
+      "badge": "sin versión · por escenario",
+      "notice": "Cobertura por escenario de una ejecución de conformidad fijada. No está vinculada a una versión del paquete, así que no varía al cambiar de versión.",
+      "loading": "Cargando cobertura de conformidad…",
+      "error": "No se pudo cargar la cobertura de conformidad.",
+      "target": "Escenario evaluado",
+      "scenarios": "Clases de escenario",
+      "semconv": "Convenciones semánticas",
+      "library": "Biblioteca instrumentada",
+      "runner": "Ejecutor",
+      "report": "Informe de conformidad",
+      "packageVersion": "Versión del paquete",
+      "packageVersionUnknown": "El informe de conformidad no la registra",
+      "findings": "Hallazgos",
+      "coverageTitle": "Cobertura de atributos",
+      "level": "Nivel de requisito",
+      "emitted": "Emitidos",
+      "declared": "Declarados",
+      "levels": {
+        "required": "Obligatorio",
+        "conditionally_required_conditional": "Obligatorio con condiciones",
+        "recommended": "Recomendado",
+        "recommended_conditional": "Recomendado (condicional)",
+        "opt_in": "Opt-in (opcional)"
+      },
+      "signalsTitle": "Señales",
+      "signal": "Señal",
+      "type": "Tipo",
+      "emittedAttributes": "Atributos emitidos",
+      "missingAttributes": "Atributos faltantes",
+      "findingsSummary_one": "Mostrar {{count}} hallazgo",
+      "findingsSummary_other": "Mostrar {{count}} hallazgos",
+      "unmeasured": "No se ha medido la versión {{version}}.",
+      "missing": "No hay ningún informe de escenarios para este paquete."
+    },
+    "releases": {
+      "latest": "Última versión",
+      "sameAsLatest": "Mismos metadatos que la última"
+    },
+    "none": "—"
   }
 }

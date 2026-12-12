@@ -491,6 +491,18 @@ export default async (request: Request, context: Context) => {
   const acceptHeader = request.headers.get("accept") || "";
   const isMarkdownRequested = acceptHeader.includes("text/markdown");
   const lookupPath = normalizeLookupPath(pathname);
+  // Keep the HTML fallback and negotiated Markdown on the selected release.
+  const jsVersion = /^\/javascript\/instrumentation\/[^/]+$/.test(lookupPath)
+    ? url.searchParams.get("version")?.trim()
+    : null;
+  const mdPath =
+    jsVersion && jsVersion !== "latest"
+      ? /^[0-9][a-zA-Z0-9._+-]*$/.test(jsVersion)
+        ? `${lookupPath}/${jsVersion}.md`
+        : null
+      : lookupPath === "/"
+        ? "/index.md"
+        : `${lookupPath}.md`;
 
   const legacyJavaRoute = LEGACY_JAVA_VERSION_ROUTE.exec(lookupPath);
   if (legacyJavaRoute) {
@@ -543,8 +555,8 @@ export default async (request: Request, context: Context) => {
   // Content negotiation for AI agents: prefer the page's own Markdown (generated
   // at the app-route path), falling back to the section index, then the docs root.
   if (isMarkdownRequested && !NO_MARKDOWN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const ownMd = lookupPath === "/" ? "/index.md" : `${lookupPath}.md`;
-    const own = await serveAsset(context, ownMd, "text/markdown; charset=UTF-8", {
+    if (!mdPath) return notFound(request);
+    const own = await serveAsset(context, mdPath, "text/markdown; charset=UTF-8", {
       Vary: "Accept",
     });
     if (own) {
@@ -620,7 +632,6 @@ export default async (request: Request, context: Context) => {
   // The homepage's Markdown is /index.md (the route's own generated page), not
   // /llms.txt. Keep mdPath (fetched + injected), mdUrl (advertised alternate +
   // directive), and the Accept negotiation above all pointing at the same file.
-  const mdPath = lookupPath === "/" ? "/index.md" : `${lookupPath}.md`;
 
   // Body injected into #root so HTTP-only agents get real content instead of an
   // empty shell. Prefer the route's pre-generated Markdown; fall back to a
@@ -630,7 +641,7 @@ export default async (request: Request, context: Context) => {
   // context.rewrite() carries the request method through, so on HEAD this probe
   // resolves with an empty body: existence is "the rewrite resolved" (non-null),
   // not "it returned text".
-  const md = known ? await fetchMarkdown(context, mdPath) : null;
+  const md = known && mdPath ? await fetchMarkdown(context, mdPath) : null;
   const mdUrl = (isHead ? md !== null : Boolean(md)) ? `${SITE_ORIGIN}${mdPath}` : null;
 
   // HEAD gets headers only — same status and Link alternate as the GET, no body.

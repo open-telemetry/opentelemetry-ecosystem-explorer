@@ -84,7 +84,7 @@ export interface FetchWithCacheOptions<T = unknown> {
    * is made. This prevents stale or logically-empty cached responses (e.g.
    * `{ versions: [] }`) from being served to the caller.
    */
-  validate?: (data: T) => boolean;
+  validate?: (data: T) => boolean | Promise<boolean>;
   immutable?: boolean;
 }
 
@@ -107,7 +107,7 @@ export async function fetchWithCache<T>(
         if (cachedData !== null) {
           if (!options?.validate) return cachedData;
           try {
-            if (options.validate(cachedData)) return cachedData;
+            if (await options.validate(cachedData)) return cachedData;
           } catch {
             // validator exception = treat as invalid
           }
@@ -121,7 +121,7 @@ export async function fetchWithCache<T>(
         if (isIDBAvailable()) {
           const staleData = await getCached<T>(cacheKey, storeType, { allowExpired: true });
           if (staleData !== null) {
-            if (options?.validate && !options.validate(staleData)) throw error;
+            if (options?.validate && !(await options.validate(staleData))) throw error;
             console.warn("Network error, serving stale cache:", cacheKey, error);
             return staleData;
           }
@@ -135,7 +135,7 @@ export async function fetchWithCache<T>(
         if (isIDBAvailable()) {
           const staleData = await getCached<T>(cacheKey, storeType, { allowExpired: true });
           if (staleData !== null) {
-            if (options?.validate && !options.validate(staleData)) {
+            if (options?.validate && !(await options.validate(staleData))) {
               throw new Error(
                 `Failed to load ${cacheKey} from ${url}: ${response.status} ${response.statusText}`
               );
@@ -156,7 +156,7 @@ export async function fetchWithCache<T>(
         if (isIDBAvailable()) {
           const staleData = await getCached<T>(cacheKey, storeType, { allowExpired: true });
           if (staleData !== null) {
-            if (options?.validate && !options.validate(staleData)) {
+            if (options?.validate && !(await options.validate(staleData))) {
               throw new Error(
                 `Failed to load ${cacheKey}: unexpected content-type "${contentType}"`
               );
@@ -176,10 +176,10 @@ export async function fetchWithCache<T>(
 
       // Validate fresh data unconditionally after parsing, before any caching
       if (options?.validate) {
-        if (!options.validate(data)) {
+        if (!(await options.validate(data))) {
           if (isIDBAvailable()) {
             const staleData = await getCached<T>(cacheKey, storeType, { allowExpired: true });
-            if (staleData !== null && options.validate(staleData)) {
+            if (staleData !== null && (await options.validate(staleData))) {
               console.warn("Fresh response failed validation, serving stale cache:", cacheKey);
               return staleData;
             }

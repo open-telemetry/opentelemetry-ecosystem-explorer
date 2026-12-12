@@ -20,9 +20,11 @@ import {
   clampDescription,
   collectorDetailPath,
   instrumentationDetailPath,
+  javascriptDetailPath,
   pythonInstrumentationDetailPath,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
+  deriveJavascriptMeta,
   derivePythonPackageMeta,
   STATIC_ROUTE_META,
 } from "./derive";
@@ -145,6 +147,44 @@ describe("deriveInstrumentationMeta", () => {
     expect(meta.title).toBe("some-lib-1.0 — OpenTelemetry Java Agent");
     expect(meta.description).toBe(
       "some-lib-1.0 auto-instrumentation for the OpenTelemetry Java agent."
+    );
+  });
+});
+
+describe("JavaScript package SEO", () => {
+  it("builds a one-segment, version-less path from the unscoped registry name", () => {
+    expect(javascriptDetailPath({ name: "instrumentation-express" })).toBe(
+      "/javascript/instrumentation/instrumentation-express"
+    );
+    expect(javascriptDetailPath({ name: "instrumentation-socket.io" })).toBe(
+      "/javascript/instrumentation/instrumentation-socket.io"
+    );
+    // A name can never add path segments.
+    expect(javascriptDetailPath({ name: "a/b" })).toBe("/javascript/instrumentation/a%2Fb");
+  });
+
+  it("titles the page with the npm package name and cleans the description", () => {
+    expect(
+      deriveJavascriptMeta({
+        name: "instrumentation-express",
+        npm_package: "@opentelemetry/instrumentation-express",
+        description: "OpenTelemetry instrumentation for `express` http web application framework",
+      })
+    ).toEqual({
+      title: "@opentelemetry/instrumentation-express — OpenTelemetry JavaScript",
+      description: "OpenTelemetry instrumentation for express http web application framework",
+    });
+  });
+
+  it("falls back to the slug and a platform-aware description", () => {
+    expect(
+      deriveJavascriptMeta({ name: "browser-thing", npm_package: null, platform: "browser" })
+    ).toEqual({
+      title: "browser-thing — OpenTelemetry JavaScript",
+      description: "browser-thing is an OpenTelemetry browser instrumentation package.",
+    });
+    expect(deriveJavascriptMeta({ name: "node-thing", description: "  " }).description).toBe(
+      "node-thing is an OpenTelemetry JavaScript instrumentation package."
     );
   });
 });

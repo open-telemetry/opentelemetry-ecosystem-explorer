@@ -13,12 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { describe, it, expect } from "vite-plus/test";
+import { webcrypto } from "node:crypto";
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it, expect, vi } from "vite-plus/test";
 // @ts-expect-error -- untyped build script, imported for its pure page builders.
 import {
   buildJavaInstrumentationPage,
   buildCollectorComponentPage,
   buildPythonInstrumentationPage,
+  generateJavascriptPages,
+  buildJavascriptPackagePage,
   buildStaticRoutePage,
   collectorSignals,
   javaSignals,
@@ -331,5 +337,242 @@ describe("agent docs: static route pages", () => {
     expect(page).not.toContain(semconv);
     expect(page).toContain("(/agent/collector/index.md)");
     expect(page).toContain("(/agent/javaagent/index.md)");
+  });
+});
+
+describe("agent docs: JavaScript package pages", () => {
+  const browserEntry = {
+    name: "browser-instrumentation",
+    npm_package: "@opentelemetry/browser-instrumentation",
+    description: "OpenTelemetry browser instrumentations.",
+    in_auto_instrumentations_node: false,
+    platform: "browser",
+    version: "0.13.0",
+    releases: [
+      { version: "0.13.0", hash: "aaaaaaaaaaaa" },
+      { version: "0.2.0", hash: "bbbbbbbbbbbb" },
+    ],
+    conformance: {
+      hash: "6b2325116363",
+      registry_ref: "v1.45.0",
+      scenario_classes: ["console", "web_vitals"],
+      summary: { findings: 5, required: { declared: 4, emitted: 4 } },
+    },
+  };
+  const browserPkg = {
+    name: "browser-instrumentation",
+    npm_package: "@opentelemetry/browser-instrumentation",
+    repository: "open-telemetry/opentelemetry-browser",
+    source_path: "packages/instrumentation",
+    platform: "browser",
+    modules: [
+      {
+        name: "web-vitals",
+        import_path: "@opentelemetry/browser-instrumentation/experimental/web-vitals",
+        source_path: "packages/instrumentation/src/web-vitals",
+        scope_name: "@opentelemetry/browser-instrumentation/web-vitals",
+      },
+    ],
+  };
+
+  it("renders modules, releases and the unversioned conformance summary", () => {
+    const md = buildJavascriptPackagePage(
+      browserEntry,
+      browserPkg,
+      "/data/javascript/packages/browser-instrumentation/browser-instrumentation-aaaaaaaaaaaa.json"
+    );
+    expect(md).toContain("# @opentelemetry/browser-instrumentation");
+    expect(md).toContain("<!-- llms-txt-link: /llms.txt -->");
+    expect(md).toContain("- **Releases**: `0.13.0`, `0.2.0`");
+    expect(md).toContain(
+      "- **Repository**: [open-telemetry/opentelemetry-browser](https://github.com/open-telemetry/opentelemetry-browser)"
+    );
+    expect(md).toContain(
+      "| `web-vitals` | `@opentelemetry/browser-instrumentation/experimental/web-vitals` | `packages/instrumentation/src/web-vitals` | `@opentelemetry/browser-instrumentation/web-vitals` |"
+    );
+    expect(md).toContain("## Browser Conformance");
+    expect(md).toContain("It is not tied to a package release.");
+    expect(md).toContain("| Required | 4 | 4 |");
+    expect(md).toContain(
+      "/data/javascript/conformance/browser-instrumentation/browser-instrumentation-6b2325116363.json"
+    );
+    expect(md).toContain(
+      "- **Explore**: [/javascript/instrumentation/browser-instrumentation](/javascript/instrumentation/browser-instrumentation)"
+    );
+  });
+
+  it("links catalogued related packages to their page and drops unsafe URLs", () => {
+    const md = buildJavascriptPackagePage(
+      {
+        name: "instrumentation-browser-navigation",
+        npm_package: "@opentelemetry/instrumentation-browser-navigation",
+        releases: [{ version: "0.20.0", hash: "ccc" }],
+        related: [
+          {
+            npm_package: "@opentelemetry/browser-instrumentation",
+            import_path: "@opentelemetry/browser-instrumentation/experimental/navigation",
+            reference_url: "https://github.com/open-telemetry/opentelemetry-browser/issues/238",
+            source_url: "javascript:alert(1)",
+            note: "Successor for browser navigation instrumentation.",
+          },
+        ],
+      },
+      { name: "instrumentation-browser-navigation", repository: "not a repo" },
+      "/data/x.json",
+      new Map([["@opentelemetry/browser-instrumentation", "browser-instrumentation"]])
+    );
+    expect(md).toContain(
+      "- [@opentelemetry/browser-instrumentation](/javascript/instrumentation/browser-instrumentation)"
+    );
+    expect(md).toContain(
+      "[Reference](https://github.com/open-telemetry/opentelemetry-browser/issues/238)"
+    );
+    expect(md).not.toContain("javascript:");
+    expect(md).toContain("- **Repository**: `not a repo`");
+  });
+
+  it.each(["valid", "wrong hash", "missing schema version", "fractional schema version"] as const)(
+    "publishes the conformance section only for a valid report (%s)",
+    async (variant) => {
+      vi.stubGlobal("crypto", webcrypto);
+      const root = await mkdtemp(join(tmpdir(), "js-agent-conformance-"));
+      try {
+        const publicPath = join(root, "public");
+        const dataDir = join(publicPath, "data/javascript");
+        const pkgDir = join(dataDir, "packages/browser-instrumentation");
+        const conformanceDir = join(dataDir, "conformance/browser-instrumentation");
+        await mkdir(pkgDir, { recursive: true });
+        await mkdir(conformanceDir, { recursive: true });
+        const source = {
+          revision: "a".repeat(40),
+          repository: "open-telemetry/semantic-conventions-conformance",
+          report_path: "docs/data/conformance.json",
+          schema_version: 1,
+          digest: `sha256:${"b".repeat(64)}`,
+        };
+        const report = {
+          name: browserEntry.name,
+          npm_package: browserEntry.npm_package,
+          package_version: null,
+          source,
+          registry: {
+            repository: "open-telemetry/semantic-conventions",
+            ref: browserEntry.conformance.registry_ref,
+          },
+          target: {
+            id: "browser/js/chrome/browser-instrumentation",
+            path: "scenarios/browser/js/chrome/browser-instrumentation",
+            domain: "browser",
+            language: "js",
+            instrumented_library: "chrome",
+            runner: "chrome",
+            scenario_classes: browserEntry.conformance.scenario_classes,
+            summary: browserEntry.conformance.summary,
+            signals: [],
+            findings: Array.from({ length: 5 }, () => ({
+              id: "missing_attribute",
+              message: "Café 🧪",
+              context: {
+                "10": "ten",
+                "2": "two",
+                "🧪": "astral",
+                "\ue000": "BMP",
+                numbers: "PYTHON_NUMBER_TOKENS",
+              },
+            })),
+          },
+        };
+        // These are the Python content_hash values of each matching report variant.
+        let hash = "6543464fa688";
+        if (variant === "wrong hash") report.target.findings[0].message = "Changed";
+        if (variant === "missing schema version") {
+          Reflect.deleteProperty(source, "schema_version");
+          hash = "08048d741927";
+        }
+        if (variant === "fractional schema version") {
+          source.schema_version = 1.5;
+          hash = "9ca17c3ae166";
+        }
+        const entry = {
+          ...browserEntry,
+          releases: browserEntry.releases.slice(0, 1),
+          conformance: { ...browserEntry.conformance, hash },
+        };
+        await writeFile(
+          join(dataDir, "index.json"),
+          JSON.stringify({ ecosystem: "javascript", packages: [entry] })
+        );
+        await writeFile(
+          join(pkgDir, "browser-instrumentation-aaaaaaaaaaaa.json"),
+          JSON.stringify(browserPkg)
+        );
+        await writeFile(
+          join(conformanceDir, `browser-instrumentation-${hash}.json`),
+          JSON.stringify(report, null, 2).replaceAll(
+            '"PYTHON_NUMBER_TOKENS"',
+            "[1.0, -0.0, 1e-07, 9007199254740993]"
+          )
+        );
+        const outDir = join(root, "out");
+        await generateJavascriptPages(publicPath, outDir, true);
+        const md = await readFile(
+          join(outDir, "javascript/instrumentation/browser-instrumentation.md"),
+          "utf-8"
+        );
+        expect(md).toContain("# @opentelemetry/browser-instrumentation");
+        expect(md.includes("## Browser Conformance")).toBe(variant === "valid");
+      } finally {
+        vi.unstubAllGlobals();
+        await rm(root, { recursive: true, force: true });
+      }
+    }
+  );
+
+  it("writes pages only when the JavaScript catalogue is enabled", async () => {
+    const root = await mkdtemp(join(tmpdir(), "js-agent-docs-"));
+    try {
+      const publicPath = join(root, "public");
+      const pkgDir = join(publicPath, "data/javascript/packages/browser-instrumentation");
+      await mkdir(pkgDir, { recursive: true });
+      await writeFile(
+        join(publicPath, "data/javascript/index.json"),
+        JSON.stringify({ ecosystem: "javascript", packages: [browserEntry] })
+      );
+      await writeFile(
+        join(pkgDir, "browser-instrumentation-aaaaaaaaaaaa.json"),
+        JSON.stringify(browserPkg)
+      );
+
+      await writeFile(
+        join(pkgDir, "browser-instrumentation-bbbbbbbbbbbb.json"),
+        JSON.stringify({ ...browserPkg, description: "Older release" })
+      );
+      const disabledOut = join(root, "disabled");
+      expect(await generateJavascriptPages(publicPath, disabledOut, false)).toEqual([]);
+      await expect(readdir(disabledOut)).rejects.toThrow();
+
+      const enabledOut = join(root, "enabled");
+      expect(await generateJavascriptPages(publicPath, enabledOut, true)).toEqual([
+        {
+          label: "@opentelemetry/browser-instrumentation",
+          pageUrl: "/javascript/instrumentation/browser-instrumentation",
+        },
+      ]);
+      const md = await readFile(
+        join(enabledOut, "javascript/instrumentation/browser-instrumentation.md"),
+        "utf-8"
+      );
+      expect(md).toContain("# @opentelemetry/browser-instrumentation");
+      expect(md).not.toContain("## Browser Conformance");
+      const earlier = await readFile(
+        join(enabledOut, "javascript/instrumentation/browser-instrumentation/0.2.0.md"),
+        "utf-8"
+      );
+      expect(earlier).toContain("Older release");
+      expect(earlier).toContain("browser-instrumentation-bbbbbbbbbbbb.json");
+      expect(earlier).not.toContain("browser-instrumentation-aaaaaaaaaaaa.json");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });

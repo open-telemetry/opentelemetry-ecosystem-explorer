@@ -16,7 +16,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -85,6 +85,33 @@ describe("VersionTimeline", () => {
       "aria-expanded",
       "true"
     );
+  });
+
+  it("passes linkState along with each version link", async () => {
+    function StateProbe() {
+      const location = useLocation();
+      return <output data-testid="state">{JSON.stringify(location.state)}</output>;
+    }
+    render(
+      <MemoryRouter initialEntries={["/pkg"]}>
+        <Routes>
+          <Route
+            path="/pkg"
+            element={
+              <VersionTimeline
+                versions={VERSIONS}
+                currentVersion="0.150.0"
+                buildHref={(v) => `/pkg?version=${v}`}
+                linkState={{ from: "?q=kafka" }}
+              />
+            }
+          />
+        </Routes>
+        <StateProbe />
+      </MemoryRouter>
+    );
+    await userEvent.click(screen.getByRole("link", { name: "0.149.0" }));
+    expect(screen.getByTestId("state")).toHaveTextContent('{"from":"?q=kafka"}');
   });
 
   it("omits the expand button when versions fit within maxVisible", () => {
