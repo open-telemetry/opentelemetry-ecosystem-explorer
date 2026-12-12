@@ -25,6 +25,22 @@
       "versions_other": "{{count}} Versions",
       "components_one": "{{count}} Component",
       "components_other": "{{count}} Components"
+    },
+    "packages_one": "{{count}} instrumentation package",
+    "packages_other": "{{count}} instrumentation packages",
+    "python": {
+      "title": "Python instrumentation",
+      "loading": "Loading Python package count…",
+      "error": "We couldn't load the Python package count right now."
+    },
+    "semanticConventions": {
+      "title": "Semantic Conventions",
+      "description": "Explore the OpenTelemetry conventions and their release timeline."
+    },
+    "javascript": {
+      "title": "JavaScript instrumentation (preview)",
+      "loading": "Loading JavaScript package count…",
+      "error": "We couldn't load the JavaScript package count right now."
     }
   },
   "getInvolved": {

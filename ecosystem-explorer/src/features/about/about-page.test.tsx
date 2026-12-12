@@ -13,13 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { pythonIndex } from "@/test/python-fixtures";
 import { AboutPage } from "./about-page";
 
 const SAMPLE_JAVA_AGENT_STATS = { version_count: 5, library_count: 263 };
 const SAMPLE_COLLECTOR_STATS = { version_count: 7, component_count: 271 };
+const PYTHON_INDEX_URL = "/data/python/index.json";
+const JAVASCRIPT_INDEX_URL = "/data/javascript/index.json";
+const SAMPLE_DATA = {
+  "/data/javaagent/ecosystem-stats.json": { ok: true, body: SAMPLE_JAVA_AGENT_STATS },
+  "/data/collector/ecosystem-stats.json": { ok: true, body: SAMPLE_COLLECTOR_STATS },
+  [PYTHON_INDEX_URL]: { ok: true, body: pythonIndex },
+  [JAVASCRIPT_INDEX_URL]: {
+    ok: true,
+    body: { ecosystem: "javascript", packages: [{ name: "instrumentation-express" }] },
+  },
+};
 
 function stubFetch(byUrl: Record<string, { ok: boolean; status?: number; body?: unknown }>) {
   vi.stubGlobal(
@@ -38,10 +50,7 @@ function stubFetch(byUrl: Record<string, { ok: boolean; status?: number; body?: 
 
 describe("AboutPage", () => {
   beforeEach(() => {
-    stubFetch({
-      "/data/javaagent/ecosystem-stats.json": { ok: true, body: SAMPLE_JAVA_AGENT_STATS },
-      "/data/collector/ecosystem-stats.json": { ok: true, body: SAMPLE_COLLECTOR_STATS },
-    });
+    stubFetch(SAMPLE_DATA);
   });
 
   afterEach(() => {
@@ -49,13 +58,13 @@ describe("AboutPage", () => {
     vi.unstubAllGlobals();
   });
 
-  async function renderAboutPage() {
+  async function renderAboutPage(showJavascript = false) {
     render(
       <MemoryRouter>
-        <AboutPage />
+        <AboutPage showJavascript={showJavascript} />
       </MemoryRouter>
     );
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryAllByText(/^Loading /)).toHaveLength(0));
   }
 
   it("renders the page heading", async () => {
@@ -105,12 +114,7 @@ describe("AboutPage", () => {
   });
 
   describe("Ecosystems section", () => {
-    it("renders the loading state before data arrives", () => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(() => new Promise(() => {}))
-      );
-
+    it("keeps the Python loading message in place when its count arrives", async () => {
       render(
         <MemoryRouter>
           <AboutPage />
@@ -119,29 +123,69 @@ describe("AboutPage", () => {
 
       expect(screen.getByRole("heading", { name: "Ecosystems" })).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("Loading ecosystem stats");
+      const status = screen.getByText(/Loading Python package count/);
+      expect(status).toHaveAttribute("aria-live", "polite");
+      expect(await screen.findByText("3 instrumentation packages")).toBe(status);
     });
 
-    it("renders computed Java Agent and Collector stats once loaded", async () => {
-      stubFetch({
-        "/data/javaagent/ecosystem-stats.json": { ok: true, body: SAMPLE_JAVA_AGENT_STATS },
-        "/data/collector/ecosystem-stats.json": { ok: true, body: SAMPLE_COLLECTOR_STATS },
-      });
+    it("renders current ecosystem stats and links to the Python catalog and conventions reference", async () => {
+      await renderAboutPage();
 
-      render(
-        <MemoryRouter>
-          <AboutPage />
-        </MemoryRouter>
-      );
-
-      await waitFor(() => expect(screen.getByText("5 Versions")).toBeInTheDocument());
+      expect(screen.getByText("5 Versions")).toBeInTheDocument();
       expect(screen.getByText("263 instrumentation libraries")).toBeInTheDocument();
       expect(screen.getByText("7 Versions")).toBeInTheDocument();
+      expect(screen.getByText("271 Components")).toBeInTheDocument();
+      const pythonHeading = screen.getByRole("heading", {
+        name: "Python instrumentation",
+        level: 3,
+      });
+      expect(within(pythonHeading).getByRole("link")).toHaveAttribute(
+        "href",
+        "/python/instrumentation"
+      );
+      expect(screen.getByText("3 instrumentation packages")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Semantic Conventions" })).toHaveAttribute(
+        "href",
+        "/semantic-conventions"
+      );
+      expect(
+        screen.queryByRole("link", { name: /JavaScript instrumentation/ })
+      ).not.toBeInTheDocument();
+      expect(fetch).not.toHaveBeenCalledWith(JAVASCRIPT_INDEX_URL);
+    });
+
+    it("shows the JavaScript preview and package count when its route is available", async () => {
+      await renderAboutPage(true);
+
+      expect(
+        screen.getByRole("link", { name: "JavaScript instrumentation (preview)" })
+      ).toHaveAttribute("href", "/javascript/instrumentation");
+      expect(screen.getByText("1 instrumentation package")).toBeInTheDocument();
+    });
+
+    it("displays zero for a loaded but empty index", async () => {
+      stubFetch({ ...SAMPLE_DATA, [PYTHON_INDEX_URL]: { ok: true, body: { packages: [] } } });
+      await renderAboutPage();
+
+      expect(screen.getByText("0 instrumentation packages")).toBeInTheDocument();
+    });
+
+    it("keeps the Python catalog link and existing stats when its index fails to load", async () => {
+      stubFetch({ ...SAMPLE_DATA, [PYTHON_INDEX_URL]: { ok: false, status: 404 } });
+      await renderAboutPage();
+
+      expect(screen.getByText(/couldn't load the Python package count/)).toHaveAttribute(
+        "aria-live",
+        "polite"
+      );
+      expect(screen.getByRole("link", { name: "Python instrumentation" })).toBeInTheDocument();
+      expect(screen.getByText("263 instrumentation libraries")).toBeInTheDocument();
       expect(screen.getByText("271 Components")).toBeInTheDocument();
     });
 
     it("renders an error state when a stats fetch fails", async () => {
       stubFetch({
-        "/data/javaagent/ecosystem-stats.json": { ok: true, body: SAMPLE_JAVA_AGENT_STATS },
+        ...SAMPLE_DATA,
         "/data/collector/ecosystem-stats.json": { ok: false, status: 500 },
       });
 
@@ -154,6 +198,8 @@ describe("AboutPage", () => {
       await waitFor(() =>
         expect(screen.getByRole("status")).toHaveTextContent("couldn't load ecosystem stats")
       );
+      expect(await screen.findByText("3 instrumentation packages")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Semantic Conventions" })).toBeInTheDocument();
     });
   });
 });
