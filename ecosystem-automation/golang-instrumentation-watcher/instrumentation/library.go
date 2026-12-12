@@ -14,6 +14,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -95,14 +96,21 @@ func analyzeLibrary(goModPath string) (*Library, error) {
 // ScanMetadataRepo walks the repository rooted at repoPath looking for
 // metadata.yaml files. It parses each file into a [Library] record, fusing
 // it into a [ScanResult].
+//
+// When unset, module.path and go_min_version are inferred from the nearest
+// go.mod (in the same or an ancestor directory) or by matching module.path, and
+// otelc_min_version is inferred by walking metadata.yaml's directory and its
+// non-submodule subdirectories (skipping nested go.mod directories) for otelc
+// rule files (otelc.yaml, otelc.yml, *.otelc.yaml, *.otelc.yml).
 func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResult, error) {
 	metaFiles, err := WalkMetadata(repoPath)
 	if err != nil {
 		return nil, err
 	}
 
-	// Pre-scan all go.mod files to infer GoMinVersion if blank.
+	// Pre-scan all go.mod files to infer Module.Path and GoMinVersion if blank.
 	modVersions := make(map[string]string)
+	modByDir := make(map[string]ContribRequire)
 	if packages, err := Walk(repoPath); err == nil {
 		for _, pkg := range packages {
 			mod, err := ParseModule(pkg.GoModPath)
@@ -116,6 +124,7 @@ func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResu
 			}
 
 			modVersions[mod.Path] = mod.GoVersion
+			modByDir[pkg.Path] = mod
 		}
 	} else {
 		fmt.Fprintf(os.Stderr, "failed to walk repository for go.mod files: %v\n", err)
@@ -145,8 +154,22 @@ func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResu
 			lib.SourcePath = mf.Path
 		}
 
-		// Infer GoMinVersion from go.mod if not specified in metadata.
-		lib.inferGoMinVersion(modVersions)
+		// Infer Module.Path, Scope.Name, LibraryLink, GoMinVersion, and OtelcMinVersion when unset.
+		if lib.Module.Path == "" {
+			if mod, ok := findEnclosingModule(mf.Path, modByDir); ok {
+				lib.Module.Path = mod.Path
+			}
+		}
+		if lib.Scope.Name == "" && lib.Module.Path != "" {
+			lib.Scope.Name = lib.Module.Path
+		}
+		if lib.LibraryLink == "" && lib.TargetModule != "" {
+			lib.LibraryLink = "https://pkg.go.dev/" + lib.TargetModule
+		}
+		lib.inferGoMinVersion(mf.Path, modVersions, modByDir)
+		if err := lib.inferOtelcMinVersion(filepath.Dir(mf.MetadataPath)); err != nil {
+			return nil, err
+		}
 
 		// Strictly validate explicitly authored versions
 		if err := lib.validateVersions(mf.MetadataPath); err != nil {
@@ -177,27 +200,100 @@ func (l *Library) validateVersions(metadataPath string) error {
 		}
 	}
 
-	for _, m := range l.Modules {
-		if m.Version != "" && !semver.IsValid(m.Version) {
-			return fmt.Errorf("invalid module version %q in %s", m.Version, metadataPath)
-		}
+	if l.Module.Version != "" && !semver.IsValid(l.Module.Version) {
+		return fmt.Errorf("invalid module version %q in %s", l.Module.Version, metadataPath)
 	}
 	return nil
 }
 
-func (l *Library) inferGoMinVersion(modVersions map[string]string) {
+func findEnclosingModule(relDir string, modByDir map[string]ContribRequire) (ContribRequire, bool) {
+	dir := path.Clean(relDir)
+	for {
+		if mod, ok := modByDir[dir]; ok {
+			return mod, true
+		}
+		parent := path.Dir(dir)
+		if parent == dir || parent == "." {
+			if mod, ok := modByDir["."]; ok && parent == "." {
+				return mod, true
+			}
+			return ContribRequire{}, false
+		}
+		dir = parent
+	}
+}
+
+func (l *Library) inferGoMinVersion(relDir string, modVersions map[string]string, modByDir map[string]ContribRequire) {
 	if l.GoMinVersion != "" {
 		return
 	}
+	if gv, ok := modVersions[l.Module.Path]; ok && gv != "" {
+		l.GoMinVersion = gv
+		return
+	}
+	if mod, ok := findEnclosingModule(relDir, modByDir); ok && mod.GoVersion != "" {
+		l.GoMinVersion = mod.GoVersion
+	}
+}
+
+func isOtelcRuleFile(name string) bool {
+	return name == "otelc.yaml" || name == "otelc.yml" ||
+		strings.HasSuffix(name, ".otelc.yaml") || strings.HasSuffix(name, ".otelc.yml")
+}
+
+func (l *Library) inferOtelcMinVersion(pkgDir string) error {
+	if l.OtelcMinVersion != "" {
+		return nil
+	}
 	var highest string
-	for _, m := range l.Modules {
-		if gv, ok := modVersions[m.Path]; ok && gv != "" {
-			if highest == "" || version.Compare("go"+gv, "go"+highest) > 0 {
-				highest = gv
+	err := filepath.WalkDir(pkgDir, func(p string, d os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if d.IsDir() {
+			if p != pkgDir {
+				if omitDirectory(d.Name()) || d.Name() == "testdata" {
+					return filepath.SkipDir
+				}
+				if _, statErr := os.Stat(filepath.Join(p, "go.mod")); statErr == nil {
+					return filepath.SkipDir
+				}
+				if _, statErr := os.Stat(filepath.Join(p, "metadata.yaml")); statErr == nil {
+					return filepath.SkipDir
+				}
+			}
+			return nil
+		}
+		if !isOtelcRuleFile(d.Name()) {
+			return nil
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return fmt.Errorf("failed to read %s: %w", p, err)
+		}
+		var cfg struct {
+			Version string `yaml:"version"`
+		}
+		if err := yaml.Unmarshal(data, &cfg); err != nil {
+			return fmt.Errorf("failed to unmarshal %s: %w", p, err)
+		}
+		if cfg.Version != "" {
+			if !semver.IsValid(cfg.Version) {
+				return fmt.Errorf("invalid otelc version %q in %s: must be a valid semver", cfg.Version, p)
+			}
+			if highest == "" || semver.Compare(cfg.Version, highest) > 0 {
+				highest = cfg.Version
 			}
 		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
-	l.GoMinVersion = highest
+	if highest != "" {
+		l.OtelcMinVersion = highest
+	}
+	return nil
 }
 
 func analyzeMetadataLibrary(metadataPath string) (*Library, error) {
