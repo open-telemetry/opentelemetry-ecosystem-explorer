@@ -285,6 +285,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.type.title")}
+        telemetryKey="type"
         options={withCounts(facetOptions("type", TYPES, TYPE_STRIPE_COLORS), counts?.types)}
         selected={filters.types}
         onChange={(types) => change({ types })}
@@ -292,6 +293,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.signal.title")}
+        telemetryKey="signal"
         options={withCounts(facetOptions("signal", SIGNALS), counts?.signals)}
         selected={filters.signals}
         onChange={(signals) => change({ signals })}
@@ -299,6 +301,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.stability.title")}
+        telemetryKey="stability"
         options={withCounts(
           facetOptions("stability", STABILITIES, STABILITY_SWATCHES),
           counts?.stabilities
@@ -309,6 +312,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.distribution.title")}
+        telemetryKey="distribution"
         options={withCounts(facetOptions("distribution", DISTRIBUTIONS), counts?.distributions)}
         selected={filters.distributions}
         onChange={(distributions) => change({ distributions })}

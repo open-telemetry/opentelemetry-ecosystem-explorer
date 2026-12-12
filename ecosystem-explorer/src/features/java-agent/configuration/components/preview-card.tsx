@@ -74,6 +74,7 @@ function PreviewActions({ yaml, filename, onValidate, hasErrors }: PreviewAction
     <>
       <CopyButton
         text={yaml}
+        trackingId="config-builder-preview"
         onClick={onValidate}
         className="border-border/60 bg-card text-foreground hover:bg-muted/50 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       />
