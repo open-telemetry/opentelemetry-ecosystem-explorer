@@ -26,3 +26,43 @@ export function isSafeUrl(url: string): boolean {
     return false;
   }
 }
+
+const SOURCE_BASE_URL =
+  "https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/";
+
+export function buildSourceUrl(sourcePath: string): string | null {
+  if (!sourcePath || sourcePath.startsWith("/") || sourcePath.startsWith("\\")) {
+    return null;
+  }
+
+  try {
+    new URL(sourcePath);
+    return isSafeUrl(sourcePath) ? sourcePath : null;
+  } catch {
+    const path = sourcePath
+      .trim()
+      .replaceAll("\t", "")
+      .replaceAll("\n", "")
+      .replaceAll("\r", "")
+      .split(/[?#]/, 1)[0];
+    const hasTraversalSegment = path.split(/[\\/]/).some((segment) => {
+      try {
+        const decoded = decodeURIComponent(segment);
+        return decoded === "." || decoded === "..";
+      } catch {
+        return segment === "." || segment === "..";
+      }
+    });
+
+    if (hasTraversalSegment) {
+      return null;
+    }
+
+    try {
+      const resolvedUrl = new URL(sourcePath, SOURCE_BASE_URL);
+      return resolvedUrl.href.startsWith(SOURCE_BASE_URL) ? resolvedUrl.href : null;
+    } catch {
+      return null;
+    }
+  }
+}
