@@ -18,9 +18,9 @@ import { isPlainObject } from "@/lib/value-guards";
 import { INSTRUMENTATION_DEV_KEY } from "@/lib/declarative-name";
 
 // Only the `java` branch of instrumentation/development is filtered against
-// the per-version inventory. `general` is schema-typed (pinned by
-// MAX_SUPPORTED_CONFIG_SCHEMA_VERSION) and other language keys are not
-// described by the Java agent inventory at all, so both are left untouched.
+// the per-version inventory. `general` is schema-typed and other language
+// keys are not described by the Java agent inventory at all, so both are left
+// untouched.
 const JAVA_DEV_KEY = "java";
 
 /**
