@@ -38,6 +38,7 @@ export const NAMESPACES = [
   "home",
   "collector",
   "java-agent",
+  "javascript",
   "about",
   "ecosystem",
   "list",

@@ -56,8 +56,8 @@ export function SwitchPill({
       ].join(" ")}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
-          checked ? "translate-x-6" : "translate-x-1"
+        className={`inline-block h-4 w-4 transform rounded-full transition-transform duration-200 ${
+          checked ? "bg-primary-foreground translate-x-6" : "translate-x-1 bg-white"
         }`}
       />
     </button>

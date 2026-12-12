@@ -72,6 +72,10 @@
   position: relative;
 }
 
+.td-list-page__main {
+  min-width: 0;
+}
+
 /* ---------- List loading ---------- */
 
 .td-list-loading {

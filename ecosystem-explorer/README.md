@@ -126,8 +126,9 @@ The available feature flags are defined in `src/lib/feature-flags.ts`:
 
 **Deployment behavior:**
 
-`V1_REDESIGN` is enabled automatically on `feat/84-*` branches via the build command. Production
-enables none of these flags by default.
+`V1_REDESIGN` and `DEV_SHOWCASE` are turned on for Netlify previews of branches whose names start
+with `v1-migration-`, and for deploys of the `v1` branch (see the build command in the root
+`netlify.toml`). Production has none of these flags turned on by default.
 
 ## Data Fetching and Caching
 

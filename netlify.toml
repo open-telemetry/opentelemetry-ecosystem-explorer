@@ -1,8 +1,9 @@
 [build]
 base = "ecosystem-explorer"
 publish = "dist"
+# Previews of branches starting with `v1-migration-` show the V1 redesign instead of the current site.
 command = """
-  if [[ "$HEAD" == feat/84-* || "$BRANCH" == feat/84-* ]]; then
+  if [[ "$HEAD" == v1-migration-* || "$BRANCH" == v1-migration-* ]]; then
     export VITE_FEATURE_FLAG_V1_REDESIGN=true
     export VITE_FEATURE_FLAG_DEV_SHOWCASE=true
   fi

@@ -68,6 +68,42 @@ describe("NavigationCard", () => {
     expect(link).toHaveAttribute("href", "/test-path");
   });
 
+  it("renders the title as an h3 by default", () => {
+    render(
+      <MemoryRouter>
+        <NavigationCard
+          title="Test Title"
+          description="Test description"
+          href="/test"
+          icon={mockIcon}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("heading", { level: 3, name: "Test Title" })).toBeInTheDocument();
+  });
+
+  it.each(["default", "compact"] as const)(
+    "renders the title at the requested heading level in the %s variant",
+    (variant) => {
+      render(
+        <MemoryRouter>
+          <NavigationCard
+            title="Test Title"
+            description="Test description"
+            href="/test"
+            icon={mockIcon}
+            variant={variant}
+            headingLevel="h2"
+          />
+        </MemoryRouter>
+      );
+
+      expect(screen.getByRole("heading", { level: 2, name: "Test Title" })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+    }
+  );
+
   // The two variants differ only in icon sizing and where the arrow affordance sits, so the
   // tests pin those two details rather than the shared card chrome.
   it("puts the arrow beside the title in the default variant", () => {

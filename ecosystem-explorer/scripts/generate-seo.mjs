@@ -32,7 +32,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { SITE_ORIGIN } from "../src/lib/seo/constants.ts";
 import {
-  STATIC_ROUTE_META,
+  activeStaticRouteMeta,
   collectorDetailPath,
   instrumentationDetailPath,
   pythonInstrumentationDetailPath,
@@ -40,6 +40,11 @@ import {
   deriveInstrumentationMeta,
   derivePythonPackageMeta,
 } from "../src/lib/seo/derive.ts";
+
+const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
+const JAVASCRIPT_ENABLED =
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
+  isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +61,7 @@ const STATIC_SITEMAP_HINTS = {
   "/collector/components": { changefreq: "daily", priority: "0.8" },
   "/java-agent/instrumentation": { changefreq: "daily", priority: "0.8" },
   "/python/instrumentation": { changefreq: "daily", priority: "0.8" },
+  "/javascript/instrumentation": { changefreq: "daily", priority: "0.8" },
   "/java-agent/configuration": { changefreq: "weekly", priority: "0.7" },
   "/java-agent/configuration/builder": { changefreq: "weekly", priority: "0.6" },
   "/java-agent/releases": { changefreq: "weekly", priority: "0.7" },
@@ -195,7 +201,7 @@ export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
   console.log("Generating SEO manifest and sitemap...");
 
   const routes = {
-    ...STATIC_ROUTE_META,
+    ...activeStaticRouteMeta(JAVASCRIPT_ENABLED),
     ...(await collectorRoutes(publicPath)),
     ...(await javaAgentRoutes(publicPath)),
     ...(await pythonRoutes(publicPath)),

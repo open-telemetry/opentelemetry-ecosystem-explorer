@@ -51,7 +51,7 @@ const MAX_VISIBLE_RESULTS = 10;
 // box with text that returns zero results in a non-English locale.
 const DEFAULT_SUGGESTIONS = [
   { label: "otlp exporter" },
-  { label: "redis instrumentation" },
+  { label: "redis" },
   { label: "kafka receiver" },
   { label: "trace sampling" },
 ];

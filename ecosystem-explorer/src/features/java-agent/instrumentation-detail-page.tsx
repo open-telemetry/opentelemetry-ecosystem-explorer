@@ -475,14 +475,15 @@ export function InstrumentationDetailPage() {
                               <h3 className="text-muted-foreground flex items-center gap-1.5 text-sm font-medium">
                                 {t("detail.fields.targetVersions")}
                                 <Tooltip content={t("detail.tooltips.targetVersions")}>
-                                  <HelpCircle
-                                    className="focus:ring-ring h-3.5 w-3.5 cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                                  <button
+                                    type="button"
                                     aria-label={t("detail.tooltips.moreInfoAriaLabel", {
                                       field: t("detail.fields.targetVersions"),
                                     })}
-                                    tabIndex={0}
-                                    role="button"
-                                  />
+                                    className="focus:ring-ring inline-flex cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                                  >
+                                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
                                 </Tooltip>
                               </h3>
                               <div className="flex flex-wrap gap-2">
@@ -505,14 +506,15 @@ export function InstrumentationDetailPage() {
                       <div className="flex items-center gap-2">
                         {t("detail.sections.scope")}
                         <Tooltip content={t("detail.tooltips.scope")}>
-                          <HelpCircle
-                            className="focus:ring-ring h-4 w-4 cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                          <button
+                            type="button"
                             aria-label={t("detail.tooltips.moreInfoAriaLabel", {
                               field: t("detail.sections.scope"),
                             })}
-                            tabIndex={0}
-                            role="button"
-                          />
+                            className="focus:ring-ring inline-flex cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                          >
+                            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </Tooltip>
                       </div>
                     </SectionHeader>

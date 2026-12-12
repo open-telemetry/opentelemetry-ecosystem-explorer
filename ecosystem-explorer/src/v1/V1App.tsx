@@ -64,6 +64,11 @@ const CollectorDetailPage = lazy(() =>
 const CollectorDiffPage = lazy(() =>
   import("@/v1/features/detail/diff-page").then((m) => ({ default: m.CollectorDiffPageV1 }))
 );
+const JavascriptListPage = lazy(() =>
+  import("@/v1/features/javascript/javascript-list-page").then((m) => ({
+    default: m.JavascriptListPageV1,
+  }))
+);
 const NotFoundPage = lazy(() =>
   import("@/features/not-found/not-found-page").then((m) => ({ default: m.NotFoundPage }))
 );
@@ -163,6 +168,9 @@ export function V1App() {
               />
               <Route path="/python/instrumentation" element={<PythonListPage />} />
               <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
+              {isEnabled("JAVASCRIPT_INSTRUMENTATION") && (
+                <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              )}
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"

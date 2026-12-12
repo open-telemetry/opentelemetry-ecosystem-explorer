@@ -209,3 +209,22 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
       "introductions, stability promotions, deprecations, and migrations.",
   },
 };
+
+/**
+ * Fixed routes served only when both `VITE_FEATURE_FLAG_V1_REDESIGN` and
+ * `VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION` are enabled.
+ */
+export const JAVASCRIPT_STATIC_ROUTE_META: Record<string, SeoMeta> = {
+  "/javascript/instrumentation": {
+    title: "JavaScript Instrumentations — OpenTelemetry Ecosystem Explorer",
+    description:
+      "Browse and search OpenTelemetry JavaScript and browser instrumentation packages, " +
+      "bundled browser modules, and Node auto-instrumentation coverage.",
+  },
+};
+
+export function activeStaticRouteMeta(javascriptEnabled: boolean): Record<string, SeoMeta> {
+  return javascriptEnabled
+    ? { ...STATIC_ROUTE_META, ...JAVASCRIPT_STATIC_ROUTE_META }
+    : STATIC_ROUTE_META;
+}

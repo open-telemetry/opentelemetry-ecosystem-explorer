@@ -86,6 +86,14 @@ describe("AboutPage", () => {
     expect(screen.getByRole("link", { name: /contributing guide/i })).toBeInTheDocument();
   });
 
+  it("underlines inline body links so they don't rely on color alone", async () => {
+    await renderAboutPage();
+
+    for (const name of ["OpenTelemetry", /contributing guide/i, "#otel-ecosystem-explorer"]) {
+      expect(screen.getByRole("link", { name })).toHaveClass("underline");
+    }
+  });
+
   it("source code link points to the GitHub repo", async () => {
     await renderAboutPage();
 
