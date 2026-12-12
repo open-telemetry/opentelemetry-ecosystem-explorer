@@ -24,6 +24,14 @@
       "releases": [
         {
           "hash": "3cf0a2016da3",
+          "version": "0.15.0"
+        },
+        {
+          "hash": "3cf0a2016da3",
+          "version": "0.14.0"
+        },
+        {
+          "hash": "3cf0a2016da3",
           "version": "0.13.1"
         },
         {
@@ -95,7 +103,7 @@
           "version": "0.2.0"
         }
       ],
-      "version": "0.13.1"
+      "version": "0.15.0"
     },
     {
       "description": "OpenTelemetry instrumentation for the `amqplib` messaging client for RabbitMQ",
@@ -200,6 +208,19 @@
         }
       ],
       "version": "0.81.1"
+    },
+    {
+      "description": "OpenTelemetry instrumentation for the `beeai-framework` library",
+      "in_auto_instrumentations_node": false,
+      "name": "instrumentation-beeai",
+      "npm_package": "@opentelemetry/instrumentation-beeai",
+      "releases": [
+        {
+          "hash": "d5184af72f0e",
+          "version": "0.1.0"
+        }
+      ],
+      "version": "0.1.0"
     },
     {
       "description": "OpenTelemetry instrumentation for browser navigation events (page load and same-document navigations)",
