@@ -146,6 +146,12 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
       }
       const missing = await run(`${path}?version=999.999.999`, markdown);
       expect(missing?.status).toBe(404);
+      for (const version of ["9.9.9", "unpublished", "%2F"]) {
+        const html = await run(`${path}?version=${version}`, { method });
+        expect(html?.status).toBe(404);
+        expect(html?.headers.get("link") ?? "").not.toContain(".md");
+        if (method === "GET") expect(await html?.text()).toContain("Page not found");
+      }
       const unknown = await run("/javascript/instrumentation/does-not-exist", { method });
       expect(unknown?.status).toBe(404);
     }

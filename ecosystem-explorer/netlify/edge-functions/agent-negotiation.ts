@@ -72,6 +72,7 @@ const ASSET_EXT =
 interface RouteMeta {
   title: string;
   description: string;
+  versions?: string[];
 }
 
 // Per-route SEO metadata generated at build time (dist/seo/routes.json), cached
@@ -624,7 +625,15 @@ export default async (request: Request, context: Context) => {
     return shell.status === 200 ? undefined : shell;
   }
 
-  const { meta, known } = await routeStatus(request, context, lookupPath);
+  const route = await routeStatus(request, context, lookupPath);
+  // Resolve historical releases from the index, even during a Markdown fetch outage.
+  const unknownRelease =
+    jsVersion &&
+    jsVersion !== "latest" &&
+    route.meta?.versions &&
+    !route.meta.versions.includes(jsVersion);
+  const known = route.known && !unknownRelease;
+  const meta = known ? route.meta : undefined;
 
   const title = meta?.title ?? (known ? DEFAULT_TITLE : `Page not found — ${DEFAULT_TITLE}`);
   const description = meta?.description ?? DEFAULT_DESCRIPTION;

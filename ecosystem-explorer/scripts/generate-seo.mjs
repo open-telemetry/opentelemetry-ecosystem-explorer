@@ -145,7 +145,10 @@ async function javascriptRoutes(publicPath) {
   }
 
   return Object.fromEntries(
-    index.packages.map((pkg) => [javascriptDetailPath(pkg), deriveJavascriptMeta(pkg)])
+    index.packages.map((pkg) => [
+      javascriptDetailPath(pkg),
+      { ...deriveJavascriptMeta(pkg), versions: pkg.releases.map((release) => release.version) },
+    ])
   );
 }
 

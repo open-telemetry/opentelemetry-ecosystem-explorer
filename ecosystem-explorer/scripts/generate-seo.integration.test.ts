@@ -62,7 +62,10 @@ describe("SEO generation: JavaScript package pages", () => {
       expect(paths).toContain("/javascript/instrumentation");
       for (const pkg of index.packages) {
         const route = javascriptDetailPath(pkg);
-        expect(routes[route]).toEqual(deriveJavascriptMeta(pkg));
+        expect(routes[route]).toEqual({
+          ...deriveJavascriptMeta(pkg),
+          versions: pkg.releases.map((release: { version: string }) => release.version),
+        });
         expect(sitemap).toContain(`<loc>${SITE_ORIGIN}${route}</loc>`);
       }
     } finally {
