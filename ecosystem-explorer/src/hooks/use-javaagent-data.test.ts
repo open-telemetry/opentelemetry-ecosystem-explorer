@@ -15,11 +15,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { renderHook, waitFor } from "@testing-library/react";
-import {
-  useInstrumentation,
-  useInstrumentations,
-  useLibraryReadme,
-} from "./use-javaagent-data";
+import { useInstrumentation, useInstrumentations, useLibraryReadme } from "./use-javaagent-data";
 
 vi.mock("@/lib/api/javaagent-data", () => ({
   loadLibraryReadme: vi.fn(),
