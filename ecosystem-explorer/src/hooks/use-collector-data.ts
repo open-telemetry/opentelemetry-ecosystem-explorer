@@ -192,10 +192,16 @@ export function useCollectorComponents(version?: string | null): DataState<Index
  * including ones that predate the component and core-only patch releases that
  * carry no contrib entries at all.
  */
+const COMPONENT_VERSIONS_LOADING: DataState<string[]> = { data: null, loading: true, error: null };
+const COMPONENT_VERSIONS_IDLE: DataState<string[]> = { data: null, loading: false, error: null };
+
 export function useComponentVersions(distribution: string, name: string): DataState<string[]> {
-  const [state, setState] = useState<DataState<string[]>>({
+  const requestKey = JSON.stringify([distribution, name]);
+  const enabled = Boolean(distribution && name);
+  const [state, setState] = useState<DataState<string[]> & { requestKey: string }>({
+    requestKey,
     data: null,
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
@@ -204,20 +210,21 @@ export function useComponentVersions(distribution: string, name: string): DataSt
 
     async function loadData() {
       if (!distribution || !name) {
-        setState({ data: null, loading: false, error: null });
+        setState({ requestKey, data: null, loading: false, error: null });
         return;
       }
 
-      setState({ data: null, loading: true, error: null });
+      setState({ requestKey, data: null, loading: true, error: null });
 
       try {
         const data = await collectorData.loadComponentVersions(distribution, name);
         if (!cancelled) {
-          setState({ data, loading: false, error: null });
+          setState({ requestKey, data, loading: false, error: null });
         }
       } catch (error) {
         if (!cancelled) {
           setState({
+            requestKey,
             data: null,
             loading: false,
             error: error instanceof Error ? error : new Error(String(error)),
@@ -231,19 +238,34 @@ export function useComponentVersions(distribution: string, name: string): DataSt
     return () => {
       cancelled = true;
     };
-  }, [distribution, name]);
+  }, [requestKey, distribution, name]);
 
-  return state;
+  if (state.requestKey === requestKey) return state;
+  return enabled ? COMPONENT_VERSIONS_LOADING : COMPONENT_VERSIONS_IDLE;
 }
+
+const COLLECTOR_COMPONENT_LOADING: DataState<CollectorComponent> = {
+  data: null,
+  loading: true,
+  error: null,
+};
+const COLLECTOR_COMPONENT_IDLE: DataState<CollectorComponent> = {
+  data: null,
+  loading: false,
+  error: null,
+};
 
 export function useCollectorComponent(
   distribution: string,
   name: string,
   version: string
 ): DataState<CollectorComponent> {
-  const [state, setState] = useState<DataState<CollectorComponent>>({
+  const requestKey = JSON.stringify([distribution, name, version]);
+  const enabled = Boolean(distribution && name && version);
+  const [state, setState] = useState<DataState<CollectorComponent> & { requestKey: string }>({
+    requestKey,
     data: null,
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
@@ -252,20 +274,21 @@ export function useCollectorComponent(
 
     async function loadData() {
       if (!distribution || !name || !version) {
-        setState({ data: null, loading: false, error: null });
+        setState({ requestKey, data: null, loading: false, error: null });
         return;
       }
 
-      setState({ data: null, loading: true, error: null });
+      setState({ requestKey, data: null, loading: true, error: null });
 
       try {
         const data = await collectorData.loadComponent(distribution, name, version);
         if (!cancelled) {
-          setState({ data, loading: false, error: null });
+          setState({ requestKey, data, loading: false, error: null });
         }
       } catch (error) {
         if (!cancelled) {
           setState({
+            requestKey,
             data: null,
             loading: false,
             error: error instanceof Error ? error : new Error(String(error)),
@@ -279,10 +302,14 @@ export function useCollectorComponent(
     return () => {
       cancelled = true;
     };
-  }, [distribution, name, version]);
+  }, [requestKey, distribution, name, version]);
 
-  return state;
+  if (state.requestKey === requestKey) return state;
+  return enabled ? COLLECTOR_COMPONENT_LOADING : COLLECTOR_COMPONENT_IDLE;
 }
+
+const COMPONENT_README_LOADING: DataState<string> = { data: null, loading: true, error: null };
+const COMPONENT_README_IDLE: DataState<string> = { data: null, loading: false, error: null };
 
 export function useComponentReadme(
   name: string,
@@ -291,9 +318,12 @@ export function useComponentReadme(
   // Starts in loading, not idle - if this started false, a consumer would
   // briefly render its "no readme" state before the fetch even begins. See
   // the identical fix on the javaagent side (useLibraryReadme).
-  const [state, setState] = useState<DataState<string>>({
+  const requestKey = JSON.stringify([name, markdownHash ?? null]);
+  const enabled = Boolean(name && markdownHash);
+  const [state, setState] = useState<DataState<string> & { requestKey: string }>({
+    requestKey,
     data: null,
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
@@ -302,20 +332,21 @@ export function useComponentReadme(
 
     async function loadData() {
       if (!name || !markdownHash) {
-        setState({ data: null, loading: false, error: null });
+        setState({ requestKey, data: null, loading: false, error: null });
         return;
       }
 
-      setState({ data: null, loading: true, error: null });
+      setState({ requestKey, data: null, loading: true, error: null });
 
       try {
         const data = await collectorData.loadComponentReadme(name, markdownHash);
         if (!cancelled) {
-          setState({ data, loading: false, error: null });
+          setState({ requestKey, data, loading: false, error: null });
         }
       } catch (error) {
         if (!cancelled) {
           setState({
+            requestKey,
             data: null,
             loading: false,
             error: error instanceof Error ? error : new Error(String(error)),
@@ -329,7 +360,8 @@ export function useComponentReadme(
     return () => {
       cancelled = true;
     };
-  }, [name, markdownHash]);
+  }, [requestKey, name, markdownHash]);
 
-  return state;
+  if (state.requestKey === requestKey) return state;
+  return enabled ? COMPONENT_README_LOADING : COMPONENT_README_IDLE;
 }
