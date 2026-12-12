@@ -14,6 +14,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -165,7 +166,7 @@ func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResu
 		if lib.LibraryLink == "" && lib.TargetModule != "" {
 			lib.LibraryLink = "https://pkg.go.dev/" + lib.TargetModule
 		}
-		lib.inferGoMinVersion(modVersions)
+		lib.inferGoMinVersion(mf.Path, modVersions, modByDir)
 		if err := lib.inferOtelcMinVersion(filepath.Dir(mf.MetadataPath)); err != nil {
 			return nil, err
 		}
@@ -206,12 +207,12 @@ func (l *Library) validateVersions(metadataPath string) error {
 }
 
 func findEnclosingModule(relDir string, modByDir map[string]ContribRequire) (ContribRequire, bool) {
-	dir := filepath.Clean(relDir)
+	dir := path.Clean(relDir)
 	for {
 		if mod, ok := modByDir[dir]; ok {
 			return mod, true
 		}
-		parent := filepath.Dir(dir)
+		parent := path.Dir(dir)
 		if parent == dir || parent == "." {
 			if mod, ok := modByDir["."]; ok && parent == "." {
 				return mod, true
@@ -222,12 +223,16 @@ func findEnclosingModule(relDir string, modByDir map[string]ContribRequire) (Con
 	}
 }
 
-func (l *Library) inferGoMinVersion(modVersions map[string]string) {
+func (l *Library) inferGoMinVersion(relDir string, modVersions map[string]string, modByDir map[string]ContribRequire) {
 	if l.GoMinVersion != "" {
 		return
 	}
 	if gv, ok := modVersions[l.Module.Path]; ok && gv != "" {
 		l.GoMinVersion = gv
+		return
+	}
+	if mod, ok := findEnclosingModule(relDir, modByDir); ok && mod.GoVersion != "" {
+		l.GoMinVersion = mod.GoVersion
 	}
 }
 
@@ -247,7 +252,13 @@ func (l *Library) inferOtelcMinVersion(pkgDir string) error {
 		}
 		if d.IsDir() {
 			if p != pkgDir {
+				if omitDirectory(d.Name()) || d.Name() == "testdata" {
+					return filepath.SkipDir
+				}
 				if _, statErr := os.Stat(filepath.Join(p, "go.mod")); statErr == nil {
+					return filepath.SkipDir
+				}
+				if _, statErr := os.Stat(filepath.Join(p, "metadata.yaml")); statErr == nil {
 					return filepath.SkipDir
 				}
 			}

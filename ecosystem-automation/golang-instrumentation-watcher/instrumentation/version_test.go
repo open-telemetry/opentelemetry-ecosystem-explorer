@@ -9,8 +9,11 @@ import (
 func TestModuleVersions(t *testing.T) {
 	tags := []string{
 		"instrumentation/net/http/otelhttp/v0.62.0",
+		"instrumentation/net/http/otelhttp/v0.9.0",
+		"instrumentation/net/http/otelhttp/v0.10.0",
 		"instrumentation/github.com/gin-gonic/gin/otelgin/v0.62.0",
-		"v1.44.0", // bare repo-wide tag, ignored
+		"instrumentation/vendor/pkg", // "/v" is not a valid semver, ignored
+		"v1.44.0",                    // bare repo-wide tag, ignored
 	}
 
 	got := ModuleVersions(tags)
@@ -21,11 +24,23 @@ func TestModuleVersions(t *testing.T) {
 	if got["instrumentation/github.com/gin-gonic/gin/otelgin"] != "v0.62.0" {
 		t.Errorf("otelgin version = %q, want v0.62.0", got["instrumentation/github.com/gin-gonic/gin/otelgin"])
 	}
+	if _, ok := got["instrumentation"]; ok {
+		t.Error("non-semver /vendor tag should not appear in the version map")
+	}
 	if _, ok := got["v1.44.0"]; ok {
 		t.Error("bare repo-wide tag should not appear in the version map")
 	}
 	if len(got) != 2 {
 		t.Errorf("len(ModuleVersions) = %d, want 2", len(got))
+	}
+
+	// Verify highest semver wins when v0.10.0 appears before v0.9.0 in tag list.
+	multi := ModuleVersions([]string{
+		"instrumentation/foo/v0.10.0",
+		"instrumentation/foo/v0.9.0",
+	})
+	if multi["instrumentation/foo"] != "v0.10.0" {
+		t.Errorf("multi version = %q, want v0.10.0", multi["instrumentation/foo"])
 	}
 }
 
@@ -71,6 +86,54 @@ func TestApplyModuleVersions(t *testing.T) {
 	}
 	if libs[3].Module.Version != "v1.4.0" {
 		t.Errorf("otelchttp-parent-source version = %q, want v1.4.0", libs[3].Module.Version)
+	}
+}
+
+func TestModuleTagKey_BoundaryAndRootGuards(t *testing.T) {
+	cases := []struct {
+		name       string
+		modPath    string
+		sourcePath string
+		want       string
+	}{
+		{
+			name:       "empty sourcePath returns empty",
+			modPath:    "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+			sourcePath: "",
+			want:       "",
+		},
+		{
+			name:       "dot sourcePath does not match dot in domain",
+			modPath:    "go.opentelemetry.io/contrib",
+			sourcePath: ".",
+			want:       "",
+		},
+		{
+			name:       "slash sourcePath returns empty",
+			modPath:    "go.opentelemetry.io/contrib",
+			sourcePath: "/",
+			want:       "",
+		},
+		{
+			name:       "segment boundary prevents partial prefix match on http vs http2",
+			modPath:    "go.opentelemetry.io/contrib/instrumentation/net/http2",
+			sourcePath: "instrumentation/net/http",
+			want:       "instrumentation/net/http",
+		},
+		{
+			name:       "cleans trailing slash on sourcePath",
+			modPath:    "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+			sourcePath: "instrumentation/net/http/otelhttp/",
+			want:       "instrumentation/net/http/otelhttp",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := moduleTagKey(tc.modPath, tc.sourcePath); got != tc.want {
+				t.Errorf("moduleTagKey(%q, %q) = %q, want %q", tc.modPath, tc.sourcePath, got, tc.want)
+			}
+		})
 	}
 }
 

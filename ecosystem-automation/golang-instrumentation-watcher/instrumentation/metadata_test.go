@@ -43,7 +43,7 @@ func TestDeriveMetadata(t *testing.T) {
 			wantInstall:   metadata.InstallTypeWrapper,
 			wantTarget:    "net/http",
 			wantSource:    "instrumentation/net/http/otelhttp",
-			wantLibLink:   "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+			wantLibLink:   "https://pkg.go.dev/net/http",
 			wantStability: metadata.StabilityExperimental,
 		},
 		{
@@ -53,7 +53,7 @@ func TestDeriveMetadata(t *testing.T) {
 			wantInstall:   metadata.InstallTypeImport,
 			wantTarget:    "log/slog",
 			wantSource:    "bridges/otelslog",
-			wantLibLink:   "https://pkg.go.dev/go.opentelemetry.io/contrib/bridges/otelslog",
+			wantLibLink:   "https://pkg.go.dev/log/slog",
 			wantStability: metadata.StabilityExperimental,
 		},
 		{

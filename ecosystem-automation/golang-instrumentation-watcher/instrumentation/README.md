@@ -31,7 +31,7 @@ for `otelc.yaml` / `*.otelc.yaml` / `otelc.yml` / `*.otelc.yml` when unset).
 | `go_min_version`       | `go` directive in the module's `go.mod`                                                                                                                          |
 | `otelc_min_version`    | Minimum compile-time instrumentation tool (otelc) version required (inferred from sibling `otelc.yaml` `version` in `ScanMetadataRepo` if unset)                 |
 | `scope.name`           | Same as `module.path` (also inferred in `ScanMetadataRepo` if unset)                                                                                             |
-| `library_link`         | `https://pkg.go.dev/` + `module.path` (`ScanRepo`), or `https://pkg.go.dev/` + `target_module` (`ScanMetadataRepo`, if unset)                                    |
+| `library_link`         | `https://pkg.go.dev/` + `target_module` (when `target_module` is known, and if unset in `ScanMetadataRepo`)                                                      |
 | `source_path`          | Module path suffix after `go.opentelemetry.io/contrib/` (or directory of `metadata.yaml` in `ScanMetadataRepo`)                                                  |
 | `group`                | Optional per-repository identifier linking related instrumentations (not inferred)                                                                               |
 | `instrumentation_type` | Path prefix: `instrumentation/` -> `wrapper`, `bridges/` -> `bridge`, `exporters/` -> `exporter`, `propagators/` -> `propagator`, `samplers/` -> `sdk-component` |

@@ -21,7 +21,14 @@ func ModuleVersions(tags []string) map[string]string {
 		if idx == -1 {
 			continue
 		}
-		versions[tag[:idx]] = tag[idx+1:]
+		ver := tag[idx+1:]
+		if !semver.IsValid(ver) {
+			continue
+		}
+		prefix := tag[:idx]
+		if prev, ok := versions[prefix]; !ok || semver.Compare(ver, prev) > 0 {
+			versions[prefix] = ver
+		}
 	}
 	return versions
 }
@@ -58,10 +65,16 @@ func ApplyModuleVersions(libs []Library, versions map[string]string) {
 // "instrumentation/net/http/otelchttp"), it walks up SourcePath until it
 // matches modPath.
 func moduleTagKey(modPath, sourcePath string) string {
-	if idx := strings.Index(modPath, sourcePath); idx != -1 {
-		return modPath[idx:]
+	if sourcePath == "" {
+		return ""
 	}
 	dir := path.Clean(sourcePath)
+	if dir == "." || dir == "/" {
+		return ""
+	}
+	if key, ok := matchSegmentSubpath(modPath, dir); ok {
+		return key
+	}
 	for dir != "." && dir != "/" {
 		if modPath == dir || strings.HasSuffix(modPath, "/"+dir) {
 			return dir
@@ -73,4 +86,17 @@ func moduleTagKey(modPath, sourcePath string) string {
 		dir = parent
 	}
 	return sourcePath
+}
+
+func matchSegmentSubpath(modPath, dir string) (string, bool) {
+	if modPath == dir || strings.HasPrefix(modPath, dir+"/") {
+		return modPath, true
+	}
+	if idx := strings.Index(modPath, "/"+dir+"/"); idx != -1 {
+		return modPath[idx+1:], true
+	}
+	if strings.HasSuffix(modPath, "/"+dir) {
+		return dir, true
+	}
+	return "", false
 }

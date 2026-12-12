@@ -126,8 +126,8 @@ jobs:
         if: inputs.runtime == 'go'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: ecosystem-automation/golang-instrumentation-watcher/go.mod
-          cache-dependency-path: ecosystem-automation/golang-instrumentation-watcher/go.sum
+          go-version-file: ${{ inputs.working-directory }}/go.mod
+          cache-dependency-path: ${{ inputs.working-directory }}/go.sum
 
       - name: Run watcher
         working-directory: ${{ inputs.working-directory }}
