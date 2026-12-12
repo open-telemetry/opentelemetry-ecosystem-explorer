@@ -1031,6 +1031,8 @@ def test_every_pipeline_is_an_archived_ecosystem():
     # entry would build output that never ships. Pipelines are found by their run_<name>_builder name.
     names = sorted(name for name in dir(builder_main) if name.startswith("run_") and name.endswith("_builder"))
     names.remove("run_builder")
+    # otelc is built and Cosign-signed separately by build-otelc-registry.yml, not emit_archives.
+    names.remove("run_otelc_builder")
 
     with ExitStack() as stack:
         pipelines = {name: stack.enter_context(patch.object(builder_main, name, return_value=0)) for name in names}
