@@ -43,7 +43,7 @@ func TestDeriveMetadata(t *testing.T) {
 			wantInstall:   metadata.InstallTypeWrapper,
 			wantTarget:    "net/http",
 			wantSource:    "instrumentation/net/http/otelhttp",
-			wantLibLink:   "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+			wantLibLink:   "https://pkg.go.dev/net/http",
 			wantStability: metadata.StabilityExperimental,
 		},
 		{
@@ -53,7 +53,7 @@ func TestDeriveMetadata(t *testing.T) {
 			wantInstall:   metadata.InstallTypeImport,
 			wantTarget:    "log/slog",
 			wantSource:    "bridges/otelslog",
-			wantLibLink:   "https://pkg.go.dev/go.opentelemetry.io/contrib/bridges/otelslog",
+			wantLibLink:   "https://pkg.go.dev/log/slog",
 			wantStability: metadata.StabilityExperimental,
 		},
 		{
@@ -102,11 +102,11 @@ func TestDeriveMetadata(t *testing.T) {
 		if tc.wantLibLink != "" && m.LibraryLink != tc.wantLibLink {
 			t.Errorf("%s LibraryLink: got %q, want %q", tc.wantName, m.LibraryLink, tc.wantLibLink)
 		}
-		if len(m.Modules) == 0 || m.Modules[0].Path != tc.req.Path {
-			t.Errorf("%s Modules[0].Path: got %v, want %q", tc.wantName, m.Modules, tc.req.Path)
+		if m.Module.Path != tc.req.Path {
+			t.Errorf("%s Module.Path: got %q, want %q", tc.wantName, m.Module.Path, tc.req.Path)
 		}
-		if len(m.Modules) == 0 || m.Modules[0].Version != tc.req.Version {
-			t.Errorf("%s Modules[0].Version: got %v, want %q", tc.wantName, m.Modules, tc.req.Version)
+		if m.Module.Version != tc.req.Version {
+			t.Errorf("%s Module.Version: got %q, want %q", tc.wantName, m.Module.Version, tc.req.Version)
 		}
 	}
 }
