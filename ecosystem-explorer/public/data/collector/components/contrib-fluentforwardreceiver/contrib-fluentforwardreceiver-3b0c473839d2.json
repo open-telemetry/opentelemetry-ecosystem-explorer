@@ -1,0 +1,87 @@
+{
+  "description": "This receiver runs a TCP server that accepts events via the [Fluent Forward protocol](https://github.com/fluent/fluentd/wiki/Forward-Protocol-Specification-v1).",
+  "display_name": "Fluent Forward Receiver",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-fluentforwardreceiver",
+  "markdown_hash": "9ca3108f1d82",
+  "name": "fluentforwardreceiver",
+  "repository": "opentelemetry-collector-contrib",
+  "status": {
+    "class": "receiver",
+    "codeowners": {
+      "active": [
+        "evan-bradley",
+        "dyl10s"
+      ],
+      "emeritus": [
+        "dmitryax"
+      ],
+      "seeking_new": true
+    },
+    "distributions": [
+      "contrib",
+      "k8s"
+    ],
+    "stability": {
+      "beta": [
+        "logs"
+      ]
+    }
+  },
+  "telemetry": {
+    "metrics": {
+      "fluent_closed_connections": {
+        "description": "Number of connections closed to the fluentforward receiver",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": null,
+          "value_type": "int"
+        },
+        "unit": "{connection}"
+      },
+      "fluent_events_parsed": {
+        "description": "Number of Fluent events parsed successfully",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": null,
+          "value_type": "int"
+        },
+        "unit": "{event}"
+      },
+      "fluent_opened_connections": {
+        "description": "Number of connections opened to the fluentforward receiver",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": null,
+          "value_type": "int"
+        },
+        "unit": "{connection}"
+      },
+      "fluent_parse_failures": {
+        "description": "Number of times Fluent messages failed to be decoded",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": null,
+          "value_type": "int"
+        },
+        "unit": "{failure}"
+      },
+      "fluent_records_generated": {
+        "description": "Number of log records generated from Fluent forward input",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": null,
+          "value_type": "int"
+        },
+        "unit": "{record}"
+      }
+    }
+  },
+  "type": "receiver"
+}

@@ -1,0 +1,24 @@
+{
+  "description": "OpenTelemetry instrumentation for the `beeai-framework` library",
+  "in_auto_instrumentations_node": false,
+  "name": "instrumentation-beeai",
+  "node_engine": ">=22.15.0",
+  "npm_package": "@opentelemetry/instrumentation-beeai",
+  "repository": "open-telemetry/opentelemetry-js-contrib",
+  "source_path": "packages/instrumentation-beeai",
+  "supported_versions": [
+    {
+      "package": "beeai-framework",
+      "source": "README.md",
+      "version_range": ">=0.1.9 <0.1.14"
+    }
+  ],
+  "tested_versions": [
+    {
+      "mode": "max-5",
+      "package": "beeai-framework",
+      "range": ">=0.1.9 <0.1.14",
+      "source": ".tav.yml"
+    }
+  ]
+}

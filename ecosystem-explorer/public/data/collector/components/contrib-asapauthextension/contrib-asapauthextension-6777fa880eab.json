@@ -1,0 +1,32 @@
+{
+  "description": "This extension provides [Atlassian Service Authentication Protocol](https://s2sauth.bitbucket.io/) (ASAP) client credentials for HTTP or gRPC based exporters.",
+  "display_name": "ASAP Client Authentication Extension",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-asapauthextension",
+  "markdown_hash": "752b0e630151",
+  "name": "asapauthextension",
+  "repository": "opentelemetry-collector-contrib",
+  "status": {
+    "class": "extension",
+    "codeowners": {
+      "active": [
+        "jamesmoessis",
+        "MovieStoreGuy"
+      ]
+    },
+    "deprecation": {
+      "extension": {
+        "date": "2026-11-27",
+        "migration": "This extension has dependencies which rely on go 1.26 which will no longer be supported when the next version is available. It is being deprecated and removed."
+      }
+    },
+    "distributions": [],
+    "stability": {
+      "deprecated": [
+        "extension"
+      ]
+    }
+  },
+  "type": "extension"
+}
