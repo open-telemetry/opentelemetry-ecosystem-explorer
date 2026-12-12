@@ -15,9 +15,10 @@
  */
 
 import { ExternalLink, Filter, Search, X } from "lucide-react";
-import { useEffect, useEffectEvent, useId, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { JavascriptIndexPackage, JavascriptRelatedPackage } from "@/types/javascript";
+import { FacetPanelShell } from "@/v1/components/list/facet-panel";
 import { CheckboxFacet, type FacetOption } from "@/v1/components/list/facets";
 import {
   JS_BUNDLES,
@@ -34,45 +35,6 @@ import {
   type JavascriptPlatformFacet,
   type JavascriptSortMode,
 } from "@/v1/lib/javascript-filters";
-
-const DESKTOP_QUERY = "(min-width: 992px)";
-
-function isDesktopViewport() {
-  if (typeof window.matchMedia !== "function") return true;
-  return window.matchMedia(DESKTOP_QUERY).matches;
-}
-
-function subscribeViewport(onChange: () => void) {
-  if (typeof window.matchMedia !== "function") return () => {};
-  const media = window.matchMedia(DESKTOP_QUERY);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-function isVisible(element: HTMLElement): boolean {
-  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
-    const style = getComputedStyle(current);
-    if (
-      current.hidden ||
-      current.hasAttribute("inert") ||
-      style.display === "none" ||
-      style.visibility === "hidden"
-    ) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function findFocusable(elements: NodeListOf<HTMLElement>, backwards = false) {
-  const step = backwards ? -1 : 1;
-  for (let i = backwards ? elements.length - 1 : 0; i >= 0 && i < elements.length; i += step) {
-    const element = elements[i];
-    if (element.tabIndex >= 0 && !element.matches(":disabled") && isVisible(element)) {
-      return element;
-    }
-  }
-}
 
 export interface JavascriptFacetPanelProps {
   filters: JavascriptListFilters;
@@ -92,84 +54,6 @@ export function JavascriptFacetPanel({
   onClose,
 }: JavascriptFacetPanelProps) {
   const { t } = useTranslation(["javascript", "list"]);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  const isDesktop = useSyncExternalStore(subscribeViewport, isDesktopViewport, () => true);
-  const isDrawer = !isDesktop && isOpen && onClose !== undefined;
-  const closeDrawer = useEffectEvent(() => onClose?.());
-
-  useEffect(() => {
-    if (!isOpen) openerRef.current = null;
-  }, [isOpen]);
-
-  // Clear mobile drawer state once the viewport enters the persistent desktop rail
-  // so shrinking the viewport back later does not unexpectedly reopen the modal.
-  useEffect(() => {
-    if (isDesktop && isOpen) {
-      closeDrawer();
-    }
-  }, [isDesktop, isOpen]);
-
-  useEffect(() => {
-    if (!isDrawer) return;
-    const panel = panelRef.current;
-    if (!panel) return;
-
-    const candidates = () =>
-      panel.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-
-    openerRef.current ??=
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    findFocusable(candidates())?.focus();
-    let lastFocused = document.activeElement;
-    const onFocus = (event: FocusEvent) => {
-      if (event.target instanceof HTMLElement) lastFocused = event.target;
-    };
-    panel.addEventListener("focusin", onFocus);
-
-    const bodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeDrawer();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const els = candidates();
-      const first = findFocusable(els);
-      const last = findFocusable(els, true);
-      if (!first || !last) return;
-      const active = document.activeElement;
-      const inside = active instanceof HTMLElement && panel.contains(active);
-      if (e.shiftKey && (active === first || !inside)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !inside)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      panel.removeEventListener("focusin", onFocus);
-      document.body.style.overflow = bodyOverflow;
-      if (isDesktopViewport() && panel.isConnected) {
-        const active =
-          document.activeElement === document.body ? lastFocused : document.activeElement;
-        if (active instanceof HTMLElement && panel.contains(active) && !isVisible(active)) {
-          findFocusable(candidates())?.focus();
-        }
-      } else if (openerRef.current?.isConnected && isVisible(openerRef.current)) {
-        openerRef.current.focus();
-      }
-    };
-  }, [isDrawer]);
-
   const change = (next: Partial<JavascriptListFilters>) => onChange({ ...next, page: 1 });
 
   const platformOptions: FacetOption<JavascriptPlatformFacet>[] = JS_PLATFORMS.map((value) => ({
@@ -186,50 +70,29 @@ export function JavascriptFacetPanel({
   }));
 
   return (
-    <>
-      {isDrawer && <div className="td-facet-panel__scrim" aria-hidden="true" onClick={onClose} />}
-      <div
-        ref={panelRef}
-        className={`td-facet-panel ${isOpen ? "td-facet-panel--open" : ""}`}
-        aria-label={t("facets.panel.label", { ns: "list" })}
-        role={isDrawer ? "dialog" : "complementary"}
-        aria-modal={isDrawer || undefined}
-      >
-        {onClose && (
-          <button
-            type="button"
-            className="td-facet-panel__close"
-            hidden={!isDrawer}
-            aria-label={t("facets.panel.close", { ns: "list" })}
-            onClick={onClose}
-          >
-            <X className="h-4 w-4" aria-hidden focusable="false" />
-          </button>
-        )}
+    <FacetPanelShell isOpen={isOpen} onClose={onClose}>
+      <JavascriptSearchFacet
+        title={t("list.facets.searchTitle")}
+        placeholder={t("list.facets.searchPlaceholder")}
+        value={filters.q}
+        resetNonce={searchResetNonce}
+        onChange={(q) => change({ q })}
+      />
 
-        <JavascriptSearchFacet
-          title={t("list.facets.searchTitle")}
-          placeholder={t("list.facets.searchPlaceholder")}
-          value={filters.q}
-          resetNonce={searchResetNonce}
-          onChange={(q) => change({ q })}
-        />
+      <CheckboxFacet
+        title={t("list.facets.platformTitle")}
+        options={platformOptions}
+        selected={filters.platforms}
+        onChange={(platforms) => change({ platforms })}
+      />
 
-        <CheckboxFacet
-          title={t("list.facets.platformTitle")}
-          options={platformOptions}
-          selected={filters.platforms}
-          onChange={(platforms) => change({ platforms })}
-        />
-
-        <CheckboxFacet
-          title={t("list.facets.bundleTitle")}
-          options={bundleOptions}
-          selected={filters.bundles}
-          onChange={(bundles) => change({ bundles })}
-        />
-      </div>
-    </>
+      <CheckboxFacet
+        title={t("list.facets.bundleTitle")}
+        options={bundleOptions}
+        selected={filters.bundles}
+        onChange={(bundles) => change({ bundles })}
+      />
+    </FacetPanelShell>
   );
 }
 
