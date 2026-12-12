@@ -1,0 +1,23 @@
+{
+  "display_name": "ebpf-profiler",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-ebpf-profiler-27a3d35b738846b7",
+  "metadata_available": false,
+  "module": "go.opentelemetry.io/ebpf-profiler",
+  "module_versions": {
+    "ebpf-profiler": "v0.0.202645"
+  },
+  "name": "ebpf-profiler-27a3d35b738846b7",
+  "source_urls": {
+    "v0.0.202645": "https://pkg.go.dev/go.opentelemetry.io/ebpf-profiler@v0.0.202645#section-sourcefiles"
+  },
+  "status": {
+    "class": "extension",
+    "distributions": [
+      "ebpf-profiler"
+    ],
+    "stability": {}
+  },
+  "type": "extension"
+}

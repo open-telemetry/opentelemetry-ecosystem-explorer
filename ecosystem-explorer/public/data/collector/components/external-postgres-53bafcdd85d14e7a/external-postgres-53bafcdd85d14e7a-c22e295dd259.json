@@ -1,0 +1,23 @@
+{
+  "display_name": "postgres",
+  "distribution": "external",
+  "ecosystem": "collector",
+  "id": "external-postgres-53bafcdd85d14e7a",
+  "metadata_available": false,
+  "module": "github.com/prometheus/prometheus-opentelemetry-collector/receivers/postgres",
+  "module_versions": {
+    "prometheus": "v0.3.0"
+  },
+  "name": "postgres-53bafcdd85d14e7a",
+  "source_urls": {
+    "v0.3.0": "https://github.com/prometheus/prometheus-opentelemetry-collector/tree/receivers/postgres/v0.3.0/receivers/postgres"
+  },
+  "status": {
+    "class": "receiver",
+    "distributions": [
+      "prometheus"
+    ],
+    "stability": {}
+  },
+  "type": "receiver"
+}

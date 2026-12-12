@@ -14,15 +14,15 @@
 #
 """Distribution membership sourced from opentelemetry-collector-releases manifests.
 
-core and contrib are scanned from their source repositories. The other distributions
-(otlp, k8s, prometheus, ebpf-profiler) are builds assembled from components that live in
-those repositories, and the authoritative list of what each one ships is its builder
-``manifest.yaml`` in opentelemetry-collector-releases. This module turns a manifest into
-a registry record naming the core/contrib components it includes, rather than copying
-component metadata a second time.
+Core and contrib metadata is scanned from their source repositories. Distribution
+membership comes from builder ``manifest.yaml`` files in collector-releases. Components
+outside core/contrib retain their module identity, type and pinned version so they can be
+published without requiring upstream metadata discovery.
 """
 
+import hashlib
 import logging
+import re
 from typing import Any
 
 import yaml
@@ -68,18 +68,30 @@ def _resolve_gomod(gomod: str) -> dict[str, str] | None:
     return None
 
 
+def external_component_name(component_type: str, module: str) -> str:
+    """Stable, route-safe identity independent of the distro and pinned module version.
+
+    The full module path and type distinguish same-named components from different sources.
+    Keep the source namespace a single word (``external``): existing routes split IDs at the
+    first dash. The display name is stored separately from this internal route name.
+    """
+    digest = hashlib.sha256(f"{component_type}:{module}".encode()).hexdigest()[:16]
+    basename = re.sub(r"[^a-zA-Z0-9._-]", "_", module.rsplit("/", 1)[-1])
+    return f"{basename}-{digest}"
+
+
 def parse_manifest(content: str) -> dict[str, list[Any]]:
     """Parse builder manifest text into resolved and external component lists.
 
     Returns:
         ``{"components": [...], "external": [...]}``. ``components`` are core/contrib
-        components as ``{type, source, name}`` sorted for deterministic output; ``external``
-        are gomod module paths (without version) that live outside core/contrib and so have
-        no registry record.
+        components as ``{type, source, name}`` sorted for deterministic output. ``external``
+        preserves type, module path and pinned version for components outside core/contrib;
+        these become minimal catalog records even without upstream metadata.
     """
     data = yaml.safe_load(content) or {}
     components: set[tuple[str, str, str]] = set()
-    external: set[str] = set()
+    external: set[tuple[str, str, str]] = set()
 
     for section in _MANIFEST_SECTIONS:
         for entry in data.get(section) or []:
@@ -88,11 +100,23 @@ def parse_manifest(content: str) -> dict[str, list[Any]]:
             if resolved:
                 components.add((resolved["type"], resolved["source"], resolved["name"]))
             elif gomod:
-                external.add(gomod.split()[0])
+                parts = gomod.split()
+                if len(parts) != 2:
+                    raise ValueError(f"Expected a versioned gomod entry in {section}: {gomod!r}")
+                external.add((section[:-1], parts[0], parts[1]))
 
     return {
         "components": [{"type": t, "source": s, "name": n} for t, s, n in sorted(components)],
-        "external": sorted(external),
+        "external": [
+            {
+                "type": t,
+                "source": "external",
+                "name": external_component_name(t, module),
+                "module": module,
+                "module_version": version,
+            }
+            for t, module, version in sorted(external)
+        ],
     }
 
 
@@ -106,14 +130,15 @@ class DistributionManifestSync:
     def sync_version(self, distribution: ManifestDistributionName, version: Version, overwrite: bool = False) -> bool:
         """Write ``distribution``'s manifest record for ``version`` from its release tag.
 
-        Idempotent: an existing record is left alone unless ``overwrite`` is set. Reads the
+        Idempotent: a v2 record is left alone unless ``overwrite`` is set; legacy records
+        are re-extracted once. Reads the
         manifest straight from the tag, so the clone's checkout state is irrelevant.
 
         Returns:
-            True if a record was written. False if one already existed or the distribution
+            True if a record was written. False if a current record already existed or the distribution
             has no manifest at that tag (it did not exist yet, or the tag is not published).
         """
-        if not overwrite and self.inventory_manager.distribution_manifest_exists(distribution, version):
+        if not overwrite and self.inventory_manager.distribution_manifest_is_current(distribution, version):
             return False
 
         content = self.detector.read_file_at_ref(f"v{version}", manifest_path(distribution))

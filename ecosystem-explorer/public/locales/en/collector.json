@@ -176,6 +176,7 @@
     "lead": "Last available in {{lastVersion}}. Removed in {{removedVersion}}."
   },
   "detail": {
+    "metadataUnavailable": "This component is included in the distribution manifest. Upstream metadata is not available yet; supported signals and stability are unknown.",
     "loading": {
       "title": "Loading component...",
       "description": "This may take a moment"
@@ -215,6 +216,7 @@
       "sourceRepositoryHint": "The Collector repository this component's code lives in, not the distributions that package it."
     },
     "links": {
+      "viewModuleSource": "View module source files",
       "sourceCode": "Source Code",
       "viewOnGithub": "View on GitHub",
       "viewDocumentation": "View Documentation"
@@ -234,6 +236,7 @@
       "connector": "Connectors act as both an exporter and a receiver, joining two pipelines together."
     },
     "stabilityLabels": {
+      "unknown": "Unknown",
       "alpha": "Alpha",
       "beta": "Beta",
       "stable": "Stable",

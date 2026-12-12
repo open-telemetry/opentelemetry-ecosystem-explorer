@@ -334,4 +334,29 @@ describe("CollectorListPageV1", () => {
     expect(window.localStorage.getItem("explorer:listDensity")).toBe("cards");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
+  it("keeps external manifest components in their shipping distro without classifying them as development", () => {
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: [
+        {
+          id: "external-yace",
+          name: "yace",
+          display_name: "YACE",
+          distribution: "external",
+          distributions: ["prometheus"],
+          type: "receiver",
+          metadata_available: false,
+          stability: null,
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+    renderPage("/collector/components?distribution=prometheus&density=table");
+    expect(screen.getByText("YACE")).toBeInTheDocument();
+    expect(screen.getByText("external")).toBeInTheDocument();
+    expect(screen.getByText("Unknown")).toBeInTheDocument();
+    cleanup();
+    renderPage("/collector/components?stability=development");
+    expect(screen.queryByText("YACE")).not.toBeInTheDocument();
+  });
 });

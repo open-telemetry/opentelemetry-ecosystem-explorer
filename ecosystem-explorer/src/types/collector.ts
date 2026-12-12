@@ -65,6 +65,18 @@ export interface CollectorComponent {
   description?: string | null;
   /** Link to the component's source code or documentation. */
   repository?: string;
+  /** Repository-relative path for nested components. */
+  source_path?: string;
+  /** Explicit source URL, when supplied by the catalog. */
+  source_url?: string;
+  /** Full Go module identity for a component hosted outside core/contrib. */
+  module?: string;
+  /** Shipping distribution -> pinned module version (independent of the Collector version). */
+  module_versions?: Record<string, string>;
+  /** Pinned module version -> source URL. */
+  source_urls?: Record<string, string>;
+  /** False for manifest-only records whose upstream metadata has not been imported. */
+  metadata_available?: boolean;
   /** Detailed status including codeowners and signal stability. */
   status?: ComponentStatus;
   /** Telemetry metrics emitted by this component. Keyed by metric name. */
@@ -214,6 +226,7 @@ export interface CollectorDeprecationsIndex {
 }
 
 export interface IndexComponent {
+  metadata_available?: boolean;
   id: string;
   name: string;
   distribution: string;

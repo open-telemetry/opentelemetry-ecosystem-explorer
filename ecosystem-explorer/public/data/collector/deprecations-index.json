@@ -35,7 +35,7 @@
       "type": "receiver"
     },
     {
-      "component_hash": "bfc81c0e9812",
+      "component_hash": "9ec09b571c1d",
       "deprecated_in_version": "0.159.0",
       "description": null,
       "display_name": "Kafka Topics Observer Extension",

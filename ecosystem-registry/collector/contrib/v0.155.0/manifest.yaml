@@ -1,3 +1,4 @@
+schema_version: 2
 distribution: contrib
 version: 0.155.0
 repository: opentelemetry-collector-releases

@@ -30,6 +30,7 @@ from explorer_db_builder.collector_display_name_audit import (
 from explorer_db_builder.collector_transformer import (
     COMPONENT_TYPES,
     apply_manifest_distributions,
+    external_manifest_components,
     make_index_component,
     transform_collector_components,
 )
@@ -335,6 +336,7 @@ def _process_version(
         logger.info("  %s: %d components", distribution, len(components))
         all_components.extend(components)
 
+    all_components.extend(external_manifest_components(manifests or {}))
     if published_manifests:
         _verify_manifest_members(version, all_components, published_manifests)
     if manifests:
@@ -444,6 +446,7 @@ def run_collector_builder(
         active_catalog_components: list[dict] = []
         for d in DISTRIBUTIONS:
             active_catalog_components.extend(dict(c) for c in latest_components_by_dist.get(d, []))
+        active_catalog_components.extend(external_manifest_components(latest_manifests))
         apply_manifest_distributions(active_catalog_components, latest_manifests)
         active_catalog_components.sort(key=lambda c: c["id"])
 

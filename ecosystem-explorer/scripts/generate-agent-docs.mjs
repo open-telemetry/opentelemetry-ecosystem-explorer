@@ -387,6 +387,23 @@ export function buildCollectorComponentPage(component, jsonUrl, latestJsonUrl) {
   }
   lines.push("");
 
+  if (component.module) {
+    lines.push(`- **Go module**: \`${component.module}\``);
+    for (const [distribution, version] of Object.entries(component.module_versions ?? {})) {
+      lines.push(`- **${distribution} module version**: \`${version}\``);
+    }
+    for (const [version, url] of Object.entries(component.source_urls ?? {})) {
+      lines.push(`- **Source (${version})**: [View source](${url})`);
+    }
+    if (component.metadata_available === false) {
+      lines.push(
+        "",
+        "Upstream metadata is not available; signal support and stability are unknown."
+      );
+    }
+    lines.push("");
+  }
+
   const stability = component.status?.stability;
   if (stability && Object.keys(stability).length) {
     lines.push("## Stability", "", "| Level | Signals |", "| --- | --- |");

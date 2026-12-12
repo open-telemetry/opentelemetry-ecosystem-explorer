@@ -35,6 +35,32 @@
       "description": "Link to the component's source code or documentation.",
       "type": "string"
     },
+    "source_path": {
+      "description": "Repository-relative path for nested components.",
+      "type": "string"
+    },
+    "source_url": {
+      "description": "Explicit source URL, when supplied by the catalog.",
+      "type": "string"
+    },
+    "module": {
+      "description": "Full Go module identity for a component hosted outside core/contrib.",
+      "type": "string"
+    },
+    "module_versions": {
+      "description": "Shipping distribution -> pinned module version (independent of the Collector version).",
+      "type": "object",
+      "propertyOrder": []
+    },
+    "source_urls": {
+      "description": "Pinned module version -> source URL.",
+      "type": "object",
+      "propertyOrder": []
+    },
+    "metadata_available": {
+      "description": "False for manifest-only records whose upstream metadata has not been imported.",
+      "type": "boolean"
+    },
     "status": {
       "description": "Detailed status including codeowners and signal stability.",
       "type": "object",
@@ -617,6 +643,12 @@
     "display_name",
     "description",
     "repository",
+    "source_path",
+    "source_url",
+    "module",
+    "module_versions",
+    "source_urls",
+    "metadata_available",
     "status",
     "metrics",
     "attributes",

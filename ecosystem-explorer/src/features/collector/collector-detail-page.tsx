@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { useState } from "react";
+import { collectorReleaseContext } from "@/v1/lib/collector-release";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -227,6 +228,13 @@ export function CollectorDetailPage() {
     ? Object.keys(component.status.stability)
     : [];
 
+  const sourceHref = collectorReleaseContext({ searchParams }).sourceHref(component, version);
+  const sourceLinks = component.module
+    ? Object.entries(component.source_urls ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    : sourceHref
+      ? [["", sourceHref]]
+      : [];
+
   const typeDesc = t(`detail.typeDescriptions.${component.type}`, { defaultValue: "" });
 
   const seo = deriveCollectorMeta({
@@ -242,6 +250,18 @@ export function CollectorDetailPage() {
     <PageContainer>
       <Seo title={seo.title} description={seo.description} />
       <BackButton fallbackTo={COLLECTOR_LIST_PATH} />
+      {component.metadata_available === false && (
+        <DetailCard>
+          <p>{t("detail.metadataUnavailable")}</p>
+          <ul>
+            {Object.entries(component.module_versions ?? {}).map(([dist, moduleVersion]) => (
+              <li key={dist}>
+                {dist}: {moduleVersion}
+              </li>
+            ))}
+          </ul>
+        </DetailCard>
+      )}
 
       <div className="mt-3 space-y-6">
         {deprecatedEntry && (
@@ -399,8 +419,10 @@ export function CollectorDetailPage() {
                         <h4 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                           {t("detail.labels.sourceRepository")}
                         </h4>
-                        <p className="mt-1 text-sm font-medium capitalize">
-                          {component.distribution}
+                        <p
+                          className={`mt-1 text-sm font-medium ${component.module ? "break-all" : "capitalize"}`}
+                        >
+                          {component.module ?? component.distribution}
                         </p>
                         <p className="text-muted-foreground mt-0.5 text-xs">
                           {t("detail.labels.sourceRepositoryHint")}
@@ -414,21 +436,35 @@ export function CollectorDetailPage() {
                       <h2 className="border-border/50 mb-4 border-b pb-2 text-lg font-semibold">
                         {t("detail.sections.linksResources")}
                       </h2>
-                      <a
-                        href={`https://github.com/open-telemetry/${component.repository}/tree/${deprecatedView || rawVersion ? `v${version}` : "main"}/${component.type}/${component.name}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="border-border/50 hover:bg-muted/50 group flex items-center gap-3 rounded-lg border p-3 transition-colors"
-                      >
-                        <GitHubIcon className="text-secondary h-5 w-5 transition-transform group-hover:scale-110" />
-                        <div>
-                          <p className="text-sm font-medium">{t("detail.links.sourceCode")}</p>
-                          <p className="text-muted-foreground text-xs">
-                            {t("detail.links.viewOnGithub")}
-                          </p>
-                        </div>
-                        <ExternalLink className="text-muted-foreground ml-auto h-4 w-4" />
-                      </a>
+                      {sourceLinks.map(([moduleVersion, href]) => (
+                        <a
+                          key={href}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="border-border/50 hover:bg-muted/50 group flex items-center gap-3 rounded-lg border p-3 transition-colors"
+                        >
+                          {href.startsWith("https://github.com/") ? (
+                            <GitHubIcon className="text-secondary h-5 w-5 transition-transform group-hover:scale-110" />
+                          ) : (
+                            <ExternalLink className="text-secondary h-5 w-5" aria-hidden />
+                          )}
+                          <div>
+                            <p className="text-sm font-medium">
+                              {t("detail.links.sourceCode")}
+                              {moduleVersion ? ` (${moduleVersion})` : ""}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                              {t(
+                                href.startsWith("https://github.com/")
+                                  ? "detail.links.viewOnGithub"
+                                  : "detail.links.viewModuleSource"
+                              )}
+                            </p>
+                          </div>
+                          <ExternalLink className="text-muted-foreground ml-auto h-4 w-4" />
+                        </a>
+                      ))}
                     </div>
                   </DetailCard>
                 </div>
