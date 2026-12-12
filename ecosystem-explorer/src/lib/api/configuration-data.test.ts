@@ -173,9 +173,7 @@ describe("configuration-data", () => {
         ) as unknown as typeof fetch;
       const result = await loadConfigStarter("1.0.0");
       expect(result).toEqual(body);
-      expect(global.fetch).toHaveBeenCalledWith(
-        "/data/defaults/configuration/sdk-configuration-defaults-1.0.0.json"
-      );
+      expect(global.fetch).toHaveBeenCalledWith("/data/configuration/starters/1.0.0.json");
     });
 
     it("returns null on 404", async () => {

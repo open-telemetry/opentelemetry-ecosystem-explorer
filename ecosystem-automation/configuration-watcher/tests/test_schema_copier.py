@@ -84,3 +84,26 @@ class TestSchemaCopier:
 
         assert result == ["main.yaml"]
         assert not (target / "subdir").exists()
+
+    def test_copy_examples(self, copier, tmp_path):
+        repo_path = tmp_path / "repo"
+        examples_dir = repo_path / "examples"
+        examples_dir.mkdir(parents=True)
+        (examples_dir / "otel-sdk-config.yaml").write_text('file_format: "1.0"')
+        (examples_dir / "otel-getting-started.yaml").write_text('file_format: "1.0"')
+        (examples_dir / "README.md").write_text("# Examples")
+
+        target = tmp_path / "output"
+        result = copier.copy_examples(repo_path, target)
+
+        assert result == ["otel-getting-started.yaml", "otel-sdk-config.yaml"]
+        assert (target / "examples" / "otel-getting-started.yaml").exists()
+        assert not (target / "examples" / "README.md").exists()
+
+    def test_copy_examples_missing_examples_dir(self, copier, tmp_path):
+        repo_path = tmp_path / "repo"
+        repo_path.mkdir()
+        target = tmp_path / "output"
+
+        assert copier.copy_examples(repo_path, target) == []
+        assert not (target / "examples").exists()
