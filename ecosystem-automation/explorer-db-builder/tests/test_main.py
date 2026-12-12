@@ -1086,9 +1086,7 @@ def test_cli_accepts_python_ecosystem(mock_exit, mock_run_builder, monkeypatch):
 @patch("explorer_db_builder.main.run_collector_builder", return_value=0)
 @patch("explorer_db_builder.main.run_configuration_builder", return_value=0)
 @patch("explorer_db_builder.main.run_javaagent_builder", return_value=0)
-def test_otelc_ecosystem_selection(
-    mock_java, mock_config, mock_collector, mock_javascript, mock_python, mock_otelc
-):
+def test_otelc_ecosystem_selection(mock_java, mock_config, mock_collector, mock_javascript, mock_python, mock_otelc):
     assert run_builder(ecosystem="all", clean=False) == 0
     mock_otelc.assert_not_called()
 
