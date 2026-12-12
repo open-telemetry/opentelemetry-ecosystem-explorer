@@ -2,7 +2,7 @@ name: Build Otelc Registry
 
 on:
   schedule:
-    # Run daily at 06:30 UTC (after nightly-registry-update-go at 02:00 UTC)
+    # Run daily at 06:30 UTC (after nightly-registry-update-go runs at 02:00 UTC; picks up merged PRs)
     - cron: "30 6 * * *"
   workflow_dispatch:
 
@@ -132,7 +132,6 @@ jobs:
           GH_TOKEN:
             ${{ steps.repo_check.outputs.is_primary == 'true' && steps.otelbot-token.outputs.token
             || secrets.GITHUB_TOKEN }}
-          PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.event_name == 'schedule' && 'nightly schedule' || github.actor }}
         run: |
           set -euo pipefail
@@ -148,8 +147,7 @@ jobs:
 
           git commit -m "Update otelc registry"
 
-          gh auth setup-git
-          GH_TOKEN="$PUSH_TOKEN" git push -f origin "HEAD:${BRANCH}"
+          git push -f origin "HEAD:${BRANCH}"
 
           PR_TITLE="[automated] Update otelc registry"
           PR_BODY="$(cat <<EOF

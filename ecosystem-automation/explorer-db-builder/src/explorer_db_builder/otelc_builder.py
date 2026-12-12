@@ -67,6 +67,15 @@ class GoInventoryManager(BaseInventoryManager):
             if "automatic" not in methods:
                 continue
 
+            mod = lib.get("module")
+            if not isinstance(mod, dict) or not mod.get("path") or not mod.get("version"):
+                logger.warning(
+                    "Skipping automatic instrumentation %r in %s: missing module.path or module.version",
+                    lib.get("name"),
+                    version,
+                )
+                continue
+
             # Keep only allowed fields for otelc
             allowed_fields = {
                 "name",
@@ -94,7 +103,9 @@ def _parse_min_v(s: Any) -> Version:
     raw = str(s)
     try:
         cleaned = raw.lstrip("v")
-        if cleaned.count(".") == 1:
+        if cleaned.count(".") == 0 and cleaned.isdigit():
+            cleaned += ".0.0"
+        elif cleaned.count(".") == 1:
             cleaned += ".0"
         return Version(cleaned)
     except Exception:
@@ -118,11 +129,10 @@ def run_otelc_builder(
         logger.warning(f"No Go registry found at {go_base}")
         return 0
 
-    all_repos = [p for p in go_base.iterdir() if p.is_dir()]
+    all_repos = sorted((p for p in go_base.iterdir() if p.is_dir()), key=lambda p: p.name)
     catalog_repositories = []
 
     releases_dir = out_base / "releases"
-    releases_dir.mkdir(parents=True, exist_ok=True)
 
     for r in all_repos:
         mgr = GoInventoryManager(str(r))
@@ -158,6 +168,7 @@ def run_otelc_builder(
 
                 reg_file = releases_dir / f"registry-{registry_hash}.json"
                 if not reg_file.exists():
+                    releases_dir.mkdir(parents=True, exist_ok=True)
                     with open(reg_file, "w", encoding="utf-8") as f:
                         json.dump(registry_data, f, indent=2, sort_keys=True)
                         f.write("\n")

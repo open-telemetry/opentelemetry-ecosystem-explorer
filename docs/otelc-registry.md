@@ -97,12 +97,16 @@ verifies file integrity against the Cosign signature over the raw file bytes.
 
 1. Download `catalog.json` and `catalog.json.sigstore.json`, then verify the Sigstore bundle. For
    each repository, pick the latest release compatible with `min_otelc_version` and `min_go_version`
-   and read its `registry_hash`.
+   and read its `registry_hash`. Validate that `registry_hash` is exactly 12 lowercase hex
+   characters before using it in URLs or cache paths.
 2. Look up each `registry-<registry_hash>.json` in `otelc`'s local cache.
 3. For any hash missing from the cache, download `registry-<registry_hash>.json` and its
-   `.sigstore.json` bundle and verify the signature before writing it to the cache.
-4. Read the project's `go.mod` and match dependencies against `target_module` across the verified
-   registry files. Entries without `target_module` apply to every build.
+   `.sigstore.json` bundle, verify the signature, and assert that `payload.registry_hash` in the
+   downloaded JSON equals the expected `registry_hash` from `catalog.json` before writing it to the
+   cache.
+4. Inspect the project's imported packages (e.g., via `go list`) and match them against
+   `target_module` across the verified registry files. Entries without `target_module` apply to
+   every build.
 
 If downloading or verifying `catalog.json` or a release file fails, `otelc` discards the unverified
 payload, logs a warning, and keeps any repositories that resolved. `otelc` bundles a fallback copy
@@ -123,9 +127,16 @@ cosign sign-blob --yes \
 ```
 
 Clients verify each `.sigstore.json` bundle against the GitHub Actions OIDC issuer and this
-workflow's identity on `refs/heads/main`. Signing `catalog.json` catches tampered files and omitted
-entries. To prevent rollback, a client can reject a catalog signed earlier than a cached or bundled
-signing timestamp.
+workflow's identity on `refs/heads/main`.
+
+Because `sign-blob` signs file contents without the filename, every file signed by this workflow
+shares the same signing identity. After verifying a release file's bundle, `otelc` must also check
+that its `registry_hash` field matches the hash from `catalog.json`, so an attacker cannot swap in
+an older validly signed file.
+
+Signing `catalog.json` catches edits and deleted entries. Because an attacker could still replay an
+older signed catalog, a client that wants rollback protection can reject any catalog with a signing
+timestamp older than its cached or bundled copy.
 
 ## Versioning and deprecation
 

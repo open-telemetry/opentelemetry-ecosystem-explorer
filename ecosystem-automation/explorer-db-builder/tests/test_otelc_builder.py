@@ -35,6 +35,12 @@ class TestParseMinV:
     def test_empty_string(self):
         assert _parse_min_v("") == Version("0.0.0")
 
+    def test_one_segment_version(self):
+        assert _parse_min_v("1") == Version("1.0.0")
+
+    def test_one_segment_with_v_prefix(self):
+        assert _parse_min_v("v1") == Version("1.0.0")
+
     def test_two_segment_version(self):
         assert _parse_min_v("1.22") == Version("1.22.0")
 
@@ -114,6 +120,10 @@ def mock_go_registry(tmp_path: Path) -> Path:
             {
                 "name": "a-global-guard",
                 "display_name": "Global Guard",
+                "module": {
+                    "path": "go.opentelemetry.io/otelc-contrib/guard",
+                    "version": "v0.3.0",
+                },
                 "go_min_version": "1.22.3",
                 "otelc_min_version": "v0.2.0",
                 "stability": "experimental",
@@ -317,6 +327,7 @@ class TestRunOtelcBuilder:
                 "libraries": [
                     {
                         "name": "same-lib",
+                        "module": {"path": "go.opentelemetry.io/otelc-contrib/same", "version": "v1.0.0"},
                         "installation": {"methods": ["automatic"]},
                     }
                 ],
@@ -391,6 +402,7 @@ class TestRunOtelcBuilder:
                     "libraries": [
                         {
                             "name": "good-lib",
+                            "module": {"path": "go.opentelemetry.io/otelc-contrib/good", "version": "v2.0.0"},
                             "installation": {"methods": ["automatic"]},
                         }
                     ]
@@ -421,6 +433,9 @@ libraries:
     installation:
       methods: null
   - name: float-ver
+    module:
+      path: go.opentelemetry.io/otelc-contrib/float
+      version: v1.0.0
     go_min_version: 1.22
     otelc_min_version: v0.1.0
     installation:
@@ -437,6 +452,9 @@ libraries:
             """file_format: 0.1
 libraries:
   - name: unconstrained
+    module:
+      path: go.opentelemetry.io/otelc-contrib/unconstrained
+      version: v0.9.0
     installation:
       methods:
         - automatic
@@ -466,3 +484,49 @@ libraries:
             )
         )
         assert reg_v1["instrumentations"][0]["go_min_version"] == "1.22"
+
+    def test_skips_automatic_missing_module_path_or_version(self, tmp_path: Path, caplog):
+        repo_dir = tmp_path / "registry" / "go" / "incomplete-repo"
+        v1 = repo_dir / "v1.0.0"
+        v1.mkdir(parents=True)
+        (v1 / "instrumentation.yaml").write_text(
+            """file_format: 0.1
+libraries:
+  - name: no-module
+    installation:
+      methods: [automatic]
+  - name: null-module
+    module: null
+    installation:
+      methods: [automatic]
+  - name: no-path
+    module:
+      version: v1.0.0
+    installation:
+      methods: [automatic]
+  - name: no-version
+    module:
+      path: go.opentelemetry.io/otelc-contrib/no-version
+    installation:
+      methods: [automatic]
+  - name: valid-lib
+    module:
+      path: go.opentelemetry.io/otelc-contrib/valid
+      version: v1.0.0
+    installation:
+      methods: [automatic]
+""",
+            encoding="utf-8",
+        )
+
+        output_dir = tmp_path / "output"
+        with caplog.at_level(logging.WARNING):
+            assert run_otelc_builder(registry_dir=str(tmp_path / "registry"), output_dir=str(output_dir)) == 0
+
+        for skipped in ("no-module", "null-module", "no-path", "no-version"):
+            assert f"Skipping automatic instrumentation '{skipped}'" in caplog.text
+
+        catalog = json.loads((output_dir / "otelc" / "v1" / "catalog.json").read_text(encoding="utf-8"))
+        reg_hash = catalog["repositories"][0]["releases"][0]["registry_hash"]
+        reg = json.loads((output_dir / "otelc" / "v1" / "releases" / f"registry-{reg_hash}.json").read_text())
+        assert [item["name"] for item in reg["instrumentations"]] == ["valid-lib"]
