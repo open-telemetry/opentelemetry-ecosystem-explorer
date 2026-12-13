@@ -5,3 +5,9 @@
 # https://help.github.com/en/articles/about-code-owners
 
 * @open-telemetry/ecosystem-explorer-approvers @open-telemetry/docs-approvers
+
+# otelc CLI consumes and Sigstore-verifies artifacts from this pipeline; changes here can break otelc
+/.github/workflows/build-otelc-registry.yml @open-telemetry/ecosystem-explorer-approvers @open-telemetry/go-compile-instrumentation-approvers
+/docs/otelc-registry.md @open-telemetry/ecosystem-explorer-approvers @open-telemetry/go-compile-instrumentation-approvers
+/ecosystem-automation/explorer-db-builder/src/explorer_db_builder/otelc_builder.py @open-telemetry/ecosystem-explorer-approvers @open-telemetry/go-compile-instrumentation-approvers
+/ecosystem-explorer/public/data/otelc/ @open-telemetry/ecosystem-explorer-approvers @open-telemetry/go-compile-instrumentation-approvers
