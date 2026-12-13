@@ -18,19 +18,22 @@ For repositories using `ScanRepo` (like go-contrib), `DeriveMetadata` (`metadata
 descriptor field from a module's go-contrib path, version, and declared Go version. `displayNameMap`
 and the bridge lookup tables live in `parser.go` and `metadata.go`. For repositories using
 `ScanMetadataRepo` (like go-compile-instrumentation), fields are read directly from the authored
-`metadata.yaml`.
+`metadata.yaml` (with `module.path` and `go_min_version` inferred from the enclosing `go.mod`, and
+`otelc_min_version` inferred by walking `metadata.yaml`'s directory and non-submodule subdirectories
+for `otelc.yaml` / `*.otelc.yaml` / `otelc.yml` / `*.otelc.yml` when unset).
 
 | Metadata field         | Derived from                                                                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                 | Module path suffix after `go.opentelemetry.io/contrib/`, with `/` replaced by `-` (globally unique)                                                              |
 | `display_name`         | `displayNameMap` / bridge tables, keyed on the path leaf minus the `otel` prefix                                                                                 |
-| `modules[].path`       | The module path                                                                                                                                                  |
-| `modules[].version`    | The resolved module version                                                                                                                                      |
+| `module.path`          | The module path (inferred from enclosing `go.mod` in `ScanMetadataRepo` if unset)                                                                                |
+| `module.version`       | The resolved module version                                                                                                                                      |
 | `go_min_version`       | `go` directive in the module's `go.mod`                                                                                                                          |
-| `otelc_min_version`    | Minimum compile-time instrumentation tool (otelc) version required (not inferred for go-contrib)                                                                 |
-| `scope.name`           | Same as `modules[0].path`                                                                                                                                        |
-| `library_link`         | `https://pkg.go.dev/` + `modules[0].path`                                                                                                                        |
-| `source_path`          | Module path suffix after `go.opentelemetry.io/contrib/`                                                                                                          |
+| `otelc_min_version`    | Minimum compile-time instrumentation tool (otelc) version required (inferred from sibling `otelc.yaml` `version` in `ScanMetadataRepo` if unset)                 |
+| `scope.name`           | Same as `module.path` (also inferred in `ScanMetadataRepo` if unset)                                                                                             |
+| `library_link`         | `https://pkg.go.dev/` + `target_module` (when `target_module` is known, and if unset in `ScanMetadataRepo`)                                                      |
+| `source_path`          | Module path suffix after `go.opentelemetry.io/contrib/` (or directory of `metadata.yaml` in `ScanMetadataRepo`)                                                  |
+| `group`                | Optional per-repository identifier linking related instrumentations (not inferred)                                                                               |
 | `instrumentation_type` | Path prefix: `instrumentation/` -> `wrapper`, `bridges/` -> `bridge`, `exporters/` -> `exporter`, `propagators/` -> `propagator`, `samplers/` -> `sdk-component` |
 | `installation.methods` | `wrapper` type -> `[wrapper]`; all others -> `[import]`                                                                                                          |
 | `target_module`        | Stripped from path (e.g. `otelhttp` -> `net/http`); optional, omitted for global instrumentation without a specific target (e.g. `otel/init`).                   |

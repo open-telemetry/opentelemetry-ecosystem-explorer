@@ -9,6 +9,7 @@ package inventory
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -24,6 +25,13 @@ const FileFormat = 0.1
 
 // fileName is the inventory file written under each version directory.
 const fileName = "instrumentation.yaml"
+
+// readmesFileName is the per-version README index mapping library names to
+// content-addressed files under library_readmes/.
+const readmesFileName = "library-readmes.yaml"
+
+// readmesDirName is the shared content-addressed README store under inventoryDir.
+const readmesDirName = "library_readmes"
 
 // Inventory is the versioned inventory envelope consumed by explorer-db-builder.
 // FileFormat records the [FileFormat] the envelope was written with.
@@ -180,6 +188,43 @@ func (m *Manager) Save(version string, libraries []instrumentation.Library) erro
 		return err
 	}
 	return os.WriteFile(filepath.Join(dir, fileName), data, 0644)
+}
+
+// SaveReadmes stores each library's README content once under
+// inventoryDir/library_readmes/{name}-{hash}.md and writes a per-version
+// index at inventoryDir/v{version}/library-readmes.yaml.
+func (m *Manager) SaveReadmes(version string, readmes map[string][]byte) error {
+	dir := m.VersionDir(version)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+
+	index := make(map[string]string, len(readmes))
+	if len(readmes) > 0 {
+		storeDir := filepath.Join(m.inventoryDir, readmesDirName)
+		if err := os.MkdirAll(storeDir, 0755); err != nil {
+			return err
+		}
+		for name, content := range readmes {
+			hash := ContentHash(content)
+			filename := fmt.Sprintf("%s-%s.md", name, hash)
+			targetPath := filepath.Join(storeDir, filename)
+			if _, err := os.Stat(targetPath); os.IsNotExist(err) {
+				if err := os.WriteFile(targetPath, content, 0644); err != nil {
+					return err
+				}
+			} else if err != nil {
+				return err
+			}
+			index[name] = filename
+		}
+	}
+
+	data, err := marshalYAML(index)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, readmesFileName), data, 0644)
 }
 
 // Load reads the versioned [Inventory] for version. A missing inventory yields

@@ -70,15 +70,20 @@ func DeriveMetadata(r ContribRequire) *metadata.Metadata {
 	name := strings.ReplaceAll(sourcePath, "/", "-")
 	leaf := filepath.Base(r.Path)
 	instrType := inferInstrType(r.Path)
+	targetModule := inferTarget(r.Path, leaf)
+	var libraryLink string
+	if targetModule != "" {
+		libraryLink = "https://pkg.go.dev/" + targetModule
+	}
 	return &metadata.Metadata{
 		Name:                name,
 		DisplayName:         inferDisplayName(leaf),
 		SourcePath:          sourcePath,
 		Scope:               metadata.Scope{Name: r.Path},
-		Modules:             []metadata.Module{{Path: r.Path, Version: r.Version}},
-		TargetModule:        inferTarget(r.Path, leaf),
+		Module:              metadata.Module{Path: r.Path, Version: r.Version},
+		TargetModule:        targetModule,
 		GoMinVersion:        r.GoVersion,
-		LibraryLink:         "https://pkg.go.dev/" + r.Path,
+		LibraryLink:         libraryLink,
 		InstrumentationType: instrType,
 		Installation:        metadata.Installation{Methods: []metadata.InstallType{inferInstallType(instrType)}},
 		Stability:           inferStability(r.Version),

@@ -107,7 +107,7 @@ func (s *Stability) UnmarshalYAML(value *yaml.Node) error {
 }
 
 // Metadata is the descriptive record for a single instrumentation library. It
-// embeds [Scope], [Modules], and [Installation], and carries an
+// embeds [Scope], [Module], and [Installation], and carries an
 // [InstrType], optional [Configuration] list, and a [Stability] level.
 type Metadata struct {
 	// Name is the unique identifier for the instrumentation library, often derived from its path.
@@ -120,8 +120,11 @@ type Metadata struct {
 	SourcePath string `yaml:"source_path"`
 	// Scope defines the OpenTelemetry instrumentation scope identity.
 	Scope Scope `yaml:"scope"`
-	// Modules identifies the Go modules that publish this instrumentation.
-	Modules []Module `yaml:"modules,omitempty"`
+	// Module identifies the Go module that publishes this instrumentation.
+	Module Module `yaml:"module,omitempty"`
+	// Group is an optional per-repository identifier linking related instrumentations
+	// (e.g. "net/http" for client and server submodules).
+	Group string `yaml:"group,omitempty"`
 	// TargetModule is the path of the third-party or standard library module that this library instruments.
 	TargetModule string `yaml:"target_module,omitempty"`
 	// GoMinVersion specifies the minimum Go version required to compile and use the library (e.g., "1.21").
