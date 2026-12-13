@@ -42,6 +42,44 @@ def test_prefix_is_exact_and_checkout_uses_it(tmp_path):
     assert (tmp_path / "file").read_text() == "release"
 
 
+def test_checkout_unprefixed_tag_with_default_prefix(tmp_path):
+    init_repo(tmp_path)
+    (tmp_path / "file").write_text("v1")
+    run_git(tmp_path, "add", ".")
+    git_commit(tmp_path, "test: release 1.0.0")
+    run_git(tmp_path, "tag", "1.0.0")
+
+    (tmp_path / "file").write_text("unreleased")
+    run_git(tmp_path, "add", ".")
+    git_commit(tmp_path, "test: unreleased")
+
+    detector = VersionDetector(tmp_path)
+    versions = detector.get_all_release_tags()
+    assert versions == [Version("1.0.0")]
+
+    detector.checkout_version(versions[0])
+    assert (tmp_path / "file").read_text() == "v1"
+
+
+def test_duplicate_prefixed_and_unprefixed_tags_deduplicated_and_prefer_prefixed(tmp_path):
+    init_repo(tmp_path)
+    (tmp_path / "file").write_text("unprefixed")
+    run_git(tmp_path, "add", ".")
+    git_commit(tmp_path, "test: unprefixed 1.0.0")
+    run_git(tmp_path, "tag", "1.0.0")
+
+    (tmp_path / "file").write_text("prefixed")
+    run_git(tmp_path, "add", ".")
+    git_commit(tmp_path, "test: prefixed v1.0.0")
+    run_git(tmp_path, "tag", "v1.0.0")
+
+    detector = VersionDetector(tmp_path)
+    assert detector.get_all_release_tags() == [Version("1.0.0")]
+
+    detector.checkout_version(Version("1.0.0"))
+    assert (tmp_path / "file").read_text() == "prefixed"
+
+
 def test_fetch_tags_keeps_git_stderr(tmp_path):
     init_repo(tmp_path)
     with pytest.raises(ValueError, match="Failed to fetch tags:") as raised:
