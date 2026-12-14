@@ -85,10 +85,10 @@ function walk(
   }
 }
 
-const STARTERS_DIR = resolve(__dirname, "../../../../public/data/defaults/configuration");
+const STARTERS_DIR = resolve(__dirname, "../../../../public/data/configuration/starters");
 
 const starterVersions = readdirSync(STARTERS_DIR)
-  .map((f) => /^sdk-configuration-defaults-(.+)\.json$/.exec(f)?.[1])
+  .map((f) => /^(.+)\.json$/.exec(f)?.[1])
   .filter((v): v is string => Boolean(v))
   .sort();
 
@@ -96,11 +96,9 @@ it("finds at least one starter template to verify", () => {
   expect(starterVersions.length).toBeGreaterThan(0);
 });
 
-describe.each(starterVersions)("sdk-configuration-defaults-%s.json shape", (version) => {
+describe.each(starterVersions)("starters/%s.json shape", (version) => {
   const schema = loadJson<ConfigNode>(`configuration/versions/${version}.json`);
-  const starter = loadJson<ConfigStarter>(
-    `defaults/configuration/sdk-configuration-defaults-${version}.json`
-  );
+  const starter = loadJson<ConfigStarter>(`configuration/starters/${version}.json`);
 
   it("every enabledSections key is a top-level group in the schema", () => {
     expect(schema.controlType).toBe("group");
