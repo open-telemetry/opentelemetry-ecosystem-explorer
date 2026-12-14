@@ -1,5 +1,5 @@
 repository: open-telemetry/semantic-conventions-conformance
-revision: f8fa62d5c0f23190ee258836cabce56da4547000
+revision: 47e62b1c0d906f81b519282a5d65d1c720df642b
 report_path: docs/data/conformance.json
 schema_version: 1
-digest: sha256:a90e3142886c760450937b9158236e675e3a9483ea69863a55c4ac50d3f689ec
+digest: sha256:67f3eeba9af0762b3bfb03d7770759931d2d7c0aab59914bfb0b97bb18f83eab
