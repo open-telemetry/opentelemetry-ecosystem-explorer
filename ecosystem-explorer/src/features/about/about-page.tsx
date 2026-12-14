@@ -13,23 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation, Trans } from "react-i18next";
 import { BookOpen, Bug, MessageSquare } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { BackButton } from "@/components/ui/back-button";
 import { PageContainer } from "@/components/layout/page-container";
 import { Seo } from "@/components/seo/seo";
+import type { DataState } from "@/hooks/data-state";
 import { useEcosystemStats } from "@/hooks/use-ecosystem-stats";
+import { useJavascriptIndex } from "@/hooks/use-javascript-data";
+import { usePythonIndex } from "@/hooks/use-python-data";
 
 const REPO_URL = "https://github.com/open-telemetry/opentelemetry-ecosystem-explorer";
 
-export function AboutPage() {
+export function AboutPage({ showJavascript = false }: { showJavascript?: boolean }) {
   const { t } = useTranslation("about");
-  const {
-    data: ecosystemStats,
-    loading: ecosystemStatsLoading,
-    error: ecosystemStatsError,
-  } = useEcosystemStats();
+  const { data: ecosystemStats, error: ecosystemStatsError } = useEcosystemStats();
+  const pythonIndex = usePythonIndex();
   return (
     <PageContainer>
       <Seo />
@@ -66,52 +68,52 @@ export function AboutPage() {
 
           <section className="space-y-4">
             <h2 className="text-foreground text-xl font-semibold">{t("ecosystems.heading")}</h2>
-            {ecosystemStatsError ? (
-              <p className="text-muted-foreground text-sm" role="status">
-                {t("ecosystems.error")}
-              </p>
-            ) : ecosystemStatsLoading || !ecosystemStats ? (
-              <p className="text-muted-foreground text-sm" role="status" aria-live="polite">
-                {t("ecosystems.loading")}
-              </p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="border-border/50 bg-card/50 space-y-2 rounded-lg border p-6">
-                  <h3 className="text-foreground text-sm font-medium">
-                    {t("ecosystems.javaAgent.title")}
-                  </h3>
-                  <ul className="text-muted-foreground space-y-1 text-sm">
-                    <li>
-                      {t("ecosystems.javaAgent.versions", {
-                        count: ecosystemStats.javaAgent.version_count,
-                      })}
-                    </li>
-                    <li>
-                      {t("ecosystems.javaAgent.libraries", {
-                        count: ecosystemStats.javaAgent.library_count,
-                      })}
-                    </li>
-                  </ul>
-                </div>
-                <div className="border-border/50 bg-card/50 space-y-2 rounded-lg border p-6">
-                  <h3 className="text-foreground text-sm font-medium">
-                    {t("ecosystems.collector.title")}
-                  </h3>
-                  <ul className="text-muted-foreground space-y-1 text-sm">
-                    <li>
-                      {t("ecosystems.collector.versions", {
-                        count: ecosystemStats.collector.version_count,
-                      })}
-                    </li>
-                    <li>
-                      {t("ecosystems.collector.components", {
-                        count: ecosystemStats.collector.component_count,
-                      })}
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {ecosystemStats ? (
+                <>
+                  <EcosystemCard title={t("ecosystems.javaAgent.title")}>
+                    <ul className="space-y-1">
+                      <li>
+                        {t("ecosystems.javaAgent.versions", {
+                          count: ecosystemStats.javaAgent.version_count,
+                        })}
+                      </li>
+                      <li>
+                        {t("ecosystems.javaAgent.libraries", {
+                          count: ecosystemStats.javaAgent.library_count,
+                        })}
+                      </li>
+                    </ul>
+                  </EcosystemCard>
+                  <EcosystemCard title={t("ecosystems.collector.title")}>
+                    <ul className="space-y-1">
+                      <li>
+                        {t("ecosystems.collector.versions", {
+                          count: ecosystemStats.collector.version_count,
+                        })}
+                      </li>
+                      <li>
+                        {t("ecosystems.collector.components", {
+                          count: ecosystemStats.collector.component_count,
+                        })}
+                      </li>
+                    </ul>
+                  </EcosystemCard>
+                </>
+              ) : (
+                <p className="text-muted-foreground text-sm sm:col-span-2" role="status">
+                  {ecosystemStatsError ? t("ecosystems.error") : t("ecosystems.loading")}
+                </p>
+              )}
+              <PackageCatalogCard ecosystem="python" index={pythonIndex} />
+              <EcosystemCard
+                title={t("ecosystems.semanticConventions.title")}
+                to="/semantic-conventions"
+              >
+                <p>{t("ecosystems.semanticConventions.description")}</p>
+              </EcosystemCard>
+              {showJavascript && <JavascriptCatalogCard />}
+            </div>
           </section>
 
           <section className="space-y-4">
@@ -237,4 +239,55 @@ export function AboutPage() {
       </div>
     </PageContainer>
   );
+}
+
+function EcosystemCard({
+  title,
+  to,
+  children,
+}: {
+  title: string;
+  to?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="border-border/50 bg-card/50 text-muted-foreground space-y-2 rounded-lg border p-6 text-sm">
+      <h3 className="text-foreground font-medium">
+        {to ? (
+          <Link to={to} className="text-primary underline underline-offset-2">
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+      </h3>
+      {children}
+    </div>
+  );
+}
+
+function PackageCatalogCard({
+  ecosystem,
+  index: { data, error },
+}: {
+  ecosystem: "python" | "javascript";
+  index: DataState<{ packages: readonly unknown[] }>;
+}) {
+  const { t } = useTranslation("about");
+  const summary = data
+    ? t("ecosystems.packages", { count: data.packages.length })
+    : t(error ? `ecosystems.${ecosystem}.error` : `ecosystems.${ecosystem}.loading`);
+
+  return (
+    <EcosystemCard title={t(`ecosystems.${ecosystem}.title`)} to={`/${ecosystem}/instrumentation`}>
+      <p aria-live="polite" aria-atomic="true">
+        {summary}
+      </p>
+    </EcosystemCard>
+  );
+}
+
+function JavascriptCatalogCard() {
+  const index = useJavascriptIndex();
+  return <PackageCatalogCard ecosystem="javascript" index={index} />;
 }
