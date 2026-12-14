@@ -14,8 +14,16 @@
  * limitations under the License.
  */
 
-import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
+import type {
+  JavascriptIndex,
+  JavascriptPackage,
+  JavascriptPackageConformance,
+} from "@/types/javascript";
+import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
+import { STORES } from "./idb-cache";
 import { createPackageIndexLoaders } from "./package-index-data";
+
+const BASE_DIR = "data/javascript";
 
 const loaders = createPackageIndexLoaders<JavascriptIndex, JavascriptPackage>(
   "javascript",
@@ -40,3 +48,49 @@ export const loadIndex = loaders.loadIndex;
  *   look it up again.
  */
 export const loadPackage = loaders.loadPackage;
+
+/**
+ * Loads the unversioned scenario-level conformance file for a JavaScript package,
+ * or returns `null` when the index entry has no conformance pointer.
+ *
+ * Conformance files are content-addressed under `conformance/{name}/{name}-{hash}.json`
+ * and cached immutably.
+ */
+export async function loadConformance(
+  name: string,
+  index?: JavascriptIndex
+): Promise<JavascriptPackageConformance | null> {
+  const resolvedIndex = index ?? (await loadIndex());
+  const entry = resolvedIndex.packages.find((p) => p.name === name);
+  if (!entry) {
+    throw new Error(`JavaScript package "${name}" not found`);
+  }
+  if (!entry.conformance) {
+    return null;
+  }
+
+  const hash = entry.conformance.hash;
+  const data = await fetchWithCache<JavascriptPackageConformance>(
+    `javascript-conformance-${name}-${hash}`,
+    resolveDataPath(BASE_DIR, "conformance", name, `${name}-${hash}.json`),
+    STORES.INSTRUMENTATIONS,
+    {
+      immutable: true,
+      validate: (d) =>
+        d !== null &&
+        typeof d === "object" &&
+        d.name === name &&
+        (d.package_version === null || typeof d.package_version === "string") &&
+        d.source !== null &&
+        typeof d.source === "object" &&
+        d.registry !== null &&
+        typeof d.registry === "object" &&
+        typeof d.registry.ref === "string" &&
+        d.target !== null &&
+        typeof d.target === "object" &&
+        typeof d.target.id === "string",
+    }
+  );
+  if (!data) throw new Error(`JavaScript conformance for "${name}" returned null unexpectedly`);
+  return data;
+}
