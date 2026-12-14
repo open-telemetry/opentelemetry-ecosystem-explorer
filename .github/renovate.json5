@@ -21,6 +21,35 @@
     minimumReleaseAgeBehaviour: "timestamp-optional",
   },
   packageRules: [
+    // Later rules override earlier ones, so place broad groupings first and
+    // narrower overrides (faro, go) after.
+    {
+      groupName: "all patch versions",
+      groupSlug: "all-patch",
+      matchUpdateTypes: ["patch", "digest"],
+    },
+    {
+      groupName: "minor infra",
+      groupSlug: "minor-infra",
+      matchCategories: ["ci", "docker"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
+      groupName: "stable JavaScript dev dependencies",
+      groupSlug: "stable-js-dev-deps",
+      matchManagers: ["bun", "npm"],
+      matchDepTypes: ["devDependencies"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0\\./",
+    },
+    {
+      groupName: "stable JavaScript runtime dependencies",
+      groupSlug: "stable-js-runtime-deps",
+      matchManagers: ["bun", "npm"],
+      matchDepTypes: ["dependencies"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0\\./",
+    },
     // package.json is managed by Renovate's "bun" manager here (bun.lock +
     // .bun-version), not "npm", so the pin rule must target "bun" or it is inert.
     {
