@@ -203,6 +203,35 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     expect(res?.headers.get("content-type")).toBe("text/plain; charset=UTF-8");
   });
 
+  it("serves the ARD manifest and its linked skill from the build", async () => {
+    const manifest = await run("/.well-known/ard.json", { headers: { accept: "text/markdown" } });
+    expect(manifest?.status).toBe(200);
+    expect(manifest?.headers.get("content-type")).toBe("application/json");
+
+    const skillPath = "/agent/otel-ecosystem-explorer/SKILL.md";
+    const { entries } = await manifest!.json();
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        type: 'text/markdown; profile="urn:air:agent-skills"',
+        url: `https://explorer.opentelemetry.io${skillPath}`,
+      })
+    );
+
+    const skill = await run(skillPath);
+    expect(skill?.status).toBe(200);
+    expect(skill?.headers.get("content-type")).toBe(
+      'text/markdown; profile="urn:air:agent-skills"'
+    );
+    expect(await skill!.text()).toMatch(/^---\nname: otel-ecosystem-explorer\n/);
+  });
+
+  it("answers HEAD for the ARD manifest with headers only", async () => {
+    const manifest = await run("/.well-known/ard.json", { method: "HEAD" });
+    expect(manifest?.status).toBe(200);
+    expect(manifest?.headers.get("content-type")).toBe("application/json");
+    expect(manifest?.body).toBeNull();
+  });
+
   it("emits a Markdown page for every route in the SEO manifest", async () => {
     const routes = JSON.parse(readFileSync(join(distDir, "seo/routes.json"), "utf-8"));
     const missing = Object.keys(routes).filter(
