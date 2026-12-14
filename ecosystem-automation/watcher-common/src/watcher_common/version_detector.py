@@ -111,7 +111,13 @@ class VersionDetector:
             ValueError: If version tag doesn't exist
         """
         tag_name = self._resolve_tag_name(version)
-        run_git("checkout", tag_name, cwd=self.repo_path, error=f"Failed to checkout {tag_name}", error_type=ValueError)
+        run_git(
+            "checkout",
+            f"refs/tags/{tag_name}",
+            cwd=self.repo_path,
+            error=f"Failed to checkout {tag_name}",
+            error_type=ValueError,
+        )
 
     def checkout_main(self) -> None:
         """Checkout the main branch.
