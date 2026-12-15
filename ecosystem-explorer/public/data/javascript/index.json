@@ -2,6 +2,26 @@
   "ecosystem": "javascript",
   "packages": [
     {
+      "conformance": {
+        "hash": "262cc1ebce6a",
+        "registry_ref": "v1.45.0",
+        "scenario_classes": [
+          "console",
+          "errors",
+          "web_vitals"
+        ],
+        "summary": {
+          "findings": 6,
+          "recommended": {
+            "declared": 4,
+            "emitted": 3
+          },
+          "required": {
+            "declared": 4,
+            "emitted": 4
+          }
+        }
+      },
       "description": "OpenTelemetry browser instrumentations.",
       "in_auto_instrumentations_node": false,
       "module_names": [
