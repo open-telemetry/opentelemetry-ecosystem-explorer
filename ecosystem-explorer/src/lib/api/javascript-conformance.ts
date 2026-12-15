@@ -19,7 +19,7 @@ import type { JavascriptIndexPackage, JavascriptPackageConformance } from "../..
 const text = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
 
-function matchesReportMetadata(
+export function matchesReportMetadata(
   entry: JavascriptIndexPackage,
   data: JavascriptPackageConformance
 ): boolean {
@@ -93,64 +93,4 @@ function matchesReportMetadata(
       value.emitted === expected.emitted
     );
   });
-}
-
-type TaggedJson = null | boolean | string | TaggedJson[] | { [key: string]: TaggedJson };
-
-function compareCodePoints(left: string, right: string): number {
-  let offset = 0;
-  for (const character of left) {
-    if (offset >= right.length) return 1;
-    const difference = character.codePointAt(0)! - right.codePointAt(offset)!;
-    if (difference !== 0) return difference;
-    offset += character.length;
-  }
-  return offset - right.length;
-}
-
-function asciiJson(value: string): string {
-  return JSON.stringify(value).replace(
-    /[\u007f-\uffff]/g,
-    (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`
-  );
-}
-
-function canonicalJson(value: TaggedJson): string {
-  if (value === null || typeof value === "boolean") return String(value);
-  if (typeof value === "string") {
-    return value.startsWith("n") ? value.slice(1) : asciiJson(value.slice(1));
-  }
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  const entries = Object.keys(value).sort(compareCodePoints);
-  return `{${entries.map((key) => `${asciiJson(key.slice(1))}:${canonicalJson(value[key])}`).join(",")}}`;
-}
-
-/** Check the report against the package index before displaying or caching it. */
-export async function matchesConformance(
-  entry: JavascriptIndexPackage,
-  report: string | JavascriptPackageConformance
-): Promise<boolean> {
-  const hash = entry.conformance?.hash;
-  if (!hash || !/^[a-f0-9]{12}$/.test(hash)) return false;
-
-  try {
-    const json = typeof report === "string" ? report : JSON.stringify(report);
-    const data = JSON.parse(json) as JavascriptPackageConformance;
-    if (!matchesReportMetadata(entry, data)) return false;
-
-    // The Python writer uses the same number spellings in the archive and hash.
-    // Preserve those tokens before JS parsing can round integers or erase the decimal point.
-    // Prefix ordinary strings too so a report string cannot be mistaken for a number.
-    const tagged = json.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (token) =>
-      token.startsWith('"') ? `"s${token.slice(1)}` : `"n${token}"`
-    );
-    const canonical = canonicalJson(JSON.parse(tagged) as TaggedJson);
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
-    const prefix = Array.from(new Uint8Array(digest, 0, 6), (byte) =>
-      byte.toString(16).padStart(2, "0")
-    ).join("");
-    return prefix === hash;
-  } catch {
-    return false;
-  }
 }

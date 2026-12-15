@@ -50,7 +50,6 @@
     },
     "matchedModules": "Módulos coincidentes: {{modules}}",
     "relatedLabel": "Relacionado:",
-    "npmLinkAria": "Abrir {{name}} en npm (se abre en una pestaña nueva)",
     "table": {
       "package": "Paquete",
       "version": "Última",

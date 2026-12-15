@@ -192,7 +192,7 @@ export function V1App() {
               {javascriptEnabled && (
                 <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
               )}
-              {isEnabled("JAVASCRIPT_INSTRUMENTATION") && (
+              {javascriptEnabled && (
                 <Route
                   path="/javascript/instrumentation/:name"
                   element={<JavascriptDetailPage />}

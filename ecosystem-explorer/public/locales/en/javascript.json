@@ -50,7 +50,6 @@
     },
     "matchedModules": "Matched modules: {{modules}}",
     "relatedLabel": "Related:",
-    "npmLinkAria": "Open {{name}} on npm (opens in a new tab)",
     "table": {
       "package": "Package",
       "version": "Latest",

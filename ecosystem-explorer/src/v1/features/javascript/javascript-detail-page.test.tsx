@@ -294,6 +294,7 @@ describe("JavascriptDetailPageV1", () => {
 
     expect(screen.queryByRole("region", { name: "Bundled modules" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Browser conformance" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/is unmeasured/)).not.toBeInTheDocument();
 
     // One <main> (from the app shell), never a nested one.
     expect(container.querySelectorAll("main")).toHaveLength(1);
@@ -475,7 +476,8 @@ describe("JavascriptDetailPageV1", () => {
     });
     const second = renderDetail("/javascript/instrumentation/instrumentation-express");
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load this package");
-    expect(screen.getByRole("alert")).toHaveTextContent("network down");
+    expect(screen.getByRole("alert")).toHaveTextContent(javascriptEn.detail.error.lead);
+    expect(screen.getByRole("alert")).not.toHaveTextContent("network down");
     second.unmount();
 
     // Index loaded, release file still loading: header and rails stay, content waits.
@@ -493,13 +495,16 @@ describe("JavascriptDetailPageV1", () => {
     );
     third.unmount();
 
+    i18n.addResourceBundle("es", "javascript", javascriptEs, true, true);
+    await i18n.changeLanguage("es");
     useJavascriptPackageMock.mockReturnValue({
       data: null,
       loading: false,
       error: new Error("bad hash"),
     });
     renderDetail("/javascript/instrumentation/instrumentation-express");
-    expect(screen.getByRole("alert")).toHaveTextContent("bad hash");
+    expect(screen.getByRole("alert")).toHaveTextContent(javascriptEs.detail.error.lead);
+    expect(screen.getByRole("alert")).not.toHaveTextContent("bad hash");
   });
 
   it("shows conformance loading and error states inside the section only", () => {

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { webcrypto } from "node:crypto";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -431,11 +430,11 @@ describe("agent docs: JavaScript package pages", () => {
     expect(md).toContain("- **Repository**: `not a repo`");
   });
 
-  it.each(["valid", "wrong hash", "missing schema version", "fractional schema version"] as const)(
+  it.each(["valid", "missing", "invalid JSON", "no schema", "fractional schema"] as const)(
     "publishes the conformance section only for a valid report (%s)",
     async (variant) => {
-      vi.stubGlobal("crypto", webcrypto);
       const root = await mkdtemp(join(tmpdir(), "js-agent-conformance-"));
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
         const publicPath = join(root, "public");
         const dataDir = join(publicPath, "data/javascript");
@@ -472,31 +471,15 @@ describe("agent docs: JavaScript package pages", () => {
             findings: Array.from({ length: 5 }, () => ({
               id: "missing_attribute",
               message: "Café 🧪",
-              context: {
-                "10": "ten",
-                "2": "two",
-                "🧪": "astral",
-                "\ue000": "BMP",
-                numbers: "PYTHON_NUMBER_TOKENS",
-              },
             })),
           },
         };
-        // These are the Python content_hash values of each matching report variant.
-        let hash = "6543464fa688";
-        if (variant === "wrong hash") report.target.findings[0].message = "Changed";
-        if (variant === "missing schema version") {
-          Reflect.deleteProperty(source, "schema_version");
-          hash = "08048d741927";
-        }
-        if (variant === "fractional schema version") {
-          source.schema_version = 1.5;
-          hash = "9ca17c3ae166";
-        }
+        if (variant === "no schema") Reflect.deleteProperty(source, "schema_version");
+        if (variant === "fractional schema") source.schema_version = 1.5;
+        const { hash } = browserEntry.conformance;
         const entry = {
           ...browserEntry,
           releases: browserEntry.releases.slice(0, 1),
-          conformance: { ...browserEntry.conformance, hash },
         };
         await writeFile(
           join(dataDir, "index.json"),
@@ -506,13 +489,12 @@ describe("agent docs: JavaScript package pages", () => {
           join(pkgDir, "browser-instrumentation-aaaaaaaaaaaa.json"),
           JSON.stringify(browserPkg)
         );
-        await writeFile(
-          join(conformanceDir, `browser-instrumentation-${hash}.json`),
-          JSON.stringify(report, null, 2).replaceAll(
-            '"PYTHON_NUMBER_TOKENS"',
-            "[1.0, -0.0, 1e-07, 9007199254740993]"
-          )
-        );
+        if (variant !== "missing") {
+          await writeFile(
+            join(conformanceDir, `browser-instrumentation-${hash}.json`),
+            variant === "invalid JSON" ? "{" : JSON.stringify(report)
+          );
+        }
         const outDir = join(root, "out");
         await generateJavascriptPages(publicPath, outDir, true);
         const md = await readFile(
@@ -521,8 +503,15 @@ describe("agent docs: JavaScript package pages", () => {
         );
         expect(md).toContain("# @opentelemetry/browser-instrumentation");
         expect(md.includes("## Browser Conformance")).toBe(variant === "valid");
+        if (variant === "valid") {
+          expect(warn).not.toHaveBeenCalled();
+        } else {
+          expect(warn).toHaveBeenCalledExactlyOnceWith(
+            `Skipping missing or invalid conformance report for ${entry.name} (${hash})`
+          );
+        }
       } finally {
-        vi.unstubAllGlobals();
+        warn.mockRestore();
         await rm(root, { recursive: true, force: true });
       }
     }

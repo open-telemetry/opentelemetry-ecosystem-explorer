@@ -15,7 +15,7 @@
  */
 
 import fs from "fs/promises";
-import { matchesConformance } from "../src/lib/api/javascript-conformance.ts";
+import { matchesReportMetadata } from "../src/lib/api/javascript-conformance.ts";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
@@ -1481,12 +1481,13 @@ async function withValidatedReport(publicPath, entry) {
       `${name}-${conformance.hash}.json`
     );
     try {
-      if (await matchesConformance(entry, await fs.readFile(file, "utf-8"))) return entry;
+      const report = JSON.parse(await fs.readFile(file, "utf-8"));
+      if (matchesReportMetadata(entry, report)) return entry;
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
     }
   }
-  // The package remains usable when the optional report is missing or stale.
+  console.warn(`Skipping missing or invalid conformance report for ${name} (${conformance.hash})`);
   return { ...entry, conformance: undefined };
 }
 
@@ -1598,6 +1599,7 @@ async function generateDocs() {
   const javaPages = await generateJavaPages(publicDir);
   console.log(` - Generated ${javaPages.length} Java agent instrumentation pages`);
   const javascriptPages = await generateJavascriptPages(publicDir);
+  console.log(` - Generated ${javascriptPages.length} JavaScript instrumentation package pages`);
   const pythonPages = await generatePythonPages(publicDir);
   console.log(` - Generated ${pythonPages.length} Python instrumentation package pages`);
   await writeLatestJsonAliases(publicDir);

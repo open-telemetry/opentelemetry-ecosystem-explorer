@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-import { webcrypto } from "node:crypto";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { installFetchInterceptor, uninstallFetchInterceptor } from "./helpers/fetch-interceptor";
 import { loadConformance, loadIndex, loadPackage } from "@/lib/api/javascript-data";
@@ -28,13 +27,11 @@ import { JavascriptListPageV1 } from "@/v1/features/javascript/javascript-list-p
 let index: JavascriptIndex;
 
 beforeAll(async () => {
-  vi.stubGlobal("crypto", webcrypto);
   installFetchInterceptor();
   index = await loadIndex();
 });
 afterAll(() => {
   uninstallFetchInterceptor();
-  vi.unstubAllGlobals();
 });
 
 function LocationProbe() {

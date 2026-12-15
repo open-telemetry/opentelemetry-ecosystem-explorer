@@ -15,7 +15,6 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test";
 import "fake-indexeddb/auto";
-import { webcrypto } from "node:crypto";
 import * as javascriptData from "./javascript-data";
 import * as idbCache from "./idb-cache";
 import type {
@@ -62,7 +61,6 @@ function respondWith(body: unknown) {
     ok: true,
     headers: new Headers({ "content-type": "application/json" }),
     json: async () => body,
-    text: async () => JSON.stringify(body),
   };
 }
 
@@ -223,9 +221,6 @@ describe("javascript-data", () => {
   });
 
   describe("loadConformance", () => {
-    beforeEach(() => vi.stubGlobal("crypto", webcrypto));
-    afterEach(() => vi.unstubAllGlobals());
-
     const mockConformance: JavascriptPackageConformance = {
       name: "browser-instrumentation",
       npm_package: "@opentelemetry/browser-instrumentation",
@@ -337,6 +332,7 @@ describe("javascript-data", () => {
       { target: { ...mockConformance.target, findings: [null, null, null] } },
       { target: { ...mockConformance.target, summary: { findings: 14 } } },
       { source: { ...mockConformance.source, revision: "main" } },
+      { source: { ...mockConformance.source, schema_version: undefined } },
       { registry: { ...mockConformance.registry, ref: "old" } },
       { npm_package: "wrong" },
     ])("rejects a partial or mismatched report before caching (%#)", async (change) => {
@@ -350,17 +346,8 @@ describe("javascript-data", () => {
       expect(fetch).toHaveBeenCalledTimes(2);
     });
 
-    it("rejects fresh and cached reports whose content does not match the index hash", async () => {
-      const tampered = {
-        ...mockConformance,
-        target: {
-          ...mockConformance.target,
-          findings: mockConformance.target.findings.map((finding) => ({
-            ...finding,
-            message: "Changed without changing the summary",
-          })),
-        },
-      };
+    it("rejects fresh and cached reports for a different npm package", async () => {
+      const tampered = { ...mockConformance, npm_package: "@other/package" };
       const key = "javascript-conformance-browser-instrumentation-c95c73b43940";
       await idbCache.setCached(key, tampered, idbCache.STORES.INSTRUMENTATIONS);
       const fetch = vi.mocked(global.fetch);
@@ -373,21 +360,6 @@ describe("javascript-data", () => {
       await expect(load()).resolves.toEqual(mockConformance);
       await expect(load()).resolves.toEqual(mockConformance);
       expect(fetch).toHaveBeenCalledTimes(2);
-    });
-
-    it("rejects a correctly hashed report missing its source schema version", async () => {
-      const invalid = structuredClone(mockConformance);
-      Reflect.deleteProperty(invalid.source, "schema_version");
-      const entry = indexWithConformance.packages[1];
-      const index = {
-        ...indexWithConformance,
-        packages: [{ ...entry, conformance: { ...entry.conformance!, hash: "54219e2e82d1" } }],
-      };
-      vi.mocked(global.fetch).mockResolvedValue(respondWith(invalid) as Response);
-
-      await expect(javascriptData.loadConformance(entry.name, index)).rejects.toThrow(
-        "Failed to validate fresh response"
-      );
     });
 
     it("rejects a conformance payload whose package name does not match", async () => {

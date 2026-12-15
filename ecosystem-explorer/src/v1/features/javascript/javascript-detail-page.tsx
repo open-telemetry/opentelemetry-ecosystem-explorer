@@ -112,11 +112,6 @@ export function JavascriptDetailPageV1() {
 
   const releaseQ = useJavascriptPackage(found ? name : "", found?.version);
   const conformance = useJavascriptConformance(found ? name : "", index);
-  const conformanceQ =
-    conformance.data &&
-    (conformance.data.name !== entry?.name || conformance.data.npm_package !== entry.npm_package)
-      ? { data: null, loading: false, error: null }
-      : conformance;
 
   const siblings: SiblingItem[] = useMemo(
     () =>
@@ -140,7 +135,7 @@ export function JavascriptDetailPageV1() {
           <div className="td-empty" role="alert">
             <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
             <p className="td-empty__title">{t("detail.error.title")}</p>
-            <p className="td-empty__lead">{indexQ.error.message || t("detail.error.lead")}</p>
+            <p className="td-empty__lead">{t("detail.error.lead")}</p>
           </div>
         </StatusBox>
       </div>
@@ -353,12 +348,6 @@ export function JavascriptDetailPageV1() {
             </div>
           </header>
 
-          {!isBrowser && (
-            <div className="td-js-detail-note" role="note">
-              <p>{t("detail.conformance.unmeasured", { version: release.version })}</p>
-            </div>
-          )}
-
           {!release.isLatest && (
             <div className="td-js-detail-note" role="note">
               <AlertTriangle className="td-js-detail-note__icon" aria-hidden focusable="false" />
@@ -378,7 +367,7 @@ export function JavascriptDetailPageV1() {
             <div className="td-empty" role="alert">
               <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
               <p className="td-empty__title">{t("detail.error.title")}</p>
-              <p className="td-empty__lead">{releaseQ.error.message || t("detail.error.lead")}</p>
+              <p className="td-empty__lead">{t("detail.error.lead")}</p>
             </div>
           ) : !pkg ? (
             <div className="td-detail__loading" role="status" aria-live="polite">
@@ -392,7 +381,7 @@ export function JavascriptDetailPageV1() {
               pkg={pkg}
               version={release.version}
               isLatest={release.isLatest}
-              conformance={isBrowser ? conformanceQ : null}
+              conformance={isBrowser ? conformance : null}
             />
           )}
         </div>

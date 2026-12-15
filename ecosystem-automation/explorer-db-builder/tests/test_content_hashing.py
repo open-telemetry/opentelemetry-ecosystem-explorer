@@ -84,6 +84,14 @@ class TestNormalizeForHashing:
 
 
 class TestContentHash:
+    def test_conformance_hash_format(self):
+        """Pin the filename prefix for sorted, compact, ASCII-escaped JSON."""
+        report = {
+            "target": {"message": "Café 🧪\n", "counts": [1.0, 1e-7, 2**60]},
+            "name": "browser-instrumentation",
+        }
+        assert content_hash(report) == "f58b0fcdceef"
+
     def test_hash_simple_dict(self):
         """Simple dictionaries produce consistent hashes."""
         data = {"name": "test", "value": 42}

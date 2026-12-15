@@ -20,7 +20,7 @@ import type {
   JavascriptPackageConformance,
 } from "@/types/javascript";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
-import { matchesConformance } from "./javascript-conformance";
+import { matchesReportMetadata } from "./javascript-conformance";
 import { STORES } from "./idb-cache";
 import { createPackageIndexLoaders } from "./package-index-data";
 
@@ -71,18 +71,15 @@ export async function loadConformance(
   }
 
   const hash = entry.conformance.hash;
-  const data = await fetchWithCache<string | JavascriptPackageConformance>(
+  const data = await fetchWithCache<JavascriptPackageConformance>(
     `javascript-conformance-${name}-${hash}`,
     resolveDataPath(BASE_DIR, "conformance", name, `${name}-${hash}.json`),
     STORES.INSTRUMENTATIONS,
     {
       immutable: true,
-      format: "text",
-      validate: (d) => matchesConformance(entry, d),
+      validate: (data) => matchesReportMetadata(entry, data),
     }
   );
   if (!data) throw new Error(`JavaScript conformance for "${name}" returned null unexpectedly`);
-  // Keep the original numeric tokens in newly cached reports. Older cache entries
-  // are parsed objects and still go through the same digest check before use.
-  return typeof data === "string" ? JSON.parse(data) : data;
+  return data;
 }
