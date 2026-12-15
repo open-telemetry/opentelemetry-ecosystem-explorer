@@ -53,8 +53,9 @@ class VersionDetector:
         return [line for line in run_git("tag", "--list", cwd=self.repo_path).splitlines() if line]
 
     def _parse_release_versions(self) -> list[Version]:
-        """Parse all tag names into non-prerelease Version objects, ignoring invalid tags."""
-        versions = []
+        """Parse all tag names into unique non-prerelease Version objects, ignoring invalid tags."""
+        versions: list[Version] = []
+        seen: set[Version] = set()
         for tag_name in self._list_tags():
             try:
                 if tag_name.startswith(self.tag_prefix):
@@ -63,7 +64,8 @@ class VersionDetector:
                     version = Version(tag_name)
                 else:
                     continue
-                if not version.prerelease:
+                if not version.prerelease and version not in seen:
+                    seen.add(version)
                     versions.append(version)
             except ValueError:
                 continue
@@ -86,6 +88,19 @@ class VersionDetector:
         """
         return sorted(self._parse_release_versions(), reverse=True)
 
+    def _resolve_tag_name(self, version: Version) -> str:
+        """Resolve the git tag name for a version, supporting unprefixed tags when tag_prefix == 'v'."""
+        prefixed = f"{self.tag_prefix}{version}"
+        if self.tag_prefix != "v":
+            return prefixed
+        tags = set(self._list_tags())
+        if prefixed in tags:
+            return prefixed
+        unprefixed = str(version)
+        if unprefixed in tags:
+            return unprefixed
+        return prefixed
+
     def checkout_version(self, version: Version) -> None:
         """Checkout a specific version tag.
 
@@ -95,9 +110,14 @@ class VersionDetector:
         Raises:
             ValueError: If version tag doesn't exist
         """
-        # Match the configured component prefix when checking out a release.
-        tag_name = f"{self.tag_prefix}{version}"
-        run_git("checkout", tag_name, cwd=self.repo_path, error=f"Failed to checkout {tag_name}", error_type=ValueError)
+        tag_name = self._resolve_tag_name(version)
+        run_git(
+            "checkout",
+            f"refs/tags/{tag_name}",
+            cwd=self.repo_path,
+            error=f"Failed to checkout {tag_name}",
+            error_type=ValueError,
+        )
 
     def checkout_main(self) -> None:
         """Checkout the main branch.
