@@ -131,17 +131,23 @@ describe("JavascriptListPageV1", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("network down");
   });
 
-  it("renders packages with npm links, module badges, and related notes", () => {
+  it("renders packages with detail page links, module badges, and related notes", () => {
     renderPage();
 
     expect(screen.getByText("Showing 3 of 3 (3 total)")).toBeInTheDocument();
     const browserLink = screen.getByRole("link", {
-      name: /@opentelemetry\/browser-instrumentation on npm/i,
+      name: "@opentelemetry/browser-instrumentation",
     });
     expect(browserLink).toHaveAttribute(
       "href",
-      "https://www.npmjs.com/package/@opentelemetry/browser-instrumentation"
+      "/javascript/instrumentation/browser-instrumentation"
     );
+    expect(browserLink).not.toHaveAttribute("target");
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.startsWith("https://www.npmjs.com/"))
+    ).toEqual([]);
     expect(screen.getByText("5 modules")).toBeInTheDocument();
     expect(
       screen.getByRole("link", {
@@ -233,8 +239,31 @@ describe("JavascriptListPageV1", () => {
     expect(screen.getByTestId("location")).toHaveTextContent(
       "/javascript/instrumentation?sort=releases"
     );
-    const links = screen.getAllByRole("link", { name: /on npm/i });
+    const links = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href")?.startsWith("/javascript/instrumentation/"));
     expect(links[0]).toHaveTextContent("@opentelemetry/browser-instrumentation");
+  });
+
+  it("opens the package detail page and hands it the current list filters", async () => {
+    const user = userEvent.setup();
+    function DetailProbe() {
+      const location = useLocation();
+      return <p data-testid="detail">{`${location.pathname} ${JSON.stringify(location.state)}`}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={["/javascript/instrumentation?platform=browser&q=fetch"]}>
+        <Routes>
+          <Route path="/javascript/instrumentation" element={<JavascriptListPageV1 />} />
+          <Route path="/javascript/instrumentation/:name" element={<DetailProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("link", { name: "@opentelemetry/browser-instrumentation" }));
+    expect(screen.getByTestId("detail")).toHaveTextContent(
+      '/javascript/instrumentation/browser-instrumentation {"javascriptListSearch":"?platform=browser&q=fetch"}'
+    );
   });
 
   it("renders Spanish translations when language switches to es", async () => {

@@ -229,7 +229,7 @@ describe("javascript-data", () => {
         repository: "open-telemetry/semantic-conventions-conformance",
         revision: "8ab2635b4dfbf3470016f2a4fcb85c35f7630565",
         report_path: "docs/data/conformance.json",
-        digest: "sha256:abc",
+        digest: `sha256:${"a".repeat(64)}`,
         schema_version: 1,
       },
       registry: {
@@ -272,7 +272,7 @@ describe("javascript-data", () => {
           version: "0.13.0",
           releases: [{ version: "0.13.0", hash: "browserhash1" }],
           conformance: {
-            hash: "confhash0001",
+            hash: "c95c73b43940",
             registry_ref: "v1.45.0",
             scenario_classes: ["console", "errors", "web_vitals"],
             summary: mockConformance.target.summary,
@@ -295,7 +295,7 @@ describe("javascript-data", () => {
         javascriptData.loadConformance("browser-instrumentation", indexWithConformance)
       ).resolves.toEqual(mockConformance);
       expect(global.fetch).toHaveBeenCalledWith(
-        "/data/javascript/conformance/browser-instrumentation/browser-instrumentation-confhash0001.json"
+        "/data/javascript/conformance/browser-instrumentation/browser-instrumentation-c95c73b43940.json"
       );
 
       // Second read comes straight from immutable cache.
@@ -323,6 +323,43 @@ describe("javascript-data", () => {
       await expect(
         javascriptData.loadConformance("browser-instrumentation", unsafeIndex)
       ).rejects.toThrow("Invalid path segment");
+    });
+
+    it.each([
+      { target: { ...mockConformance.target, scenario_classes: undefined } },
+      { target: { ...mockConformance.target, domain: "gen-ai" } },
+      { target: { ...mockConformance.target, signals: [null] } },
+      { target: { ...mockConformance.target, findings: [null, null, null] } },
+      { target: { ...mockConformance.target, summary: { findings: 14 } } },
+      { source: { ...mockConformance.source, revision: "main" } },
+      { source: { ...mockConformance.source, schema_version: undefined } },
+      { registry: { ...mockConformance.registry, ref: "old" } },
+      { npm_package: "wrong" },
+    ])("rejects a partial or mismatched report before caching (%#)", async (change) => {
+      const fetch = vi.mocked(global.fetch);
+      fetch.mockResolvedValueOnce(respondWith({ ...mockConformance, ...change }) as Response);
+      fetch.mockResolvedValueOnce(respondWith(mockConformance) as Response);
+      const load = () =>
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      await expect(load()).rejects.toThrow();
+      await expect(load()).resolves.toEqual(mockConformance);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("rejects fresh and cached reports for a different npm package", async () => {
+      const tampered = { ...mockConformance, npm_package: "@other/package" };
+      const key = "javascript-conformance-browser-instrumentation-c95c73b43940";
+      await idbCache.setCached(key, tampered, idbCache.STORES.INSTRUMENTATIONS);
+      const fetch = vi.mocked(global.fetch);
+      fetch.mockResolvedValueOnce(respondWith(tampered) as Response);
+      fetch.mockResolvedValueOnce(respondWith(mockConformance) as Response);
+
+      const load = () =>
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      await expect(load()).rejects.toThrow("Failed to validate fresh response");
+      await expect(load()).resolves.toEqual(mockConformance);
+      await expect(load()).resolves.toEqual(mockConformance);
+      expect(fetch).toHaveBeenCalledTimes(2);
     });
 
     it("rejects a conformance payload whose package name does not match", async () => {
