@@ -330,14 +330,21 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                   {t("homeV1.search.overflowFooter", {
                     visible: visibleResults.length,
                     total: totalMatches,
-                  })}{" "}
-                  <Link
-                    to={searchPageHref(query)}
-                    className="td-search__result-footer-link"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {t("homeV1.search.seeAll", { total: totalMatches })}
-                  </Link>
+                  })}
+                  {/* `totalMatches` belongs to `debouncedQuery`, so the link targets that query
+                      and stays hidden while a newer one is pending. */}
+                  {!isSearchPending && (
+                    <>
+                      {" "}
+                      <Link
+                        to={searchPageHref(debouncedQuery)}
+                        className="td-search__result-footer-link"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        {t("homeV1.search.seeAll", { total: totalMatches })}
+                      </Link>
+                    </>
+                  )}
                 </p>
               )}
             </>

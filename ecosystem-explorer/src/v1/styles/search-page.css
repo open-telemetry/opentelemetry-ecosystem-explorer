@@ -57,6 +57,12 @@
   border-top: 1px solid hsl(var(--border-hsl) / 0.5);
 }
 
+/* Inset the ring: the card's overflow: hidden clips an outside outline. */
+.td-search-page__results .td-search__result-item:focus-visible {
+  outline: 2px solid hsl(var(--primary-hsl));
+  outline-offset: -2px;
+}
+
 .td-search-page__results--stale {
   opacity: 0.6;
   transition: opacity 0.15s ease;

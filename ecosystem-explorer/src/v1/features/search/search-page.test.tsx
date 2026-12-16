@@ -99,12 +99,15 @@ describe("SearchPageV1", () => {
     expect(rows()).toHaveLength(25);
     expect(rows()[0]).toHaveAttribute("href", "/java-agent/1");
     expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
     expect(location()).toBe("/search?q=http&page=2");
     expect(rows()).toHaveLength(5);
     expect(rows()[0]).toHaveAttribute("href", "/collector/6");
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    scrollTo.mockRestore();
   });
 
   it("shows a loading state while a direct link's search is pending", () => {
@@ -113,6 +116,21 @@ describe("SearchPageV1", () => {
 
     expect(screen.getByText("Searching…")).toBeInTheDocument();
     expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
+  });
+
+  it("hides the previous query's count while a new query is loading", async () => {
+    mockedSearch.mockResolvedValueOnce(MATCHES).mockReturnValueOnce(new Promise(() => {}));
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "kafka" },
+    });
+    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
+
+    // The stale rows stay on screen, dimmed, but their count must not be announced for "kafka".
+    expect(rows()).toHaveLength(25);
+    expect(screen.queryByText("30 matches")).not.toBeInTheDocument();
   });
 
   it("clamps an out-of-range page to the last page", async () => {

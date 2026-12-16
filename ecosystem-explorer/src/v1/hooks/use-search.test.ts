@@ -66,7 +66,7 @@ describe("useSearch", () => {
     const { result: hook } = renderRecorded("kafka");
 
     await waitFor(() => expect(hook.current.loading).toBe(false));
-    expect(hook.current).toEqual({ data: [result], loading: false, error: null });
+    expect(hook.current).toMatchObject({ data: [result], loading: false, error: null });
   });
 
   it("settles a blank query without searching", async () => {

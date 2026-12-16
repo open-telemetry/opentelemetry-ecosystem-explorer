@@ -199,6 +199,26 @@ describe("GlobalSearch", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
+  it("hides the results-page link while a newer query is pending", async () => {
+    const results = (count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        makeResult({ title: `Result ${i + 1}`, path: `/r/${i + 1}` })
+      );
+    mockedSearch.mockResolvedValueOnce(results(23)).mockResolvedValueOnce(results(12));
+    renderSearch();
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "http" } });
+    await screen.findByRole("link", { name: "See all 23 results" });
+
+    // The footer still counts the "http" matches until the new query settles, so a link here
+    // would pair "23" with the wrong query.
+    fireEvent.change(input, { target: { value: "http client" } });
+    expect(screen.queryByRole("link", { name: /See all/i })).not.toBeInTheDocument();
+
+    const seeAll = await screen.findByRole("link", { name: "See all 12 results" });
+    expect(seeAll).toHaveAttribute("href", "/search?q=http+client");
+  });
+
   it("does not offer the results page when every match fits in the dropdown", async () => {
     mockedSearch.mockResolvedValueOnce([makeResult()]);
     renderSearch();

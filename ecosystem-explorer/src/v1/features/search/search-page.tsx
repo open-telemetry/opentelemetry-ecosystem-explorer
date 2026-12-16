@@ -85,7 +85,8 @@ export function SearchPageV1() {
             <h1 className="td-list-page__title">
               {query ? t("searchPage.titleWithQuery", { query }) : t("searchPage.title")}
             </h1>
-            {query && !error && hasResults && !(loading && filtered.length === 0) && (
+            {/* Hidden while loading: `results` still holds the previous query's matches. */}
+            {query && !error && !loading && hasResults && (
               <p className="td-list-page__count" aria-live="polite">
                 {params.ecosystem
                   ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
@@ -188,7 +189,10 @@ export function SearchPageV1() {
               <Pagination
                 page={page}
                 totalPages={totalPages}
-                onChange={(next) => update({ page: next })}
+                onChange={(next) => {
+                  update({ page: next });
+                  window.scrollTo({ top: 0 });
+                }}
               />
             </>
           )}
