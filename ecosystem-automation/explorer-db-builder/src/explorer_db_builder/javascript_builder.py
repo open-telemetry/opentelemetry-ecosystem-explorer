@@ -14,13 +14,23 @@
 #
 """Orchestrates the JavaScript instrumentation database build pipeline."""
 
+import logging
+from pathlib import Path
 from typing import Any, Optional
 
 from js_instrumentation_watcher.inventory_manager import InventoryManager
 from semantic_version import Version
 
+from explorer_db_builder.browser_conformance import (
+    CONFORMANCE_DIR,
+    build_browser_conformance,
+    load_conformance_snapshot,
+    make_conformance_index_ref,
+)
 from explorer_db_builder.javascript_database_writer import JavascriptDatabaseWriter
 from explorer_db_builder.package_index_builder import build_package_index
+
+logger = logging.getLogger(__name__)
 
 REGISTRY_DIR = "ecosystem-registry/javascript"
 
@@ -112,6 +122,7 @@ def run_javascript_builder(
     inventory_manager: Optional[InventoryManager] = None,
     db_writer: Optional[JavascriptDatabaseWriter] = None,
     clean: bool = False,
+    conformance_dir: str | Path = CONFORMANCE_DIR,
 ) -> int:
     """Run the JavaScript instrumentation database build.
 
@@ -119,16 +130,33 @@ def run_javascript_builder(
         inventory_manager: Optional inventory manager (for testing).
         db_writer: Optional database writer (for testing).
         clean: If True, wipe the output directory before building.
+        conformance_dir: Directory containing pinned conformance ``report.json``
+            and ``source.yaml`` (omitted cleanly when absent).
 
     Returns:
         Exit code (0 for success, 1 for failure).
     """
+    writer = db_writer or JavascriptDatabaseWriter()
+    try:
+        conformance_snapshot = load_conformance_snapshot(conformance_dir)
+    except (ValueError, OSError) as e:
+        logger.error(f"❌ Conformance snapshot error: {e}")
+        return 1
+
+    def make_index_with_conformance(package: dict[str, Any], releases: list[dict[str, str]]) -> dict[str, Any]:
+        entry = make_index_package(package, releases)
+        conformance = build_browser_conformance(package, conformance_snapshot)
+        if conformance is not None:
+            conformance_hash = writer.write_conformance(package["name"], conformance)
+            entry["conformance"] = make_conformance_index_ref(conformance, conformance_hash)
+        return entry
+
     return build_package_index(
         "javascript",
         inventory_manager or InventoryManager(registry_dir=REGISTRY_DIR),
-        db_writer or JavascriptDatabaseWriter(),
+        writer,
         make_package=make_package,
-        make_index_package=make_index_package,
+        make_index_package=make_index_with_conformance,
         sort_versions=sort_versions,
         clean=clean,
     )

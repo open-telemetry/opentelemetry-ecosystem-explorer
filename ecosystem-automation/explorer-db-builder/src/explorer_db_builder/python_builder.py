@@ -31,6 +31,7 @@ REGISTRY_DIR = "ecosystem-registry/python"
 # are null when upstream does not say, and null (unknown) must not become false or "none".
 PACKAGE_FIELDS = (
     "name",
+    "display_name",
     "description",
     "source_path",
     "repository",
@@ -60,9 +61,13 @@ def make_index_package(package: dict[str, Any], releases: list[dict[str, str]]) 
     Returns:
         The fields the list page needs, plus where to find each release. Missing
         supports_metrics and semantic_convention_status are written as null, never false.
+        display_name is always a string: a release with no display name (the watcher found no
+        README title, or the release predates the field) gets the package name, so consumers
+        need no fallback of their own.
     """
     return {
         "name": package["name"],
+        "display_name": package.get("display_name") or package["name"],
         "description": package.get("description"),
         "supports_metrics": package.get("supports_metrics"),
         "semantic_convention_status": package.get("semantic_convention_status"),

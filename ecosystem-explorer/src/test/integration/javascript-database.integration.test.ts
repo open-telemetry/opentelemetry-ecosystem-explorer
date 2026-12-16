@@ -15,7 +15,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vite-plus/test";
 import { installFetchInterceptor, uninstallFetchInterceptor } from "./helpers/fetch-interceptor";
-import { loadIndex, loadPackage } from "@/lib/api/javascript-data";
+import { loadConformance, loadIndex, loadPackage } from "@/lib/api/javascript-data";
 
 beforeAll(() => installFetchInterceptor());
 afterAll(() => uninstallFetchInterceptor());
@@ -49,6 +49,24 @@ describe("javascript database", () => {
     for (const pkg of index.packages) {
       const data = await loadPackage(pkg.name, undefined, index);
       expect(data).not.toHaveProperty("version");
+    }
+  });
+
+  it("resolves package-level unversioned conformance files when referenced", async () => {
+    const index = await loadIndex();
+
+    for (const pkg of index.packages) {
+      const conformance = await loadConformance(pkg.name, index);
+      if (pkg.conformance) {
+        expect(conformance).not.toBeNull();
+        expect(conformance!.name).toBe(pkg.name);
+        expect(conformance!.package_version).toBeNull();
+        expect(conformance!.registry.ref).toBe(pkg.conformance.registry_ref);
+        expect(conformance!.target.scenario_classes).toEqual(pkg.conformance.scenario_classes);
+        expect(conformance!.target.findings.length).toBe(pkg.conformance.summary.findings);
+      } else {
+        expect(conformance).toBeNull();
+      }
     }
   });
 });

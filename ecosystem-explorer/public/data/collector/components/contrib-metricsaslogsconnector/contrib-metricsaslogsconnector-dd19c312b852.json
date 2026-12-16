@@ -1,0 +1,25 @@
+{
+  "description": null,
+  "display_name": "Metrics as Logs Connector",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-metricsaslogsconnector",
+  "markdown_hash": "67c2f9e0d609",
+  "name": "metricsaslogsconnector",
+  "repository": "opentelemetry-collector-contrib",
+  "status": {
+    "class": "connector",
+    "codeowners": {
+      "active": [
+        "atoulme"
+      ]
+    },
+    "distributions": [],
+    "stability": {
+      "alpha": [
+        "metrics_to_logs"
+      ]
+    }
+  },
+  "type": "connector"
+}
