@@ -1,0 +1,137 @@
+{
+  "description": "> [!WARNING] > **The `batch` processor is deprecated for traces, metrics, and logs.** > For most pipelines, enable [exporter-level batching (`sending_queue.batch`)](../../exporter/exporterhelper/README.md#sending-queue-batch-settings) > on each exporter that supports it and remove `batch` from the pipeline. > If you need to batch before another processor or share batches across multiple exporters, > use the [`queue_batch` processor](../queuebatchprocessor/README.md) instead. > > See the [migration blog post](https://opentelemetry.io/blog/2026/collector-batching-migration/) for configuration examples > and the [migration RFC](../../docs/rfcs/batching-migration.md) for the rationale and rollout plan.",
+  "display_name": "Batch Processor",
+  "distribution": "core",
+  "ecosystem": "collector",
+  "id": "core-batchprocessor",
+  "markdown_hash": "ebf10d59fc71",
+  "name": "batchprocessor",
+  "repository": "opentelemetry-collector",
+  "status": {
+    "class": "processor",
+    "deprecation": {
+      "logs": {
+        "date": "2026-11-24",
+        "migration": "Use exporter-level batching or the `queue_batch` processor. See the [migration guide](https://opentelemetry.io/blog/2026/collector-batching-migration/)."
+      },
+      "metrics": {
+        "date": "2026-11-24",
+        "migration": "Use exporter-level batching or the `queue_batch` processor. See the [migration guide](https://opentelemetry.io/blog/2026/collector-batching-migration/)."
+      },
+      "traces": {
+        "date": "2026-11-24",
+        "migration": "Use exporter-level batching or the `queue_batch` processor. See the [migration guide](https://opentelemetry.io/blog/2026/collector-batching-migration/)."
+      }
+    },
+    "distributions": [
+      "contrib",
+      "core",
+      "ebpf-profiler",
+      "k8s"
+    ],
+    "stability": {
+      "deprecated": [
+        "logs",
+        "metrics",
+        "traces"
+      ]
+    }
+  },
+  "telemetry": {
+    "metrics": {
+      "processor_batch_batch_send_size": {
+        "description": "Number of units in the batch",
+        "enabled": true,
+        "histogram": {
+          "bucket_boundaries": [
+            10,
+            25,
+            50,
+            75,
+            100,
+            250,
+            500,
+            750,
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000,
+            7000,
+            8000,
+            9000,
+            10000,
+            20000,
+            30000,
+            50000,
+            100000
+          ],
+          "value_type": "int"
+        },
+        "stability": "development",
+        "unit": "{unit}"
+      },
+      "processor_batch_batch_send_size_bytes": {
+        "description": "Number of bytes in batch that was sent. Only available on detailed level.",
+        "enabled": true,
+        "histogram": {
+          "bucket_boundaries": [
+            128,
+            256,
+            512,
+            1024,
+            2048,
+            4096,
+            8192,
+            16384,
+            32768,
+            65536,
+            131072,
+            262144,
+            524288,
+            1048576,
+            2097152,
+            4194304,
+            8388608,
+            16777216
+          ],
+          "value_type": "int"
+        },
+        "stability": "development",
+        "unit": "By"
+      },
+      "processor_batch_batch_size_trigger_send": {
+        "description": "Number of times the batch was sent due to a size trigger",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": true,
+          "value_type": "int"
+        },
+        "unit": "{time}"
+      },
+      "processor_batch_metadata_cardinality": {
+        "description": "Number of distinct metadata value combinations being processed",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "async": true,
+          "value_type": "int"
+        },
+        "unit": "{combination}"
+      },
+      "processor_batch_timeout_trigger_send": {
+        "description": "Number of times the batch was sent due to a timeout trigger",
+        "enabled": true,
+        "stability": "development",
+        "sum": {
+          "monotonic": true,
+          "value_type": "int"
+        },
+        "unit": "{time}"
+      }
+    }
+  },
+  "type": "processor"
+}

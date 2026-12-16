@@ -201,6 +201,7 @@ export function PythonListPageV1() {
               />
               <CheckboxFacet
                 title={t("metrics.label")}
+                telemetryKey="metrics"
                 options={METRICS_FACETS.map((value) => ({
                   value,
                   label: t(`metrics.${value}`),
@@ -213,6 +214,7 @@ export function PythonListPageV1() {
               {semconv.length > 0 && (
                 <CheckboxFacet
                   title={t("semconv.label")}
+                  telemetryKey="semconv"
                   options={semconv.map((value) => ({
                     value,
                     label: t(`semconv.${value}`, { defaultValue: value }),

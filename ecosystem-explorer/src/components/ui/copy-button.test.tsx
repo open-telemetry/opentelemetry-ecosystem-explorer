@@ -17,6 +17,9 @@ import { afterEach, describe, it, expect, vi } from "vite-plus/test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CopyButton } from "@/components/ui/copy-button";
+import { trackEvent } from "@/lib/telemetry";
+
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn() }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -24,6 +27,21 @@ afterEach(() => {
 });
 
 describe("CopyButton", () => {
+  it("tracks the copy with its tracking id", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    vi.mocked(trackEvent).mockClear();
+
+    render(<CopyButton text="hello" trackingId="config:otel.foo" />);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("copy_snippet", {
+      id: "config:otel.foo",
+      path: window.location.pathname,
+      length: "5",
+    });
+  });
+
   it("writes the text prop to the clipboard on click", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);

@@ -87,7 +87,7 @@ export function ConfigurationCard({ config, format, instrumentations }: Configur
               {config.type}
             </GlowBadge>
             {stability === "development" && <StabilityBadge stability="development" />}
-            <CopyButton text={copyText} />
+            <CopyButton text={copyText} trackingId={`config:${config.name}`} />
           </div>
         </div>
 
