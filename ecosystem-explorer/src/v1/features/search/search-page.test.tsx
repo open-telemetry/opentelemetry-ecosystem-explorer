@@ -1,0 +1,202 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
+vi.mock("@/lib/search", () => ({
+  search: vi.fn(),
+}));
+
+import { search, type SearchResult, type SearchResultEcosystem } from "@/lib/search";
+import { SearchPageV1 } from "./search-page";
+
+const mockedSearch = vi.mocked(search);
+
+function makeResults(ecosystem: SearchResultEcosystem, count: number): SearchResult[] {
+  return Array.from({ length: count }, (_, i) => ({
+    title: `${ecosystem} result ${i + 1}`,
+    description: `Description ${i + 1}`,
+    path: `/${ecosystem}/${i + 1}`,
+    type: "item" as const,
+    ecosystem,
+  }));
+}
+
+// 30 matches in engine order: 20 Java Agent, 8 Collector, 2 pages.
+const MATCHES = [
+  ...makeResults("java-agent", 20),
+  ...makeResults("collector", 8),
+  ...makeResults("page", 2),
+];
+
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{location.pathname + location.search}</div>;
+}
+
+function renderPage(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route
+          path="/search"
+          element={
+            <>
+              <SearchPageV1 />
+              <LocationProbe />
+            </>
+          }
+        />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+const location = () => screen.getByTestId("location").textContent;
+const rows = () =>
+  within(screen.getByRole("list", { name: "Search results" })).getAllByRole("link");
+const ecosystemButton = (name: RegExp) =>
+  within(screen.getByRole("group", { name: "Filter results by ecosystem" })).getByRole("button", {
+    name,
+  });
+
+afterEach(() => {
+  mockedSearch.mockReset();
+});
+
+describe("SearchPageV1", () => {
+  it("prompts for a query and does not search when the query is empty", () => {
+    renderPage("/search");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Search" })).toBeInTheDocument();
+    expect(screen.getByText("Search the ecosystem")).toBeInTheDocument();
+    expect(mockedSearch).not.toHaveBeenCalled();
+  });
+
+  it("shows every match from a direct link, 25 per page", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: 'Results for "http"' })
+    ).toBeInTheDocument();
+    await screen.findByText("30 matches");
+    expect(mockedSearch).toHaveBeenCalledWith("http");
+    expect(rows()).toHaveLength(25);
+    expect(rows()[0]).toHaveAttribute("href", "/java-agent/1");
+    expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(location()).toBe("/search?q=http&page=2");
+    expect(rows()).toHaveLength(5);
+    expect(rows()[0]).toHaveAttribute("href", "/collector/6");
+  });
+
+  it("shows a loading state while a direct link's search is pending", () => {
+    mockedSearch.mockReturnValue(new Promise(() => {}));
+    renderPage("/search?q=http");
+
+    expect(screen.getByText("Searching…")).toBeInTheDocument();
+    expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
+  });
+
+  it("clamps an out-of-range page to the last page", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http&page=9");
+
+    await screen.findByText("Page 2 of 2");
+    expect(rows()).toHaveLength(5);
+  });
+
+  it("filters by ecosystem while keeping the counts of every match", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http&page=2");
+    await screen.findByText("30 matches");
+
+    expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(ecosystemButton(/^Collector 8$/));
+
+    expect(location()).toBe("/search?q=http&ecosystem=collector");
+    expect(ecosystemButton(/^Collector 8$/)).toHaveAttribute("aria-pressed", "true");
+    expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "false");
+    expect(ecosystemButton(/^Java Agent 20$/)).toBeInTheDocument();
+    expect(ecosystemButton(/^Pages 2$/)).toBeInTheDocument();
+    expect(screen.getByText("8 of 30 matches")).toBeInTheDocument();
+    expect(rows()).toHaveLength(8);
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
+  });
+
+  it("treats an unknown ecosystem as every ecosystem", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http&ecosystem=nope");
+    await screen.findByText("30 matches");
+
+    expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "true");
+    expect(rows()).toHaveLength(25);
+  });
+
+  it("writes an edited query to the URL and goes back to page 1", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http&ecosystem=collector&page=2");
+    await screen.findByText("8 of 30 matches");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "kafka" },
+    });
+
+    await waitFor(() => expect(location()).toBe("/search?q=kafka&ecosystem=collector"));
+    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
+  });
+
+  it("says so when nothing matches", async () => {
+    mockedSearch.mockResolvedValue([]);
+    renderPage("/search?q=zzz");
+
+    expect(await screen.findByText('No matches for "zzz"')).toBeInTheDocument();
+    expect(screen.queryByText("0 matches")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Search results" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Filter results by ecosystem" })).toBeNull();
+  });
+
+  it("offers every ecosystem when the selected one has no matches", async () => {
+    mockedSearch.mockResolvedValue(makeResults("collector", 3));
+    renderPage("/search?q=http&ecosystem=page");
+
+    expect(await screen.findByText('No matches for "http"')).toBeInTheDocument();
+    expect(ecosystemButton(/^Pages 0$/)).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show all ecosystems" }));
+
+    expect(location()).toBe("/search?q=http");
+    expect(rows()).toHaveLength(3);
+  });
+
+  it("shows an error when the search index cannot be reached", async () => {
+    mockedSearch.mockRejectedValue(new Error("index unavailable"));
+    renderPage("/search?q=http");
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("Search is unavailable")).toBeInTheDocument();
+  });
+
+  it("sets a localized document title", () => {
+    renderPage("/search");
+
+    expect(document.title).toBe("Search — OpenTelemetry Ecosystem Explorer");
+  });
+});

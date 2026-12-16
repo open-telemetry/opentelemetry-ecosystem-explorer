@@ -210,3 +210,16 @@
   font-size: var(--td-fs-xs);
   color: hsl(var(--muted-foreground-hsl));
 }
+
+/* Foreground rather than --primary-hsl: the brand blue is under 3:1 on the dark
+   theme's card surface, below WCAG AA for text this small. */
+.td-search__result-footer-link {
+  font-weight: 600;
+  color: hsl(var(--foreground-hsl));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.td-search__result-footer-link:hover,
+.td-search__result-footer-link:focus-visible {
+  text-decoration-color: hsl(var(--otel-orange-hsl));
+}
