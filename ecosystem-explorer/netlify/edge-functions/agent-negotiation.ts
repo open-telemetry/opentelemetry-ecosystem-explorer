@@ -58,6 +58,11 @@ const DEFAULT_DESCRIPTION =
   "Search and explore the OpenTelemetry ecosystem: Collector components and Java agent " +
   "instrumentations, with telemetry, configuration, and version details.";
 
+const ARD_ASSET_TYPES = new Map([
+  ["/.well-known/ard.json", "application/json"],
+  ["/agent/otel-ecosystem-explorer/SKILL.md", 'text/markdown; profile="urn:air:agent-skills"'],
+]);
+
 // Static asset extensions that must pass through untouched (never rewritten to
 // the HTML shell). App routes have no such extension — note instrumentation
 // slugs like "kafka-clients-0.11" end in a version, not a file extension.
@@ -496,6 +501,12 @@ export default async (request: Request, context: Context) => {
       status: 301,
       headers: { Location: `/java-agent/instrumentation/${name}?${params}` },
     });
+  }
+
+  // Serve ARD artifacts before Markdown negotiation and reject the SPA fallback.
+  const ardContentType = ARD_ASSET_TYPES.get(pathname);
+  if (ardContentType) {
+    return (await serveAsset(context, pathname, ardContentType)) ?? notFound(request);
   }
 
   // Documentation root files

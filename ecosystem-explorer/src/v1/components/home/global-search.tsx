@@ -37,6 +37,7 @@ import { GlowBadge } from "@/components/ui/glow-badge";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { SearchResult, SearchResultEcosystem } from "@/lib/search";
+import { trackEvent } from "@/lib/telemetry";
 import { useSearch } from "@/v1/hooks/use-search";
 import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
 
@@ -120,6 +121,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const overflowCount = totalMatches - visibleResults.length;
   const hasVisibleResults = visibleResults.length > 0;
   const showDropdown = isOpen && Boolean(query.trim());
+  const isSearchPending = query.trim() !== debouncedQuery.trim() || loading;
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -183,15 +185,20 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
 
   const selectResult = useCallback(
     (path: string) => {
+      trackEvent("search", {
+        source: "global",
+        query: query.trim(),
+        selected: path,
+      });
       if (onSelect) onSelect(path);
       else void navigate(path);
       setIsOpen(false);
     },
-    [navigate, onSelect]
+    [navigate, onSelect, query]
   );
 
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!hasVisibleResults) return;
+    if (!hasVisibleResults || isSearchPending) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       lastKeyboardNavAt.current = Date.now();
@@ -214,11 +221,12 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   // option/listbox ids that aren't rendered (dropdown closed, or open but
   // loading/empty/errored) breaks the combobox pattern for assistive tech.
   const listboxRendered = showDropdown && hasVisibleResults;
-  const activeOptionId = listboxRendered ? `${idPrefix}-option-${safeHighlightedIndex}` : undefined;
+  const activeOptionId =
+    listboxRendered && !isSearchPending ? `${idPrefix}-option-${safeHighlightedIndex}` : undefined;
   // Keep-stale-while-loading: when a new query is in flight but prior results
   // exist, dim them instead of blanking to "Searching…". Only blank on the
   // very first search.
-  const isStaleLoading = loading && hasVisibleResults;
+  const isStaleLoading = isSearchPending && hasVisibleResults;
 
   return (
     <div ref={containerRef} className="td-search">
@@ -233,7 +241,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
           aria-expanded={showDropdown}
           aria-controls={listboxRendered ? `${idPrefix}-results` : undefined}
           aria-activedescendant={activeOptionId}
-          aria-busy={loading}
+          aria-busy={isSearchPending}
           autoComplete="off"
           placeholder={resolvedPlaceholder}
           value={query}
@@ -259,7 +267,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
             <p className="td-search__result-empty" role="status">
               {t("homeV1.search.error")}
             </p>
-          ) : loading && !hasVisibleResults ? (
+          ) : isSearchPending && !hasVisibleResults ? (
             <p className="td-search__result-empty" role="status" aria-live="polite">
               {t("homeV1.search.searching")}
             </p>
@@ -291,7 +299,8 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                       }}
                       to={r.path}
                       role="option"
-                      aria-selected={isActive}
+                      aria-selected={isActive && !isSearchPending}
+                      aria-disabled={isSearchPending}
                       title={r.description}
                       className={
                         "td-search__result-item" +
@@ -306,6 +315,10 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         setHighlightedIndex(index);
                       }}
                       onClick={(e) => {
+                        if (isSearchPending) {
+                          e.preventDefault();
+                          return;
+                        }
                         // Honor modifier-key intents (cmd/ctrl-click for new
                         // tab, shift-click for new window, middle-click) by
                         // letting the underlying <Link>'s native anchor
@@ -323,6 +336,9 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         }
                         e.preventDefault();
                         selectResult(r.path);
+                      }}
+                      onAuxClick={(e) => {
+                        if (isSearchPending) e.preventDefault();
                       }}
                     >
                       <div className="td-search__result-pill td-search__result-pill--lead">

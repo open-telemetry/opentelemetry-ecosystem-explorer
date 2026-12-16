@@ -1,25 +1,38 @@
 {
   "distributions": {
     "contrib": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     },
     "core": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     },
     "ebpf-profiler": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     },
     "k8s": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     },
     "otlp": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     },
     "prometheus": {
-      "latest": "0.166.0"
+      "latest": "0.167.0"
     }
   },
   "versions": [
+    {
+      "bundle_hash": "72579abfb011",
+      "distributions": [
+        "core",
+        "contrib",
+        "otlp",
+        "k8s",
+        "prometheus",
+        "ebpf-profiler"
+      ],
+      "is_latest": true,
+      "version": "0.167.0"
+    },
     {
       "bundle_hash": "c4cb7c367bd8",
       "distributions": [
@@ -30,7 +43,7 @@
         "prometheus",
         "ebpf-profiler"
       ],
-      "is_latest": true,
+      "is_latest": false,
       "version": "0.166.0"
     },
     {

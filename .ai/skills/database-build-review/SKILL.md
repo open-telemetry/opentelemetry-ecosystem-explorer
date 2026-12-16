@@ -44,8 +44,9 @@ Read this first — the review only makes sense against these mechanics.
     `diff_build_pr.py` reports its "versions" as `<package>-<v>`.
   - configuration is a schema tree (`versions/<v>.json`), **not** per-component
     content-addressed — the hash-churn analysis below doesn't apply to it; review it by reading the
-    schema diff directly. Its starter templates are curated, not generated, and live outside the
-    builder-owned tree in `public/data/defaults/configuration/`.
+    schema diff directly. Its starter templates (`starters/<v>.json`) are generated from upstream's
+    `examples/otel-getting-started.yaml`, so a starter diff should mirror a change to that example
+    in the registry.
 - **The nightly always builds clean.** It `rmtree`s each ecosystem directory and rebuilds every
   blob, so the tree in an automated PR is exactly what the registry produces and nothing survives
   from an earlier run. Deletions are therefore normal in a data PR: they are stale blobs and stale

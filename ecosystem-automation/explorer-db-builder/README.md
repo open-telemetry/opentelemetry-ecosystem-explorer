@@ -13,8 +13,8 @@ Those directories are owned **entirely** by this tool. A `--clean` build `rmtree
 rebuilding, so any hand-maintained file placed inside them is deleted without warning — this is what
 silently removed the curated `javaagent/announcements.json` in #882. Curated content that the
 frontend fetches must live in a sibling directory the builder never writes to. Today those are
-`public/data/announcements/`, `public/data/defaults/` and `public/data/activity/` (a v1 stub that a
-generated feed is expected to replace).
+`public/data/announcements/` and `public/data/activity/` (a v1 stub that a generated feed is
+expected to replace).
 
 The output file structure looks like:
 
@@ -40,6 +40,8 @@ ecosystem-explorer/
       configuration/
         versions-index.json         # List of available configuration schema versions
         versions/                    # Per-version schema manifests
+        starters/                    # Per-version builder starter templates, from upstream's
+                                     # examples/otel-getting-started.yaml
       collector/
         index.json                  # Lightweight index for collector components
         deprecations-index.json     # Removed components pointing to their last-version data
@@ -77,7 +79,9 @@ parse, so releases are ordered with `packaging.version` and the registry's own v
 kept in `index.json`. Every release is listed, prereleases included, because every published
 python-contrib version so far is a beta. `supports_metrics` and `semantic_convention_status` are
 published exactly as the registry has them: `null` means upstream does not say, and is never turned
-into `false`. The published fields are listed in `PACKAGE_FIELDS` in `python_builder.py`.
+into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
+release that has none, such as one extracted before the field existed. The published fields are
+listed in `PACKAGE_FIELDS` in `python_builder.py`.
 
 ## Usage
 

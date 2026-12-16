@@ -192,17 +192,21 @@ func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResu
 // walking up to the enclosing go.mod directory (for subpackage metadata.yaml
 // files that share a parent module README.md). Empty READMEs are skipped.
 func ExtractReadmes(repoPath string, libs []Library) (map[string][]byte, error) {
-	readmes := make(map[string][]byte)
-	cleanRoot := filepath.Clean(repoPath)
+	root, err := os.OpenRoot(repoPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open repo root %s: %w", repoPath, err)
+	}
+	defer root.Close()
 
+	readmes := make(map[string][]byte)
 	for _, lib := range libs {
 		if lib.Name == "" || lib.SourcePath == "" {
 			continue
 		}
-		dir := filepath.Clean(filepath.Join(cleanRoot, filepath.FromSlash(lib.SourcePath)))
+		dir := path.Clean(lib.SourcePath)
 		for {
-			readmePath := filepath.Join(dir, "README.md")
-			data, err := os.ReadFile(readmePath)
+			readmePath := path.Join(dir, "README.md")
+			data, err := root.ReadFile(readmePath)
 			if err == nil {
 				if len(bytes.TrimSpace(data)) > 0 {
 					readmes[lib.Name] = data
@@ -213,14 +217,14 @@ func ExtractReadmes(repoPath string, libs []Library) (map[string][]byte, error) 
 				return nil, fmt.Errorf("failed to read %s: %w", readmePath, err)
 			}
 			// Stop walking up once we hit a go.mod boundary or the repo root.
-			if _, modErr := os.Stat(filepath.Join(dir, "go.mod")); modErr == nil {
+			if _, modErr := root.Stat(path.Join(dir, "go.mod")); modErr == nil {
 				break
 			}
-			if dir == cleanRoot {
+			if dir == "." || dir == "/" {
 				break
 			}
-			parent := filepath.Dir(dir)
-			if parent == dir || !strings.HasPrefix(parent, cleanRoot) {
+			parent := path.Dir(dir)
+			if parent == dir {
 				break
 			}
 			dir = parent
@@ -391,6 +395,7 @@ func validateConfigurationValues(configurations []metadata.Configuration, metada
 				{name: "default", set: configuration.Default != nil},
 				{name: "examples", set: len(configuration.Examples) != 0},
 				{name: "schema", set: configuration.Schema != nil},
+				{name: "validation", set: len(configuration.Validation) != 0},
 				{name: "default_behavior", set: configuration.DefaultBehavior != ""},
 				{name: "deprecated", set: configuration.Deprecated},
 				{name: "replaced_by", set: configuration.ReplacedBy != nil},

@@ -1019,4 +1019,26 @@ func TestExtractReadmes(t *testing.T) {
 	if _, ok := got["missing"]; ok {
 		t.Error("missing README should not be present")
 	}
+
+	// Reject SourcePath escaping repository root
+	if _, err := ExtractReadmes(root, []Library{{Metadata: metadata.Metadata{Name: "escape", SourcePath: "../../etc"}}}); err == nil {
+		t.Error("expected error for escaping SourcePath, got nil")
+	}
+
+	// Reject symlinked README escaping repository root
+	outsideDir := t.TempDir()
+	outsideFile := filepath.Join(outsideDir, "secret.md")
+	if err := os.WriteFile(outsideFile, []byte("secret"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	symDir := filepath.Join(root, "instrumentation/sym")
+	if err := os.MkdirAll(symDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outsideFile, filepath.Join(symDir, "README.md")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ExtractReadmes(root, []Library{{Metadata: metadata.Metadata{Name: "sym", SourcePath: "instrumentation/sym"}}}); err == nil {
+		t.Error("expected error for escaping symlink README, got nil")
+	}
 }

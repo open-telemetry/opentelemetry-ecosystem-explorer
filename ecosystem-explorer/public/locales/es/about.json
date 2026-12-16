@@ -25,6 +25,22 @@
       "versions_other": "{{count}} versiones",
       "components_one": "{{count}} componente",
       "components_other": "{{count}} componentes"
+    },
+    "packages_one": "{{count}} paquete de instrumentación",
+    "packages_other": "{{count}} paquetes de instrumentación",
+    "python": {
+      "title": "Instrumentación de Python",
+      "loading": "Cargando el número de paquetes de Python…",
+      "error": "No pudimos cargar el número de paquetes de Python en este momento."
+    },
+    "semanticConventions": {
+      "title": "Convenciones semánticas",
+      "description": "Explora las convenciones de OpenTelemetry y la cronología de sus versiones."
+    },
+    "javascript": {
+      "title": "Instrumentación de JavaScript (vista previa)",
+      "loading": "Cargando el número de paquetes de JavaScript…",
+      "error": "No pudimos cargar el número de paquetes de JavaScript en este momento."
     }
   },
   "getInvolved": {

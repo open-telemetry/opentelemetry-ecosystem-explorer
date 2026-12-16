@@ -249,7 +249,7 @@ describe("JavascriptListPageV1", () => {
     expect(screen.getByText("Mostrando 3 de 3 (3 en total)")).toBeInTheDocument();
   });
 
-  it("opens and dismisses the mobile filter drawer on narrow viewports with Escape and on desktop resize", async () => {
+  it("opens and dismisses the mobile filter drawer with Escape and resumes it across a desktop resize", async () => {
     let isDesktop = false;
     const listeners = new Set<() => void>();
     vi.stubGlobal("matchMedia", () => ({
@@ -270,7 +270,8 @@ describe("JavascriptListPageV1", () => {
       await user.keyboard("{Escape}");
       expect(screen.queryByRole("dialog", { name: "Filters" })).not.toBeInTheDocument();
 
-      // Reopen on mobile, widen to desktop, then shrink back: drawer stays closed.
+      // Reopen on mobile, widen to desktop (rail), then shrink back: the requested drawer resumes,
+      // matching FacetPanelShell on the Collector and Python list pages.
       await user.click(screen.getByRole("button", { name: "Open filters" }));
       expect(screen.getByRole("dialog", { name: "Filters" })).toBeInTheDocument();
       act(() => {
@@ -282,7 +283,7 @@ describe("JavascriptListPageV1", () => {
         isDesktop = false;
         for (const fn of listeners) fn();
       });
-      expect(screen.queryByRole("dialog", { name: "Filters" })).not.toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Filters" })).toBeInTheDocument();
     } finally {
       vi.stubGlobal("matchMedia", () => ({
         matches: true,

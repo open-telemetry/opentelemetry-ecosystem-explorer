@@ -155,7 +155,7 @@
       "signals": [
         "extension"
       ],
-      "stability": "beta",
+      "stability": "deprecated",
       "type": "extension"
     },
     {
@@ -164,7 +164,6 @@
       "distribution": "contrib",
       "distributions": [
         "contrib",
-        "core",
         "k8s"
       ],
       "has_readme": true,
@@ -325,7 +324,7 @@
     },
     {
       "description": null,
-      "display_name": null,
+      "display_name": "AWS IAM Database Authentication Extension",
       "distribution": "contrib",
       "distributions": [
         "contrib"
@@ -2049,7 +2048,6 @@
       "distribution": "contrib",
       "distributions": [
         "contrib",
-        "core",
         "k8s"
       ],
       "has_readme": true,
@@ -2480,7 +2478,7 @@
       "signals": [
         "metrics_to_logs"
       ],
-      "stability": "development",
+      "stability": "alpha",
       "type": "connector"
     },
     {
@@ -3332,7 +3330,6 @@
       "distribution": "contrib",
       "distributions": [
         "contrib",
-        "core",
         "ebpf-profiler",
         "k8s"
       ],
@@ -3528,7 +3525,6 @@
       "id": "contrib-signalfxexporter",
       "name": "signalfxexporter",
       "signals": [
-        "traces",
         "metrics",
         "logs"
       ],
@@ -3733,8 +3729,7 @@
       "display_name": "Span Processor",
       "distribution": "contrib",
       "distributions": [
-        "contrib",
-        "core"
+        "contrib"
       ],
       "has_readme": true,
       "id": "contrib-spanprocessor",
@@ -4179,7 +4174,7 @@
         "logs",
         "profiles"
       ],
-      "stability": "beta",
+      "stability": "stable",
       "type": "processor"
     },
     {
@@ -4249,7 +4244,7 @@
     },
     {
       "description": null,
-      "display_name": null,
+      "display_name": "Verify Processor",
       "distribution": "contrib",
       "distributions": [],
       "has_readme": true,
@@ -4362,8 +4357,7 @@
       "display_name": "Zipkin Exporter",
       "distribution": "contrib",
       "distributions": [
-        "contrib",
-        "core"
+        "contrib"
       ],
       "has_readme": true,
       "id": "contrib-zipkinexporter",
@@ -4380,7 +4374,6 @@
       "distribution": "contrib",
       "distributions": [
         "contrib",
-        "core",
         "k8s"
       ],
       "has_readme": true,
@@ -4409,7 +4402,7 @@
       "type": "receiver"
     },
     {
-      "description": null,
+      "description": "> [!WARNING] > **The `batch` processor is deprecated for traces, metrics, and logs.** > For most pipelines, enable [exporter-level batching (`sending_queue.batch`)](../../exporter/exporterhelper/README.md#sending-queue-batch-settings) > on each exporter that supports it and remove `batch` from the pipeline. > If you need to batch before another processor or share batches across multiple exporters, > use the [`queue_batch` processor](../queuebatchprocessor/README.md) instead. > > See the [migration blog post](https://opentelemetry.io/blog/2026/collector-batching-migration/) for configuration examples > and the [migration RFC](../../docs/rfcs/batching-migration.md) for the rationale and rollout plan.",
       "display_name": "Batch Processor",
       "distribution": "core",
       "distributions": [
@@ -4426,7 +4419,7 @@
         "metrics",
         "logs"
       ],
-      "stability": "beta",
+      "stability": "deprecated",
       "type": "processor"
     },
     {

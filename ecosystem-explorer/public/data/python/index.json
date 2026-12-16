@@ -3,6 +3,7 @@
   "packages": [
     {
       "description": "OpenTelemetry Aio-pika instrumentation",
+      "display_name": "opentelemetry-instrumentation-aio-pika",
       "name": "opentelemetry-instrumentation-aio-pika",
       "releases": [
         {
@@ -32,6 +33,7 @@
     },
     {
       "description": "OpenTelemetry aiohttp client instrumentation",
+      "display_name": "opentelemetry-instrumentation-aiohttp-client",
       "name": "opentelemetry-instrumentation-aiohttp-client",
       "releases": [
         {
@@ -61,6 +63,7 @@
     },
     {
       "description": "Aiohttp server instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-aiohttp-server",
       "name": "opentelemetry-instrumentation-aiohttp-server",
       "releases": [
         {
@@ -90,6 +93,7 @@
     },
     {
       "description": "OpenTelemetry aiokafka instrumentation",
+      "display_name": "opentelemetry-instrumentation-aiokafka",
       "name": "opentelemetry-instrumentation-aiokafka",
       "releases": [
         {
@@ -119,6 +123,7 @@
     },
     {
       "description": "OpenTelemetry aiopg instrumentation",
+      "display_name": "opentelemetry-instrumentation-aiopg",
       "name": "opentelemetry-instrumentation-aiopg",
       "releases": [
         {
@@ -148,6 +153,7 @@
     },
     {
       "description": "ASGI instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-asgi",
       "name": "opentelemetry-instrumentation-asgi",
       "releases": [
         {
@@ -177,6 +183,7 @@
     },
     {
       "description": "Async Click instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-asyncclick",
       "name": "opentelemetry-instrumentation-asyncclick",
       "releases": [
         {
@@ -206,6 +213,7 @@
     },
     {
       "description": "OpenTelemetry instrumentation for asyncio",
+      "display_name": "opentelemetry-instrumentation-asyncio",
       "name": "opentelemetry-instrumentation-asyncio",
       "releases": [
         {
@@ -235,6 +243,7 @@
     },
     {
       "description": "OpenTelemetry instrumentation for AsyncPG",
+      "display_name": "opentelemetry-instrumentation-asyncpg",
       "name": "opentelemetry-instrumentation-asyncpg",
       "releases": [
         {
@@ -264,6 +273,7 @@
     },
     {
       "description": "OpenTelemetry AWS Lambda instrumentation",
+      "display_name": "opentelemetry-instrumentation-aws-lambda",
       "name": "opentelemetry-instrumentation-aws-lambda",
       "releases": [
         {
@@ -293,6 +303,7 @@
     },
     {
       "description": "Boto3 SQS service tracing for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-boto3sqs",
       "name": "opentelemetry-instrumentation-boto3sqs",
       "releases": [
         {
@@ -322,6 +333,7 @@
     },
     {
       "description": "OpenTelemetry Botocore instrumentation",
+      "display_name": "opentelemetry-instrumentation-botocore",
       "name": "opentelemetry-instrumentation-botocore",
       "releases": [
         {
@@ -351,6 +363,7 @@
     },
     {
       "description": "OpenTelemetry Cassandra instrumentation",
+      "display_name": "opentelemetry-instrumentation-cassandra",
       "name": "opentelemetry-instrumentation-cassandra",
       "releases": [
         {
@@ -380,6 +393,7 @@
     },
     {
       "description": "OpenTelemetry Celery Instrumentation",
+      "display_name": "opentelemetry-instrumentation-celery",
       "name": "opentelemetry-instrumentation-celery",
       "releases": [
         {
@@ -409,6 +423,7 @@
     },
     {
       "description": "Click instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-click",
       "name": "opentelemetry-instrumentation-click",
       "releases": [
         {
@@ -438,6 +453,7 @@
     },
     {
       "description": "OpenTelemetry Confluent Kafka instrumentation",
+      "display_name": "opentelemetry-instrumentation-confluent-kafka",
       "name": "opentelemetry-instrumentation-confluent-kafka",
       "releases": [
         {
@@ -467,6 +483,7 @@
     },
     {
       "description": "OpenTelemetry Database API instrumentation",
+      "display_name": "opentelemetry-instrumentation-dbapi",
       "name": "opentelemetry-instrumentation-dbapi",
       "releases": [
         {
@@ -496,6 +513,7 @@
     },
     {
       "description": "OpenTelemetry Instrumentation for Django",
+      "display_name": "opentelemetry-instrumentation-django",
       "name": "opentelemetry-instrumentation-django",
       "releases": [
         {
@@ -525,6 +543,7 @@
     },
     {
       "description": "OpenTelemetry unhandled exceptions instrumentation",
+      "display_name": "opentelemetry-instrumentation-exceptions",
       "name": "opentelemetry-instrumentation-exceptions",
       "releases": [
         {
@@ -554,6 +573,7 @@
     },
     {
       "description": "Falcon instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-falcon",
       "name": "opentelemetry-instrumentation-falcon",
       "releases": [
         {
@@ -583,6 +603,7 @@
     },
     {
       "description": "OpenTelemetry FastAPI Instrumentation",
+      "display_name": "opentelemetry-instrumentation-fastapi",
       "name": "opentelemetry-instrumentation-fastapi",
       "releases": [
         {
@@ -612,6 +633,7 @@
     },
     {
       "description": "Flask instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-flask",
       "name": "opentelemetry-instrumentation-flask",
       "releases": [
         {
@@ -641,6 +663,7 @@
     },
     {
       "description": "OpenTelemetry gRPC instrumentation",
+      "display_name": "opentelemetry-instrumentation-grpc",
       "name": "opentelemetry-instrumentation-grpc",
       "releases": [
         {
@@ -670,6 +693,7 @@
     },
     {
       "description": "OpenTelemetry HTTPX Instrumentation",
+      "display_name": "opentelemetry-instrumentation-httpx",
       "name": "opentelemetry-instrumentation-httpx",
       "releases": [
         {
@@ -699,6 +723,7 @@
     },
     {
       "description": "OpenTelemetry jinja2 instrumentation",
+      "display_name": "opentelemetry-instrumentation-jinja2",
       "name": "opentelemetry-instrumentation-jinja2",
       "releases": [
         {
@@ -728,6 +753,7 @@
     },
     {
       "description": "OpenTelemetry Kafka-Python instrumentation",
+      "display_name": "opentelemetry-instrumentation-kafka-python",
       "name": "opentelemetry-instrumentation-kafka-python",
       "releases": [
         {
@@ -757,6 +783,7 @@
     },
     {
       "description": "OpenTelemetry Logging instrumentation",
+      "display_name": "opentelemetry-instrumentation-logging",
       "name": "opentelemetry-instrumentation-logging",
       "releases": [
         {
@@ -786,6 +813,7 @@
     },
     {
       "description": "OpenTelemetry MySQL instrumentation",
+      "display_name": "opentelemetry-instrumentation-mysql",
       "name": "opentelemetry-instrumentation-mysql",
       "releases": [
         {
@@ -815,6 +843,7 @@
     },
     {
       "description": "OpenTelemetry mysqlclient instrumentation",
+      "display_name": "opentelemetry-instrumentation-mysqlclient",
       "name": "opentelemetry-instrumentation-mysqlclient",
       "releases": [
         {
@@ -844,6 +873,7 @@
     },
     {
       "description": "OpenTelemetry pika instrumentation",
+      "display_name": "opentelemetry-instrumentation-pika",
       "name": "opentelemetry-instrumentation-pika",
       "releases": [
         {
@@ -873,6 +903,7 @@
     },
     {
       "description": "OpenTelemetry psycopg instrumentation",
+      "display_name": "opentelemetry-instrumentation-psycopg",
       "name": "opentelemetry-instrumentation-psycopg",
       "releases": [
         {
@@ -902,6 +933,7 @@
     },
     {
       "description": "OpenTelemetry psycopg2 instrumentation",
+      "display_name": "opentelemetry-instrumentation-psycopg2",
       "name": "opentelemetry-instrumentation-psycopg2",
       "releases": [
         {
@@ -931,6 +963,7 @@
     },
     {
       "description": "OpenTelemetry pymemcache instrumentation",
+      "display_name": "opentelemetry-instrumentation-pymemcache",
       "name": "opentelemetry-instrumentation-pymemcache",
       "releases": [
         {
@@ -960,6 +993,7 @@
     },
     {
       "description": "OpenTelemetry pymongo instrumentation",
+      "display_name": "opentelemetry-instrumentation-pymongo",
       "name": "opentelemetry-instrumentation-pymongo",
       "releases": [
         {
@@ -989,6 +1023,7 @@
     },
     {
       "description": "OpenTelemetry pymssql instrumentation",
+      "display_name": "opentelemetry-instrumentation-pymssql",
       "name": "opentelemetry-instrumentation-pymssql",
       "releases": [
         {
@@ -1018,6 +1053,7 @@
     },
     {
       "description": "OpenTelemetry PyMySQL instrumentation",
+      "display_name": "opentelemetry-instrumentation-pymysql",
       "name": "opentelemetry-instrumentation-pymysql",
       "releases": [
         {
@@ -1047,6 +1083,7 @@
     },
     {
       "description": "OpenTelemetry Pyramid instrumentation",
+      "display_name": "opentelemetry-instrumentation-pyramid",
       "name": "opentelemetry-instrumentation-pyramid",
       "releases": [
         {
@@ -1076,6 +1113,7 @@
     },
     {
       "description": "OpenTelemetry Redis instrumentation",
+      "display_name": "opentelemetry-instrumentation-redis",
       "name": "opentelemetry-instrumentation-redis",
       "releases": [
         {
@@ -1105,6 +1143,7 @@
     },
     {
       "description": "OpenTelemetry Remoulade instrumentation",
+      "display_name": "opentelemetry-instrumentation-remoulade",
       "name": "opentelemetry-instrumentation-remoulade",
       "releases": [
         {
@@ -1134,6 +1173,7 @@
     },
     {
       "description": "OpenTelemetry requests instrumentation",
+      "display_name": "opentelemetry-instrumentation-requests",
       "name": "opentelemetry-instrumentation-requests",
       "releases": [
         {
@@ -1163,6 +1203,7 @@
     },
     {
       "description": "OpenTelemetry SQLAlchemy instrumentation",
+      "display_name": "opentelemetry-instrumentation-sqlalchemy",
       "name": "opentelemetry-instrumentation-sqlalchemy",
       "releases": [
         {
@@ -1192,6 +1233,7 @@
     },
     {
       "description": "OpenTelemetry SQLite3 instrumentation",
+      "display_name": "opentelemetry-instrumentation-sqlite3",
       "name": "opentelemetry-instrumentation-sqlite3",
       "releases": [
         {
@@ -1221,6 +1263,7 @@
     },
     {
       "description": "OpenTelemetry Starlette Instrumentation",
+      "display_name": "opentelemetry-instrumentation-starlette",
       "name": "opentelemetry-instrumentation-starlette",
       "releases": [
         {
@@ -1250,6 +1293,7 @@
     },
     {
       "description": "OpenTelemetry structlog instrumentation",
+      "display_name": "opentelemetry-instrumentation-structlog",
       "name": "opentelemetry-instrumentation-structlog",
       "releases": [
         {
@@ -1279,6 +1323,7 @@
     },
     {
       "description": "OpenTelemetry System Metrics Instrumentation",
+      "display_name": "opentelemetry-instrumentation-system-metrics",
       "name": "opentelemetry-instrumentation-system-metrics",
       "releases": [
         {
@@ -1308,6 +1353,7 @@
     },
     {
       "description": "Thread context propagation support for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-threading",
       "name": "opentelemetry-instrumentation-threading",
       "releases": [
         {
@@ -1337,6 +1383,7 @@
     },
     {
       "description": "Tornado instrumentation for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-tornado",
       "name": "opentelemetry-instrumentation-tornado",
       "releases": [
         {
@@ -1366,6 +1413,7 @@
     },
     {
       "description": "OpenTelemetry Instrumentation for Tortoise ORM",
+      "display_name": "opentelemetry-instrumentation-tortoiseorm",
       "name": "opentelemetry-instrumentation-tortoiseorm",
       "releases": [
         {
@@ -1395,6 +1443,7 @@
     },
     {
       "description": "OpenTelemetry urllib instrumentation",
+      "display_name": "opentelemetry-instrumentation-urllib",
       "name": "opentelemetry-instrumentation-urllib",
       "releases": [
         {
@@ -1424,6 +1473,7 @@
     },
     {
       "description": "OpenTelemetry urllib3 instrumentation",
+      "display_name": "opentelemetry-instrumentation-urllib3",
       "name": "opentelemetry-instrumentation-urllib3",
       "releases": [
         {
@@ -1453,6 +1503,7 @@
     },
     {
       "description": "WSGI Middleware for OpenTelemetry",
+      "display_name": "opentelemetry-instrumentation-wsgi",
       "name": "opentelemetry-instrumentation-wsgi",
       "releases": [
         {

@@ -46,10 +46,12 @@ import { CheckboxFacet, type FacetOption, SearchFacet, SelectFacet } from "./fac
 const DESKTOP_QUERY = "(min-width: 992px)";
 
 function isDesktopViewport() {
+  if (typeof window.matchMedia !== "function") return true;
   return window.matchMedia(DESKTOP_QUERY).matches;
 }
 
 function subscribeViewport(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
   const media = window.matchMedia(DESKTOP_QUERY);
   media.addEventListener("change", onChange);
   return () => media.removeEventListener("change", onChange);
@@ -285,6 +287,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.type.title")}
+        telemetryKey="type"
         options={withCounts(facetOptions("type", TYPES, TYPE_STRIPE_COLORS), counts?.types)}
         selected={filters.types}
         onChange={(types) => change({ types })}
@@ -292,6 +295,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.signal.title")}
+        telemetryKey="signal"
         options={withCounts(facetOptions("signal", SIGNALS), counts?.signals)}
         selected={filters.signals}
         onChange={(signals) => change({ signals })}
@@ -299,6 +303,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.stability.title")}
+        telemetryKey="stability"
         options={withCounts(
           facetOptions("stability", STABILITIES, STABILITY_SWATCHES),
           counts?.stabilities
@@ -309,6 +314,7 @@ export function FacetPanel({
 
       <CheckboxFacet
         title={t("facets.distribution.title")}
+        telemetryKey="distribution"
         options={withCounts(facetOptions("distribution", DISTRIBUTIONS), counts?.distributions)}
         selected={filters.distributions}
         onChange={(distributions) => change({ distributions })}

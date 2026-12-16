@@ -16,11 +16,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { trackEvent } from "@/lib/telemetry";
 
 interface CopyButtonProps {
   text: string;
   label?: string;
   copiedLabel?: string;
+  /** Identifies what was copied in the `copy_snippet` event. */
+  trackingId?: string;
   className?: string;
   onClick?: () => void;
   onCopy?: () => void;
@@ -35,6 +38,7 @@ export function CopyButton({
   text,
   label,
   copiedLabel,
+  trackingId,
   className,
   onClick,
   onCopy,
@@ -57,6 +61,11 @@ export function CopyButton({
     navigator.clipboard.writeText(text).then(
       () => {
         setCopied(true);
+        trackEvent("copy_snippet", {
+          id: trackingId ?? "",
+          path: window.location.pathname,
+          length: String(text.length),
+        });
         onCopy?.();
         if (timeoutRef.current !== null) {
           clearTimeout(timeoutRef.current);

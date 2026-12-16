@@ -194,6 +194,8 @@ type Configuration struct {
 	// Schema describes the item object shape for a structured_list. Property defaults
 	// and examples intentionally retain native YAML values.
 	Schema *ConfigurationSchema `yaml:"schema,omitempty"`
+	// Validation describes optional value constraints (such as minimum) from the configuration catalog.
+	Validation map[string]any `yaml:"validation,omitempty"`
 	// DefaultBehavior describes the default behavior when the declarative option is unset.
 	DefaultBehavior string `yaml:"default_behavior,omitempty"`
 	// Deprecated indicates that this configuration option should no longer be used.

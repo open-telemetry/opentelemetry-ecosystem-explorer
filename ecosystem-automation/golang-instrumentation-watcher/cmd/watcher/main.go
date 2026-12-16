@@ -242,14 +242,14 @@ func syncVersion(log *conf.Log, target Target, baseDir string, mgr *inventory.Ma
 
 	instrumentation.ApplyModuleVersions(result.Libraries, instrumentation.ModuleVersions(tags))
 
-	if err := mgr.Save(version, result.Libraries); err != nil {
-		return err
-	}
 	readmes, err := instrumentation.ExtractReadmes(repoInfo.Path, result.Libraries)
 	if err != nil {
 		return err
 	}
 	if err := mgr.SaveReadmes(version, readmes); err != nil {
+		return err
+	}
+	if err := mgr.Save(version, result.Libraries); err != nil {
 		return err
 	}
 	if snapshot {

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 
@@ -206,6 +207,9 @@ func (m *Manager) SaveReadmes(version string, readmes map[string][]byte) error {
 			return err
 		}
 		for name, content := range readmes {
+			if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+				return fmt.Errorf("invalid library name %q for README filename", name)
+			}
 			hash := ContentHash(content)
 			filename := fmt.Sprintf("%s-%s.md", name, hash)
 			targetPath := filepath.Join(storeDir, filename)

@@ -541,4 +541,9 @@ func TestSaveReadmes(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "v0.2.0", "library-readmes.yaml")); err != nil {
 		t.Errorf("expected empty library-readmes.yaml to exist: %v", err)
 	}
+
+	// Reject library names with path traversal
+	if err := m.SaveReadmes("v0.3.0", map[string][]byte{"../escaped": []byte("# bad")}); err == nil {
+		t.Error("expected error for path traversal library name, got nil")
+	}
 }

@@ -29,6 +29,8 @@ from explorer_db_builder.schema_ui_mapper import map_schema_to_ui_tree
 logger = logging.getLogger(__name__)
 
 ROOT_SCHEMA_FILE = "opentelemetry_configuration.yaml"
+# Upstream example the configuration builder's starter template is derived from.
+STARTER_EXAMPLE_FILE = "examples/otel-getting-started.yaml"
 
 REGISTRY_DIR = "ecosystem-registry/configuration"
 OUTPUT_DIR = "ecosystem-explorer/public/data/configuration"
@@ -41,6 +43,68 @@ def _load_yaml_registry(version_dir: Path) -> dict[str, Any]:
         with open(yaml_file, encoding="utf-8") as f:
             registry[yaml_file.name] = yaml.safe_load(f)
     return registry
+
+
+OBJECT_CONTROL_TYPES = frozenset({"group", "plugin_select", "flag", "key_value_map", "circular_ref"})
+# Stands in for an unlisted plugin under a plugin_select that allows custom plugins.
+_CUSTOM_PLUGIN_NODE = {"controlType": "group", "children": []}
+
+
+def _child_node(node: dict[str, Any] | None, key: str) -> dict[str, Any] | None:
+    if node is None:
+        return None
+    # Like the frontend's findNodeByPath, stop at a circular_ref: its subtree isn't expanded
+    # in the UI tree, so everything beneath it is treated as the ref itself.
+    if node["controlType"] == "circular_ref":
+        return node
+    if node["controlType"] == "group":
+        return next((c for c in node["children"] if c["key"] == key), None)
+    if node["controlType"] == "plugin_select":
+        option = next((o for o in node["options"] if o["key"] == key), None)
+        if option is None and node.get("allowCustom"):
+            return _CUSTOM_PLUGIN_NODE
+        return option
+    return None
+
+
+def _empty_objects_to_dicts(value: Any, node: dict[str, Any] | None) -> Any:
+    """Turn YAML empty values at object-typed schema nodes into {}.
+
+    Upstream examples select a plugin with a bare key (`- tracecontext:`), which YAML parses
+    as None. The builder state represents a selected plugin with no options as {}. A bare
+    key at a scalar node (`attribute_value_length_limit:`) stays None.
+    """
+    if value is None:
+        return {} if node is not None and node["controlType"] in OBJECT_CONTROL_TYPES else None
+    if isinstance(value, dict):
+        return {k: _empty_objects_to_dicts(v, _child_node(node, k)) for k, v in value.items()}
+    if isinstance(value, list):
+        item_node = node.get("itemSchema") if node is not None and node["controlType"] == "list" else None
+        return [_empty_objects_to_dicts(v, item_node) for v in value]
+    return value
+
+
+def _build_starter(version_dir: Path, ui_tree: dict[str, Any]) -> dict[str, Any] | None:
+    """Build the starter template ({enabledSections, values}) from a version's upstream example.
+
+    Returns None when the version has no usable example; the frontend treats a missing
+    starter as an empty builder.
+    """
+    example_file = version_dir / STARTER_EXAMPLE_FILE
+    if not example_file.exists():
+        return None
+    with open(example_file, encoding="utf-8") as f:
+        example = yaml.safe_load(f)
+    if not isinstance(example, dict):
+        logger.warning(f"{example_file} is not a YAML mapping")
+        return None
+    # The frontend writes file_format itself from the selected schema version.
+    example.pop("file_format", None)
+    values = _empty_objects_to_dicts(example, ui_tree)
+    # enabledSections only toggles top-level groups; scalar keys like log_level are just values.
+    group_keys = {c["key"] for c in ui_tree["children"] if c["controlType"] == "group"}
+    enabled = {k: True for k in values if k in group_keys}
+    return {"enabledSections": enabled, "values": values}
 
 
 def _clean_output(output_path: Path) -> None:
@@ -81,6 +145,7 @@ def run_configuration_builder(
 
         versions_dir = output_path / "versions"
         versions_dir.mkdir(parents=True, exist_ok=True)
+        starters_dir = output_path / "starters"
 
         for version in versions:
             logger.info(f"Processing configuration schema version: {version}")
@@ -94,6 +159,15 @@ def run_configuration_builder(
             content = json.dumps(ui_tree, indent=2, sort_keys=True)
             version_file.write_text(content, encoding="utf-8")
             logger.info(f"Wrote {version_file}")
+
+            starter = _build_starter(version_dir, ui_tree)
+            if starter is None:
+                logger.warning(f"No usable {STARTER_EXAMPLE_FILE} for {version}; skipping starter template")
+            else:
+                starters_dir.mkdir(parents=True, exist_ok=True)
+                starter_file = starters_dir / f"{version}.json"
+                starter_file.write_text(json.dumps(starter, indent=2, sort_keys=True), encoding="utf-8")
+                logger.info(f"Wrote {starter_file}")
 
         version_list = [{"version": str(v), "is_latest": v == versions[0]} for v in versions]
         index_file = output_path / "versions-index.json"

@@ -18,7 +18,8 @@
 Reads pyproject.toml (authoritative) and package.py (cross-check only), per
 projects/135-python-instrumentation/02-schema-design.md §5. package.py is
 parsed with `ast.literal_eval` rather than executed, since it is untrusted
-upstream code.
+upstream code. The package README is read only for its title, which becomes
+`display_name`.
 """
 
 import ast
@@ -74,6 +75,15 @@ _EMPTY_CONTAINER_CALLS: dict[str, type] = {
     "set": set,
     "frozenset": frozenset,
 }
+
+# Every package README starts with an RST title such as "OpenTelemetry Flask Tracing" followed by
+# an underline of repeated punctuation. The title is the only part of the README the watcher reads.
+_README_FILENAME = "README.rst"
+_RST_UNDERLINE_RE = re.compile(r"^([!-/:-@\[-`{-~])\1*\s*$")
+_TITLE_PREFIX = "opentelemetry"
+# Generic closing words the READMEs end their titles with. Stripped so the display name is the
+# name of the instrumented library or framework, e.g. "Flask" rather than "Flask Tracing".
+_TITLE_SUFFIXES = frozenset({"instrumentation", "integration", "tracing", "middleware"})
 
 
 class _Unresolved:
@@ -239,9 +249,9 @@ class PackageParser:
     """
     Parses metadata from a single Python instrumentation package directory.
 
-    Reads pyproject.toml and package.py. Does not scrape README.md — the audit
-    (projects/135-python-instrumentation/01-metadata-audit.md) found individual
-    package READMEs add no metadata beyond the structured sources.
+    Reads pyproject.toml and package.py. The README is read only for its title, used as the
+    package's `display_name`; the audit (projects/135-python-instrumentation/01-metadata-audit.md)
+    found READMEs add no other metadata beyond the structured sources.
     """
 
     def __init__(self, package_path: Path, repo_path: Path):
@@ -308,6 +318,7 @@ class PackageParser:
 
         return {
             "name": name,
+            "display_name": self._extract_display_name(),
             "version": version,
             "description": project.get("description", ""),
             "requires_python": project.get("requires-python", ""),
@@ -560,6 +571,41 @@ class PackageParser:
             ({"name": name, "value": value} for name, value in instrumentor_entries.items() if isinstance(value, str)),
             key=lambda e: e["name"],
         )
+
+    def _extract_display_name(self) -> str | None:
+        """Display name from the README title, or None when there is no usable title.
+
+        The title is the first non-blank line, when an RST underline follows it. A leading
+        "OpenTelemetry" and one trailing generic word (see _TITLE_SUFFIXES) are dropped, and the
+        rest keeps its authored casing: "OpenTelemetry aiohttp client Integration" becomes
+        "aiohttp client". None means the consumer should fall back to the package name; it is
+        never guessed from the package name here.
+        """
+        readme = self.package_path / _README_FILENAME
+        try:
+            text = readme.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            return None
+        except (OSError, UnicodeDecodeError):
+            logger.warning("Could not read %s for %s", _README_FILENAME, self.package_path.name, exc_info=True)
+            return None
+
+        lines = [line.rstrip() for line in text.splitlines()]
+        start = next((i for i, line in enumerate(lines) if line.strip()), None)
+        if start is None or start + 1 >= len(lines):
+            return None
+
+        title, underline = lines[start].strip(), lines[start + 1]
+        # RST requires the underline to be at least as long as the title.
+        if not _RST_UNDERLINE_RE.match(underline) or len(underline.strip()) < len(title):
+            return None
+
+        words = title.split()
+        if words and words[0].lower() == _TITLE_PREFIX:
+            words = words[1:]
+        if words and words[-1].lower() in _TITLE_SUFFIXES:
+            words = words[:-1]
+        return " ".join(words) or None
 
     def _extract_homepage(self, urls: object) -> str | None:
         """Best-effort homepage URL from [project.urls], case-insensitive key match."""
