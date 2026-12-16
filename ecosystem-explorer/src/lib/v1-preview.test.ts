@@ -80,16 +80,40 @@ describe("v1 preview", () => {
     expect(isV1PreviewEnabled()).toBe(false);
   });
 
+  function mockNavigation(href: string) {
+    const reload = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ href, reload } as unknown as Location);
+    const replaceState = vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    return { reload, replaceState };
+  }
+
   it("persists the choice and reloads without the param", () => {
-    const assign = vi.fn();
-    vi.spyOn(window, "location", "get").mockReturnValue({
-      href: "http://localhost/java-agent?v1=off&tab=x",
-      assign,
-    } as unknown as Location);
+    const { reload, replaceState } = mockNavigation("http://localhost/java-agent?v1=off&tab=x");
 
     setV1Preview(true);
 
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe("on");
-    expect(assign).toHaveBeenCalledWith("http://localhost/java-agent?tab=x");
+    expect(replaceState).toHaveBeenCalledWith(
+      window.history.state,
+      "",
+      "http://localhost/java-agent?tab=x"
+    );
+    expect(reload).toHaveBeenCalled();
+  });
+
+  it("keeps the choice in the URL when storage is unavailable", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("SecurityError");
+    });
+    const { reload, replaceState } = mockNavigation("http://localhost/java-agent?tab=x");
+
+    setV1Preview(true);
+
+    expect(replaceState).toHaveBeenCalledWith(
+      window.history.state,
+      "",
+      "http://localhost/java-agent?tab=x&v1=on"
+    );
+    expect(reload).toHaveBeenCalled();
   });
 });
