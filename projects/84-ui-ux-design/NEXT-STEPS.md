@@ -4,7 +4,7 @@ issue: 84
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-09-30"
+last_updated: "2026-12-16"
 ---
 
 ## Next steps
@@ -359,9 +359,9 @@ None of these block closing the Phase 2 issue. Full context in
 - **Recent-activity feed pipeline** — replace PR 6's static stub `public/data/activity/feed.json`
   with a generated feed derived from registry diffs in `ecosystem-automation`. Watcher work; client
   side unchanged once the file is generated.
-- **"See all results" page for GlobalSearch overflow** — the dropdown caps at 10 results with an
-  informational footer. A future browse surface (standalone `/search?q=...` or folded into Phase 4's
-  list page, which already has faceted filters) should let users go beyond the cap.
+- **"See all results" page for GlobalSearch overflow — DONE (#1544, #1551).** The dropdown still
+  caps at 10 results, and its footer now links to a V1-only `/search?q=...` page that lists every
+  match from the same engine, with ecosystem filters and pagination.
 
 ---
 
