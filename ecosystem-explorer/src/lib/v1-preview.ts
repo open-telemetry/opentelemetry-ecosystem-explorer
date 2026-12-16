@@ -72,6 +72,11 @@ export function shouldRenderV1(): boolean {
 export function setV1Preview(enabled: boolean): void {
   writeStored(enabled);
   const url = new URL(window.location.href);
-  url.searchParams.delete(QUERY_PARAM);
-  window.location.assign(url.toString());
+  if (readStored() === enabled) {
+    url.searchParams.delete(QUERY_PARAM);
+  } else {
+    url.searchParams.set(QUERY_PARAM, enabled ? "on" : "off");
+  }
+  window.history.replaceState(window.history.state, "", url.toString());
+  window.location.reload();
 }
