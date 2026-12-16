@@ -116,6 +116,12 @@ Feature flags live in `src/lib/feature-flags.ts` and are accessed via `isEnabled
 They're read from `import.meta.env.VITE_FEATURE_FLAG_*` and baked at build time, so they cannot be
 toggled at runtime. Document new flags in `.env.development` for local testing.
 
+The one exception is `V1_REDESIGN`: on builds where it is off (production), a visitor can opt into
+the V1 app with `?v1=on` or the "Preview the redesign" toggle at the bottom of `/about`, and leave
+with `?v1=off`, the same toggle, or "Back to the current site" in the V1 footer.
+`src/lib/v1-preview.ts` stores the choice in localStorage; `App.tsx` and `main.tsx` read it through
+`shouldRenderV1()`.
+
 ## Internationalization (i18n)
 
 The app uses [i18next](https://www.i18next.com/) + [react-i18next](https://react.i18next.com/).

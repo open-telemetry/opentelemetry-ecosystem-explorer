@@ -20,7 +20,7 @@ import { createRoot } from "react-dom/client";
 import "./styles/index.css";
 import App from "./App.tsx";
 import { ThemeProvider } from "./theme-context";
-import { isEnabled } from "./lib/feature-flags";
+import { shouldRenderV1 } from "./lib/v1-preview";
 
 /*
  * Apply `.v1-app` to <html> before React mounts so the body background uses
@@ -35,7 +35,7 @@ import { isEnabled } from "./lib/feature-flags";
  * declared on `<html>` cascade to `<body>` via `body { background-color:
  * hsl(var(--background-hsl)) }` in `src/styles/base.css`.
  */
-if (isEnabled("V1_REDESIGN")) {
+if (shouldRenderV1()) {
   document.documentElement.classList.add("v1-app");
 }
 

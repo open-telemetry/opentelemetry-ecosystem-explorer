@@ -16,6 +16,8 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import userEvent from "@testing-library/user-event";
+import * as v1Preview from "@/lib/v1-preview";
 import { pythonIndex } from "@/test/python-fixtures";
 import { AboutPage } from "./about-page";
 
@@ -200,6 +202,53 @@ describe("AboutPage", () => {
       );
       expect(await screen.findByText("3 instrumentation packages")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Semantic Conventions" })).toBeInTheDocument();
+    });
+  });
+
+  describe("V1 preview toggle", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      window.localStorage.clear();
+    });
+
+    function renderAbout() {
+      render(
+        <MemoryRouter>
+          <AboutPage />
+        </MemoryRouter>
+      );
+    }
+
+    it("opts into the preview on builds without the V1 flag", async () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+      const setV1Preview = vi.spyOn(v1Preview, "setV1Preview").mockImplementation(() => {});
+      renderAbout();
+
+      const toggle = screen.getByRole("button", { name: "Preview the redesign" });
+      expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await userEvent.click(toggle);
+
+      expect(setV1Preview).toHaveBeenCalledWith(true);
+    });
+
+    it("turns the preview off when it is on", async () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+      window.localStorage.setItem("explorer-v1-preview", "on");
+      const setV1Preview = vi.spyOn(v1Preview, "setV1Preview").mockImplementation(() => {});
+      renderAbout();
+
+      const toggle = screen.getByRole("button", { name: "Preview the redesign" });
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(toggle);
+
+      expect(setV1Preview).toHaveBeenCalledWith(false);
+    });
+
+    it("is hidden on V1 builds", () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "true");
+      renderAbout();
+
+      expect(screen.queryByRole("button", { name: "Preview the redesign" })).toBeNull();
     });
   });
 });
