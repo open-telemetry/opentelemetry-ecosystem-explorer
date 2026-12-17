@@ -66,6 +66,32 @@ describe("idb-cache", () => {
     });
   });
 
+  describe("when the database cannot be opened", () => {
+    it("logs the failure once and falls back silently afterwards", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const open = vi.spyOn(indexedDB, "open").mockImplementation(() => {
+        throw new DOMException("Internal error opening backing store", "UnknownError");
+      });
+      try {
+        // Concurrent callers share the failing init, then later calls hit the sticky failure.
+        await Promise.all([getCached("a", STORES.METADATA), setCached("b", 1, STORES.METADATA)]);
+        expect(await getCached("c", STORES.METADATA)).toBeNull();
+        await setCached("d", 1, STORES.METADATA);
+        await clearAllCached();
+        await pruneOldEntries();
+
+        expect(consoleError).toHaveBeenCalledTimes(1);
+        expect(consoleError).toHaveBeenCalledWith(
+          "Failed to initialize IndexedDB:",
+          expect.any(DOMException)
+        );
+      } finally {
+        open.mockRestore();
+        consoleError.mockRestore();
+      }
+    });
+  });
+
   describe("schema upgrades from another tab", () => {
     it("closes the connection so a newer version is not blocked", async () => {
       await initDB();
