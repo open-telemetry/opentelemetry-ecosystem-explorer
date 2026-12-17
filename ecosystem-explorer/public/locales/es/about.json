@@ -66,5 +66,6 @@
     "heading": "Cómo contribuir",
     "body1": "Son bienvenidas contribuciones de todos los tamaños — desde corregir un error tipográfico hasta agregar nueva cobertura del ecosistema. Para comenzar, lee la <guideLink>guía de contribución</guideLink>.",
     "body2": "El proyecto forma parte del canal <slackLink>#otel-ecosystem-explorer</slackLink> en CNCF Slack. Únete ahí para preguntas, discusiones y actualizaciones."
-  }
+  },
+  "v1Preview": "Ver el nuevo diseño"
 }
