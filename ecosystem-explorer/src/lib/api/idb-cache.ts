@@ -66,6 +66,16 @@ function hasCurrentContentId(entry: CacheEntry<unknown>): boolean {
  * connection is closing) or AbortError (an open transaction was aborted). They
  * are not actionable for a best-effort background task, so callers swallow them.
  */
+/**
+ * After initDB() fails it logs once, and every later cache call rethrows that
+ * failure. Logging each of those floods error reporting from a single broken
+ * browser profile, so callers stay quiet while the failure is sticky.
+ */
+function logCacheError(message: string, ...details: unknown[]): void {
+  if (dbInitFailed || !isIDBAvailable()) return;
+  console.error(message, ...details);
+}
+
 function isConnectionClosedError(error: unknown): boolean {
   return (
     error instanceof DOMException &&
@@ -139,7 +149,7 @@ export async function getCached<T>(
     }
     return cacheEntry.data;
   } catch (error) {
-    console.error(`Failed to get cached data for %s:`, key, error);
+    logCacheError(`Failed to get cached data for %s:`, key, error);
     return null;
   }
 }
@@ -156,7 +166,7 @@ export async function setCached<T>(key: string, data: T, store: StoreName): Prom
     };
     await db.put(store, entry);
   } catch (error) {
-    console.error(`Failed to cache data for %s:`, key, error);
+    logCacheError(`Failed to cache data for %s:`, key, error);
   }
 }
 
@@ -165,7 +175,7 @@ export async function clearAllCached(): Promise<void> {
     const db = await initDB();
     await Promise.all(Object.values(STORES).map((store) => db.clear(store)));
   } catch (error) {
-    console.error("Failed to clear cache:", error);
+    logCacheError("Failed to clear cache:", error);
   }
 }
 
@@ -221,7 +231,7 @@ export async function pruneOldEntries(maxAgeDays = 7): Promise<void> {
     // A closed connection mid-prune is expected and harmless for this
     // best-effort background task; only surface genuine failures.
     if (isConnectionClosedError(error)) return;
-    console.error("Failed to prune old cache entries:", error);
+    logCacheError("Failed to prune old cache entries:", error);
   }
 }
 
