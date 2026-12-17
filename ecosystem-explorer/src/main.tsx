@@ -21,6 +21,7 @@ import "./styles/index.css";
 import App from "./App.tsx";
 import { ThemeProvider } from "./theme-context";
 import { shouldRenderV1 } from "./lib/v1-preview";
+import { isChunkLoadError } from "./lib/chunk-reload";
 
 /*
  * Apply `.v1-app` to <html> before React mounts so the body background uses
@@ -39,7 +40,14 @@ if (shouldRenderV1()) {
   document.documentElement.classList.add("v1-app");
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, {
+  // Mirrors React's production default, minus chunk load errors: ErrorBoundary
+  // recovers those by reloading, and logs them itself if the reload is skipped.
+  onCaughtError(error) {
+    if (isChunkLoadError(error)) return;
+    console.error(error);
+  },
+}).render(
   <StrictMode>
     <ThemeProvider>
       <Suspense fallback={null}>

@@ -16,10 +16,17 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vite-plus/test";
 import { ErrorBoundary } from "./error-boundary";
+import * as chunkReload from "@/lib/chunk-reload";
 
-function ThrowingComponent({ shouldThrow }: { shouldThrow: boolean }) {
+function ThrowingComponent({
+  shouldThrow,
+  message = "Test error",
+}: {
+  shouldThrow: boolean;
+  message?: string;
+}) {
   if (shouldThrow) {
-    throw new Error("Test error");
+    throw new Error(message);
   }
   return <div>Child content</div>;
 }
@@ -63,5 +70,30 @@ describe("ErrorBoundary", () => {
     expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument();
 
     consoleError.mockRestore();
+  });
+
+  it("reloads instead of logging when a lazy chunk fails to load", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const reload = vi.spyOn(chunkReload, "reloadForChunkError").mockReturnValue(true);
+    try {
+      render(
+        <ErrorBoundary>
+          <ThrowingComponent
+            shouldThrow={true}
+            message="Failed to fetch dynamically imported module: https://x/a.js"
+          />
+        </ErrorBoundary>
+      );
+
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(consoleError).not.toHaveBeenCalledWith(
+        "ErrorBoundary caught an error:",
+        expect.anything(),
+        expect.anything()
+      );
+    } finally {
+      reload.mockRestore();
+      consoleError.mockRestore();
+    }
   });
 });
