@@ -62,13 +62,17 @@ describe("reloadForChunkError", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it("does not reload again within the cooldown, but does after it", () => {
+  it("does not reload again in the same build, however much later it fails", () => {
     expect(reloadForChunkError(chunkError())).toBe(true);
-    vi.advanceTimersByTime(5_000);
+    vi.advanceTimersByTime(60 * 60 * 1000);
     expect(reloadForChunkError(chunkError())).toBe(false);
-    vi.advanceTimersByTime(10_000);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads again once a new build is deployed", () => {
+    sessionStorage.setItem("chunk-reload:previous-build", "1");
     expect(reloadForChunkError(chunkError())).toBe(true);
-    expect(reload).toHaveBeenCalledTimes(2);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it("does not reload when sessionStorage is unavailable", () => {

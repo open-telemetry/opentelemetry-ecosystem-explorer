@@ -21,10 +21,11 @@
  * Reloading picks up the new build.
  */
 
-const RELOAD_KEY = "chunk-reload-at";
-// A second chunk failure this soon after a reload means the reload did not help
-// (the chunk is broken in the current build, or the network is down), so stop.
-const RELOAD_COOLDOWN_MS = 10_000;
+// One reload per build. Keying on the build, rather than a cooldown, stops a
+// reload loop when a chunk is broken in the current build however slowly the
+// page loads: the second failure in the same build shows the error instead.
+// A later deploy changes the key, so a long-lived tab can still recover again.
+const RELOAD_KEY = `chunk-reload:${__APP_VERSION__}`;
 
 // Chromium, Firefox, Safari, and the MIME error from an HTML fallback page.
 const CHUNK_ERROR_PATTERNS = [
@@ -40,18 +41,16 @@ export function isChunkLoadError(error: unknown): boolean {
 }
 
 /**
- * Reloads the page once for a chunk load error. Returns true when a reload was
- * started. Returns false when the error is something else, a reload already ran
- * within the cooldown, or sessionStorage is unavailable to record the attempt
- * (without it there is no loop guard).
+ * Reloads the page for a chunk load error, once per build. Returns true when a
+ * reload was started. Returns false when the error is something else, this
+ * build already reloaded once in this tab, or sessionStorage is unavailable to
+ * record the attempt (without it there is no loop guard).
  */
 export function reloadForChunkError(error: unknown): boolean {
   if (!isChunkLoadError(error)) return false;
   try {
-    const now = Date.now();
-    const last = Number(sessionStorage.getItem(RELOAD_KEY));
-    if (last && now - last < RELOAD_COOLDOWN_MS) return false;
-    sessionStorage.setItem(RELOAD_KEY, String(now));
+    if (sessionStorage.getItem(RELOAD_KEY)) return false;
+    sessionStorage.setItem(RELOAD_KEY, "1");
   } catch {
     return false;
   }

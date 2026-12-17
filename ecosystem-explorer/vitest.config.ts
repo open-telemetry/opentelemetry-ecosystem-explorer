@@ -26,6 +26,7 @@ export default defineConfig({
   },
   define: {
     "import.meta.env.DATA_CONTENT_ID": JSON.stringify("test-content-id"),
+    __APP_VERSION__: JSON.stringify("test"),
   },
   test: {
     globals: true,
