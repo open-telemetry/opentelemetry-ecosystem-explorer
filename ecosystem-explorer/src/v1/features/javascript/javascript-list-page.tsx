@@ -79,7 +79,15 @@ export function JavascriptListPageV1() {
       const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
       if (saved === "cards" || saved === "compact" || saved === "table") {
         if (saved !== DEFAULT_JS_FILTERS.density) {
-          updateFilters({ density: saved }, /* replace= */ true);
+          // Navigate directly rather than via updateFilters, which can set state.
+          const qs = serializeJavascriptFilters(
+            { ...filters, density: saved },
+            { preserveExplicitDensity: true }
+          ).toString();
+          void navigate(
+            { pathname: "/javascript/instrumentation", search: qs ? `?${qs}` : "" },
+            { replace: true }
+          );
         }
       }
     } catch {
