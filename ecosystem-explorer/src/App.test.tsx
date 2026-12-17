@@ -21,6 +21,7 @@ import { ThemeProvider } from "./theme-context";
 describe("App", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    window.localStorage.clear();
   });
 
   it("renders the legacy app when V1_REDESIGN is disabled", () => {
@@ -40,6 +41,20 @@ describe("App", () => {
 
   it("renders the v1 app when V1_REDESIGN is enabled", async () => {
     vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "true");
+
+    const { container } = render(
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    );
+
+    expect(await screen.findByLabelText("OpenTelemetry")).toBeInTheDocument();
+    expect(container.querySelector(".v1-app")).not.toBeNull();
+  });
+
+  it("renders the v1 app when a visitor opted into the preview", async () => {
+    vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+    window.localStorage.setItem("explorer-v1-preview", "on");
 
     const { container } = render(
       <ThemeProvider>

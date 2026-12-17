@@ -150,3 +150,27 @@
   display: inline-block;
   vertical-align: -0.125em;
 }
+
+/* Shown only to production visitors who opted into the V1 preview (`lib/v1-preview.ts`). */
+.td-footer__preview-exit {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.td-footer__preview-exit:hover,
+.td-footer__preview-exit:focus-visible {
+  color: hsl(var(--otel-orange-hsl));
+}
+
+.td-footer__preview-exit:focus-visible {
+  outline: 2px solid hsl(var(--otel-orange-hsl));
+  outline-offset: 2px;
+  border-radius: 2px;
+}

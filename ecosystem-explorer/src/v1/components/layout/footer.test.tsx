@@ -15,7 +15,9 @@
  */
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi, afterEach } from "vite-plus/test";
+import userEvent from "@testing-library/user-event";
+import * as v1Preview from "@/lib/v1-preview";
 import { FooterV1 } from "./footer";
 import { ThemeProvider } from "@/theme-context";
 
@@ -120,5 +122,29 @@ describe("FooterV1", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByText(/2019.*present/)).toBeInTheDocument();
     expect(within(footer).getByText(/OpenTelemetry Authors/)).toBeInTheDocument();
+  });
+
+  describe("V1 preview exit", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    });
+
+    it("offers a way back on builds without the V1 flag", async () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+      const setV1Preview = vi.spyOn(v1Preview, "setV1Preview").mockImplementation(() => {});
+      renderFooter();
+
+      await userEvent.click(screen.getByRole("button", { name: "Back to the current site" }));
+
+      expect(setV1Preview).toHaveBeenCalledWith(false);
+    });
+
+    it("hides the way back on V1 builds", () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "true");
+      renderFooter();
+
+      expect(screen.queryByRole("button", { name: "Back to the current site" })).toBeNull();
+    });
   });
 });
