@@ -74,6 +74,12 @@
           "tagline": "Auto-instrumentación",
           "description": "Explora los paquetes de instrumentación de Python contrib, las bibliotecas compatibles y el estado de sus métricas y convenciones semánticas.",
           "unit": "paquetes"
+        },
+        "javascript": {
+          "name": "Instrumentación de OpenTelemetry JavaScript",
+          "tagline": "Auto-instrumentación",
+          "description": "Explora los paquetes de instrumentación de JavaScript y navegador, los módulos incluidos y la cobertura de auto-instrumentación de Node.",
+          "unit": "paquetes"
         }
       },
       "metricLabels": {

@@ -160,22 +160,7 @@ describe("V1App", () => {
     expect(container.querySelector(".v1-app > main")).toHaveClass("min-h-screen");
   });
 
-  it("hides /javascript/instrumentation behind the JAVASCRIPT_INSTRUMENTATION flag", async () => {
-    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
-    const { unmount } = render(
-      <ThemeProvider>
-        <MemoryRouter initialEntries={["/javascript/instrumentation"]}>
-          <V1App />
-        </MemoryRouter>
-      </ThemeProvider>
-    );
-    await waitForRoute();
-    expect(
-      await screen.findByRole("heading", { name: "404 - Page Not Found" })
-    ).toBeInTheDocument();
-    unmount();
-
-    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "true");
+  it("serves /javascript/instrumentation", async () => {
     render(
       <ThemeProvider>
         <MemoryRouter initialEntries={["/javascript/instrumentation"]}>
@@ -189,22 +174,7 @@ describe("V1App", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides /javascript/instrumentation/:name behind the JAVASCRIPT_INSTRUMENTATION flag", async () => {
-    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "");
-    const { unmount } = render(
-      <ThemeProvider>
-        <MemoryRouter initialEntries={["/javascript/instrumentation/instrumentation-express"]}>
-          <V1App />
-        </MemoryRouter>
-      </ThemeProvider>
-    );
-    await waitForRoute();
-    expect(
-      await screen.findByRole("heading", { name: "404 - Page Not Found" })
-    ).toBeInTheDocument();
-    unmount();
-
-    vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", "true");
+  it("serves /javascript/instrumentation/:name", async () => {
     const { container } = render(
       <ThemeProvider>
         <MemoryRouter initialEntries={["/javascript/instrumentation/instrumentation-express"]}>
