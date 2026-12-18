@@ -282,6 +282,38 @@ describe("CollectorDetailPageV1", () => {
     expect(notice).toHaveTextContent(/0\.149\.0.*0\.150\.0/);
   });
 
+  it("renders the README for an active component with markdown_hash", async () => {
+    const user = userEvent.setup();
+    mockHooks({
+      componentState: { data: { ...component, markdown_hash: "activereadme123" } },
+    });
+    vi.mocked(useComponentReadme).mockReturnValue({
+      data: "# Active README",
+      loading: false,
+      error: null,
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+    await user.click(screen.getByRole("tab", { name: "README" }));
+
+    expect(screen.getByRole("heading", { name: "Active README" })).toBeInTheDocument();
+    expect(useComponentReadme).toHaveBeenCalledWith("otlpreceiver", "activereadme123");
+  });
+
+  it("renders the fallback README tab when markdown_hash is absent", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+    await user.click(screen.getByRole("tab", { name: "README" }));
+
+    expect(useComponentReadme).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: /README/i })).toHaveAttribute(
+      "href",
+      "https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver"
+    );
+  });
+
   it("renders the preserved README from the deprecated component's last version", async () => {
     const user = userEvent.setup();
     mockHooks({

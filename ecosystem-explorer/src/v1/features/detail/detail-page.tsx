@@ -29,8 +29,9 @@
  *
  * Data: reuses `useCollectorComponent` + `useCollectorComponents` from the
  * existing hooks so the v1 view is a re-skin, not a reimplementation. The
- * configuration, README, and examples tabs are not yet backed by registry
- * data — they render their empty states with a link out to the source.
+ * configuration and examples tabs are not yet backed by registry data — they
+ * render their empty states with a link out to the source; the README tab
+ * renders `CollectorReadmeTab` whenever `markdown_hash` is present.
  */
 
 import { AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
@@ -335,7 +336,7 @@ export function CollectorDetailPageV1() {
             <DetailTabs active={activeTab} onChange={selectTab}>
               {activeTab === "configuration" && <ConfigurationTab rows={null} hrefSource={href} />}
               {activeTab === "readme" &&
-                (deprecatedView && component.markdown_hash ? (
+                (component.markdown_hash ? (
                   <CollectorReadmeTab
                     name={component.name}
                     markdownHash={component.markdown_hash}
