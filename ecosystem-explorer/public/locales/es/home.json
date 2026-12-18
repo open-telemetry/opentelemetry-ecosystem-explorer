@@ -91,7 +91,7 @@
         "items": {
           "python": "Python SDK",
           "go": "Go SDK",
-          "js": "JS / Node",
+          "js": "JavaScript SDK",
           "dotnet": ".NET"
         }
       }

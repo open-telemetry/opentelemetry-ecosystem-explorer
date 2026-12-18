@@ -88,7 +88,7 @@ describe("EcosystemsGrid", () => {
 
   it("renders four coming-soon placeholders that are not anchor links", () => {
     renderGrid();
-    const placeholders = ["Python SDK", "Go SDK", "JS / Node", ".NET"];
+    const placeholders = ["Python SDK", "Go SDK", "JavaScript SDK", ".NET"];
     for (const name of placeholders) {
       const node = screen.getByText(name);
       expect(node).toBeInTheDocument();
