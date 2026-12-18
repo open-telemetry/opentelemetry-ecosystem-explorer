@@ -220,7 +220,25 @@
   },
   "configList": {
     "title": "Configuration Options Explorer",
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Configuration",
     "description": "Explore all configuration options across instrumentations. Search by normal name, declarative representation, or description.",
+    "formatToggleAriaLabel": "Configuration format",
+    "crumbs": {
+      "explorer": "Explorer",
+      "javaAgent": "Java Agent",
+      "configuration": "Configuration"
+    },
+    "facets": {
+      "type": {
+        "title": "Type"
+      },
+      "stability": {
+        "title": "Stability",
+        "stable": "Stable",
+        "development": "Development"
+      }
+    },
     "search": {
       "ariaLabel": "Search configurations",
       "placeholder": "Search configurations, descriptions, or instrumentations..."
@@ -303,6 +321,7 @@
   },
   "configCard": {
     "default": "Default:",
+    "emptyDefault": "(empty)",
     "examples": "Examples:",
     "usageCount_one": "{{count}} Instrumentation using this configuration",
     "usageCount_other": "{{count}} Instrumentations using this configuration"

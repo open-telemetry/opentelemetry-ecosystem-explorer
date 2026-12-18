@@ -257,6 +257,15 @@ async function takeScreenshots() {
           await page.screenshot({ path: p("instrumentation-list"), fullPage: true });
           if (isFirstViewport) await recordA11y(page, "instrumentation-list", theme);
 
+          await visit(
+            page,
+            "java-configuration-list",
+            `${BASE_URL}/java-agent/configuration`,
+            '[data-testid="config-name"]'
+          );
+          await page.screenshot({ path: p("java-configuration-list"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-configuration-list", theme);
+
           // Java detail tabs are required in both apps, which share this page.
           const detailUrl = `${BASE_URL}/java-agent/instrumentation/${DETAIL_VERSION}/${DETAIL_NAME}`;
           await visit(page, "detail-details", detailUrl, 'main [role="tabpanel"]');
