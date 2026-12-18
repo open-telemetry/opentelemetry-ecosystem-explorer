@@ -141,7 +141,8 @@ export function parseFilters(input: string | URLSearchParams): ListFilters {
     stabilities: parseCsv(params.getAll("stability"), STABILITIES),
     distributions: parseCsv(params.getAll("distribution"), DISTRIBUTIONS),
     version: normalizeCollectorRelease(params.get("version")),
-    q: params.get("q")?.trim() ?? "",
+    // Legacy collector URLs used `?search=`; accept it as an alias for `?q=`.
+    q: params.get("q")?.trim() || params.get("search")?.trim() || "",
     sort: parseEnum(params.get("sort"), SORTS, "name"),
     density: parseEnum(params.get("density"), DENSITIES, "compact"),
     page: parsePage(params.get("page")),
