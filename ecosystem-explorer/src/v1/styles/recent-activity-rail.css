@@ -154,7 +154,7 @@
 .td-pill--deprecated,
 .td-pill--unmaintained,
 .td-pill--error {
-  background-color: hsl(var(--color-error-hsl) / 0.15);
+  background-color: hsl(var(--color-error-hsl) / 0.1);
   color: hsl(var(--color-error-hsl));
   border: 1px solid hsl(var(--color-error-hsl) / 0.3);
 }

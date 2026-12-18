@@ -167,20 +167,49 @@ mode runs orange-dominant, light mode runs blue-dominant.
 
 ### Surface tokens — theme-dependent
 
+`src/styles/tokens.css` holds the legacy surfaces (a saturated navy scale in dark, slate in light).
+V1 overrides the whole surface set under `.v1-app` in `src/v1/styles/tokens.css` (see
+[Scoping](#scoping-v1-app-and-data-theme)), so inside V1 these are the values in effect:
+
 ```css
-/* Dark (default) */
---background-hsl: 232 38% 15%;
---foreground-hsl: 210 17% 98%;
---card-hsl: 232 35% 19%;
---card-secondary-hsl: 232 32% 23%;
---muted-hsl: 232 28% 22%;
---muted-foreground-hsl: 220 14% 65%;
---border-hsl: 232 22% 28%;
+/* V1 dark: "brand slate" — one hue (229, the navbar's), stepped by lightness only */
+--background-hsl: 229 22% 11%; /* #161822 */
+--foreground-hsl: 225 20% 91%; /* #e3e6ee */
+--card-hsl: 229 20% 14.5%; /* #1e202c */
+--card-secondary-hsl: 229 18% 18.5%; /* #272a38 */
+--muted-hsl: 229 18% 18.5%; /* #272a38 */
+--muted-foreground-hsl: 228 16% 72%; /* #adb1c5 */
+--border-hsl: 229 15% 23%; /* #323543 */
+--color-error-hsl: 0 91% 82%;
+
+/* V1 light: white page, legacy slate cards and borders */
+--background-hsl: 0 0% 100%;
+--foreground-hsl: 210 11% 15%; /* #212529 */
+--card-hsl: 0 0% 100%;
+--card-secondary-hsl: 216 20% 98%;
+--muted-hsl: 214 32% 91%;
+--muted-foreground-hsl: 215 16% 40%;
+--border-hsl: 214 32% 85%;
+--color-error-hsl: 0 74% 42%;
 ```
 
-The `[data-theme="light"]` block in `src/styles/tokens.css` redeclares the surface block with a
-light palette (`--background-hsl: 0 0% 100%`, `--foreground-hsl: 220 13% 15%`, etc.). Brand
-primitives stay constant in both blocks.
+Rules for the dark scale:
+
+- **Every surface shares one hue.** Separation comes from lightness steps (page 11% → card 14.5% →
+  muted 18.5% → border 23%), never from a hue shift. The first V1 pass put legacy navy cards (hue
+  232, 35% saturation) on a neutral `#212529` page: card-on-page contrast was 1.00, so cards read as
+  blue boxes on gray.
+- **Saturation stays near 20%.** Enough to tie the page to the navbar, cover block and stats band;
+  the legacy navy's 35% reads as a colored surface.
+- **Text contrast is checked on `--muted`, the lightest fill text sits on.** Muted text is 6.68:1
+  there; foreground on card is 12.9:1.
+- **Translucent fills compound.** Pills and active states drawn as `hsl(<color> / 0.1–0.18)` take
+  their background from the surface under them, so a lighter surface lowers their contrast. Re-run
+  axe in dark after any surface change (`bun run screenshots:capture` writes `a11y/*-dark.json`).
+
+The dark page deliberately diverges from opentelemetry.io's `#212529` (decided 2026-12-18): the
+neutral Bootstrap gray made V1 read as flat gray next to the blue navbar and hero. Light mode still
+matches opentelemetry.io. Brand primitives stay constant in both themes.
 
 ### Theme-invariant chrome tokens
 
@@ -221,25 +250,32 @@ The v1 surface-token override in `src/v1/styles/tokens.css` needs both selectors
 
 ```css
 .v1-app {
-  --background-hsl: 210 11% 15%; /* #212529 — Bootstrap $dark */
-  --foreground-hsl: 210 11% 88%; /* #dee2e6 */
+  /* dark surfaces: the full brand-slate set from "Surface tokens" */
+  --background-hsl: 229 22% 11%;
+  --card-hsl: 229 20% 14.5%;
+  /* ... */
 }
 
 [data-theme="light"].v1-app,        /* matches <html> when both attrs sit on the same element */
 [data-theme="light"] .v1-app {
   /* matches the wrapper <div> as a descendant of light-themed html */
   --background-hsl: 0 0% 100%;
-  --foreground-hsl: 210 11% 15%;
+  --card-hsl: 0 0% 100%;
+  /* ... */
 }
 ```
+
+The light block restates **every** token the dark block sets, including ones whose light value
+equals the legacy one (`--card-hsl`, `--border-hsl`, ...). `.v1-app` is unscoped by theme, so a
+token the light block omits keeps its dark value inside the wrapper `<div>`.
 
 The pair pattern is load-bearing because the body element lives **outside** `<V1App />`'s wrapper
 subtree, so the cascade only reaches body when `.v1-app` is on `<html>`. The wrapper-div copy exists
 for components rendered inside the React tree (Radix portals back to `<body>`, but their ancestor
 chain still includes `<html>`).
 
-Other surface tokens (`--card-hsl`, `--muted-hsl`, `--border-hsl`) stay on the explorer's legacy
-palette for now and move per-page as Phase 2-5 redesigns each route.
+Legacy pages rendered inside V1 (tier 2 routes) pick up the V1 surfaces too, since they read the
+same tokens.
 
 PR 8 cleanup removes both the `main.tsx` carve-out and the App.tsx boundary read.
 
@@ -402,7 +438,7 @@ StatusPill and reused freely for other categorical indicators.
 ### Page background
 
 `<body>` reads `hsl(var(--background-hsl))` via `src/styles/base.css`. Inside `<V1App />`, the
-`.v1-app` override redirects this to the Bootstrap-aligned `#212529` / `#fff` pair. Pages don't set
+`.v1-app` override redirects this to `#161822` (dark, brand slate) / `#fff` (light). Pages don't set
 their own background — they inherit from the wrapper.
 
 ### Layering
