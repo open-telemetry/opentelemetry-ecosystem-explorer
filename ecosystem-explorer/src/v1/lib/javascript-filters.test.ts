@@ -86,6 +86,26 @@ describe("javascript-filters URL round-trip", () => {
     });
   });
 
+  it("accepts valid positive integer page strings", () => {
+    expect(parseJavascriptFilters("?page=2").page).toBe(2);
+    expect(parseJavascriptFilters("?page=%202%20").page).toBe(2);
+    expect(parseJavascriptFilters("?page=001").page).toBe(1);
+    expect(parseJavascriptFilters("?page=9007199254740991").page).toBe(9007199254740991);
+  });
+
+  it("clamps empty, malformed, non-positive, or unsafe page numbers to 1", () => {
+    expect(parseJavascriptFilters("?page=").page).toBe(1);
+    expect(parseJavascriptFilters("?page=%20%20").page).toBe(1);
+    expect(parseJavascriptFilters("?page=abc").page).toBe(1);
+    expect(parseJavascriptFilters("?page=0").page).toBe(1);
+    expect(parseJavascriptFilters("?page=-5").page).toBe(1);
+    expect(parseJavascriptFilters("?page=2abc").page).toBe(1);
+    expect(parseJavascriptFilters("?page=2.5").page).toBe(1);
+    expect(parseJavascriptFilters("?page=2e3").page).toBe(1);
+    expect(parseJavascriptFilters("?page=9007199254740992").page).toBe(1);
+    expect(parseJavascriptFilters("?page=999999999999999999999").page).toBe(1);
+  });
+
   it("round-trips non-default values cleanly and omits defaults", () => {
     const qs = serializeJavascriptFilters({
       platforms: ["browser"],
