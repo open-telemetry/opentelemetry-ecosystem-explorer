@@ -193,6 +193,7 @@ export function JavaConfigurationListPageV1() {
   const { t } = useTranslation(["java-agent", "list"]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchResetNonce, setSearchResetNonce] = useState(0);
 
   const formatParam = searchParams.get("format");
   const format: ConfigurationFormat =
@@ -271,6 +272,7 @@ export function JavaConfigurationListPageV1() {
   };
 
   const handleClearAll = () => {
+    setSearchResetNonce((n) => n + 1);
     updateParams((next) => {
       next.delete("search");
       next.delete("type");
@@ -413,6 +415,7 @@ export function JavaConfigurationListPageV1() {
           <div className="td-list-page__rail">
             <FacetPanelShell isOpen={drawerOpen} onClose={() => setDrawerOpen(false)}>
               <SearchFacet
+                key={searchResetNonce}
                 title={t("configList.search.ariaLabel")}
                 placeholder={t("configList.search.placeholder")}
                 value={searchQuery}

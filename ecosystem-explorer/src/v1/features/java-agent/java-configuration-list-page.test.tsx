@@ -159,6 +159,31 @@ describe("JavaConfigurationListPageV1", () => {
     expect(screen.getByTestId("location-search")).toHaveTextContent("");
   });
 
+  it("cancels a pending debounced search when Clear all is clicked", async () => {
+    renderPage("/java-agent/configuration?type=list");
+
+    await waitFor(() => {
+      expect(screen.getByText("Found 1 configuration")).toBeInTheDocument();
+    });
+
+    const searchInput = screen.getByRole("searchbox", { name: "Search configurations" });
+    fireEvent.change(searchInput, { target: { value: "jdbc" } });
+    expect(searchInput).toHaveValue("jdbc");
+
+    // Click Clear all before the 250ms SearchFacet debounce fires.
+    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+
+    expect(screen.getByRole("searchbox", { name: "Search configurations" })).toHaveValue("");
+    expect(screen.getByTestId("location-search")).toHaveTextContent("");
+    expect(screen.getByText("Found 3 configurations")).toBeInTheDocument();
+
+    // Wait past the debounce window to confirm the cleared query does not come back.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(screen.getByRole("searchbox", { name: "Search configurations" })).toHaveValue("");
+    expect(screen.getByTestId("location-search")).toHaveTextContent("");
+    expect(screen.getByText("Found 3 configurations")).toBeInTheDocument();
+  });
+
   it("renders empty state when no configurations match", async () => {
     renderPage("/java-agent/configuration?search=definitely-not-a-config");
 
