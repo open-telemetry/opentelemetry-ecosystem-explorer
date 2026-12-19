@@ -86,8 +86,7 @@ reason, because expiry is evaluated at read time.
 
 The app serves per-route metadata and Markdown to non-browser clients (search engines, social
 scrapers, and HTTP-only AI agents). See `docs/seo-and-agent-delivery.md` at the repo root for the
-full architecture.
-Key rules when working here:
+full architecture. Key rules when working here:
 
 - `src/lib/seo/` (`constants.ts`, `derive.ts`) is the single source of truth for per-URL titles,
   descriptions, and canonical paths. It is imported by the build scripts, the client `<Seo>`
@@ -196,13 +195,13 @@ getI18n().t("namespace:some.key");
 ## Accessibility
 
 The site targets WCAG 2.1 AA in both themes. General good practice (semantic elements, keyboard
-reachability, visible focus) applies as usual; these are the points this codebase has needed
-spelled out:
+reachability, visible focus) applies as usual; these are the points this codebase has needed spelled
+out:
 
-- Any button that holds a pressed/unpressed state (toggles, filters, favorites) sets
-  `aria-pressed`, because screen readers otherwise announce it as a plain button.
-- Icon-only buttons and other controls without visible text get `aria-label` or
-  `aria-labelledby`. Purely decorative icons and SVGs are hidden with `aria-hidden="true"`.
+- Any button that holds a pressed/unpressed state (toggles, filters, favorites) sets `aria-pressed`,
+  because screen readers otherwise announce it as a plain button.
+- Icon-only buttons and other controls without visible text get `aria-label` or `aria-labelledby`.
+  Purely decorative icons and SVGs are hidden with `aria-hidden="true"`.
 - Form inputs are tied to a `<label>` with `htmlFor`/`id`; error states use `aria-invalid` and
   `aria-describedby`.
 - Color contrast meets WCAG AA in light and dark.
