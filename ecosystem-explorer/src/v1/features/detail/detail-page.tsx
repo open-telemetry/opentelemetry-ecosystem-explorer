@@ -47,6 +47,7 @@ import {
   useCollectorVersions,
   useComponentVersions,
 } from "@/hooks/use-collector-data";
+import { DEFAULT_TITLE } from "@/lib/seo/constants";
 import { deriveCollectorMeta } from "@/lib/seo/derive";
 import type { CollectorComponent } from "@/types/collector";
 import { SubNav } from "@/v1/components/layout/sub-nav";
@@ -195,9 +196,17 @@ export function CollectorDetailPageV1() {
     // The registry simply has no entry here: name the release, and offer the
     // newest one that does carry the component so the user isn't dead-ended.
     const suggestion = notReleasedHere ? releasedVersions?.[0] : undefined;
+    // A component with no release at all is unknown, so it gets the title the edge serves.
+    const title = suggestion
+      ? deriveCollectorMeta({
+          id: `${distribution}-${name}`,
+          name: name ?? "",
+          distribution: distribution ?? "",
+        }).title
+      : `Page not found — ${DEFAULT_TITLE}`;
     return (
       <div className="td-detail">
-        <Seo />
+        <Seo title={title} />
         <SubNav
           crumbs={[
             { label: t("breadcrumbs.explorer"), href: "/" },
