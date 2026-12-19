@@ -64,12 +64,14 @@
       groupName: "faro",
     },
     // `vite` is aliased to @voidzero-dev/vite-plus-core, whose version encodes the
-    // bundled Vite (8.4.4000 = Vite 8.4.4) and no longer matches vite-plus. Each
-    // vite-plus release pins one core version: check with
-    // `npm view vite-plus@<v> dependencies.vite` before merging.
+    // bundled Vite (8.4.4000 = Vite 8.4.4) and no longer matches vite-plus.
+    // Before merging, check `npm view vite-plus@<v> dependencies.vite dependencies.vitest`.
+    // Match all Vite aliases and both explorer Vitest pins to the bundled versions.
     {
-      matchPackageNames: ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      matchPackageNames: ["vite-plus", "@voidzero-dev/vite-plus-core", "vitest"],
       groupName: "vite-plus",
+      groupSlug: "vite-plus",
+      separateMajorMinor: false,
     },
     // The golang-instrumentation-watcher is the only Go module and gets few updates,
     // so batch its module, `go` directive, `toolchain`, and setup-go bumps into one PR.
