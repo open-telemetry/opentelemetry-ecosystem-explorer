@@ -22,6 +22,7 @@ import {
   instrumentationDetailPath,
   javascriptDetailPath,
   pythonInstrumentationDetailPath,
+  deriveCollectorDiffMeta,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
   deriveJavascriptMeta,
@@ -105,6 +106,17 @@ describe("deriveCollectorMeta", () => {
     expect(meta.title).toBe("xconnector — OpenTelemetry Collector");
     expect(meta.description).toBe(
       "xconnector is a connector in the OpenTelemetry Collector core distribution (alpha)."
+    );
+  });
+});
+
+describe("deriveCollectorDiffMeta", () => {
+  it("titles the comparison with the display name, falling back to the slug", () => {
+    expect(deriveCollectorDiffMeta({ name: "otlp", display_name: "OTLP Receiver" }).title).toBe(
+      "Compare OTLP Receiver versions — OpenTelemetry Collector"
+    );
+    expect(deriveCollectorDiffMeta({ name: "otlp", display_name: null }).title).toBe(
+      "Compare otlp versions — OpenTelemetry Collector"
     );
   });
 });

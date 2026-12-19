@@ -157,6 +157,15 @@ beforeEach(() => {
 });
 
 describe("CollectorDetailPageV1", () => {
+  it("replaces the previous page's title with the component's", () => {
+    document.title = "Previous page";
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(document.title).toBe("OTLP Receiver — OpenTelemetry Collector");
+  });
+
   it("resolves the latest version and renders when the URL carries no ?version=", () => {
     // Regression guard: the list page links to a bare
     // /collector/components/:distribution/:name (no ?version=). Without the
