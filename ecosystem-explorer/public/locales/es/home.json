@@ -35,7 +35,6 @@
       "ctaBrowse": "Explorar componentes",
       "ctaOverview": "Leer la introducción"
     },
-    "sectionsAriaLabel": "Señales y actividad reciente",
     "ecosystemNames": {
       "collector": "Collector",
       "collector-contrib": "Collector Contrib",
