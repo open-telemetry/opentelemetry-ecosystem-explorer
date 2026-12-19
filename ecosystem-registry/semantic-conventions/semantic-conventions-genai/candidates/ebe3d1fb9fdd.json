@@ -7,7 +7,7 @@
       "evidence": [
         {
           "label": "model: model/gen-ai/spans.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/203e363943bd35b0f1d32cc9ba8bc17bb64b181d/model/gen-ai/spans.yaml"
         }
       ],
       "fromStates": {
@@ -41,11 +41,11 @@
       "evidence": [
         {
           "label": "model: model/a2a/registry.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/a2a/registry.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/203e363943bd35b0f1d32cc9ba8bc17bb64b181d/model/a2a/registry.yaml"
         },
         {
           "label": "model: model/a2a/spans.yaml",
-          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/a2a/spans.yaml"
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/203e363943bd35b0f1d32cc9ba8bc17bb64b181d/model/a2a/spans.yaml"
         }
       ],
       "fromStates": {},
@@ -149,7 +149,9 @@
   ],
   "changelogFragments": [
     "Clarify that streaming timing metrics should include `gen_ai.response.service_tier` only when available by the first chunk, with the same value on all measurements from that response.",
+    "Add `gen_ai.agent.name` to the client inference duration, streaming, and token metrics, and list it among the attributes that can be propagated in-process.",
     "Define span names as ordered weaver name templates using `{gen_ai.operation.name}` and add operation-only fallbacks for inference, embeddings, and create agent spans.",
+    "Record `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` and `gen_ai.usage.reasoning.output_tokens` on the `fetch_response` span when the fetched response carries them.",
     "Add `error.type` to the five inference usage counters to distinguish token consumption from failed operations.",
     "Use decimal `1, 2.5, 5` subdivisions and boundaries aligned with minutes, hours, and days for GenAI and MCP duration histogram recommendations.",
     "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
@@ -161,16 +163,20 @@
     "Align `gen_ai.client.inference.time_per_output_chunk` with the existing output chunk definition and clarify interval measurement boundaries.",
     "Remove the OpenAI-specific refinement of `gen_ai.client.operation.duration`.",
     "Replace the 5-hour bucket boundary for `gen_ai.invoke_agent.duration` with a 6-hour boundary. All other boundaries stay the same.",
+    "Replace the exclusion list on `gen_ai.client.operation.duration` with an explicit list of supported client operations.",
     "Clarify that the `tool_call_response` message part holds a tool call result sent to the model, and that the outcome of a built-in tool executed by the provider is recorded in a `server_tool_call_response` part.",
     "Clarify that instrumentations record the message `role` supplied by the API, including on messages with tool call responses, and leave it unset when the API doesn't supply one.",
     "Set `error.type` to `_OTHER` instead of `tool_error` on MCP spans and operation metrics when `CallToolResult.isError` is `true`.",
     "Record `error.type` on `gen_ai.execute_tool` spans and `gen_ai.execute_tool.duration` metrics, `Error` span status, and `gen_ai.tool.call.result` when a tool result indicates an error.",
+    "Record message parts, tool definitions, and server tool calls that semantic conventions don't document with `type` set to `_OTHER` and the provider's type in `type_original`. Provider semantic conventions document custom types prefixed with `gen_ai.provider.name`.",
+    "Instrumentations should omit GenAI properties with no value instead of setting them to `null`, except in arrays, and may preserve them in user-provided objects such as tool call arguments.",
     "Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it SHOULD be `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
-    "Replace the 5-hour bucket boundary for `gen_ai.client.invoke_agent.duration` with a 6-hour boundary, matching `gen_ai.invoke_agent.duration`. All other boundaries stay the same."
+    "Replace the 5-hour bucket boundary for `gen_ai.client.invoke_agent.duration` with a 6-hour boundary, matching `gen_ai.invoke_agent.duration`. All other boundaries stay the same.",
+    "Stop allowing `INTERNAL` span kind on the `gen_ai.memory.client` span: it is always `CLIENT`."
   ],
-  "commit": "366c18d5cae0644756042093a0b14061bfa47788",
-  "compareUrl": "https://github.com/open-telemetry/semantic-conventions-genai/compare/ebe3d1fb9fdda3398099e11ef91c4c490912f88d...366c18d5cae0644756042093a0b14061bfa47788",
-  "date": "2026-12-04",
+  "commit": "203e363943bd35b0f1d32cc9ba8bc17bb64b181d",
+  "compareUrl": "https://github.com/open-telemetry/semantic-conventions-genai/compare/ebe3d1fb9fdda3398099e11ef91c4c490912f88d...203e363943bd35b0f1d32cc9ba8bc17bb64b181d",
+  "date": "2026-12-11",
   "dateBasis": "commit-date",
   "gaps": [
     {
@@ -188,7 +194,7 @@
     "extractor": "model-stability-diff",
     "filesParsed": 17,
     "filesUnparsed": [],
-    "relevantCommitCount": 144,
+    "relevantCommitCount": 156,
     "structure": {
       "groupsAdded": 46,
       "groupsRemoved": 13,
