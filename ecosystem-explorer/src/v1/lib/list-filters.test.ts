@@ -68,6 +68,15 @@ describe("listFilters", () => {
     expect(parsed.page).toBe(3);
   });
 
+  it("parseFilters accepts legacy ?search= as an alias for q", () => {
+    expect(parseFilters("?search=otlp").q).toBe("otlp");
+    expect(parseFilters("?search=%20otlp%20").q).toBe("otlp");
+    expect(parseFilters("?search=%20%20").q).toBe("");
+    expect(parseFilters("?q=kafka&search=otlp").q).toBe("kafka");
+    expect(parseFilters("?q=%20%20&search=otlp").q).toBe("otlp");
+    expect(serializeFilters(parseFilters("?search=otlp")).toString()).toBe("q=otlp");
+  });
+
   it("parseFilters accepts valid positive integer page strings", () => {
     expect(parseFilters("?page=2").page).toBe(2);
     expect(parseFilters("?page=%202%20").page).toBe(2);

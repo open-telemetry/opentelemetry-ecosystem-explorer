@@ -181,9 +181,28 @@ function computeCounts(rows: ListRow[]): FacetCounts {
 
 export function CollectorListPageV1() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter.
+  useEffect(() => {
+    if (!searchParams.has("search")) return;
+    setSearchParams(
+      (prev) => {
+        if (!prev.has("search")) return prev;
+        const next = new URLSearchParams(prev);
+        const legacy = next.get("search")?.trim() ?? "";
+        next.delete("search");
+        if (!next.get("q")?.trim()) {
+          if (legacy) next.set("q", legacy);
+          else next.delete("q");
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  }, [searchParams, setSearchParams]);
 
   // Hydrate density from localStorage on first mount if URL doesn't override
   useEffect(() => {

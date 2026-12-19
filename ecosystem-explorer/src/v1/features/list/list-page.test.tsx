@@ -201,6 +201,32 @@ describe("CollectorListPageV1", () => {
     expect(screen.queryByText("Count Connector")).not.toBeInTheDocument();
   });
 
+  it("accepts legacy ?search= URLs and rewrites them to ?q=", () => {
+    renderPage("/collector/components?search=otlp");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("otlp");
+    expect(screen.getByTestId("location")).toHaveTextContent("/collector/components?q=otlp");
+  });
+
+  it("prefers q over legacy search and strips search from the URL", () => {
+    renderPage("/collector/components?q=prometheus&search=otlp");
+
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("OTLP Receiver")).not.toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/collector/components?q=prometheus");
+  });
+
+  it("strips blank legacy ?search= from the URL", () => {
+    renderPage("/collector/components?search=%20%20");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/collector/components");
+  });
+
   it.each([
     ["+0.149.0+", "0.149.0", "?version=0.149.0", "0.149.0"],
     ["+%09+", "", "", ""],
