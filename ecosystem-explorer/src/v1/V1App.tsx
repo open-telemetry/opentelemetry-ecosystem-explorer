@@ -135,6 +135,9 @@ const DevComponentsPage = lazy(() =>
     default: m.DevComponentsPage,
   }))
 );
+const SearchPage = lazy(() =>
+  import("@/v1/features/search/search-page").then((m) => ({ default: m.SearchPageV1 }))
+);
 
 function CollectorVersionRedirect() {
   const { version } = useParams<{ version: string }>();
@@ -204,6 +207,9 @@ export function V1App() {
                 element={<SemanticConventionsTimelinePage />}
               />
               <Route path="/about" element={<AboutPage showJavascript={javascriptEnabled} />} />
+              {/* V1-only, unlike the rest of this table: its only entry point is the V1
+                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}

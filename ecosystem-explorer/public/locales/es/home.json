@@ -139,7 +139,46 @@
       "error": "No se pudo acceder al índice de búsqueda en este momento. Inténtalo de nuevo.",
       "searching": "Buscando…",
       "noMatches": "Sin resultados para \"{{query}}\". Prueba una de las sugerencias de abajo.",
-      "overflowFooter": "Mostrando {{visible}} de {{total}} resultados"
+      "overflowFooter": "Mostrando {{visible}} de {{total}} resultados",
+      "seeAll": "Ver los {{total}} resultados"
+    }
+  },
+  "searchPage": {
+    "seo": {
+      "title": "Búsqueda — OpenTelemetry Ecosystem Explorer",
+      "description": "Busca entre los componentes del OpenTelemetry Collector, las instrumentaciones del agente Java y las páginas del explorador."
+    },
+    "breadcrumb": {
+      "explorer": "Explorador",
+      "search": "Búsqueda"
+    },
+    "title": "Búsqueda",
+    "titleWithQuery": "Resultados para \"{{query}}\"",
+    "inputLabel": "Buscar",
+    "placeholder": "Buscar componentes, instrumentaciones, páginas…",
+    "count_one": "{{count}} resultado",
+    "count_other": "{{count}} resultados",
+    "countFiltered_one": "{{count}} de {{total}} resultados",
+    "countFiltered_other": "{{count}} de {{total}} resultados",
+    "ecosystemFilterAriaLabel": "Filtrar resultados por ecosistema",
+    "ecosystems": {
+      "all": "Todos",
+      "java-agent": "Java Agent",
+      "collector": "Collector",
+      "page": "Páginas"
+    },
+    "prompt": {
+      "title": "Busca en el ecosistema",
+      "lead": "Escribe el nombre de un componente, una instrumentación o una página para ver todos los resultados."
+    },
+    "noMatches": {
+      "title": "Sin resultados para \"{{query}}\"",
+      "lead": "Prueba con un término de búsqueda más corto o diferente.",
+      "leadFiltered": "Nada en este ecosistema coincide. Muestra los resultados de todos los ecosistemas.",
+      "showAll": "Mostrar todos los ecosistemas"
+    },
+    "error": {
+      "title": "La búsqueda no está disponible"
     }
   }
 }
