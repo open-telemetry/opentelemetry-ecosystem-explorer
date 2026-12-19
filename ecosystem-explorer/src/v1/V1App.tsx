@@ -148,8 +148,6 @@ function CollectorVersionRedirect() {
 }
 
 export function V1App() {
-  const javascriptEnabled = isEnabled("JAVASCRIPT_INSTRUMENTATION");
-
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
@@ -189,21 +187,14 @@ export function V1App() {
               />
               <Route path="/python/instrumentation" element={<PythonListPage />} />
               <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
-              {javascriptEnabled && (
-                <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
-              )}
-              {javascriptEnabled && (
-                <Route
-                  path="/javascript/instrumentation/:name"
-                  element={<JavascriptDetailPage />}
-                />
-              )}
+              <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              <Route path="/javascript/instrumentation/:name" element={<JavascriptDetailPage />} />
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"
                 element={<SemanticConventionsTimelinePage />}
               />
-              <Route path="/about" element={<AboutPage showJavascript={javascriptEnabled} />} />
+              <Route path="/about" element={<AboutPage showJavascript />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}

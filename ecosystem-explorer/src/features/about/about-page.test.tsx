@@ -156,12 +156,13 @@ describe("AboutPage", () => {
       expect(fetch).not.toHaveBeenCalledWith(JAVASCRIPT_INDEX_URL);
     });
 
-    it("shows the JavaScript preview and package count when its route is available", async () => {
+    it("shows the JavaScript catalog and package count when its route is available", async () => {
       await renderAboutPage(true);
 
-      expect(
-        screen.getByRole("link", { name: "JavaScript instrumentation (preview)" })
-      ).toHaveAttribute("href", "/javascript/instrumentation");
+      expect(screen.getByRole("link", { name: "JavaScript instrumentation" })).toHaveAttribute(
+        "href",
+        "/javascript/instrumentation"
+      );
       expect(screen.getByText("1 instrumentation package")).toBeInTheDocument();
     });
 

@@ -15,10 +15,11 @@
  */
 
 /*
- * EcosystemsGrid — three active cards (Collector, Java Agent, Python instrumentation) plus four
- * dashed "coming soon" placeholders. Counts are the canonical 2026-05-19
- * values from `projects/84-ui-ux-design/ecosystem-explorer-v1-mockups.html`;
- * they stay hardcoded until the data layer exposes synchronous totals.
+ * EcosystemsGrid — four active cards (Collector, Java Agent, Python instrumentation,
+ * JavaScript instrumentation) plus four dashed "coming soon" placeholders. Counts are
+ * the canonical 2026-05-19 values from
+ * `projects/84-ui-ux-design/ecosystem-explorer-v1-mockups.html`; they stay hardcoded
+ * until the data layer exposes synchronous totals.
  */
 
 import type { ReactNode } from "react";
@@ -29,7 +30,7 @@ import { useTranslation } from "react-i18next";
 import { JavaIcon } from "@/components/icons/java-icon";
 import { type Stability, StatusPill } from "@/components/ui/status-pill";
 
-export type ActiveEcosystemId = "collector" | "java-agent" | "python";
+export type ActiveEcosystemId = "collector" | "java-agent" | "python" | "javascript";
 export type ComingSoonEcosystemId = "python" | "go" | "js" | "dotnet";
 
 export interface ActiveEcosystem {
@@ -66,11 +67,16 @@ const DEFAULT_ACTIVE: ActiveEcosystem[] = [
     href: "/java-agent",
     icon: <JavaIcon className="td-ecosystem-card__icon-svg" />,
   },
-  // No counts or version here: the card is static, and the Python database is only known at
-  // runtime. Showing nothing is better than a number that can go stale.
+  // No counts or version here: the card is static, and the Python and JavaScript databases
+  // are only known at runtime. Showing nothing is better than a number that can go stale.
   {
     id: "python",
     href: "/python/instrumentation",
+    icon: <Package className="td-ecosystem-card__icon-svg" aria-hidden />,
+  },
+  {
+    id: "javascript",
+    href: "/javascript/instrumentation",
     icon: <Package className="td-ecosystem-card__icon-svg" aria-hidden />,
   },
 ];

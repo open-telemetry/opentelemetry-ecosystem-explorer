@@ -213,9 +213,7 @@ function buildSitemap(pathnames, docResourceSet) {
 export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
   console.log("Generating SEO manifest and sitemap...");
 
-  const javascriptEnabled =
-    isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN) &&
-    isTruthyEnv(process.env.VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION);
+  const javascriptEnabled = isTruthyEnv(process.env.VITE_FEATURE_FLAG_V1_REDESIGN);
   const routes = {
     ...activeStaticRouteMeta(javascriptEnabled),
     ...(javascriptEnabled ? await javascriptRoutes(publicPath) : {}),
