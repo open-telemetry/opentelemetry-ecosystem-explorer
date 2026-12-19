@@ -77,8 +77,8 @@ Metrics, hover behaviors, and surface colors come from a local clone of the
 in `CLAUDE.local.md`). The explorer's `.td-navbar`, `.td-footer`, `.td-light-dark-menu__*` selectors
 mirror their upstream SCSS counterparts.
 
-The chrome's **styles** track upstream; the chrome's **link list** is explorer-specific (today the
-navbar has a single `Docs` link; new explorer-scoped links land here, not on opentelemetry.io).
+The chrome's **styles** track upstream. The **link list** is explorer-specific. New explorer links
+belong in the navbar.
 
 ### 3. Explorer-specific content
 
@@ -297,8 +297,7 @@ is inert in the legacy bundle.
 - Logo lockup uses `<OpenTelemetryWordmark />` (the upstream SVG with mark + wordmark in one piece),
   white via `currentColor`, 48px tall.
 - Right-aligned nav-scroll via `margin-left: auto` on `.td-navbar-collapse` at md+.
-- Single `Docs` link → `https://opentelemetry.io/docs/`. The link list is **explorer-specific** and
-  will grow with the explorer's needs — it does not track upstream's full nav.
+- `About` links to `/about` and `Docs` links to `https://opentelemetry.io/docs/`.
 - Theme-toggle dropdown sits inside the nav-scroll, picking up the shared hover underline.
 - Hover renders a 3px orange underline at `0.5em` offset; active links sit at `0.375em`.
 - Mobile (< 768px) collapses behind a hamburger toggle into an overlay panel with a 0.5-opacity
