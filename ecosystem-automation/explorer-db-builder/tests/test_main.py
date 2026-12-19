@@ -1031,6 +1031,8 @@ def test_every_pipeline_is_an_archived_ecosystem():
     # entry would build output that never ships. Pipelines are found by their run_<name>_builder name.
     names = sorted(name for name in dir(builder_main) if name.startswith("run_") and name.endswith("_builder"))
     names.remove("run_builder")
+    # otelc is built and Cosign-signed separately by build-otelc-registry.yml, not emit_archives.
+    names.remove("run_otelc_builder")
 
     with ExitStack() as stack:
         pipelines = {name: stack.enter_context(patch.object(builder_main, name, return_value=0)) for name in names}
@@ -1076,3 +1078,22 @@ def test_cli_accepts_python_ecosystem(mock_exit, mock_run_builder, monkeypatch):
 
     mock_run_builder.assert_called_once_with(clean=False, ecosystem="python", collector_audit_report=None)
     mock_exit.assert_called_once_with(0)
+
+
+@patch("explorer_db_builder.main.run_otelc_builder", return_value=0)
+@patch("explorer_db_builder.main.run_python_builder", return_value=0)
+@patch("explorer_db_builder.main.run_javascript_builder", return_value=0)
+@patch("explorer_db_builder.main.run_collector_builder", return_value=0)
+@patch("explorer_db_builder.main.run_configuration_builder", return_value=0)
+@patch("explorer_db_builder.main.run_javaagent_builder", return_value=0)
+def test_otelc_ecosystem_selection(mock_java, mock_config, mock_collector, mock_javascript, mock_python, mock_otelc):
+    assert run_builder(ecosystem="all", clean=False) == 0
+    mock_otelc.assert_not_called()
+
+    assert run_builder(ecosystem="otelc", clean=True) == 0
+    mock_otelc.assert_called_once_with(clean=True)
+    assert mock_java.call_count == 1
+    assert mock_config.call_count == 1
+    assert mock_collector.call_count == 1
+    assert mock_javascript.call_count == 1
+    assert mock_python.call_count == 1
