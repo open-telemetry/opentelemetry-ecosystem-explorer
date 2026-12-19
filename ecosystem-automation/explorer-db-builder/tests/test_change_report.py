@@ -105,6 +105,21 @@ def test_component_removed_from_latest(tmp_path):
     assert changes.latest_added == []
 
 
+def test_collector_latest_takes_each_distribution_from_its_own_latest(tmp_path):
+    full = {"core-a": "1", "contrib-b": "2"}
+    base = write_versioned(tmp_path / "base", {"0.1.0": full}, "0.1.0", "components")
+    head = write_versioned(tmp_path / "head", {"0.1.0": full, "0.1.1": {"contrib-b": "3"}}, "0.1.1", "components")
+    index = json.loads((head / "versions-index.json").read_text())
+    index["distributions"] = {"core": {"latest": "0.1.0"}, "contrib": {"latest": "0.1.1"}}
+    write_json(head / "versions-index.json", index)
+
+    changes = compare_ecosystem(base, head, "collector")
+
+    assert changes.versions_added == ["0.1.1"]
+    assert changes.latest_added == []
+    assert changes.latest_removed == []
+
+
 def test_new_latest_drops_a_component(tmp_path):
     base = write_versioned(tmp_path / "base", {"2.34.0": {"a": "1", "b": "2"}}, "2.34.0")
     head = write_versioned(tmp_path / "head", {"2.34.0": {"a": "1", "b": "2"}, "2.35.0": {"a": "1"}}, "2.35.0")

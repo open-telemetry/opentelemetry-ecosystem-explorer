@@ -82,14 +82,23 @@ def _load_json(path: Path) -> dict:
 
 
 def _read_versioned(directory: Path, component_keys: tuple[str, ...]) -> Snapshot:
-    entries = _load_json(directory / "versions-index.json")["versions"]
+    index = _load_json(directory / "versions-index.json")
+    entries = index["versions"]
     versions = frozenset(entry["version"] for entry in entries)
-    latest_version = next((entry["version"] for entry in entries if entry.get("is_latest")), None)
     contents: dict[str, dict[str, str]] = {}
     for version in versions:
         document = _load_json(directory / "versions" / f"{version}-index.json")
         contents[version] = {name: hash_ for key in component_keys for name, hash_ in document.get(key, {}).items()}
-    latest = frozenset(contents[latest_version]) if latest_version else frozenset()
+    if distributions := index.get("distributions"):
+        latest = frozenset(
+            name
+            for distribution, entry in distributions.items()
+            for name in contents[entry["latest"]]
+            if name.startswith(f"{distribution}-")
+        )
+    else:
+        latest_version = next((entry["version"] for entry in entries if entry.get("is_latest")), None)
+        latest = frozenset(contents[latest_version]) if latest_version else frozenset()
     return Snapshot(versions, latest, contents, {})
 
 

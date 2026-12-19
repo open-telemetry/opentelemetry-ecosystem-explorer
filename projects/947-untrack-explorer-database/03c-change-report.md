@@ -113,9 +113,11 @@ What "version", "component" and "rewritten" mean depends on the layout:
 - `javaagent` and `collector`: versions are the entries of `versions-index.json`, and the latest is
   the one with `is_latest`. Components are the names in `versions/<v>-index.json`: under
   `instrumentations` and `custom_instrumentations` for `javaagent` (no name is in both today), under
-  `components` for `collector`, where names carry the distribution, as in `contrib-ackextension`. A
-  version on both sides is rewritten when one of those names points to a different hash, or is added
-  or removed.
+  `components` for `collector`, where names carry the distribution, as in `contrib-ackextension`.
+  Collector distributions can release apart (a contrib-only patch), so its latest components are
+  each distribution's names in that distribution's latest version, from `distributions` in
+  `versions-index.json`. A version on both sides is rewritten when one of those names points to a
+  different hash, or is added or removed.
 - `javascript` and `python`: versions are the package releases in `index.json`, written as
   `<package> <version>`, and components are the packages, so the latest-version lines read "Packages
   added" and "Packages removed". A release on both sides is rewritten when its hash changed.
