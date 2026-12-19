@@ -253,8 +253,7 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
 };
 
 /**
- * Fixed routes served only when both `VITE_FEATURE_FLAG_V1_REDESIGN` and
- * `VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION` are enabled.
+ * Fixed routes served only when `VITE_FEATURE_FLAG_V1_REDESIGN` is enabled.
  */
 export const JAVASCRIPT_STATIC_ROUTE_META: Record<string, SeoMeta> = {
   "/javascript/instrumentation": {

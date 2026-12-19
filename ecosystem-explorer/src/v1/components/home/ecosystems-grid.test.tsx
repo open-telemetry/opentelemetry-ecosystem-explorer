@@ -68,6 +68,16 @@ describe("EcosystemsGrid", () => {
     expect(card.querySelector(".td-ecosystem-card__metrics")).toBeNull();
   });
 
+  it("renders the JavaScript instrumentation card linking to the catalogue, with no invented metrics", () => {
+    renderGrid();
+    const card = screen.getByRole("link", { name: /OpenTelemetry JavaScript Instrumentation/i });
+    expect(card).toHaveAttribute("href", "/javascript/instrumentation");
+    expect(within(card).queryByText(/Stable/i)).not.toBeInTheDocument();
+    expect(within(card).queryByText(/latest/i)).not.toBeInTheDocument();
+    expect(within(card).queryByText(/updated this week/i)).not.toBeInTheDocument();
+    expect(card.querySelector(".td-ecosystem-card__metrics")).toBeNull();
+  });
+
   it("keeps the Collector and Java Agent metrics when other cards omit theirs", () => {
     renderGrid();
     for (const name of [/OpenTelemetry Collector/i, /OpenTelemetry Java Agent/i]) {
@@ -78,7 +88,7 @@ describe("EcosystemsGrid", () => {
 
   it("renders four coming-soon placeholders that are not anchor links", () => {
     renderGrid();
-    const placeholders = ["Python SDK", "Go SDK", "JS / Node", ".NET"];
+    const placeholders = ["Python SDK", "Go SDK", "JavaScript SDK", ".NET"];
     for (const name of placeholders) {
       const node = screen.getByText(name);
       expect(node).toBeInTheDocument();
