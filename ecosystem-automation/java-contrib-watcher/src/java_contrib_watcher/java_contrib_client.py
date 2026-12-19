@@ -111,7 +111,7 @@ class JavaContribClient:
 
         components = []
         for path in paths:
-            metadata = yaml.safe_load(self.fetch_raw_file(path, ref))
+            metadata = yaml.safe_load(self.fetch_raw_file(path, sha))
             if not isinstance(metadata, dict):
                 raise ValueError(f"Component metadata at {path} must be a YAML mapping")
             name = metadata.get("name")

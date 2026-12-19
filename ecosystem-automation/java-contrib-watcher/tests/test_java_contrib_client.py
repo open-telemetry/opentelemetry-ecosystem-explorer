@@ -70,6 +70,12 @@ def test_fetch_components_reads_every_metadata_file_in_name_order():
 
     assert [component["name"] for component in components] == ["alpha", "zeta"]
     assert session.get.call_count == 4
+    assert session.get.call_args_list[2].args[0] == (
+        "https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-contrib/release-sha/alpha/metadata.yaml"
+    )
+    assert session.get.call_args_list[3].args[0] == (
+        "https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-contrib/release-sha/zeta/metadata.yaml"
+    )
 
 
 def test_fetch_components_rejects_truncated_tree():

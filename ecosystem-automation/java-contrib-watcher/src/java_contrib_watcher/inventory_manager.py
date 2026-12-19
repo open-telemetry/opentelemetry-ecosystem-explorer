@@ -18,20 +18,18 @@ from pathlib import Path
 
 import yaml
 from semantic_version import Version
+from watcher_common.fileio import atomic_write
+from watcher_common.inventory_manager import BaseInventoryManager
 
 
-class InventoryManager:
+class InventoryManager(BaseInventoryManager):
     """Write one sorted component inventory for each Java Contrib release."""
 
     FILE_NAME = "components.yaml"
 
     def __init__(self, inventory_dir: str = "ecosystem-registry/java/contrib"):
         """Set the root directory for versioned component inventories."""
-        self.inventory_dir = Path(inventory_dir)
-
-    def get_version_dir(self, version: Version) -> Path:
-        """Return the registry directory for a release version."""
-        return self.inventory_dir / f"v{version}"
+        super().__init__(inventory_dir)
 
     def version_exists(self, version: Version) -> bool:
         """Return whether the release already has a components file."""
@@ -46,8 +44,7 @@ class InventoryManager:
             raise ValueError("Component names must be unique within a release")
 
         path = self.get_version_dir(version) / self.FILE_NAME
-        path.parent.mkdir(parents=True, exist_ok=True)
         payload = {"components": sorted(components, key=lambda component: component["name"])}
-        with path.open("w", encoding="utf-8") as file:
-            yaml.safe_dump(payload, file, default_flow_style=False, sort_keys=False, allow_unicode=True)
+        content = yaml.safe_dump(payload, default_flow_style=False, sort_keys=False, allow_unicode=True)
+        atomic_write(path, content.encode("utf-8"))
         return path
