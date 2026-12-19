@@ -47,6 +47,7 @@ describe("NavBar", () => {
     const aboutLink = screen.getByRole("link", { name: /^about$/i });
     expect(aboutLink).toHaveAttribute("href", "/about");
     fireEvent.click(aboutLink);
+    expect(aboutLink).toHaveAttribute("aria-current", "page");
     expect(toggler).toHaveAttribute("aria-expanded", "false");
   });
 

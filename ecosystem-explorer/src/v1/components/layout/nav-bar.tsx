@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { OpenTelemetryWordmark } from "@/v1/components/icons/opentelemetry-wordmark";
 import { LanguageToggle } from "@/v1/components/ui/language-toggle";
@@ -107,9 +107,9 @@ export function NavBar() {
             <nav aria-label={t("v1.navBar.primaryAriaLabel")}>
               <ul className="navbar-nav">
                 <li className="nav-item">
-                  <Link to="/about" className="nav-link" onClick={() => setIsOpen(false)}>
+                  <NavLink to="/about" className="nav-link" onClick={() => setIsOpen(false)}>
                     {t("v1.navBar.about")}
-                  </Link>
+                  </NavLink>
                 </li>
                 <li className="nav-item">
                   <a
