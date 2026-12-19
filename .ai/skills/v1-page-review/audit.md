@@ -53,5 +53,5 @@ Post the gap table as a comment on the redesign audit issue. The maintainers tri
 asynchronously, case by case, in that issue's comments:
 
 - `V1`: the gap becomes an issue labeled `v1:audit` and `v1:blocker`.
-- `post-V1`: the gap becomes an issue labeled `v1:audit`, outside the go-live path and outside the
-  `V1 Launch` milestone.
+- `post-V1`: the gap becomes an issue labeled `v1:audit` in the `Post-V1` milestone, outside the
+  go-live path.
