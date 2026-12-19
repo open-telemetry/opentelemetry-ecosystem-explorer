@@ -143,6 +143,14 @@ describe("CollectorListPageV1", () => {
     });
   });
 
+  it("replaces the previous page's title", () => {
+    document.title = "OpenTelemetry Collector";
+
+    renderPage();
+
+    expect(document.title).toBe("Collector Components — OpenTelemetry Ecosystem Explorer");
+  });
+
   it("renders all rows with no filters applied", () => {
     renderPage();
 

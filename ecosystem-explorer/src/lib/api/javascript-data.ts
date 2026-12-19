@@ -20,6 +20,7 @@ import type {
   JavascriptPackageConformance,
 } from "@/types/javascript";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
+import { matchesReportMetadata } from "./javascript-conformance";
 import { STORES } from "./idb-cache";
 import { createPackageIndexLoaders } from "./package-index-data";
 
@@ -76,19 +77,7 @@ export async function loadConformance(
     STORES.INSTRUMENTATIONS,
     {
       immutable: true,
-      validate: (d) =>
-        d !== null &&
-        typeof d === "object" &&
-        d.name === name &&
-        (d.package_version === null || typeof d.package_version === "string") &&
-        d.source !== null &&
-        typeof d.source === "object" &&
-        d.registry !== null &&
-        typeof d.registry === "object" &&
-        typeof d.registry.ref === "string" &&
-        d.target !== null &&
-        typeof d.target === "object" &&
-        typeof d.target.id === "string",
+      validate: (data) => matchesReportMetadata(entry, data),
     }
   );
   if (!data) throw new Error(`JavaScript conformance for "${name}" returned null unexpectedly`);

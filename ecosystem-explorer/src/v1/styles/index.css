@@ -40,6 +40,7 @@
  * - list-views.css   — v1 list page result views (`.td-row*`, `.td-card*`, `.td-table*`)
  * - list-page.css    — v1 list page shell (`.td-list-page*`, `.td-list-loading`)
  * - detail.css       — v1 detail page + diff route (`.td-detail*`, `.td-detail-header*`, `.td-sibling-nav*`, `.td-on-page*`, `.td-placement*`, `.td-tabs*`, `.td-example*`, `.td-timeline*`, `.td-diff-selector*`, `.td-compat*`, `.td-diff*`, `.td-diff-section*`, `.td-diff-bucket*`)
+ * - javascript-detail.css — v1 JavaScript package detail page (`.td-js-detail*`), layered on detail.css
  * - cncf-callout.css — sitewide CNCF band above the footer
  * - footer.css       — v1 footer (`.td-footer`) — mirrors opentelemetry.io
  *
@@ -73,5 +74,6 @@
 @import "./list-page.css";
 @import "./javascript-list.css";
 @import "./detail.css";
+@import "./javascript-detail.css";
 @import "./cncf-callout.css";
 @import "./footer.css";

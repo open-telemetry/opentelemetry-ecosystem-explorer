@@ -204,6 +204,30 @@ describe("GlobalSearch", () => {
     expect(onSelect).toHaveBeenCalledWith("/r/3");
   });
 
+  it("does not activate previous results while a new query is pending", async () => {
+    const onSelect = vi.fn();
+    const oldResult = makeResult({ title: "Old query result", path: "/old" });
+    mockedSearch.mockImplementation((query) =>
+      query === "old" ? Promise.resolve([oldResult]) : new Promise(() => {})
+    );
+
+    renderSearch({ onSelect });
+
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "old" } });
+    const staleOption = await screen.findByRole("option", { name: /Old query result/i });
+
+    fireEvent.change(input, { target: { value: "new" } });
+    expect(staleOption).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.click(staleOption);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(mockedSearch).toHaveBeenCalledWith("new"));
+    expect(staleOption).toHaveAttribute("aria-disabled", "true");
+    expect(input).toHaveAttribute("aria-busy", "true");
+  });
+
   it("shows an empty-state message when the engine returns no matches", async () => {
     renderSearch();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzz_nothing_matches" } });

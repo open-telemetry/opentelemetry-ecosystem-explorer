@@ -32,7 +32,9 @@ import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
+import { Seo } from "@/components/seo/seo";
 import { useCollectorComponent, useComponentVersions } from "@/hooks/use-collector-data";
+import { deriveCollectorDiffMeta } from "@/lib/seo/derive";
 import type { CollectorComponent } from "@/types/collector";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import { diffSchemas, type SchemaKey } from "@/v1/lib/schema-diff";
@@ -124,8 +126,15 @@ export function CollectorDiffPageV1() {
     return metadataDiff(fromQ.data, toQ.data);
   }, [fromQ.data, toQ.data]);
 
+  // The URL slug stands in while loading, or when neither release has the component.
+  const seo = deriveCollectorDiffMeta({
+    name: name ?? t("diff.componentFallback"),
+    display_name: toQ.data?.display_name ?? fromQ.data?.display_name,
+  });
+
   return (
     <div className="td-diff">
+      <Seo title={seo.title} description={seo.description} />
       <SubNav
         crumbs={[
           { label: t("breadcrumbs.explorer"), href: "/" },

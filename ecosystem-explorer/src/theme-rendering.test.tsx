@@ -94,7 +94,7 @@ describe("rendered badge theme selectors", () => {
 
     for (const [badge, className] of [
       [screen.getByText("Stable"), "dark:text-green-400"],
-      [screen.getByText("Information"), "dark:text-blue-400"],
+      [screen.getByText("Information"), "dark:text-blue-300"],
     ] as const) {
       const rule = darkColorRule(className);
       expect(badge.matches(rule.selector)).toBe(mode === "dark");

@@ -38,7 +38,7 @@
       "description": "Explora las convenciones de OpenTelemetry y la cronología de sus versiones."
     },
     "javascript": {
-      "title": "Instrumentación de JavaScript (vista previa)",
+      "title": "Instrumentación de JavaScript",
       "loading": "Cargando el número de paquetes de JavaScript…",
       "error": "No pudimos cargar el número de paquetes de JavaScript en este momento."
     }
@@ -66,5 +66,6 @@
     "heading": "Cómo contribuir",
     "body1": "Son bienvenidas contribuciones de todos los tamaños — desde corregir un error tipográfico hasta agregar nueva cobertura del ecosistema. Para comenzar, lee la <guideLink>guía de contribución</guideLink>.",
     "body2": "El proyecto forma parte del canal <slackLink>#otel-ecosystem-explorer</slackLink> en CNCF Slack. Únete ahí para preguntas, discusiones y actualizaciones."
-  }
+  },
+  "v1Preview": "Ver el nuevo diseño"
 }

@@ -38,7 +38,7 @@
       "description": "Explore the OpenTelemetry conventions and their release timeline."
     },
     "javascript": {
-      "title": "JavaScript instrumentation (preview)",
+      "title": "JavaScript instrumentation",
       "loading": "Loading JavaScript package count…",
       "error": "We couldn't load the JavaScript package count right now."
     }
@@ -66,5 +66,6 @@
     "heading": "Contributing",
     "body1": "Contributions of all sizes are welcome — from fixing a typo to adding new ecosystem coverage. To get started, read the <guideLink>contributing guide</guideLink>.",
     "body2": "The project is part of the <slackLink>#otel-ecosystem-explorer</slackLink> channel on CNCF Slack. Join us there for questions, discussions, and updates."
-  }
+  },
+  "v1Preview": "Preview the redesign"
 }

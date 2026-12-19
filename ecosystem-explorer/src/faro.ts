@@ -16,6 +16,7 @@
 import { getWebInstrumentations, initializeFaro } from "@grafana/faro-react";
 import { TracingInstrumentation } from "@grafana/faro-web-tracing";
 import { isLikelyBot, registerOutboundClickTracking } from "@/lib/telemetry";
+import { isV1PreviewEnabled } from "@/lib/v1-preview";
 
 const faroUrl = import.meta.env.VITE_FARO_URL;
 
@@ -31,7 +32,10 @@ if (faroUrl) {
       enabled: true,
       persistent: true,
       // Faro merges these into both new and resumed persistent sessions.
-      session: { attributes: { is_bot: String(isLikelyBot()) } },
+      // v1_preview separates production visitors who opted into the redesign.
+      session: {
+        attributes: { is_bot: String(isLikelyBot()), v1_preview: String(isV1PreviewEnabled()) },
+      },
     },
     instrumentations: [...getWebInstrumentations(), new TracingInstrumentation()],
     // Third-party analytics requests; filters both tracing spans and resource-timing events.

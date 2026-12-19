@@ -33,17 +33,17 @@ const VARIANTS: ReadonlyArray<{
     stability: "development",
     label: "Development",
     base: "text-slate-600",
-    dark: "dark:text-slate-400",
+    dark: "dark:text-slate-300",
   },
   { stability: "alpha", label: "Alpha", base: "text-orange-800", dark: "dark:text-orange-400" },
-  { stability: "beta", label: "Beta", base: "text-blue-700", dark: "dark:text-blue-400" },
+  { stability: "beta", label: "Beta", base: "text-blue-700", dark: "dark:text-blue-300" },
   { stability: "stable", label: "Stable", base: "text-green-800", dark: "dark:text-green-400" },
-  { stability: "deprecated", label: "Deprecated", base: "text-red-700", dark: "dark:text-red-400" },
+  { stability: "deprecated", label: "Deprecated", base: "text-red-700", dark: "dark:text-red-300" },
   {
     stability: "unmaintained",
     label: "Unmaintained",
     base: "text-red-700",
-    dark: "dark:text-red-400",
+    dark: "dark:text-red-300",
   },
 ];
 
@@ -69,9 +69,9 @@ describe("StatusPill", () => {
     const unmaintained = screen.getByText("Unmaintained");
     expect(deprecated).not.toBe(unmaintained);
     expect(deprecated.className).toContain("text-red-700");
-    expect(deprecated.className).toContain("dark:text-red-400");
+    expect(deprecated.className).toContain("dark:text-red-300");
     expect(unmaintained.className).toContain("text-red-700");
-    expect(unmaintained.className).toContain("dark:text-red-400");
+    expect(unmaintained.className).toContain("dark:text-red-300");
   });
 
   it("forwards className to the rendered element", () => {
