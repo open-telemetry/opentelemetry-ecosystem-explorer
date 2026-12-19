@@ -142,6 +142,17 @@ export function deriveCollectorMeta(component: CollectorComponentLike): SeoMeta 
   return { title, description };
 }
 
+/** SEO title + description for a Collector component version comparison page. */
+export function deriveCollectorDiffMeta(
+  component: Pick<CollectorComponentLike, "name" | "display_name">
+): SeoMeta {
+  const label = component.display_name || component.name;
+  return {
+    title: `Compare ${label} versions — OpenTelemetry Collector`,
+    description: clampDescription(`Compare ${label} between OpenTelemetry Collector releases.`),
+  };
+}
+
 /** SEO title + description for a Java instrumentation detail page. */
 export function deriveInstrumentationMeta(instrumentation: InstrumentationLike): SeoMeta {
   const label = instrumentation.display_name || instrumentation.name;

@@ -157,6 +157,15 @@ beforeEach(() => {
 });
 
 describe("CollectorDetailPageV1", () => {
+  it("replaces the previous page's title with the component's", () => {
+    document.title = "Previous page";
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(document.title).toBe("OTLP Receiver — OpenTelemetry Collector");
+  });
+
   it("resolves the latest version and renders when the URL carries no ?version=", () => {
     // Regression guard: the list page links to a bare
     // /collector/components/:distribution/:name (no ?version=). Without the
@@ -192,6 +201,18 @@ describe("CollectorDetailPageV1", () => {
     // The raw exception text is a stack-trace-grade string; users get the copy.
     expect(screen.queryByText("boom")).not.toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(/The registry has no entry/);
+    expect(document.title).toBe("Page not found — OpenTelemetry Ecosystem Explorer");
+  });
+
+  it("titles a component that no release contains as not found", () => {
+    mockHooks({
+      componentVersionsState: { data: [] },
+      componentState: { data: null, loading: false, error: new Error("boom") },
+    });
+
+    renderAtRoute("/collector/components/core/madeupreceiver");
+
+    expect(document.title).toBe("Page not found — OpenTelemetry Ecosystem Explorer");
   });
 
   it("names the release a component is missing from and links one that has it", () => {
@@ -208,6 +229,7 @@ describe("CollectorDetailPageV1", () => {
     expect(alert).toHaveTextContent("Not in this release");
     expect(alert).toHaveTextContent(/0\.149\.0/);
     expect(alert).not.toHaveTextContent("not found in 0.149.0");
+    expect(document.title).toBe("otlpreceiver — OpenTelemetry Collector");
     expect(screen.getByRole("link", { name: "View 0.150.0 instead" })).toHaveAttribute(
       "href",
       "/collector/components/core/otlpreceiver?version=0.150.0"
