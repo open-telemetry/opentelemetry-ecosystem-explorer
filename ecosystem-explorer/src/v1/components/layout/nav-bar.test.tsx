@@ -38,6 +38,18 @@ describe("NavBar", () => {
     expect(screen.getByLabelText("OpenTelemetry")).toBeInTheDocument();
   });
 
+  it("links to About and closes the open navigation panel on click", () => {
+    renderNavBar();
+
+    const toggler = screen.getByRole("button", { name: /toggle navigation/i });
+    fireEvent.click(toggler);
+
+    const aboutLink = screen.getByRole("link", { name: /^about$/i });
+    expect(aboutLink).toHaveAttribute("href", "/about");
+    fireEvent.click(aboutLink);
+    expect(toggler).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("renders a single Docs link pointing to opentelemetry.io", () => {
     renderNavBar();
 

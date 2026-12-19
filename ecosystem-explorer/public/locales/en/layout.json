@@ -30,6 +30,7 @@
       "homeAriaLabel": "OpenTelemetry — Home",
       "toggleAriaLabel": "Toggle navigation",
       "primaryAriaLabel": "Primary",
+      "about": "About",
       "docs": "Docs"
     },
     "subNav": {
