@@ -86,8 +86,12 @@ describe("agent docs: semantic-convention history", () => {
       ]);
       const index = readFileSync(resolve(outDir, "agent/semantic-conventions/index.md"), "utf-8");
       expect(index).toBe(result.indexMd);
-      expect(index).toContain("`semantic-conventions-genai`");
-      expect(index).toContain("ebe3d1fb9fdda3398099e11ef91c4c490912f88d");
+      expect(index).toContain(
+        "| `semantic-conventions-genai` | https://github.com/open-telemetry/semantic-conventions-genai | release | Accepted history is reviewed through `v0.1.0` (`d0e74ba6c48bcc4ded473b1828a8212f06b23753`)"
+      );
+      expect(index).toContain(
+        "| `semantic-conventions-client-side` | https://github.com/open-telemetry/semantic-conventions-client-side | commit | Accepted history is reviewed through commit `83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339`"
+      );
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }
