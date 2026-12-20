@@ -128,8 +128,10 @@ What "version", "component" and "rewritten" mean depends on the layout:
 
 An ecosystem `main` does not pin yet is reported as new, with counts only.
 
-The header and the report together stay under GitHub's limit of 65,536 characters. A list that does
-not fit ends with "and N more", and lists of removed things are cut last.
+Versions are listed newest first. A list of added or changed things shows at most ten names and then
+"and N more"; lists of removed things stay whole. The header and the report together stay under
+GitHub's limit of 65,536 characters: if they would not, the lists shrink further, removed things
+last.
 
 Nothing else goes in the body: the existing header, then the report. No notes about the checking
 period, no warnings, no signatures.
@@ -231,5 +233,4 @@ not. After the flip a pull request cannot commit data, so the two cannot disagre
 ## Left to the builder
 
 - The module's internal structure and names, and the exact Markdown layout.
-- How many names a list shows before "and N more".
 - Step names in the workflow.

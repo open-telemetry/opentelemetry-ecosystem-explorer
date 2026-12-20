@@ -130,6 +130,27 @@ def test_new_latest_drops_a_component(tmp_path):
     assert changes.versions_added == ["2.35.0"]
 
 
+def test_versions_are_listed_newest_first(tmp_path):
+    versions = ["2.8.0", "2.9.0", "2.10.0", "2.11.0"]
+    base = write_versioned(tmp_path / "base", {"2.8.0": {"a": "1"}}, "2.8.0")
+    head = write_versioned(tmp_path / "head", {v: {"a": "1"} for v in versions}, "2.11.0")
+
+    assert compare_ecosystem(base, head, "javaagent").versions_added == ["2.11.0", "2.10.0", "2.9.0"]
+
+
+def test_package_releases_are_listed_by_package_then_newest_first(tmp_path):
+    base = write_packages(tmp_path / "base", {"a": [("0.8.0", "1")], "b": [("1.0.0", "2")]})
+    head = write_packages(
+        tmp_path / "head",
+        {
+            "a": [("0.8.0", "1"), ("0.9.0", "3"), ("0.10.0", "4"), ("0.11.0", "6")],
+            "b": [("1.0.0", "2"), ("1.1.0", "5")],
+        },
+    )
+
+    assert compare_ecosystem(base, head, "python").versions_added == ["a 0.11.0", "a 0.10.0", "a 0.9.0", "b 1.1.0"]
+
+
 def test_older_version_rewritten(tmp_path):
     base = write_versioned(tmp_path / "base", {"2.33.0": {"a": "1", "b": "2"}, "2.34.0": {"a": "1"}}, "2.34.0")
     head = write_versioned(tmp_path / "head", {"2.33.0": {"a": "9", "b": "2"}, "2.34.0": {"a": "1"}}, "2.34.0")
@@ -215,7 +236,7 @@ def test_new_ecosystem(tmp_path):
         changes = compare_ecosystem(base, head, "javaagent")
 
         assert changes.new is True
-        assert changes.versions_added == ["2.34.0", "2.35.0"]
+        assert changes.versions_added == ["2.35.0", "2.34.0"]
         assert changes.files_added == relative_files(head)
         assert changes.latest_added == []
         assert changes.versions_removed == []
@@ -313,6 +334,16 @@ def test_render_labels_packaged_ecosystems_by_package():
     assert "- Packages added: `a`" in report
     assert "- Packages removed: `b`" in report
     assert "latest version" not in report
+
+
+def test_render_caps_additions_but_keeps_removals_whole():
+    added = [f"1.{n}.0" for n in range(12)]
+    removed = [f"0.{n}.0" for n in range(12)]
+    report = render_report([make_changes(versions_added=added, versions_removed=removed, files_changed=["x"])], 60000)
+
+    lines = report.splitlines()
+    assert f"- Versions added: {', '.join(f'`{v}`' for v in added[:10])} and 2 more" in lines
+    assert f"- Versions removed: {', '.join(f'`{v}`' for v in removed)}" in lines
 
 
 def test_render_lists_existing_versions_rewritten():

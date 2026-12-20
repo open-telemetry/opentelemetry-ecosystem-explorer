@@ -20,7 +20,7 @@ import json
 import logging
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -53,7 +53,7 @@ class Snapshot:
 
 @dataclass(frozen=True)
 class EcosystemChanges:
-    """Differences between the base and head tree of one ecosystem. All lists are sorted."""
+    """Differences between the base and head tree of one ecosystem. All lists are sorted, versions newest first."""
 
     ecosystem: str
     new: bool
@@ -153,6 +153,14 @@ def read_snapshot(directory: Path, ecosystem: str) -> Snapshot:
     return READERS[ecosystem](directory)
 
 
+def _newest_first(versions: Iterable[str]) -> list[str]:
+    def number_aware(text: str) -> list[int | str]:
+        return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", text)]
+
+    by_version = sorted(versions, key=lambda version: number_aware(version.rpartition(" ")[2]), reverse=True)
+    return sorted(by_version, key=lambda version: version.rpartition(" ")[0])
+
+
 def _changed_names(base: dict[str, str], head: dict[str, str]) -> set[str]:
     return {name for name in base.keys() | head.keys() if base.get(name) != head.get(name)}
 
@@ -183,7 +191,7 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
         return EcosystemChanges(
             ecosystem=ecosystem,
             new=True,
-            versions_added=sorted(head_snapshot.versions),
+            versions_added=_newest_first(head_snapshot.versions),
             versions_removed=[],
             latest_added=[],
             latest_removed=[],
@@ -197,7 +205,7 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
 
     base_snapshot = read_snapshot(base, ecosystem)
     base_files = relative_files(base)
-    rewritten = sorted(
+    rewritten = _newest_first(
         version
         for version in base_snapshot.versions & head_snapshot.versions
         if base_snapshot.contents[version] != head_snapshot.contents[version]
@@ -209,8 +217,8 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
     return EcosystemChanges(
         ecosystem=ecosystem,
         new=False,
-        versions_added=sorted(head_snapshot.versions - base_snapshot.versions),
-        versions_removed=sorted(base_snapshot.versions - head_snapshot.versions),
+        versions_added=_newest_first(head_snapshot.versions - base_snapshot.versions),
+        versions_removed=_newest_first(base_snapshot.versions - head_snapshot.versions),
         latest_added=sorted(head_snapshot.latest - base_snapshot.latest),
         latest_removed=sorted(base_snapshot.latest - head_snapshot.latest),
         rewritten_versions=rewritten,
@@ -228,8 +236,6 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
 
 # Each rung is (cap, removal cap); None keeps a list whole. Removals shrink last.
 _CAP_LADDER: tuple[tuple[int | None, int | None], ...] = (
-    (None, None),
-    (50, None),
     (10, None),
     (3, None),
     (3, 50),
