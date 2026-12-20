@@ -151,7 +151,7 @@ export function V1App() {
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
-      <main className="min-h-screen flex-1 pt-16">
+      <main className="min-h-screen flex-1 pt-[var(--td-navbar-height)]">
         <ErrorBoundary>
           <Suspense fallback={<Loader label="Loading…" />}>
             <TrackedRoutes>

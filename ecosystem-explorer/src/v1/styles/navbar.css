@@ -9,13 +9,17 @@
  *   assets/scss/_variables_project.scss                — bg / hover colours
  */
 
+:root {
+  --td-navbar-height: 64px;
+}
+
 .td-navbar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 32;
-  min-height: 64px;
+  min-height: var(--td-navbar-height);
   margin: 0;
   background-color: hsl(var(--navbar-bg-hsl));
   color: hsl(var(--navbar-fg-hsl));
@@ -26,7 +30,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 64px;
+  min-height: var(--td-navbar-height);
   padding: 0 24px;
 }
 
@@ -171,12 +175,8 @@
  * into an overlay panel toggled by the hamburger.
  */
 @media (width < 768px) {
-  .td-navbar {
-    min-height: 104px;
-  }
-
-  .td-navbar-container {
-    min-height: 104px;
+  :root {
+    --td-navbar-height: 104px;
   }
 
   .td-navbar-toggler {
@@ -186,7 +186,7 @@
 
   .td-navbar-collapse {
     position: absolute;
-    top: 104px;
+    top: var(--td-navbar-height);
     left: 0;
     right: 0;
     margin-left: 0;
@@ -229,13 +229,13 @@
 
   /*
    * Backdrop — fades in behind the panel. `position: fixed` covers the
-   * viewport below the navbar bar (top: 104px) so the bar itself stays
+   * viewport below the navbar bar (top: --td-navbar-height) so the bar itself stays
    * interactive and the close (X) icon is reachable.
    */
   .td-navbar-backdrop {
     display: block;
     position: fixed;
-    top: 104px;
+    top: var(--td-navbar-height);
     left: 0;
     right: 0;
     bottom: 0;
