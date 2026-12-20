@@ -1,0 +1,687 @@
+{
+  "baselineCommit": "fb30ca17193b551473b1f43c315482918ab6987c",
+  "baselineTag": "v1.45.0",
+  "candidates": [
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4306,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4306"
+            }
+          ],
+          "text": "Deprecate the app and session conventions in core in favor of the client-side registry. ([#4306](https://github.com/open-telemetry/semantic-conventions/issues/4306))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/app/deprecated/entities-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/app/deprecated/entities-deprecated.yaml"
+        },
+        {
+          "label": "model: model/app/deprecated/events-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/app/deprecated/events-deprecated.yaml"
+        },
+        {
+          "label": "model: model/app/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/app/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4306",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4306"
+        }
+      ],
+      "fromStates": {
+        "development": 17
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/app/deprecated",
+      "kind": "deprecation",
+      "lane": null,
+      "namespace": "app",
+      "proposedType": "deprecation",
+      "reasons": [
+        "17 of 17 app.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 17,
+        "total": 17
+      },
+      "subjects": [
+        "app",
+        "app.build_id",
+        "app.crash",
+        "app.crash.id",
+        "app.installation.id",
+        "app.jank",
+        "app.jank.frame_count",
+        "app.jank.period",
+        "app.jank.threshold",
+        "app.screen.click",
+        "app.screen.coordinate.x",
+        "app.screen.coordinate.y",
+        "app.screen.id",
+        "app.screen.name",
+        "app.widget.click",
+        "app.widget.id",
+        "app.widget.name"
+      ],
+      "transition": "app: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace app is not bound to any lane; choose a lane or exclude it.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4329,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4329"
+            }
+          ],
+          "text": "Align ASP.NET Core Identity metrics attributes with the names shipped in ASP.NET Core 10.0. ([#4329](https://github.com/open-telemetry/semantic-conventions/issues/4329))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/aspnetcore/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/aspnetcore/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4329",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4329"
+        }
+      ],
+      "fromStates": {
+        "development": 1
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/aspnetcore/deprecated",
+      "kind": "deprecation",
+      "lane": null,
+      "namespace": "aspnetcore",
+      "proposedType": "deprecation",
+      "reasons": [
+        "1 of 53 aspnetcore.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 1,
+        "total": 53
+      },
+      "subjects": [
+        "aspnetcore.sign_in.is_persistent"
+      ],
+      "transition": "aspnetcore: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace aspnetcore is not bound to any lane; choose a lane or exclude it.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4172,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4172"
+            }
+          ],
+          "text": "Remove the `browser` entity. The `browser.*` resource attributes remain defined in the registry. ([#4172](https://github.com/open-telemetry/semantic-conventions/issues/4172))"
+        },
+        {
+          "references": [
+            {
+              "number": 4337,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4337"
+            }
+          ],
+          "text": "Deprecate the browser conventions in core in favor of `open-telemetry/semantic-conventions-client-side`. ([#4337](https://github.com/open-telemetry/semantic-conventions/issues/4337))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/browser/deprecated/entities-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/browser/deprecated/entities-deprecated.yaml"
+        },
+        {
+          "label": "model: model/browser/deprecated/events-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/browser/deprecated/events-deprecated.yaml"
+        },
+        {
+          "label": "model: model/browser/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/browser/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4172",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4172"
+        },
+        {
+          "label": "change #4337",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4337"
+        }
+      ],
+      "fromStates": {
+        "development": 13
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/browser/deprecated",
+      "kind": "deprecation",
+      "lane": "browser",
+      "namespace": "browser",
+      "proposedType": "deprecation",
+      "reasons": [
+        "13 of 13 browser.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 13,
+        "total": 13
+      },
+      "subjects": [
+        "browser.brands",
+        "browser.document",
+        "browser.document.url.full",
+        "browser.language",
+        "browser.mobile",
+        "browser.platform",
+        "browser.web_vital",
+        "browser.web_vital.delta",
+        "browser.web_vital.id",
+        "browser.web_vital.name",
+        "browser.web_vital.navigation_type",
+        "browser.web_vital.rating",
+        "browser.web_vital.value"
+      ],
+      "transition": "browser: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4166,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4166"
+            }
+          ],
+          "text": "Remove the `device` entity. The `device.*` resource attributes remain defined in the registry. ([#4166](https://github.com/open-telemetry/semantic-conventions/issues/4166))"
+        },
+        {
+          "references": [
+            {
+              "number": 4308,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4308"
+            }
+          ],
+          "text": "Deprecate the device conventions in core in favor of the client-side registry. ([#4308](https://github.com/open-telemetry/semantic-conventions/issues/4308))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/device/deprecated/events-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/device/deprecated/events-deprecated.yaml"
+        },
+        {
+          "label": "model: model/device/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/device/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4166",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4166"
+        },
+        {
+          "label": "change #4308",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4308"
+        }
+      ],
+      "fromStates": {
+        "development": 5
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/device/deprecated",
+      "kind": "deprecation",
+      "lane": null,
+      "namespace": "device",
+      "proposedType": "deprecation",
+      "reasons": [
+        "5 of 5 device.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 5,
+        "total": 5
+      },
+      "subjects": [
+        "device.app.lifecycle",
+        "device.id",
+        "device.manufacturer",
+        "device.model.identifier",
+        "device.model.name"
+      ],
+      "transition": "device: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace device is not bound to any lane; choose a lane or exclude it.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4258,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4258"
+            }
+          ],
+          "text": "`faas.coldstart` has been renamed to `faas.invocation.cold_start`. ([#4258](https://github.com/open-telemetry/semantic-conventions/issues/4258))"
+        },
+        {
+          "references": [
+            {
+              "number": 4169,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4169"
+            }
+          ],
+          "text": "Remove the `faas` entity in favor of the `faas.instance` entity and define required identifying attributes for faas entities for Weaver schema v2 migration. ([#4169](https://github.com/open-telemetry/semantic-conventions/issues/4169))"
+        },
+        {
+          "references": [
+            {
+              "number": 4270,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4270"
+            }
+          ],
+          "text": "Renames `faas.instance` to `faas.instance.id` to enable  `faas.instance.*` to be used as the namespace. ([#4270](https://github.com/open-telemetry/semantic-conventions/issues/4270))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/faas/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/faas/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4258",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4258"
+        },
+        {
+          "label": "change #4169",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4169"
+        },
+        {
+          "label": "change #4270",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4270"
+        }
+      ],
+      "fromStates": {
+        "development": 2
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/faas/deprecated",
+      "kind": "deprecation",
+      "lane": null,
+      "namespace": "faas",
+      "proposedType": "deprecation",
+      "reasons": [
+        "2 of 35 faas.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 2,
+        "total": 35
+      },
+      "subjects": [
+        "faas.coldstart",
+        "faas.instance"
+      ],
+      "transition": "faas: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace faas is not bound to any lane; choose a lane or exclude it.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4156,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156"
+            }
+          ],
+          "text": "Rename `k8s.volume.name` and `k8s.volume.type` attributes to `k8s.pod.volume.name` and `k8s.pod.volume.type`. ([#4156](https://github.com/open-telemetry/semantic-conventions/issues/4156))"
+        },
+        {
+          "references": [
+            {
+              "number": 4156,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156"
+            }
+          ],
+          "text": "Deprecate the `local` member of `k8s.pod.volume.type`. ([#4156](https://github.com/open-telemetry/semantic-conventions/issues/4156))"
+        },
+        {
+          "references": [
+            {
+              "number": 1755,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/1755"
+            }
+          ],
+          "text": "Rename `k8s.hpa.scaletargetref.*` attributes to `k8s.hpa.scale_target_ref.*`. ([#1755](https://github.com/open-telemetry/semantic-conventions/issues/1755))"
+        },
+        {
+          "references": [
+            {
+              "number": 4156,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156"
+            }
+          ],
+          "text": "Add `k8s.persistentvolumeclaim.name`, `k8s.persistentvolume.name` and `k8s.persistentvolume.type` attributes to the `k8s.pod.volume.*` metrics. ([#4156](https://github.com/open-telemetry/semantic-conventions/issues/4156))"
+        },
+        {
+          "references": [
+            {
+              "number": 4099,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4099"
+            }
+          ],
+          "text": "Introduce semantic conventions for K8s HorizontalPodAutoscaler labels and annotations ([#4099](https://github.com/open-telemetry/semantic-conventions/issues/4099))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/k8s/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/k8s/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4156",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156"
+        },
+        {
+          "label": "change #1755",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/1755"
+        },
+        {
+          "label": "change #4099",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4099"
+        },
+        {
+          "label": "change #4319",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4319"
+        }
+      ],
+      "fromStates": {
+        "development": 5
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/k8s/deprecated",
+      "kind": "deprecation",
+      "lane": "k8s",
+      "namespace": "k8s",
+      "proposedType": "deprecation",
+      "reasons": [
+        "5 of 291 k8s.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 5,
+        "total": 291
+      },
+      "subjects": [
+        "k8s.hpa.scaletargetref.api_version",
+        "k8s.hpa.scaletargetref.kind",
+        "k8s.hpa.scaletargetref.name",
+        "k8s.volume.name",
+        "k8s.volume.type"
+      ],
+      "transition": "k8s: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 4306,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/4306"
+            }
+          ],
+          "text": "Deprecate the app and session conventions in core in favor of the client-side registry. ([#4306](https://github.com/open-telemetry/semantic-conventions/issues/4306))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/session/deprecated/events-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/session/deprecated/events-deprecated.yaml"
+        },
+        {
+          "label": "model: model/session/deprecated/registry-deprecated.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/session/deprecated/registry-deprecated.yaml"
+        },
+        {
+          "label": "change #4306",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/4306"
+        }
+      ],
+      "fromStates": {
+        "development": 4
+      },
+      "id": "semantic-conventions@v1.46.0/deprecation/session/deprecated",
+      "kind": "deprecation",
+      "lane": null,
+      "namespace": "session",
+      "proposedType": "deprecation",
+      "reasons": [
+        "4 of 4 session.* subjects became deprecated."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 4,
+        "total": 4
+      },
+      "subjects": [
+        "session.end",
+        "session.id",
+        "session.previous_id",
+        "session.start"
+      ],
+      "transition": "session: subjects → deprecated",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace session is not bound to any lane; choose a lane or exclude it.",
+        "A deprecation may only record an earlier decision; check the pull request before dating it.",
+        "The changelog mentions a move, removal or deprecation for this namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 3643,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/3643"
+            }
+          ],
+          "text": "Mark `service.criticality` attribute and its values as stable. ([#3643](https://github.com/open-telemetry/semantic-conventions/issues/3643))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/service/registry.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/service/registry.yaml"
+        },
+        {
+          "label": "change #3643",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/3643"
+        }
+      ],
+      "fromStates": {
+        "alpha": 1
+      },
+      "id": "semantic-conventions@v1.46.0/stability/service/stable",
+      "kind": "stability",
+      "lane": null,
+      "namespace": "service",
+      "proposedType": "stability",
+      "reasons": [
+        "1 of 12 service.* subjects changed stability (alpha: 1) into stable."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 1,
+        "total": 12
+      },
+      "subjects": [
+        "service.criticality"
+      ],
+      "transition": "service: selected subjects → stable",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Namespace service is not bound to any lane; choose a lane or exclude it.",
+        "Scoped change (1 of 12); do not describe the whole namespace."
+      ]
+    },
+    {
+      "changelog": [
+        {
+          "references": [
+            {
+              "number": 2995,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/2995"
+            }
+          ],
+          "text": "Add Linux Pressure Stall Information (PSI) metrics for CPU, memory, IO and IRQ. ([#2995](https://github.com/open-telemetry/semantic-conventions/issues/2995))"
+        },
+        {
+          "references": [
+            {
+              "number": 2538,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/2538"
+            }
+          ],
+          "text": "Add `system.memory.linux.free`, `system.memory.linux.buffers` and `system.memory.linux.cached` metrics. ([#2538](https://github.com/open-telemetry/semantic-conventions/issues/2538))"
+        },
+        {
+          "references": [
+            {
+              "number": 1804,
+              "url": "https://github.com/open-telemetry/semantic-conventions/issues/1804"
+            }
+          ],
+          "text": "Promote `system.memory.state` attribute and its `available` member to release candidate, matching its `used` member promoted in #4055. ([#1804](https://github.com/open-telemetry/semantic-conventions/issues/1804))"
+        }
+      ],
+      "disposition": null,
+      "evidence": [
+        {
+          "label": "model: model/system/registry.yaml",
+          "url": "https://github.com/open-telemetry/semantic-conventions/blob/e89c49e8010fc5e370b25dbd0b0e038b0bab21e2/model/system/registry.yaml"
+        },
+        {
+          "label": "change #2995",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/2995"
+        },
+        {
+          "label": "change #2538",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/2538"
+        },
+        {
+          "label": "change #1804",
+          "url": "https://github.com/open-telemetry/semantic-conventions/issues/1804"
+        }
+      ],
+      "fromStates": {
+        "development": 1
+      },
+      "id": "semantic-conventions@v1.46.0/stability/system/release_candidate",
+      "kind": "stability",
+      "lane": "runtime",
+      "namespace": "system",
+      "proposedType": "stability",
+      "reasons": [
+        "1 of 73 system.* subjects changed stability (development: 1) into release_candidate."
+      ],
+      "requiresReview": true,
+      "scope": {
+        "changed": 1,
+        "total": 73
+      },
+      "subjects": [
+        "system.memory.state"
+      ],
+      "transition": "system: selected subjects → release candidate",
+      "warnings": [
+        "Requires human review: a candidate is evidence, not an accepted event.",
+        "Scoped change (1 of 73); do not describe the whole namespace."
+      ]
+    }
+  ],
+  "commit": "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2",
+  "compareUrl": "https://github.com/open-telemetry/semantic-conventions/compare/fb30ca17193b551473b1f43c315482918ab6987c...e89c49e8010fc5e370b25dbd0b0e038b0bab21e2",
+  "date": "2026-12-14",
+  "dateBasis": "release-published-at",
+  "gaps": [
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for aws suggests a milestone ('Remove the `aws.eks` entity. Use the `k8s.cluster` entity for EKS clusters; `aws.eks.cluster.arn` remains available as a') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for cloud suggests a milestone ('Remove the `cloud` entity in favor of the `cloud.resource` entity and define required identifying attributes for cloud e') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for general suggests a milestone ('Document that Counter names should prefer pluralization to a `.count` suffix. ([#1979](https://github.com/open-telemetry') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for heroku suggests a milestone ('Remove the `heroku` entity in favor of the opt-in `heroku.app` entity, with required identifying `heroku.app.id` and rec') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for spans suggests a milestone ('Harmonize span types to use `{area}.{kind}.{name}`, omitting kind for internal spans. Update span refinement IDs accordi') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    },
+    {
+      "kind": "ambiguity",
+      "message": "Changelog entry for v8js suggests a milestone ('Add `TCPSocketWrap` member to `v8js.resource.type` and deprecate `TCPWrap`, which `process.getActiveResourcesInfo()` has') but the structured diff shows none: it may back-reference an earlier release or describe a reorganisation."
+    }
+  ],
+  "incomplete": false,
+  "kind": "release",
+  "method": {
+    "extractor": "model-stability-diff",
+    "filesParsed": 266,
+    "filesUnparsed": [],
+    "structure": {
+      "groupsAdded": 72,
+      "groupsRemoved": 71,
+      "subjectsAddedToExistingNamespaces": 56
+    }
+  },
+  "noMilestone": null,
+  "reviewKey": "semantic-conventions@v1.46.0",
+  "schemaVersion": 1,
+  "source": "semantic-conventions",
+  "tag": "v1.46.0"
+}
