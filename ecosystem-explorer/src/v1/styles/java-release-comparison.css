@@ -806,6 +806,11 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.td-jrc-metrics-wrap:focus-visible {
+  outline: 2px solid hsl(var(--primary-hsl));
+  outline-offset: 2px;
+}
+
 .td-jrc-metrics-table {
   min-width: 36rem;
 }

@@ -67,15 +67,26 @@ function makeInstrumentation(
     spans?: number;
     metrics?: number;
     configAdded?: string[];
+    configChanged?: string[];
+    configRemoved?: string[];
   } = {}
 ): InstrumentationDiff {
-  const { spans = 0, metrics = 0, configAdded = [] } = options;
+  const {
+    spans = 0,
+    metrics = 0,
+    configAdded = [],
+    configChanged = [],
+    configRemoved = [],
+  } = options;
+  const hasConfigDiff =
+    configAdded.length > 0 || configChanged.length > 0 || configRemoved.length > 0;
   return {
     id,
     displayName: `${id} Display`,
     status,
-    configDiff:
-      configAdded.length > 0 ? { added: configAdded, removed: [], changed: [] } : undefined,
+    configDiff: hasConfigDiff
+      ? { added: configAdded, changed: configChanged, removed: configRemoved }
+      : undefined,
     telemetryDiff: {
       spans: Array.from({ length: spans }, () => ({
         status: "changed" as const,
@@ -104,6 +115,8 @@ function makeDiff(): ReleaseDiff {
       makeInstrumentation("changed-1", "changed", {
         metrics: 2,
         configAdded: ["otel.instrumentation.changed.enabled"],
+        configChanged: ["otel.instrumentation.changed.mode"],
+        configRemoved: ["otel.instrumentation.changed.legacy"],
       }),
       makeInstrumentation("removed-1", "removed", { spans: 1, metrics: 1 }),
       makeInstrumentation("unchanged-1", "unchanged"),
@@ -246,6 +259,14 @@ describe("JavaReleaseComparisonPageV1", () => {
     expect(expandBtn).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Configuration Changes")).toBeInTheDocument();
     expect(screen.getByText("otel.instrumentation.changed.enabled")).toBeInTheDocument();
+    expect(screen.getByText("otel.instrumentation.changed.mode")).toBeInTheDocument();
+    expect(screen.getByText("otel.instrumentation.changed.legacy")).toBeInTheDocument();
+    expect(
+      screen.getByText("This module has telemetry or configuration changes")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Added:")).toBeInTheDocument();
+    expect(screen.getByText("Changed:")).toBeInTheDocument();
+    expect(screen.getByText("Removed:")).toBeInTheDocument();
   });
 
   it("switches tabs via click and keyboard and renders scrollable metrics table", async () => {
@@ -261,8 +282,10 @@ describe("JavaReleaseComparisonPageV1", () => {
     expect(metricsTab).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("location")).toHaveTextContent("tab=metrics");
 
-    const table = screen.getByRole("table");
-    expect(table.closest(".td-table-wrap")).not.toBeNull();
+    const tableRegion = screen.getByRole("region", { name: "Aggregate Metrics" });
+    expect(tableRegion).toHaveAttribute("tabindex", "0");
+    const table = within(tableRegion).getByRole("table");
+    expect(table.closest(".td-table-wrap")).toBe(tableRegion);
     expect(screen.getByText("http.server.request.duration")).toBeInTheDocument();
     expect(screen.getByText("spring-webmvc-6.0")).toBeInTheDocument();
 

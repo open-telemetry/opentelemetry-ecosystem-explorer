@@ -129,6 +129,7 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
           <Tooltip content={tooltipContent} side="top">
             <div className={`td-jrc-card__status-icon td-jrc-card__status-icon--${diff.status}`}>
               <StatusIcon status={diff.status} />
+              <span className="sr-only">{tooltipContent}</span>
             </div>
           </Tooltip>
           <div className="td-jrc-card__names">
@@ -199,6 +200,7 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
                       aria-hidden="true"
                       focusable="false"
                     />
+                    <span className="sr-only">{t("diffCard.status.added")}: </span>
                     <code className="td-jrc-config__code">{name}</code>
                   </div>
                 ))}
@@ -209,6 +211,7 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
                       aria-hidden="true"
                       focusable="false"
                     />
+                    <span className="sr-only">{t("diffCard.status.changed")}: </span>
                     <code className="td-jrc-config__code">{name}</code>
                   </div>
                 ))}
@@ -219,6 +222,7 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
                       aria-hidden="true"
                       focusable="false"
                     />
+                    <span className="sr-only">{t("diffCard.status.removed")}: </span>
                     <code className="td-jrc-config__code">{name}</code>
                   </div>
                 ))}
@@ -789,7 +793,12 @@ export function JavaReleaseComparisonPageV1() {
                       </span>
                     </div>
 
-                    <div className="td-table-wrap td-jrc-metrics-wrap">
+                    <div
+                      className="td-table-wrap td-jrc-metrics-wrap"
+                      role="region"
+                      aria-label={t("releaseComparison.aggregateMetrics")}
+                      tabIndex={0}
+                    >
                       <table className="td-table td-jrc-metrics-table">
                         <thead>
                           <tr>
