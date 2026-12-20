@@ -25,6 +25,9 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
+from packaging.version import Version as Pep440Version
+from semantic_version import Version as SemVer
+
 from explorer_db_builder.archive_writer import relative_files
 from explorer_db_builder.ecosystems import ECOSYSTEMS
 
@@ -153,11 +156,9 @@ def read_snapshot(directory: Path, ecosystem: str) -> Snapshot:
     return READERS[ecosystem](directory)
 
 
-def _newest_first(versions: Iterable[str]) -> list[str]:
-    def number_aware(text: str) -> list[int | str]:
-        return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", text)]
-
-    by_version = sorted(versions, key=lambda version: number_aware(version.rpartition(" ")[2]), reverse=True)
+def _newest_first(versions: Iterable[str], ecosystem: str) -> list[str]:
+    parse = Pep440Version if ecosystem == "python" else SemVer
+    by_version = sorted(versions, key=lambda version: parse(version.rpartition(" ")[2]), reverse=True)
     return sorted(by_version, key=lambda version: version.rpartition(" ")[0])
 
 
@@ -191,7 +192,7 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
         return EcosystemChanges(
             ecosystem=ecosystem,
             new=True,
-            versions_added=_newest_first(head_snapshot.versions),
+            versions_added=_newest_first(head_snapshot.versions, ecosystem),
             versions_removed=[],
             latest_added=[],
             latest_removed=[],
@@ -206,9 +207,12 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
     base_snapshot = read_snapshot(base, ecosystem)
     base_files = relative_files(base)
     rewritten = _newest_first(
-        version
-        for version in base_snapshot.versions & head_snapshot.versions
-        if base_snapshot.contents[version] != head_snapshot.contents[version]
+        (
+            version
+            for version in base_snapshot.versions & head_snapshot.versions
+            if base_snapshot.contents[version] != head_snapshot.contents[version]
+        ),
+        ecosystem,
     )
     rewritten_names: set[str] = set()
     for version in rewritten:
@@ -217,8 +221,8 @@ def compare_ecosystem(base: Path | None, head: Path, ecosystem: str) -> Ecosyste
     return EcosystemChanges(
         ecosystem=ecosystem,
         new=False,
-        versions_added=_newest_first(head_snapshot.versions - base_snapshot.versions),
-        versions_removed=_newest_first(base_snapshot.versions - head_snapshot.versions),
+        versions_added=_newest_first(head_snapshot.versions - base_snapshot.versions, ecosystem),
+        versions_removed=_newest_first(base_snapshot.versions - head_snapshot.versions, ecosystem),
         latest_added=sorted(head_snapshot.latest - base_snapshot.latest),
         latest_removed=sorted(base_snapshot.latest - head_snapshot.latest),
         rewritten_versions=rewritten,
@@ -290,7 +294,7 @@ def _section(changes: EcosystemChanges, cap: int | None, removal_cap: int | None
             lines.append(f"- {label}: {_names(names, limit)}")
     if changes.rewritten_versions:
         lines.append(
-            f"- Existing versions rewritten: {_names(changes.rewritten_versions, removal_cap)} "
+            f"- Existing versions rewritten: {_names(changes.rewritten_versions, cap)} "
             f"({_names(changes.rewritten_names, cap)})"
         )
     if changes.packages_changed:
