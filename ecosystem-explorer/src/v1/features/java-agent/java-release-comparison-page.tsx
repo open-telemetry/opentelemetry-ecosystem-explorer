@@ -107,6 +107,7 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
     (m) => m.status !== "unchanged"
   ).length;
   const changedSpansCount = diff.telemetryDiff.spans.filter((s) => s.status !== "unchanged").length;
+  const hasTelemetryChanges = changedMetricsCount > 0 || changedSpansCount > 0;
   const configChangesCount =
     (diff.configDiff?.added.length ?? 0) +
     (diff.configDiff?.removed.length ?? 0) +
@@ -230,7 +231,9 @@ function ReleaseDiffCardV1({ diff, fromVersion, toVersion }: ReleaseDiffCardV1Pr
             </section>
           )}
 
-          <DiffResultsSection diffResult={diff.telemetryDiff} />
+          {(hasTelemetryChanges || configChangesCount === 0) && (
+            <DiffResultsSection diffResult={diff.telemetryDiff} />
+          )}
         </div>
       )}
     </article>

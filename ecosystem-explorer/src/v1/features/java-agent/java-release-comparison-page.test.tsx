@@ -269,6 +269,35 @@ describe("JavaReleaseComparisonPageV1", () => {
     expect(screen.getByText("Removed:")).toBeInTheDocument();
   });
 
+  it("hides empty telemetry diff section when a module has only configuration changes", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useReleaseComparison).mockReturnValue({
+      diff: {
+        fromVersion: "1.0.0",
+        toVersion: "2.0.0",
+        instrumentations: [
+          makeInstrumentation("config-only-1", "changed", {
+            configChanged: ["otel.instrumentation.config-only.enabled"],
+          }),
+        ],
+        aggregateMetrics: [],
+        totals: { added: 0, changed: 1, removed: 0 },
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderPage();
+
+    await user.click(
+      screen.getByRole("button", { name: "Toggle differences for config-only-1 Display" })
+    );
+
+    expect(screen.getByText("Configuration Changes")).toBeInTheDocument();
+    expect(screen.getByText("otel.instrumentation.config-only.enabled")).toBeInTheDocument();
+    expect(screen.queryByText("No differences found")).not.toBeInTheDocument();
+  });
+
   it("switches tabs via click and keyboard and renders scrollable metrics table", async () => {
     const user = userEvent.setup();
     renderPage();
