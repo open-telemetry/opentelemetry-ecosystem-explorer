@@ -30,8 +30,8 @@ Run from the repository root:
 - `uv run pytest ecosystem-automation/<pkg>/tests/test_x.py::test_y` — Run a single test
 - `uv run ruff check ecosystem-automation/` — Lint
 - `uv run ruff format ecosystem-automation/` — Format
-- `uv run collector-watcher` / `uv run java-instrumentation-watcher` / `uv run java-contrib-watcher` /
-  `uv run dotnet-instrumentation-watcher` / `uv run js-instrumentation-watcher` /
+- `uv run collector-watcher` / `uv run java-instrumentation-watcher` / `uv run java-contrib-watcher`
+  / `uv run dotnet-instrumentation-watcher` / `uv run js-instrumentation-watcher` /
   `uv run python-instrumentation-watcher` / `uv run configuration-watcher` /
   `uv run conformance-watcher` / `uv run explorer-db-builder` / `uv run v1-registry-sync` — Run a
   watcher or tool
