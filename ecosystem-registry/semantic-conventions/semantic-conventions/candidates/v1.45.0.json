@@ -50,7 +50,10 @@
           "text": "Clarify that database client `server.address` identifies the configured database target, including multiple servers and service discovery."
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "db.client.connection.max is renamed to db.client.connection.limit; an isolated metric rename is not a lane milestone.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/db/deprecated/metrics-deprecated.yaml",
@@ -122,7 +125,10 @@
           "text": "Deprecate `enduser.id` and `enduser.pseudo.id` in favor of `open-telemetry/semantic-conventions-client-side`. ([#4238](https://github.com/open-telemetry/semantic-conventions/issues/4238))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "enduser.id and enduser.pseudo.id are deprecated in favor of semantic-conventions-client-side; a partial (2 of 4) deprecation in a namespace without a lane. The lane-level client-side move is browser-moved (v1.46.0).",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/enduser/deprecated/registry-deprecated.yaml",
@@ -173,7 +179,10 @@
           "text": "This renames the faas attributes describing the invocation to be faas.invocation.* ([#4228](https://github.com/open-telemetry/semantic-conventions/issues/4228))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "faas.time and faas.invocation_id are renamed under faas.invocation.*; isolated renames in a namespace without a lane.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/faas/deprecated/registry-deprecated.yaml",
@@ -232,7 +241,10 @@
           "text": "Move system-specific messaging attributes into system-specific namespaces. ([#4004](https://github.com/open-telemetry/semantic-conventions/issues/4004))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "messaging-system-namespaces",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/messaging/deprecated/registry-deprecated.yaml",
@@ -307,7 +319,10 @@
           "text": "Deprecate OpenTracing compatibility document and `opentracing.ref_type` attribute. ([#4049](https://github.com/open-telemetry/semantic-conventions/issues/4049))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "Deprecates the OpenTracing compatibility attribute and document; compatibility guidance, not a domain milestone, and no lane covers it.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/opentracing/deprecated/registry-deprecated.yaml",
@@ -397,7 +412,10 @@
           "text": "Clarify that RPC instrumentations may use additional context or provide configuration options to customize which status or error codes are considered errors."
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "Renames (rpc.response.status_code to rpc.status_code, metadata to header/trailer attributes) that accompany the stabilization; described in rpc-stable rather than a separate event.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/rpc/deprecated/registry-deprecated.yaml",
@@ -481,7 +499,10 @@
           "text": "Add `service.instance.cost_center.id` and `service.instance.cost_center.name` attributes to the service registry. ([#3754](https://github.com/open-telemetry/semantic-conventions/issues/3754))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "service.peer.name and service.peer.namespace are replaced by server/client.service.*; an isolated attribute replacement in a namespace without a lane.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/service/deprecated/registry-deprecated.yaml",
@@ -554,7 +575,10 @@
           "text": "Promote attributes used by hostmetrics system metrics to RC ([#1804](https://github.com/open-telemetry/semantic-conventions/issues/1804))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "system.device is renamed to system.device.name; an isolated attribute rename.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/system/deprecated/registry-deprecated.yaml",
@@ -615,7 +639,10 @@
           "text": "Remove z/OS entities and deprecate z/OS attributes in favor of `open-telemetry/semantic-conventions-mainframe`. ([#4174](https://github.com/open-telemetry/semantic-conventions/issues/4174), [#3808](https://github.com/open-telemetry/semantic-conventions/issues/3808))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "z/OS attributes are deprecated in favor of semantic-conventions-mainframe; no timeline lane covers z/OS, and the mainframe repository is not monitored.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/zos/deprecated/registry-deprecated.yaml",
@@ -660,7 +687,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "eventId": "messaging-system-namespaces",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/kafka/registry.yaml",
@@ -696,7 +726,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "eventId": "messaging-system-namespaces",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/rabbitmq/registry.yaml",
@@ -730,7 +763,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "eventId": "messaging-system-namespaces",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/rocketmq/registry.yaml",
@@ -770,7 +806,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "reason": "Not a removal: the span.dynamodb.*.client spans moved to model/aws/dynamodb-spans.yaml as span_refinements (Weaver schema v2), and the extractor counts refinements as structure rather than subjects.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/aws/sdk-spans.yaml",
@@ -825,7 +864,10 @@
           "text": "Define identifying attributes for container entities for Weaver schema v2 migration. ([#4164](https://github.com/open-telemetry/semantic-conventions/issues/4164))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "k8s-usage-metrics-rc",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/container/metrics.yaml",
@@ -878,7 +920,10 @@
           "text": "Clarify that `cpu.logical_number` is not the same as the number of cores. ([#2934](https://github.com/open-telemetry/semantic-conventions/issues/2934))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "cpu.logical_number alone; an isolated attribute promotion.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/cpu/registry.yaml",
@@ -936,7 +981,10 @@
           "text": "Define development semantic conventions for JVM executor metrics, including executor identities fixed for the lifetime of each registration, completed-task and rejected-submission counting semantics, and user-configured names for unnamed executors. ([#3956](https://github.com/open-telemetry/semantic"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "Two file-descriptor metrics in a lane whose core metrics are already stable; too narrow for a milestone.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/jvm/metrics.yaml",
@@ -1025,7 +1073,10 @@
           "text": "Add Pod level memory limit and request metrics. ([#4133](https://github.com/open-telemetry/semantic-conventions/issues/4133))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "k8s-usage-metrics-rc",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/k8s/metrics.yaml",
@@ -1158,7 +1209,10 @@
           "text": "Add `network.local.mac.address` and `network.peer.mac.address` attributes for local and peer network endpoints."
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "network.connection.state alone; an isolated attribute promotion.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/network/registry.yaml",
@@ -1271,7 +1325,10 @@
           "text": "Clarify that RPC instrumentations may use additional context or provide configuration options to customize which status or error codes are considered errors."
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "rpc-stable",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/rpc/metrics.yaml",
@@ -1367,7 +1424,10 @@
           "text": "Promote attributes used by hostmetrics system metrics to RC ([#1804](https://github.com/open-telemetry/semantic-conventions/issues/1804))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "system-attributes-rc",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/system/registry.yaml",

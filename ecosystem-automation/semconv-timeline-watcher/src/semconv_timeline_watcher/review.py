@@ -110,7 +110,8 @@ def move_sections(record: dict, accepted: AcceptedHistory, coverage: dict) -> li
         if not move or not (lane["id"] in touched or source in (move["from"], move["to"])):
             continue
         dest = accepted.sources.get(move["to"], {})
-        through = (dest.get("reviewedThrough") or {}).get("commit")
+        through_mark = dest.get("reviewedThrough") or {}
+        through = through_mark.get("commit")
         info = coverage.get(move["to"]) or {}
         covered = info.get("covered") or through
         lines += [
@@ -119,9 +120,15 @@ def move_sections(record: dict, accepted: AcceptedHistory, coverage: dict) -> li
             "",
             f"- `{move['from']}` → `{move['to']}`; the move itself is already accepted history.",
             f"- Destination monitoring: `{dest.get('mode', 'unknown')}`-mode source; accepted coverage through "
-            f"`{(through or 'nothing')[:12]}`; {info.get('pending', 0)} revision(s) not yet reviewed.",
+            f"`{through_mark.get('tag') or (through or 'nothing')[:12]}`; {info.get('pending', 0)} revision(s) "
+            "not yet reviewed.",
         ]
-        if info.get("head"):
+        if dest.get("mode") == "release":
+            lines.append(
+                f"- Uncovered interval: releases published after `{through_mark.get('tag') or (through or '')[:12]}`; "
+                "unreleased changes are reviewed with the release that ships them."
+            )
+        elif info.get("head"):
             lines.append(
                 f"- Uncovered interval: `{(covered or '')[:12]}..{info['head'][:12]}` is extracted but "
                 "not yet reviewed; "
@@ -136,7 +143,7 @@ def move_sections(record: dict, accepted: AcceptedHistory, coverage: dict) -> li
             lines.append("- Changes to this lane's old definitions are not proposed here.")
         if source == move["to"]:
             lines.append(
-                "- Definitions imported before the move are not candidates; the range starts at the reviewed boundary."
+                "- Definitions imported before the move are not candidates; discovery starts at the reviewed boundary."
             )
     return lines
 
