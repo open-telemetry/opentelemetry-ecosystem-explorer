@@ -69,6 +69,7 @@
     "errorLead": "No se pudieron cargar esas dos versiones. Revisa los números de versión en la URL o vuelve al componente y elige el par de nuevo.",
     "heading": "Comparando <name>{{name}}</name>",
     "stabilityLevelsChanged": "<label>Niveles de estabilidad:</label> {{from}} → {{to}}",
+    "signalStabilityChanged": "<label>Estabilidad ({{signal}}):</label> {{from}} → {{to}}",
     "stabilityNone": "ninguno"
   },
   "anchors": {
