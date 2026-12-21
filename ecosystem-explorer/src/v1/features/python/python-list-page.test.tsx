@@ -92,6 +92,28 @@ describe("PythonListPageV1", () => {
     ).toHaveAttribute("href", "/python/instrumentation/opentelemetry-instrumentation-flask");
   });
 
+  it("keeps ordering by package name when the data has display names", () => {
+    mockIndex.mockReturnValue({
+      data: {
+        ...pythonIndex,
+        packages: pythonIndex.packages.map((pkg) => ({
+          ...pkg,
+          display_name: pkg.name.endsWith("asyncpg") ? "Zebra" : undefined,
+        })),
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderPage();
+
+    expect(names()).toEqual([
+      "opentelemetry-instrumentation-asyncpg",
+      "opentelemetry-instrumentation-click",
+      "opentelemetry-instrumentation-flask",
+    ]);
+  });
+
   it("renders a breadcrumb that does not link to a page that does not exist", () => {
     renderPage();
 

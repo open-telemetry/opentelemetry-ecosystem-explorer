@@ -177,15 +177,20 @@ export function applyFilters(rows: PythonRow[], filters: PythonFilters): PythonR
 }
 
 /**
- * Display name order, ignoring case, is the only sort the data supports; there is no
- * per-package timestamp. The package name breaks ties so the order is stable.
+ * Name order, ignoring case, is the only sort the data supports; there is no per-package
+ * timestamp. By default it sorts by display name, so the order matches the titles on screen. A
+ * caller that shows package names as titles passes `"name"`. The package name breaks ties so the
+ * order is stable.
  */
-export function sortRows(rows: PythonRow[]): PythonRow[] {
+export function sortRows(
+  rows: PythonRow[],
+  by: "displayName" | "name" = "displayName"
+): PythonRow[] {
   return rows
     .slice()
     .sort(
       (a, b) =>
-        a.displayName.localeCompare(b.displayName, undefined, { sensitivity: "base" }) ||
+        a[by].localeCompare(b[by], undefined, { sensitivity: "base" }) ||
         a.name.localeCompare(b.name)
     );
 }

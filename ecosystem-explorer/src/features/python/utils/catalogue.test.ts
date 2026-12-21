@@ -248,6 +248,21 @@ describe("applyFilters, sortRows and counts", () => {
     expect(rows[0].name).toBe("opentelemetry-instrumentation-flask");
   });
 
+  it("sorts by package name when asked, whatever the display names are", () => {
+    const named = [
+      entry({ name: "opentelemetry-instrumentation-flask", display_name: "Flask" }),
+      entry({ name: "opentelemetry-instrumentation-aiohttp-client", display_name: "Zebra" }),
+    ].map(toRow);
+    expect(sortRows(named).map((r) => r.name)).toEqual([
+      "opentelemetry-instrumentation-flask",
+      "opentelemetry-instrumentation-aiohttp-client",
+    ]);
+    expect(sortRows(named, "name").map((r) => r.name)).toEqual([
+      "opentelemetry-instrumentation-aiohttp-client",
+      "opentelemetry-instrumentation-flask",
+    ]);
+  });
+
   it("sorts by display name, ignoring case, and breaks ties by package name", () => {
     const named = [
       entry({ name: "opentelemetry-instrumentation-pymysql", display_name: "PyMySQL" }),
