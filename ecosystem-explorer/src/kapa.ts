@@ -22,19 +22,26 @@ const websiteId = import.meta.env.VITE_KAPA_WEBSITE_ID;
 
 // Bots get no widget: it would only add a third-party bundle to crawls and Lighthouse runs.
 if (websiteId && !isLikelyBot()) {
-  // The widget reads its strings once, from the script tag, so wait for the locale file.
-  // A later language switch keeps the strings of the language the page loaded in.
-  void i18n.loadNamespaces("layout").then(() => {
-    const t = i18n.getFixedT(null, "layout");
-    loadKapa({
-      websiteId,
-      openOnCommandK: !shouldRenderV1(),
-      strings: {
-        modalTitle: t("askAi.modalTitle"),
-        disclaimer: t("askAi.disclaimer"),
-        exampleQuestions: t("askAi.exampleQuestions", { returnObjects: true }) as string[],
-      },
-      onModalOpen: () => trackEvent("ask_ai_open", { path: window.location.pathname }),
+  // The widget reads its strings once, from the script tag, so wait until i18next has
+  // detected the language and loaded the locale file. `i18n/config.ts` starts init without
+  // awaiting it; loading the namespace before init finishes could fetch only the English
+  // fallback. A later language switch keeps the strings of the language the page loaded in.
+  const initialized = i18n.isInitialized
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => i18n.on("initialized", () => resolve()));
+  void initialized
+    .then(() => i18n.loadNamespaces("layout"))
+    .then(() => {
+      const t = i18n.getFixedT(null, "layout");
+      loadKapa({
+        websiteId,
+        openOnCommandK: !shouldRenderV1(),
+        strings: {
+          modalTitle: t("askAi.modalTitle"),
+          disclaimer: t("askAi.disclaimer"),
+          exampleQuestions: t("askAi.exampleQuestions", { returnObjects: true }) as string[],
+        },
+        onModalOpen: () => trackEvent("ask_ai_open", { path: window.location.pathname }),
+      });
     });
-  });
 }

@@ -19,14 +19,22 @@
   --modal-inner-align: flex-end !important;
   transition:
     opacity 2000ms ease,
-    transform 2000ms ease;
+    transform 2000ms ease,
+    visibility 0s;
 }
 
 /*
  * Fade the launcher while the footer is in view so it does not cover the footer links.
- * src/lib/kapa.ts sets the flag only while the modal is closed.
+ * src/lib/kapa.ts sets the flag only while the modal is closed. `visibility` switches to
+ * hidden once the fade ends, which also takes the invisible button out of the tab order;
+ * on the way back it turns visible at once, before the fade in.
  */
 html[data-kapa-near-footer] #kapa-widget-container {
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 2000ms ease,
+    transform 2000ms ease,
+    visibility 0s linear 2000ms;
 }

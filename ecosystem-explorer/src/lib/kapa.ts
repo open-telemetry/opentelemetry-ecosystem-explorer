@@ -138,17 +138,24 @@ function yieldToFooter(doc: Document, kapa: KapaQueue): void {
     update();
   });
 
+  // Runs on every DOM change. The legacy footer survives route changes, so a page can stop
+  // scrolling while the footer stays in view and IntersectionObserver never fires again:
+  // re-evaluate the flag even when the footer element is unchanged.
   const retarget = () => {
     const footer = doc.querySelector("footer");
-    if (footer === observed) return;
-    if (observed) io.unobserve(observed);
-    observed = footer;
-    footerVisible = false;
-    if (footer) io.observe(footer);
+    if (footer !== observed) {
+      if (observed) io.unobserve(observed);
+      observed = footer;
+      footerVisible = false;
+      if (footer) io.observe(footer);
+    }
     update();
   };
 
   new win.MutationObserver(retarget).observe(doc.body, { childList: true, subtree: true });
+  // Resizing the window can stop the page from scrolling without any DOM change or
+  // intersection change, so the flag needs re-evaluating there too.
+  win.addEventListener("resize", update, { passive: true });
   retarget();
 }
 

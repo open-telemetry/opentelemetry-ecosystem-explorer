@@ -128,6 +128,44 @@ describe("loadKapa", () => {
     expect(root.hasAttribute("data-kapa-near-footer")).toBe(false);
   });
 
+  it("shows the launcher again when navigation leaves a page that fits, with the same footer", async () => {
+    const report = stubIntersectionObserver();
+    setPageHeight(window.innerHeight * 3);
+    document.body.innerHTML = "<footer></footer>";
+    loadKapa(options);
+    const root = document.documentElement;
+
+    report(true);
+    expect(root.hasAttribute("data-kapa-near-footer")).toBe(true);
+
+    // A route change swaps the page content but keeps the footer element.
+    setPageHeight(window.innerHeight);
+    document.body.prepend(document.createElement("main"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(root.hasAttribute("data-kapa-near-footer")).toBe(false);
+  });
+
+  it("shows the launcher again when a resize makes the page fit the viewport", () => {
+    const report = stubIntersectionObserver();
+    const originalHeight = window.innerHeight;
+    setPageHeight(originalHeight * 2);
+    document.body.innerHTML = "<footer></footer>";
+    loadKapa(options);
+    const root = document.documentElement;
+
+    report(true);
+    expect(root.hasAttribute("data-kapa-near-footer")).toBe(true);
+
+    // The footer stays in view, so IntersectionObserver does not fire again.
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight * 3 });
+    try {
+      window.dispatchEvent(new Event("resize"));
+      expect(root.hasAttribute("data-kapa-near-footer")).toBe(false);
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
+    }
+  });
+
   it("keeps the launcher on pages that fit in the viewport", () => {
     const report = stubIntersectionObserver();
     setPageHeight(window.innerHeight);
