@@ -145,6 +145,27 @@ describe("deriveInstrumentationMeta", () => {
       });
     });
 
+    it("uses the display name in the title and the fallback description", () => {
+      expect(
+        derivePythonPackageMeta({
+          name: "opentelemetry-instrumentation-flask",
+          display_name: "Flask",
+        })
+      ).toEqual({
+        title: "Flask — Python instrumentation",
+        description: "Flask instrumentation package for OpenTelemetry Python.",
+      });
+    });
+
+    it("falls back to the package name for a null or empty display name", () => {
+      for (const display_name of [null, ""]) {
+        expect(
+          derivePythonPackageMeta({ name: "opentelemetry-instrumentation-flask", display_name })
+            .title
+        ).toBe("opentelemetry-instrumentation-flask — Python instrumentation");
+      }
+    });
+
     it("provides a description when package metadata is missing", () => {
       expect(derivePythonPackageMeta({ name: "opentelemetry-instrumentation-flask" })).toEqual({
         title: "opentelemetry-instrumentation-flask — Python instrumentation",

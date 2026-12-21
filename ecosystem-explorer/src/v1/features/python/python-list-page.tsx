@@ -107,7 +107,12 @@ export function PythonListPageV1() {
   }
 
   const allRows = useMemo(() => (index ? index.packages.map(toRow) : []), [index]);
-  const filteredRows = useMemo(() => sortRows(applyFilters(allRows, filters)), [allRows, filters]);
+  // V1 still titles packages by package name, so order by it too. Switch to the default
+  // (display name) when V1 shows display names.
+  const filteredRows = useMemo(
+    () => sortRows(applyFilters(allRows, filters), "name"),
+    [allRows, filters]
+  );
   const counts = useMemo(() => computeCounts(allRows), [allRows]);
   const semconv = useMemo(() => semconvOptions(allRows), [allRows]);
   const paged = paginate(filteredRows, filters.page);

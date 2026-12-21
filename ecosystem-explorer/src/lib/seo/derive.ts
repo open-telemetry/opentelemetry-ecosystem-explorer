@@ -49,6 +49,7 @@ export interface InstrumentationLike {
 
 export interface PythonPackageLike {
   name: string;
+  display_name?: string | null;
   description?: string | null;
 }
 
@@ -165,10 +166,11 @@ export function deriveInstrumentationMeta(instrumentation: InstrumentationLike):
 
 /** SEO title + description for a Python instrumentation package detail page. */
 export function derivePythonPackageMeta(packageInfo: PythonPackageLike): SeoMeta {
-  const title = `${packageInfo.name} — Python instrumentation`;
+  const label = packageInfo.display_name || packageInfo.name;
+  const title = `${label} — Python instrumentation`;
   const description = packageInfo.description
     ? clampDescription(packageInfo.description)
-    : clampDescription(`${packageInfo.name} instrumentation package for OpenTelemetry Python.`);
+    : clampDescription(`${label} instrumentation package for OpenTelemetry Python.`);
   return { title, description };
 }
 
