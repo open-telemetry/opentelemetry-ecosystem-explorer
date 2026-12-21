@@ -20,6 +20,7 @@
  * - tokens.css        — design-token CSS custom properties (per-theme HSL triplets)
  * - base.css          — global element resets
  * - syntax.css        — YAML / config syntax-highlight token classes
+ * - kapa.css          — Kapa "Ask AI" launcher placement (see src/lib/kapa.ts)
  *
  * V1 chrome styles (`navbar.css`, `theme-toggle.css`, v1 surface-token overrides)
  * live under `src/v1/styles/` and are imported by `<V1App />` so they only
@@ -33,6 +34,7 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./syntax.css";
+@import "./kapa.css";
 
 /* ThemeProvider and the pre-paint script resolve Auto into this same attribute. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
