@@ -56,6 +56,7 @@ import {
   DiffSelector,
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
+import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
   type OnPageAnchor,
@@ -273,6 +274,7 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    { id: "distributions", label: t("anchors.distributions") },
   ];
 
   // Right-rail data. Only the releases this component actually appears in: the
@@ -363,6 +365,8 @@ export function CollectorDetailPageV1() {
               {activeTab === "examples" && <ExamplesTab snippets={[]} hrefExamples={href} />}
             </DetailTabs>
           </section>
+
+          <DistributionAvailability distributions={component.status?.distributions} />
         </main>
 
         <aside className="td-detail__rail-right" aria-label={t("rightRailLabel")}>

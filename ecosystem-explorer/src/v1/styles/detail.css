@@ -692,6 +692,91 @@
   font-weight: 600;
 }
 
+/* ---------- Distribution availability ---------- */
+
+.td-distros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.td-distros__title {
+  margin: 0;
+  font-size: var(--td-fs-h2);
+  font-weight: 700;
+}
+
+.td-distros__lead,
+.td-distros__empty {
+  margin: 0;
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-distros__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .td-distros__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.td-distros__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem;
+  background-color: hsl(var(--card-hsl));
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.5rem;
+}
+
+.td-distros__name {
+  margin: 0;
+  font-size: var(--td-fs-base);
+  font-weight: 700;
+}
+
+.td-distros__desc {
+  margin: 0;
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-distros__code {
+  /* Pin the command and link to the bottom so cards in a row line up. */
+  margin: auto 0 0;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: hsl(var(--background-hsl));
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.375rem;
+  font-size: var(--td-fs-sm);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+.td-distros__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--td-fs-sm);
+  font-weight: 600;
+}
+
+.td-distros__link-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
 /* ---------- Diff page ---------- */
 
 .td-diff__header {
