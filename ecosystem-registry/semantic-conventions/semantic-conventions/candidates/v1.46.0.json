@@ -14,7 +14,10 @@
           "text": "Deprecate the app and session conventions in core in favor of the client-side registry. ([#4306](https://github.com/open-telemetry/semantic-conventions/issues/4306))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "browser-moved",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/app/deprecated/entities-deprecated.yaml",
@@ -88,7 +91,10 @@
           "text": "Align ASP.NET Core Identity metrics attributes with the names shipped in ASP.NET Core 10.0. ([#4329](https://github.com/open-telemetry/semantic-conventions/issues/4329))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "aspnetcore.sign_in.is_persistent is renamed to match ASP.NET Core 10; an isolated rename.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/aspnetcore/deprecated/registry-deprecated.yaml",
@@ -146,7 +152,10 @@
           "text": "Deprecate the browser conventions in core in favor of `open-telemetry/semantic-conventions-client-side`. ([#4337](https://github.com/open-telemetry/semantic-conventions/issues/4337))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "browser-moved",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/browser/deprecated/entities-deprecated.yaml",
@@ -228,7 +237,10 @@
           "text": "Deprecate the device conventions in core in favor of the client-side registry. ([#4308](https://github.com/open-telemetry/semantic-conventions/issues/4308))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "browser-moved",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/device/deprecated/events-deprecated.yaml",
@@ -308,7 +320,10 @@
           "text": "Renames `faas.instance` to `faas.instance.id` to enable  `faas.instance.*` to be used as the namespace. ([#4270](https://github.com/open-telemetry/semantic-conventions/issues/4270))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "faas.coldstart and faas.instance are renamed (faas.invocation.cold_start, faas.instance.id); isolated renames in a namespace without a lane.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/faas/deprecated/registry-deprecated.yaml",
@@ -403,7 +418,10 @@
           "text": "Introduce semantic conventions for K8s HorizontalPodAutoscaler labels and annotations ([#4099](https://github.com/open-telemetry/semantic-conventions/issues/4099))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "k8s.volume.* moves to k8s.pod.volume.* and k8s.hpa.scaletargetref.* to k8s.hpa.scale_target_ref.*; attribute renames, not a lane milestone.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/k8s/deprecated/registry-deprecated.yaml",
@@ -468,7 +486,10 @@
           "text": "Deprecate the app and session conventions in core in favor of the client-side registry. ([#4306](https://github.com/open-telemetry/semantic-conventions/issues/4306))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "eventId": "browser-moved",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/session/deprecated/events-deprecated.yaml",
@@ -525,7 +546,10 @@
           "text": "Mark `service.criticality` attribute and its values as stable. ([#3643](https://github.com/open-telemetry/semantic-conventions/issues/3643))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "service.criticality alone; an isolated attribute promotion.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/service/registry.yaml",
@@ -592,7 +616,10 @@
           "text": "Promote `system.memory.state` attribute and its `available` member to release candidate, matching its `used` member promoted in #4055. ([#1804](https://github.com/open-telemetry/semantic-conventions/issues/1804))"
         }
       ],
-      "disposition": null,
+      "disposition": {
+        "reason": "Upstream lists this as a bug fix completing the v1.45.0 promotion of system.memory.state; noted in system-attributes-rc.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/system/registry.yaml",

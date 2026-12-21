@@ -215,6 +215,19 @@ def test_a_move_review_shows_destination_monitoring_and_the_uncovered_interval(t
     assert "Changes to this lane's old definitions are not proposed here" in unmonitored
 
 
+def test_a_move_to_a_release_mode_source_reports_coverage_by_release(tmp_path, core, genai_releases):
+    released = genai_releases["accepted"]
+    released.sources[GENAI]["reviewedThrough"] = {"tag": "v0.1.0", "commit": genai_releases["sha"]}
+    store = Store(tmp_path / "c")
+    state, _ = run_core(store, released, core)
+    record = store.read_record(CORE, f"{CORE}@v1.1.0")
+    record["candidates"][0]["lane"] = "genai"
+    body = review.render_body(record, "pending", released, state["revisions"][f"{CORE}@v1.1.0"], "f.json", {})
+    assert "Destination monitoring: `release`-mode source; accepted coverage through `v0.1.0`" in body
+    assert "Uncovered interval: releases published after `v0.1.0`" in body
+    assert "nothing is extracted for it yet" not in body
+
+
 # --- 6. issue content safety --------------------------------------------------------------------------------
 
 

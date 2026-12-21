@@ -3,7 +3,10 @@
   "candidates": [
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "reason": "The gen_ai.retrieval.client span is deprecated in favor of an internal retrieval span (#644, #645); an isolated span replacement.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/gen-ai/spans.yaml",
@@ -37,7 +40,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "eventId": "genai-a2a",
+        "status": "accepted"
+      },
       "evidence": [
         {
           "label": "model: model/a2a/registry.yaml",
@@ -82,7 +88,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "reason": "Not a removal: the anthropic.inference.client span became the anthropic.gen_ai.client.inference span refinement in the Weaver schema v2 conversion, and the extractor counts refinements as structure rather than subjects.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/gen-ai/spans.yaml",
@@ -115,7 +124,10 @@
     },
     {
       "changelog": [],
-      "disposition": null,
+      "disposition": {
+        "reason": "Not a removal: the azure.ai.inference.client span became the azure.ai.gen_ai.client.inference span refinement in the Weaver schema v2 conversion, and the extractor counts refinements as structure rather than subjects.",
+        "status": "excluded"
+      },
       "evidence": [
         {
           "label": "model: model/gen-ai/spans.yaml",

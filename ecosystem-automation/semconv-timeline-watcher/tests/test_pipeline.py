@@ -26,6 +26,42 @@ from watcher_common.testing import run_git
 from .conftest import CORE, GENAI, RELEASES, FakeClient, commit, release, run_core, run_genai, write
 
 
+def run_released_genai(store, genai, released, accepted):
+    return pipeline.process_releases(
+        store, accepted, genai["git"], FakeClient(released["releases"]), pipeline.empty_source_state(), {}, GENAI
+    )
+
+
+def test_the_first_release_of_a_source_monitored_by_commit_before_compares_with_reviewed_through(
+    tmp_path, genai, genai_releases
+):
+    store, key = Store(tmp_path / "reg"), f"{GENAI}@v0.1.0"
+    state, report = run_released_genai(store, genai, genai_releases, genai_releases["accepted"])
+    assert report["actions"] == {key: "created"} and state["revisions"][key]["kind"] == "release"
+    record = store.read_record(GENAI, key)
+    assert record["commit"] == genai_releases["sha"] and record["dateBasis"] == "release-published-at"
+    # No release is an ancestor, so the comparison starts at the reviewed boundary, not at nothing.
+    assert record["baselineCommit"] == genai["shas"]["start"] and "baselineTag" not in record
+    assert not record["incomplete"]
+
+
+def test_a_first_release_without_an_ancestor_coverage_mark_still_has_no_baseline(tmp_path, genai, genai_releases):
+    released = genai_releases["accepted"]
+    released.sources[GENAI]["reviewedThrough"] = {"commit": genai_releases["sha"]}  # the release itself
+    store = Store(tmp_path / "reg")
+    run_released_genai(store, genai, genai_releases, released)
+    record = store.read_record(GENAI, f"{GENAI}@v0.1.0")
+    assert record["baselineCommit"] is None and record["incomplete"]
+
+
+def test_an_accepted_first_release_is_not_proposed_again(tmp_path, genai, genai_releases):
+    released, key = genai_releases["accepted"], f"{GENAI}@v0.1.0"
+    released.releases[key] = {"key": key, "tag": "v0.1.0", "commit": genai_releases["sha"]}
+    released.sources[GENAI]["reviewedThrough"] = {"tag": "v0.1.0", "commit": genai_releases["sha"]}
+    state, report = run_released_genai(Store(tmp_path / "reg"), genai, genai_releases, released)
+    assert report["actions"] == {} and state["revisions"] == {}
+
+
 def test_unreviewed_releases_become_pending_with_ancestor_baselines(tmp_path, accepted, accepted_file, core):
     store, before = Store(tmp_path / "reg"), accepted_file.read_bytes()
     state, report = run_core(store, accepted, core)
@@ -81,8 +117,8 @@ def test_one_unresolvable_release_fails_alone(tmp_path, accepted, core):
     client = FakeClient(
         [*RELEASES, release("v1.5.0", "2026-04-01T00:00:00Z")]
     )  # published upstream, tag not in the clone
-    state, report = pipeline.process_core(
-        Store(tmp_path / "reg"), accepted, core["git"], client, pipeline.empty_source_state(), {}
+    state, report = pipeline.process_releases(
+        Store(tmp_path / "reg"), accepted, core["git"], client, pipeline.empty_source_state(), {}, CORE
     )
     assert report["actions"][f"{CORE}@v1.5.0"] == "failed"
     assert state["revisions"][f"{CORE}@v1.5.0"]["status"] == "failed"
