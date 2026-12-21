@@ -42,7 +42,8 @@ export function DistributionAvailability({ distributions }: DistributionAvailabi
       {hasDistributions ? (
         <>
           <p className="td-distros__lead">{t("detail.distributions.packaged")}</p>
-          <ul className="td-distros__list">
+          {/* Explicit role: `list-style: none` drops list semantics in Safari/VoiceOver. */}
+          <ul className="td-distros__list" role="list">
             {distributions?.map((distribution) => {
               const info = getDistributionInfo(distribution);
               const name = info.i18nKey

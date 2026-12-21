@@ -30,6 +30,8 @@ describe("DistributionAvailability", () => {
     expect(
       screen.getByRole("heading", { name: "OpenTelemetry Collector Contrib" })
     ).toBeInTheDocument();
+    expect(screen.getByRole("list")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("docker pull otel/opentelemetry-collector:latest")).toBeInTheDocument();
     expect(
       screen.getByText("docker pull otel/opentelemetry-collector-contrib:latest")
