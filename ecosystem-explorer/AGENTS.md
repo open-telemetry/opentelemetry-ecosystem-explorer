@@ -85,8 +85,8 @@ reason, because expiry is evaluated at read time.
 ## SEO and agent delivery
 
 The app serves per-route metadata and Markdown to non-browser clients (search engines, social
-scrapers, and HTTP-only AI agents). See `docs/seo-and-agent-delivery.md` for the full architecture.
-Key rules when working here:
+scrapers, and HTTP-only AI agents). See `docs/seo-and-agent-delivery.md` at the repo root for the
+full architecture. Key rules when working here:
 
 - `src/lib/seo/` (`constants.ts`, `derive.ts`) is the single source of truth for per-URL titles,
   descriptions, and canonical paths. It is imported by the build scripts, the client `<Seo>`
@@ -116,6 +116,12 @@ Feature flags live in `src/lib/feature-flags.ts` and are accessed via `isEnabled
 They're read from `import.meta.env.VITE_FEATURE_FLAG_*` and baked at build time, so they cannot be
 toggled at runtime. Document new flags in `.env.development` for local testing.
 
+The one exception is `V1_REDESIGN`: on builds where it is off (production), a visitor can opt into
+the V1 app with `?v1=on` or the "Preview the redesign" toggle at the bottom of `/about`, and leave
+with `?v1=off`, the same toggle, or "Back to the current site" in the V1 footer.
+`src/lib/v1-preview.ts` stores the choice in localStorage; `App.tsx` and `main.tsx` read it through
+`shouldRenderV1()`.
+
 ## Internationalization (i18n)
 
 The app uses [i18next](https://www.i18next.com/) + [react-i18next](https://react.i18next.com/).
@@ -125,8 +131,9 @@ Runtime config lives in `src/i18n/config.ts`. Locale files are served as static 
 public/locales/{lng}/{namespace}.json
 ```
 
-Currently supported languages: `en`, `es`. Active namespaces: `common`, `layout`, `home`,
-`collector`, `java-agent`, `about`, `ecosystem`, `list`.
+Currently supported languages: `en`, `es`. Active namespaces are the `NAMESPACES` list in
+`src/i18n/languages.ts`: `common`, `layout`, `home`, `collector`, `java-agent`, `javascript`,
+`about`, `ecosystem`, `list`, `detail`, `semantic-conventions`, `python`.
 
 ### Patterns
 
@@ -163,7 +170,7 @@ getI18n().t("namespace:some.key");
 ### Adding a new namespace
 
 1. Create `public/locales/{lng}/{ns}.json` for every supported language (currently `en` and `es`).
-2. Add `"{ns}"` to the `ns` array in `src/i18n/config.ts`.
+2. Add `"{ns}"` to `NAMESPACES` in `src/i18n/languages.ts` (`src/i18n/config.ts` reads it).
 3. Add the import and entry to **both** test setup files:
    - `src/test/setup.ts` (unit tests)
    - `src/test/integration/setup.ts` (integration tests)
@@ -185,93 +192,21 @@ getI18n().t("namespace:some.key");
   from all other language files; no key exists only in a non-English file (orphan keys with no `en`
   counterpart).
 
-## Accessibility Guidelines
+## Accessibility
 
-Accessibility is a critical requirement for all UI components. Prioritize accessibility from the
-start, not as an afterthought.
+The site targets WCAG 2.1 AA in both themes. General good practice (semantic elements, keyboard
+reachability, visible focus) applies as usual; these are the points this codebase has needed spelled
+out:
 
-**Required Attributes:**
+- Any button that holds a pressed/unpressed state (toggles, filters, favorites) sets `aria-pressed`,
+  because screen readers otherwise announce it as a plain button.
+- Icon-only buttons and other controls without visible text get `aria-label` or `aria-labelledby`.
+  Purely decorative icons and SVGs are hidden with `aria-hidden="true"`.
+- Form inputs are tied to a `<label>` with `htmlFor`/`id`; error states use `aria-invalid` and
+  `aria-describedby`.
+- Color contrast meets WCAG AA in light and dark.
 
-- Use semantic HTML elements (`<nav>`, `<main>`, `<header>`, `<footer>`, `<button>`, etc.)
-- Add `aria-label` or `aria-labelledby` to icon-only buttons and interactive elements
-- Include `role` attributes when semantic HTML isn't sufficient (e.g., `role="img"` for decorative
-  SVGs)
-- Provide text alternatives for images and icons using `aria-label` or `alt` attributes
-
-**Interactive Elements:**
-
-- Ensure all interactive elements are keyboard accessible
-- Maintain visible focus indicators
-- Use proper button elements (`<button>`) instead of div/span with click handlers
-- Support both mouse and keyboard interactions
-- **Toggle buttons MUST use `aria-pressed`** to indicate their state (`aria-pressed="true"` when
-  active, `aria-pressed="false"` when inactive)
-- Filter buttons, favorite buttons, or any button that maintains a pressed/unpressed state requires
-  `aria-pressed`
-
-**Form Controls:**
-
-- Always associate labels with form inputs using `htmlFor` and `id`
-- Provide clear placeholder text or helper text for complex inputs
-- Use `aria-invalid` and `aria-describedby` for error states
-- Group related form controls with `<fieldset>` and `<legend>`
-
-**Examples:**
-
-```tsx
-// Good: Icon button with accessible label
-<button aria-label="Close menu">
-  <XIcon />
-</button>
-
-// Good: Toggle button with state
-<button
-  aria-pressed={isActive}
-  onClick={() => setIsActive(!isActive)}
->
-  Filter by Spans
-</button>
-
-// Good: Decorative SVG with role
-<svg role="img" aria-label="Animated compass">
-  {/* ... */}
-</svg>
-
-// Good: Form input with label
-<label htmlFor="search" className="text-sm font-medium">
-  Search
-</label>
-<input
-  id="search"
-  type="text"
-  aria-label="Search instrumentations"
-  placeholder="Search..."
-/>
-
-// Good: Link with meaningful text
-<Link to="/java-agent" aria-label="View Java Agent instrumentation explorer">
-  Java Agent
-</Link>
-```
-
-**Testing:**
-
-- Verify components work with keyboard navigation (Tab, Enter, Space, Arrow keys)
-- Test with screen readers when implementing complex interactions
-- Use semantic HTML and ARIA attributes appropriately (not excessively)
-- Test all interactive states (hover, focus, active, disabled) for proper feedback
-
-**Code Review Checklist:**
-
-When reviewing UI components, always verify:
-
-- [ ] All interactive elements have appropriate ARIA attributes
-- [ ] Toggle buttons use `aria-pressed`
-- [ ] Icon-only buttons have `aria-label`
-- [ ] Form inputs are properly labeled
-- [ ] Keyboard navigation works correctly
-- [ ] Focus indicators are visible
-- [ ] Color contrast meets WCAG AA standards (use browser dev tools to verify)
+When reviewing UI changes, check these along with keyboard navigation and focus visibility.
 
 ## Footguns
 

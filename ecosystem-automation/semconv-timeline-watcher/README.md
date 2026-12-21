@@ -32,12 +32,21 @@ dispositions complete a revision, and only a maintainer's change to `timeline.js
 
 ## Sources
 
-| Source                       | Mode     | Revisions                                                                                                                                                                                               | Baseline                                                                                                          |
-| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `semantic-conventions`       | releases | every published, non-draft, non-prerelease GitHub release not already in `timeline.json`; the tag is resolved to a commit in a full clone                                                               | the nearest _ancestor_ release (not the previous version number: patch `v1.41.1` is not an ancestor of `v1.42.0`) |
-| `semantic-conventions-genai` | commits  | one coalesced, open-ended range from the cursor (or `reviewedThrough`) to the resolved head of `origin/main`; no tags are invented and the date is the head commit's UTC committer date (`commit-date`) | the start of the range                                                                                            |
+Each source's mode comes from its entry in `timeline.json`, so switching a source's mode is a
+reviewed data change, not a code change.
 
-Because a range starts at the reviewed boundary, definitions imported from core before the move are
+| Mode      | Revisions                                                                                                                                                                                               | Baseline                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `release` | every published, non-draft, non-prerelease GitHub release not already in `timeline.json`; the tag is resolved to a commit in a full clone                                                               | the nearest _ancestor_ release (not the previous version number: patch `v1.41.1` is not an ancestor of `v1.42.0`); for a source's first release, `reviewedThrough` when it is an ancestor |
+| `commit`  | one coalesced, open-ended range from the cursor (or `reviewedThrough`) to the resolved head of `origin/main`; no tags are invented and the date is the head commit's UTC committer date (`commit-date`) | the start of the range                                                                                                                                                                    |
+
+| Source                             | Mode      | Notes                                                                                                                                                        |
+| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `semantic-conventions`             | `release` | core                                                                                                                                                         |
+| `semantic-conventions-genai`       | `release` | monitored by commit until its first release, `v0.1.0`; the reviewed range up to it stays in its candidate files                                              |
+| `semantic-conventions-client-side` | `commit`  | publishes only `-dev` prereleases so far; switch it to `release` (with `reviewedThrough` at an accepted release) once it publishes a release that is not one |
+
+Because discovery starts at the reviewed boundary, definitions imported from core before a move are
 never proposed as new origins. Namespaces of a lane whose migration is already accepted are not
 proposed again from the old repository.
 
@@ -64,26 +73,32 @@ replay: core's changelog is not split by range. Every candidate sets `requiresRe
 automation/manual boundary. Weaver is not used; a pinned evaluation can be added behind the same
 snapshot interface if it proves worthwhile.
 
+Span and metric _refinements_ in `definition/2` files count as structure, not subjects. A span
+definition converted to a refinement therefore shows up as a `removed` candidate even though nothing
+was removed (core `dynamodb` in v1.45.0, GenAI `anthropic` and `azure`).
+
 ## Commands
 
 ```sh
-uv run semconv-timeline-watcher run                       # both sources, as the nightly workflow does
+uv run semconv-timeline-watcher run                       # every source, as the scheduled workflow does
 uv run semconv-timeline-watcher run --source semantic-conventions --tag v1.45.0 --force
-uv run semconv-timeline-watcher run --source semantic-conventions-genai --from <sha> --to <sha>
+uv run semconv-timeline-watcher run --source semantic-conventions-client-side --from <sha> --to <sha>
 uv run semconv-timeline-watcher check                     # validate dispositions against timeline.json
 GITHUB_REPOSITORY=owner/repo uv run semconv-timeline-watcher review   # create/update issues
 ```
 
 `run` needs `GITHUB_TOKEN` for the release list. A failing source keeps its previous state and does
 not stop the other; the exit code is non-zero if any failed. Clones live in `tmp_repos/` (override
-with `SEMCONV_REPO_PATH` / `SEMCONV_GENAI_REPO_PATH`).
+with `SEMCONV_REPO_PATH` / `SEMCONV_GENAI_REPO_PATH` / `SEMCONV_CLIENT_SIDE_REPO_PATH`). `--tag`
+replays a release of a `release`-mode source only.
 
 ## Review and disposition
 
 Each pending or partial revision has one issue, found by the hidden marker
 `<!-- semconv-timeline-review: <key> -->` (`semantic-conventions@v1.45.0`, or
-`semantic-conventions-genai@<12-char start>..` for the open-ended range), so reruns and overlapping
-workflows update it rather than duplicate it. A closed issue whose review is incomplete is reopened.
+`semantic-conventions-client-side@<12-char start>..` for an open-ended range), so reruns and
+overlapping workflows update it rather than duplicate it. A closed issue whose review is incomplete
+is reopened.
 
 The watcher never closes an issue. Once a revision is complete (every candidate disposed of, or a
 `noMilestone` reason recorded) it stops updating that revision's issue and leaves it as it is; a
@@ -117,11 +132,12 @@ advance coverage, move `reviewedThrough` in `timeline.json` in the same change.
   `check`. Accepted history is never rewritten. A replay at a new commit keeps a disposition only
   for a candidate whose evidence is unchanged and never keeps `noMilestone`; what was reset is shown
   in the review.
-- A GenAI range that grows while still unreviewed keeps its key. New commits are never covered by an
-  earlier `noMilestone`: once a range is complete, the next range starts at the later of its end and
-  `reviewedThrough`. A manual `--from/--to` replay is reviewed like any range but never moves that
-  start.
-- If upstream rewrites the GenAI history so the start is no longer an ancestor, the source fails.
+- A commit-mode range that grows while still unreviewed keeps its key. New commits are never covered
+  by an earlier `noMilestone`: once a range is complete, the next range starts at the later of its
+  end and `reviewedThrough`. A manual `--from/--to` replay is reviewed like any range but never
+  moves that start.
+- If upstream rewrites a commit-mode source's history so the start is no longer an ancestor, the
+  source fails.
 
 ## Failures and malformed files
 
@@ -131,18 +147,19 @@ advance coverage, move `reviewedThrough` in `timeline.json` in the same change.
   its `check` step, which notifies maintainers.
 - Candidate files and `state.json` are shape-checked on every read. A malformed candidate file fails
   only its own revision and is never overwritten; a malformed `state.json` fails only its source.
-  The other source keeps running, and `check` lists every defect.
+  The other sources keep running, and `check` lists every defect.
 - Review issues neutralise `@mentions` in upstream or hand-edited text and are truncated below
   GitHub's body limit. For a lane that moved between sources, the review shows the destination's
   monitoring status and the interval that is still uncovered.
 
 ## Workflow
 
-`.github/workflows/nightly-semconv-timeline.yml` runs nightly and on manual dispatch, one job chain
+`.github/workflows/semconv-timeline-discovery.yml` runs weekly and on manual dispatch, one job chain
 per source (candidate PR through `reusable-registry-sync.yml`, then review issues, with failures
 reported through `reusable-workflow-notification.yml`). Merging the candidate PR accepts nothing.
 Manual `tag`, `from`, `to` and `force` inputs require choosing one source and are validated by the
-watcher; dispatching requires write access.
+watcher; dispatching requires write access. The `validate-inputs` job repeats each source's mode to
+reject a `tag` for a commit-mode source early: change it together with the mode in `timeline.json`.
 
 The sync job force-pushes the automation branch, so `run --carry-branch <branch>` first copies the
 branch's pending candidate files into the working tree, as data: each is parsed, validated like any

@@ -9,11 +9,11 @@
       "registry_commit": "141eb5589677ef1a18f70a2960284225406dc2cb"
     },
     "configuration": {
-      "release_tag": "data-configuration-ff3eb0ebf3a6",
+      "release_tag": "data-configuration-9afbcf4ef345",
       "asset": "configuration.tar.gz",
-      "content_digest": "ff3eb0ebf3a6517cc7e25e5a06f14db8cd2b247eec230a2000cefffb24f16d6b",
-      "archive_sha256": "1c6cc2df946d65e4cc0bcb40e7f6dcf91092513d9d461eb9edaa0b686b40ca2d",
-      "registry_commit": "ff7282a76b176211e4740f4a740d66e359e28a90"
+      "content_digest": "9afbcf4ef345e689f46a8eebc2d72654949ecc32ba47689fd52dc52ad5a504a0",
+      "archive_sha256": "d23c86f04eef7b23570d16fd32037a79b321bdc68e219183a883bc0ce716491b",
+      "registry_commit": "4ba74818b2af34ddaee907a6527f3018652db62d"
     },
     "javaagent": {
       "release_tag": "data-javaagent-5a447c1bda96",
@@ -23,18 +23,18 @@
       "registry_commit": "6efe92d14419f325a4375afd1250635037718570"
     },
     "javascript": {
-      "release_tag": "data-javascript-7c7616027dcb",
+      "release_tag": "data-javascript-a9fb97156ef4",
       "asset": "javascript.tar.gz",
-      "content_digest": "7c7616027dcb0e8e5d06be488b00f9fb763e07cc7da5d31da1ccf9fffbe935de",
-      "archive_sha256": "dfed857820a6cd853897558323ce7d4ff8324deb10e3b7c179933a3423f03fa6",
-      "registry_commit": "141eb5589677ef1a18f70a2960284225406dc2cb"
+      "content_digest": "a9fb97156ef45dc3081ba70948d271513ca31217968b33666e1529de544af1a7",
+      "archive_sha256": "52a6255d8d2a550583017f10fd7a7bdd4a44ace89cb06516330301f57588106c",
+      "registry_commit": "79bc1cd30dbd8e1605836061e54aa86a782ee0b6"
     },
     "python": {
-      "release_tag": "data-python-31b3c96eeca3",
+      "release_tag": "data-python-ca6dad2d076f",
       "asset": "python.tar.gz",
-      "content_digest": "31b3c96eeca3b5441682c7db0d27998db91b302f035639bb89f7452085ac039f",
-      "archive_sha256": "141303ea2f3846a73ab893e4b0c5574b0a4804368b4443e4620645fc491f74a6",
-      "registry_commit": "22d0ee0ecdec45c9d3525e3bcdc519a31ef976b3"
+      "content_digest": "ca6dad2d076f778424be3e4538a1c641f9e71889f99a2996d9ff0108ac6d7423",
+      "archive_sha256": "c2dd08e1e5f053a7a0c569a28d0d1c836c75aef33502fdf8f46c3d91cd90888c",
+      "registry_commit": "79bc1cd30dbd8e1605836061e54aa86a782ee0b6"
     }
   }
 }

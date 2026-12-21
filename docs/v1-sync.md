@@ -1,5 +1,12 @@
 # Sync main to v1
 
+> [!TIP]
+>
+> To review V1 against current production data without this branch, open
+> <https://explorer.opentelemetry.io/?v1=on>, or use the "Preview the redesign" toggle at the bottom
+> of `/about`. The choice persists in the browser; `?v1=off`, the same toggle, or "Back to the
+> current site" in the V1 footer reverts it. See `ecosystem-explorer/src/lib/v1-preview.ts`.
+
 Use `sync-main-to-v1.yml` to merge remote `main` into the permanent `v1` preview branch on pushes to
 `main`. For a manual run, select `main`. The job runs in the upstream repository once you set
 `V1_SYNC_ENABLED=true`; it skips forks.

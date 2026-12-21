@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { OpenTelemetryWordmark } from "@/v1/components/icons/opentelemetry-wordmark";
 import { LanguageToggle } from "@/v1/components/ui/language-toggle";
@@ -35,9 +35,6 @@ import { ThemeToggle } from "@/v1/components/ui/theme-toggle";
 export function NavBar() {
   const { t } = useTranslation("layout");
   const [isOpen, setIsOpen] = useState(false);
-
-  // When internal links land inside the collapsed panel, close it from each
-  // link's `onClick` rather than reintroducing a pathname-watching effect.
 
   useEffect(() => {
     if (!isOpen) return;
@@ -109,6 +106,11 @@ export function NavBar() {
           <div className="td-navbar-nav-scroll">
             <nav aria-label={t("v1.navBar.primaryAriaLabel")}>
               <ul className="navbar-nav">
+                <li className="nav-item">
+                  <NavLink to="/about" className="nav-link" onClick={() => setIsOpen(false)}>
+                    {t("v1.navBar.about")}
+                  </NavLink>
+                </li>
                 <li className="nav-item">
                   <a
                     className="nav-link"

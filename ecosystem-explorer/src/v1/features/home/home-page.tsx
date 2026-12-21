@@ -22,13 +22,12 @@ import { Seo } from "@/components/seo/seo";
 import { CoverBlock } from "@/v1/components/home/cover-block";
 import { EcosystemsGrid } from "@/v1/components/home/ecosystems-grid";
 import { GlobalSearch } from "@/v1/components/home/global-search";
-import { RecentActivityRail } from "@/v1/components/home/recent-activity-rail";
 import { SignalsRow } from "@/v1/components/home/signals-row";
 import { StatsBand } from "@/v1/components/home/stats-band";
 
 /**
  * Home page (v1) — composes the v1 chrome with home-specific sections.
- * Only the GlobalSearch slot inside CoverBlock is still a skeleton.
+ * RecentActivityRail is omitted until the generated activity feed pipeline ships (#1621).
  * The CncfCallout and FooterV1 are mounted by `<V1App />`, not here.
  */
 export function HomeV1() {
@@ -71,14 +70,7 @@ export function HomeV1() {
 
       <EcosystemsGrid />
 
-      <section className="td-box td-box--muted" aria-label={t("homeV1.sectionsAriaLabel")}>
-        <div className="td-box__container">
-          <div className="td-two-col">
-            <SignalsRow />
-            <RecentActivityRail />
-          </div>
-        </div>
-      </section>
+      <SignalsRow />
     </div>
   );
 }

@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
-import { ExternalLink, Filter, Search, X } from "lucide-react";
+import { Filter, Search, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
+import { javascriptDetailPath } from "@/lib/seo/derive";
 import type { JavascriptIndexPackage, JavascriptRelatedPackage } from "@/types/javascript";
 import { FacetPanelShell } from "@/v1/components/list/facet-panel";
 import { CheckboxFacet, type FacetOption } from "@/v1/components/list/facets";
@@ -26,7 +28,6 @@ import {
   JS_SORTS,
   activeJavascriptFilterCount,
   matchedModuleNames,
-  npmPackageUrl,
   packageDisplayTitle,
   safeHttpUrl,
   type JavascriptBundleFacet,
@@ -35,6 +36,7 @@ import {
   type JavascriptPlatformFacet,
   type JavascriptSortMode,
 } from "@/v1/lib/javascript-filters";
+import { listReturnState } from "@/v1/lib/javascript-detail";
 
 export interface JavascriptFacetPanelProps {
   filters: JavascriptListFilters;
@@ -215,23 +217,16 @@ export function JavascriptFacetDrawerToggle({
 }
 
 function PackageTitle({ pkg }: { pkg: JavascriptIndexPackage }) {
-  const { t } = useTranslation("javascript");
-  const title = packageDisplayTitle(pkg);
-  const href = npmPackageUrl(pkg.npm_package);
-  if (!href) {
-    return <strong className="td-js-row__name">{title}</strong>;
-  }
+  const { search } = useLocation();
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to={javascriptDetailPath(pkg)}
+      // Hands the current filters to the detail page so its breadcrumb returns here.
+      state={listReturnState(search)}
       className="td-js-row__link"
-      aria-label={t("list.npmLinkAria", { name: title })}
     >
-      <span>{title}</span>
-      <ExternalLink className="td-js-row__link-icon" aria-hidden focusable="false" />
-    </a>
+      {packageDisplayTitle(pkg)}
+    </Link>
   );
 }
 

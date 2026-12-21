@@ -4,7 +4,7 @@ issue: 947
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-12-03"
+last_updated: "2026-12-19"
 ---
 
 ## Next steps
@@ -28,14 +28,14 @@ too, so the manifest on `main` pins all four. The `split`, planned in
 became the fifth archived ecosystem on 2026-11-20, when the nightly first built it in
 [#1439](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/pull/1439).
 
-Phase 3 is under way, as three pull requests merged in the order 3a, 3c, 3b; 3a has merged (see the
-sequence below and the decision log). The issue's author
+Phase 3 is under way, as three pull requests merged in the order 3a, 3c, 3b; 3a and 3c have merged
+(see the sequence below and the decision log). The issue's author
 [agreed on #947](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/947#issuecomment-7385562749)
 that a change report in the nightly pull request body replaces the file diff for review, and that
 pull requests changing builder output and the frontend together split into a builder pull request,
-the nightly, and a frontend pull request. 3a is written up in [`03a-fetch.md`](./03a-fetch.md); 3b,
-3c and 4 have their decisions settled in [`design-decisions.md`](./design-decisions.md) but no phase
-document yet.
+the nightly, and a frontend pull request. 3a is written up in [`03a-fetch.md`](./03a-fetch.md) and
+3c in [`03c-change-report.md`](./03c-change-report.md); 3b and 4 have their decisions settled in
+[`design-decisions.md`](./design-decisions.md) but no phase document yet.
 
 ## Sequence
 
@@ -49,8 +49,8 @@ reverts with a plain `git revert`.
 | 2     | Producer: builder emits reproducible per-ecosystem archives and the manifest; the nightly publishes releases and detects change by content digest | yes        | merged      |
 | split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | merged      |
 | 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | merged      |
-| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | next        |
-| 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | not planned |
+| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | merged      |
+| 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | next        |
 | 4     | **The flip** — `git rm -r --cached` plus `.gitignore`                                                                                             | **no**     | not planned |
 
 3c used to sit outside the sequence. It is now a gate for phase 4: maintainers review the nightly
@@ -99,7 +99,8 @@ archive **omits**, which is the failure that matters.
   ecosystem, `python` included. Waiting instead for a change in every ecosystem could take months:
   `configuration` has published one release since 2026-10-05.
 - Phase 3c's change report has shadow-run on the nightly data pull requests, so the maintainers who
-  review them have checked it against the file diff it replaces.
+  review them have checked it against the file diff it replaces. The checks are recorded in the
+  [table in `03c-change-report.md`](./03c-change-report.md#checking-the-report-against-the-diff).
 - The contributor docs describe the order for pull requests that change builder output and the
   frontend together: the builder pull request, then the nightly, then the frontend pull request.
   After the flip a pull request cannot carry generated data, and a frontend sentinel for an
@@ -145,7 +146,8 @@ the flip.
   `build-explorer-database.yml` and `db-builder-integration.yml`) and the git-based staging in the
   nightly must change in the flip pull request itself. `git rm --cached` and the ignore rule must
   include `javascript/` and `python/`. Until then no ecosystem directory may be ignored, or the
-  tripwire fails every run.
+  tripwire fails every run. `.ai/skills/database-build-review/diff_build_pr.py` and its skill read
+  git, so they stop working at the flip and must be replaced in the flip pull request or before.
 - **Follow-ups out of #1161**: make `run_builder` table-driven so `ECOSYSTEMS` derives from it;
   remove the remaining literal ecosystem lists in `build-and-test.yml` and `AGENTS.md`.
 

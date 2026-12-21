@@ -52,13 +52,13 @@ interface HistorySourceBase {
 
 export type HistorySource =
   | (HistorySourceBase & {
-      /** Discovered from published releases (core). */
+      /** Discovered from published releases (core, GenAI). */
       mode: "release";
       /** Accepted history covers everything up to and including this revision. */
       reviewedThrough: HistoryRevision;
     })
   | (HistorySourceBase & {
-      /** Discovered from commits, with no release tags (GenAI). */
+      /** Discovered from commits, with no published release (client-side). */
       mode: "commit";
       /** Accepted history covers everything up to and including this revision. */
       reviewedThrough: HistoryRevision;

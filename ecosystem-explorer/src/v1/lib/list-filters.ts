@@ -122,7 +122,7 @@ function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], 
   return (allowed as readonly string[]).includes(lower) ? (lower as T) : fallback;
 }
 
-function parsePage(raw: string | null): number {
+export function parsePage(raw: string | null): number {
   if (!raw) return 1;
   const trimmed = raw.trim();
   if (!/^\d+$/.test(trimmed)) return 1;
