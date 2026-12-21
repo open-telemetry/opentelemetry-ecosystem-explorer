@@ -363,6 +363,36 @@ describe("agent-negotiation HTML metadata injection", () => {
     expect(await res!.text()).not.toContain("Page not found");
   });
 
+  it("treats a historical/removed Java instrumentation path with ?version= as known (200)", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/java-agent/instrumentation/akka-http-10.0?version=2.26.1"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("still returns 404 for an unknown Java instrumentation without a historical version param", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    const unversioned = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz"),
+      context
+    );
+    expect(unversioned?.status).toBe(404);
+    const latest = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz?version=latest"),
+      context
+    );
+    expect(latest?.status).toBe(404);
+    const invalidVersion = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz?version=not-a-version"),
+      context
+    );
+    expect(invalidVersion?.status).toBe(404);
+  });
+
   it("injects generated metadata and Markdown for a known Python package", async () => {
     const handler = await freshHandler();
     const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";

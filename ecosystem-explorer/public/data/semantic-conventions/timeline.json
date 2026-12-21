@@ -8,17 +8,27 @@
       "mode": "release",
       "paths": ["CHANGELOG.md", "docs", "model"],
       "reviewedThrough": {
-        "tag": "v1.44.0",
-        "commit": "e10a930844c6951757a43b849d364f7d056ac32b"
+        "tag": "v1.46.0",
+        "commit": "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2"
       }
     },
     {
       "id": "semantic-conventions-genai",
       "repository": "https://github.com/open-telemetry/semantic-conventions-genai",
+      "mode": "release",
+      "paths": ["CHANGELOG.md", "changelog.d", "docs", "model"],
+      "reviewedThrough": {
+        "tag": "v0.1.0",
+        "commit": "d0e74ba6c48bcc4ded473b1828a8212f06b23753"
+      }
+    },
+    {
+      "id": "semantic-conventions-client-side",
+      "repository": "https://github.com/open-telemetry/semantic-conventions-client-side",
       "mode": "commit",
       "paths": ["changelog.d", "docs", "model"],
       "reviewedThrough": {
-        "commit": "ebe3d1fb9fdda3398099e11ef91c4c490912f88d"
+        "commit": "83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339"
       }
     },
     {
@@ -367,6 +377,29 @@
       "date": "2026-08-04",
       "dateBasis": "release-published-at",
       "baseline": "semantic-conventions@v1.43.0"
+    },
+    {
+      "key": "semantic-conventions@v1.45.0",
+      "tag": "v1.45.0",
+      "commit": "fb30ca17193b551473b1f43c315482918ab6987c",
+      "date": "2026-11-02",
+      "dateBasis": "release-published-at",
+      "baseline": "semantic-conventions@v1.44.0"
+    },
+    {
+      "key": "semantic-conventions@v1.46.0",
+      "tag": "v1.46.0",
+      "commit": "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2",
+      "date": "2026-12-14",
+      "dateBasis": "release-published-at",
+      "baseline": "semantic-conventions@v1.45.0"
+    },
+    {
+      "key": "semantic-conventions-genai@v0.1.0",
+      "tag": "v0.1.0",
+      "commit": "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
+      "date": "2026-11-21",
+      "dateBasis": "release-published-at"
     }
   ],
   "lanes": [
@@ -398,7 +431,7 @@
       "id": "messaging",
       "title": "Messaging",
       "subtitle": "Spans + selected metrics",
-      "namespaces": ["messaging"]
+      "namespaces": ["kafka", "messaging", "rabbitmq", "rocketmq"]
     },
     {
       "id": "k8s",
@@ -408,15 +441,20 @@
     },
     {
       "id": "browser",
-      "title": "Browser",
-      "subtitle": "Attributes + web vitals",
-      "namespaces": ["browser"]
+      "title": "Client-side",
+      "subtitle": "Browser + mobile apps",
+      "namespaces": ["app", "browser", "device", "session"],
+      "migration": {
+        "eventId": "browser-moved",
+        "from": "semantic-conventions",
+        "to": "semantic-conventions-client-side"
+      }
     },
     {
       "id": "genai",
       "title": "Generative AI",
       "subtitle": "History in the core repository",
-      "namespaces": ["gen-ai", "mcp", "openai"],
+      "namespaces": ["a2a", "gen-ai", "mcp", "openai"],
       "migration": {
         "eventId": "genai-moved",
         "from": "semantic-conventions",
@@ -886,6 +924,38 @@
       "major": true
     },
     {
+      "id": "browser-moved",
+      "lane": "browser",
+      "revision": "semantic-conventions@v1.46.0",
+      "type": "moved",
+      "short": "Moved out of core",
+      "title": "Core browser, app, device, and session conventions are deprecated and moved to a client-side repository",
+      "detail": "The browser, app, device, and session conventions are deprecated in the core repository in favor of the dedicated client-side semantic-conventions repository. The definitions remain in core but are excluded from dependency resolution. This is a repository migration, not the end of client-side conventions.",
+      "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.46.0/CHANGELOG.md#v1460",
+      "major": true,
+      "date": "2026-12-14",
+      "evidence": [
+        {
+          "source": "semantic-conventions",
+          "namespaces": ["app", "browser", "device", "session"],
+          "links": [
+            "https://github.com/open-telemetry/semantic-conventions/pull/4337",
+            "https://github.com/open-telemetry/semantic-conventions/pull/4306",
+            "https://github.com/open-telemetry/semantic-conventions/pull/4308"
+          ]
+        },
+        {
+          "source": "semantic-conventions-client-side",
+          "namespaces": ["app", "browser", "device", "session"],
+          "links": [
+            "https://github.com/open-telemetry/semantic-conventions-client-side/pull/62",
+            "https://github.com/open-telemetry/semantic-conventions-client-side/pull/48",
+            "https://github.com/open-telemetry/semantic-conventions-client-side/pull/51"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rpc-generalized",
       "lane": "rpc",
       "revision": {
@@ -940,6 +1010,18 @@
       "date": "2023-12-15"
     },
     {
+      "id": "messaging-system-namespaces",
+      "lane": "messaging",
+      "revision": "semantic-conventions@v1.45.0",
+      "type": "change",
+      "short": "System namespaces",
+      "title": "System-specific messaging attributes move to their own namespaces",
+      "detail": "Attributes for individual messaging systems move out of messaging.*: Kafka, RabbitMQ, and RocketMQ attributes become kafka.*, rabbitmq.*, and rocketmq.*, and the GCP Pub/Sub, Azure Service Bus, and Event Hubs attributes move to gcp.pubsub.*, azure.servicebus.*, and azure.eventhubs.*. The old attributes are deprecated, and messaging.system is renamed to messaging.system.name in the same release. The generic messaging conventions are unchanged.",
+      "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/CHANGELOG.md#v1450",
+      "major": false,
+      "date": "2026-11-02"
+    },
+    {
       "id": "rpc-baseline",
       "lane": "rpc",
       "revision": "semantic-conventions@v1.37.0",
@@ -950,6 +1032,19 @@
       "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.44.0/docs/rpc/README.md",
       "major": true,
       "date": "2025-08-25"
+    },
+    {
+      "id": "rpc-stable",
+      "lane": "rpc",
+      "revision": "semantic-conventions@v1.45.0",
+      "type": "stability",
+      "short": "Core RPC stable",
+      "title": "Core RPC spans and call duration metrics, including gRPC and Dubbo, become stable",
+      "detail": "RPC client and server spans and the client and server call duration metrics are marked stable, together with the gRPC and Apache Dubbo conventions. The release also renames rpc.response.status_code to rpc.status_code and replaces the metadata attributes with header and trailer attributes. This does not make every RPC attribute or system stable.",
+      "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/CHANGELOG.md#v1450",
+      "transition": "release candidate → stable",
+      "major": true,
+      "date": "2026-11-02"
     },
     {
       "id": "system-baseline",
@@ -986,6 +1081,18 @@
       "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/README.md",
       "major": true,
       "date": "2025-07-05"
+    },
+    {
+      "id": "genai-a2a",
+      "lane": "genai",
+      "revision": "semantic-conventions-genai@v0.1.0",
+      "type": "domain",
+      "short": "A2A protocol",
+      "title": "Agent-to-agent (A2A) protocol conventions are introduced",
+      "detail": "The a2a namespace adds client and server spans for the A2A protocol, with protocol, message, task, and tenant attributes and error reporting across its JSON-RPC, HTTP+JSON, and gRPC bindings. It ships in the first standalone GenAI release.",
+      "source": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/CHANGELOG.md#v010",
+      "major": false,
+      "date": "2026-11-21"
     },
     {
       "id": "http-freeze",
@@ -1071,6 +1178,19 @@
       "transition": "selected memory metrics → release candidate"
     },
     {
+      "id": "k8s-usage-metrics-rc",
+      "lane": "k8s",
+      "revision": "semantic-conventions@v1.45.0",
+      "type": "stability",
+      "short": "Usage metrics RC",
+      "title": "Selected Kubernetes and container CPU usage, filesystem, network, and uptime metrics reach release candidate",
+      "detail": "Pod, node, and container CPU usage, filesystem, paging-fault, and uptime metrics, and pod and node network metrics, are promoted to release candidate. This continues the scoped CPU time and memory promotions and does not promote the entire Kubernetes metric surface.",
+      "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/CHANGELOG.md#v1450",
+      "major": true,
+      "date": "2026-11-02",
+      "transition": "selected usage metrics → release candidate"
+    },
+    {
       "id": "javascript-runtime",
       "lane": "runtime",
       "revision": "opentelemetry-specification@v1.10.0",
@@ -1081,6 +1201,19 @@
       "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.44.0/CHANGELOG.md#v1100-2022-04-01",
       "major": false,
       "date": "2022-04-01"
+    },
+    {
+      "id": "system-attributes-rc",
+      "lane": "runtime",
+      "revision": "semantic-conventions@v1.45.0",
+      "type": "stability",
+      "short": "System attrs RC",
+      "title": "Attributes used by the system metrics reach release candidate",
+      "detail": "Filesystem, paging, and Linux memory state attributes used by the hostmetrics system metrics are promoted to release candidate; system.memory.state follows in v1.46.0. The attributes are promoted, not the system metrics themselves.",
+      "source": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/CHANGELOG.md#v1450",
+      "major": false,
+      "date": "2026-11-02",
+      "transition": "development → release candidate"
     },
     {
       "id": "cloudevents",

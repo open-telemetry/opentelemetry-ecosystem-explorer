@@ -93,6 +93,18 @@ describe("CollectorDiffPageV1", () => {
     });
   });
 
+  it("replaces the previous page's title with a comparison title", () => {
+    document.title = "Previous page";
+    mockByVersion({
+      "0.149.0": { data: FROM, loading: false, error: null },
+      "0.150.0": { data: TO, loading: false, error: null },
+    });
+
+    renderAtRoute(`${BASE}?from=0.149.0&to=0.150.0`);
+
+    expect(document.title).toBe("Compare OTLP Receiver versions — OpenTelemetry Collector");
+  });
+
   it("renders the invalid-params state when from/to are missing", () => {
     mockByVersion({});
 

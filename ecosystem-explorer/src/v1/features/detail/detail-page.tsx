@@ -29,14 +29,16 @@
  *
  * Data: reuses `useCollectorComponent` + `useCollectorComponents` from the
  * existing hooks so the v1 view is a re-skin, not a reimplementation. The
- * configuration, README, and examples tabs are not yet backed by registry
- * data — they render their empty states with a link out to the source.
+ * configuration and examples tabs are not yet backed by registry data — they
+ * render their empty states with a link out to the source; the README tab
+ * renders `CollectorReadmeTab` whenever `markdown_hash` is present.
  */
 
 import { AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
+import { Seo } from "@/components/seo/seo";
 import { CollectorReadmeTab } from "@/features/collector/components/collector-readme-tab";
 import {
   useCollectorComponent,
@@ -45,6 +47,8 @@ import {
   useCollectorVersions,
   useComponentVersions,
 } from "@/hooks/use-collector-data";
+import { DEFAULT_TITLE } from "@/lib/seo/constants";
+import { deriveCollectorMeta } from "@/lib/seo/derive";
 import type { CollectorComponent } from "@/types/collector";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import {
@@ -179,6 +183,7 @@ export function CollectorDetailPageV1() {
   if (loading || versionLoading || (error && componentVersionsQ.loading)) {
     return (
       <div className="td-detail">
+        <Seo />
         <div className="td-detail__loading" role="status" aria-live="polite">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden focusable="false" />
           <span>{t("loading")}</span>
@@ -191,8 +196,17 @@ export function CollectorDetailPageV1() {
     // The registry simply has no entry here: name the release, and offer the
     // newest one that does carry the component so the user isn't dead-ended.
     const suggestion = notReleasedHere ? releasedVersions?.[0] : undefined;
+    // A component with no release at all is unknown, so it gets the title the edge serves.
+    const title = suggestion
+      ? deriveCollectorMeta({
+          id: `${distribution}-${name}`,
+          name: name ?? "",
+          distribution: distribution ?? "",
+        }).title
+      : `Page not found — ${DEFAULT_TITLE}`;
     return (
       <div className="td-detail">
+        <Seo title={title} />
         <SubNav
           crumbs={[
             { label: t("breadcrumbs.explorer"), href: "/" },
@@ -277,9 +291,11 @@ export function CollectorDetailPageV1() {
     summary: v === latestVersion ? t("timeline.latest") : undefined,
   }));
   const detailBase = `/collector/components/${component.distribution}/${component.name}`;
+  const seo = deriveCollectorMeta(component);
 
   return (
     <div className="td-detail">
+      <Seo title={seo.title} description={seo.description} />
       <SubNav
         crumbs={[
           { label: t("breadcrumbs.explorer"), href: "/" },
@@ -335,7 +351,7 @@ export function CollectorDetailPageV1() {
             <DetailTabs active={activeTab} onChange={selectTab}>
               {activeTab === "configuration" && <ConfigurationTab rows={null} hrefSource={href} />}
               {activeTab === "readme" &&
-                (deprecatedView && component.markdown_hash ? (
+                (component.markdown_hash ? (
                   <CollectorReadmeTab
                     name={component.name}
                     markdownHash={component.markdown_hash}

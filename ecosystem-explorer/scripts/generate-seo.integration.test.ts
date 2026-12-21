@@ -36,21 +36,15 @@ const packages = JSON.parse(
 ).packages;
 
 describe("SEO generation: JavaScript package pages", () => {
-  it.each([
-    [true, true],
-    [true, false],
-    [false, true],
-    [false, false],
-  ])("gates direct links on V1=%s and JavaScript=%s", async (v1, javascript) => {
+  it.each([true, false])("gates direct links on V1=%s", async (v1) => {
     const outDir = mkdtempSync(resolve(tmpdir(), "seo-javascript-"));
     try {
       vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", String(v1));
-      vi.stubEnv("VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION", String(javascript));
       await generateSeo(publicDir, outDir);
       const routes = JSON.parse(readFileSync(resolve(outDir, "seo/routes.json"), "utf-8"));
       const sitemap = readFileSync(resolve(outDir, "sitemap.xml"), "utf-8");
       const paths = Object.keys(routes).filter((route) => route.startsWith("/javascript/"));
-      if (!v1 || !javascript) {
+      if (!v1) {
         expect(paths).toHaveLength(0);
         expect(sitemap).not.toContain("/javascript/instrumentation");
         return;

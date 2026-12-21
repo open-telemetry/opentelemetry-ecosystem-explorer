@@ -328,7 +328,7 @@
 }
 
 .td-sibling-nav__link--active .td-sibling-nav__slug {
-  color: hsl(var(--secondary-hsl) / 0.8);
+  color: hsl(var(--secondary-hsl));
 }
 
 .td-sibling-nav__empty {

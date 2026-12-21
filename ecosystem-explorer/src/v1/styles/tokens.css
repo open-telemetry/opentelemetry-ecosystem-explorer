@@ -30,12 +30,11 @@
  *   - `[data-theme="light"] .v1-app` — matches the wrapper `<div>` when it's
  *     a descendant of light-themed html (still works for nested cascade)
  *
- * Aligns v1 page bg/fg with opentelemetry.io's Bootstrap defaults so the new
- * chrome doesn't sit on a mismatched navy backdrop. Other surface tokens
- * (card, muted, border) stay on the explorer's palette for now; those move
- * when their pages get redesigned.
- *   Dark:  --bs-body-bg = #212529 (gray-900) / --bs-body-color = #dee2e6
- *   Light: --bs-body-bg = #fff               / --bs-body-color = #212529
+ * Light aligns page bg/fg with opentelemetry.io's Bootstrap defaults
+ * (--bs-body-bg #fff / --bs-body-color #212529). Dark deliberately diverges
+ * from opentelemetry.io's #212529 to a brand-slate scale (see DESIGN_V1.md,
+ * "Surface tokens"). Both themes override the full surface set (background,
+ * card, muted, border), not just bg/fg.
  */
 @layer theme {
   .v1-app {
@@ -60,8 +59,19 @@
     --td-fs-xs: 0.75rem; /* `$badge-font-size`: pills, chips, meta, overlines */
     --td-fs-stat-number: 3rem; /* mockup + upstream `.ecosystem-stat__number` */
 
-    --background-hsl: 210 11% 15%; /* #212529 */
-    --foreground-hsl: 210 11% 88%; /* #dee2e6 */
+    /*
+     * Dark "brand slate": one low-saturation hue (the navbar's ~229) for every
+     * surface, stepped only by lightness, so page, cards and the navy hero read
+     * as one palette. Saturation stays near 20%, well under the legacy navy's 35%.
+     */
+    --background-hsl: 229 22% 11%; /* #161822 */
+    --foreground-hsl: 225 20% 91%; /* #e3e6ee */
+    --card-hsl: 229 20% 14.5%; /* #1e202c */
+    --card-secondary-hsl: 229 18% 18.5%; /* #272a38 */
+    --muted-hsl: 229 18% 18.5%; /* #272a38 */
+    --muted-foreground-hsl: 228 16% 72%; /* #adb1c5: 6.68:1 on --muted */
+    --border-hsl: 229 15% 23%; /* #323543 */
+    --color-error-hsl: 0 91% 82%; /* deprecated pill: 71% measured 4.33:1 on its tinted fill */
 
     /*
      * Cover-block + stats-band stay dark across themes by design
@@ -80,6 +90,14 @@
   [data-theme="light"] .v1-app {
     --background-hsl: 0 0% 100%;
     --foreground-hsl: 210 11% 15%;
+
+    /* Restate the shared light surfaces so the dark overrides above don't leak into light. */
+    --card-hsl: 0 0% 100%;
+    --card-secondary-hsl: 216 20% 98%;
+    --muted-hsl: 214 32% 91%;
+    --muted-foreground-hsl: 215 16% 40%;
+    --border-hsl: 214 32% 85%;
+    --color-error-hsl: 0 74% 42%;
 
     /* Cover-block + stats-band stay dark across themes (per mockup + opentelemetry.io). */
     --cover-block-bg-from-hsl: 232 31% 15%; /* #1a1d33 */

@@ -128,12 +128,21 @@ async function fetchMarkdown(context: Context, mdPath: string): Promise<string |
 
 // Parameterized routes that are valid but not enumerated in routes.json (they
 // resolve client-side): versioned Collector lists, Collector component diffs,
-// and the Java instrumentation version list. Python package pages are
-// enumerated from the package index.
-function isDynamicKnownRoute(pathname: string): boolean {
+// the Java instrumentation version list, and historical Java instrumentation
+// detail pages (?version=<version>, e.g. instrumentations removed before the
+// latest release). Python package pages are enumerated from the package index.
+const JAVA_VERSION_PARAM = /^\d[\w.+-]*$/;
+
+function isDynamicKnownRoute(pathname: string, searchParams?: URLSearchParams): boolean {
   if (/^\/collector\/components\/[^/]+$/.test(pathname)) return true;
   if (/^\/collector\/components\/[^/]+\/[^/]+\/diff$/.test(pathname)) return true;
   if (/^\/java-agent\/instrumentation\/(latest|\d[\w.+-]*)$/.test(pathname)) return true;
+  if (
+    /^\/java-agent\/instrumentation\/[^/]+$/.test(pathname) &&
+    JAVA_VERSION_PARAM.test(searchParams?.get("version")?.trim() ?? "")
+  ) {
+    return true;
+  }
   if (pathname === "/_dev/components") return true;
   return false;
 }
@@ -154,7 +163,11 @@ async function routeStatus(
   const routes = await loadRoutes(request, context);
   const manifestLoaded = Object.keys(routes).length > 0;
   const meta = routes[lookupPath];
-  return { meta, known: !manifestLoaded || Boolean(meta) || isDynamicKnownRoute(lookupPath) };
+  const { searchParams } = new URL(request.url);
+  return {
+    meta,
+    known: !manifestLoaded || Boolean(meta) || isDynamicKnownRoute(lookupPath, searchParams),
+  };
 }
 
 // Normalizes /index.html and trailing slashes to the canonical route key so those

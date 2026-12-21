@@ -38,7 +38,7 @@
       "description": "Explore the OpenTelemetry conventions and their release timeline."
     },
     "javascript": {
-      "title": "JavaScript instrumentation (preview)",
+      "title": "JavaScript instrumentation",
       "loading": "Loading JavaScript package count…",
       "error": "We couldn't load the JavaScript package count right now."
     }

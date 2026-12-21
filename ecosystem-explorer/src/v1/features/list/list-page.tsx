@@ -43,6 +43,7 @@ import {
   useCollectorVersions,
 } from "@/hooks/use-collector-data";
 import type { DeprecatedIndexComponent, IndexComponent } from "@/types/collector";
+import { Seo } from "@/components/seo/seo";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import {
   ActiveFilterChips,
@@ -261,6 +262,7 @@ export function CollectorListPageV1() {
 
   return (
     <div className="td-list-page">
+      <Seo pathname="/collector/components" />
       <SubNav
         crumbs={[
           { label: "Explorer", href: "/" },

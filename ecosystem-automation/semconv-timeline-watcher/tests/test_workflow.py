@@ -27,6 +27,13 @@ import pytest
 import yaml
 
 WORKFLOW = Path(__file__).resolve().parents[3] / ".github/workflows/semconv-timeline-discovery.yml"
+SOURCES = (
+    ("semantic-conventions", "core"),
+    ("semantic-conventions-genai", "genai"),
+    ("semantic-conventions-client-side", "client-side"),
+)
+SHORTS = tuple(short for _, short in SOURCES)
+NO_ARGS = {f"{short}-args": "" for short in SHORTS}
 
 
 @pytest.fixture(scope="module")
@@ -51,6 +58,7 @@ def test_runs_nightly_and_on_demand_with_replay_inputs(workflow):
         "all",
         "semantic-conventions",
         "semantic-conventions-genai",
+        "semantic-conventions-client-side",
     ]
 
 
@@ -61,11 +69,12 @@ def test_overlapping_runs_queue_instead_of_racing(workflow):
 
 def test_each_source_has_an_isolated_discover_review_chain_and_failures_notify(workflow):
     jobs = workflow["jobs"]
-    assert set(jobs) == {"validate-inputs", "core-discover", "core-review", "genai-discover", "genai-review", "notify"}
-    assert jobs["core-review"]["needs"] == ["core-discover"] and jobs["genai-review"]["needs"] == ["genai-discover"]
+    assert set(jobs) == {"validate-inputs", "notify"} | {f"{s}-{job}" for s in SHORTS for job in ("discover", "review")}
+    assert all(jobs[f"{short}-review"]["needs"] == [f"{short}-discover"] for short in SHORTS)
     assert set(jobs["notify"]["needs"]) == set(jobs) - {"notify", "validate-inputs"}
     assert "failure" in jobs["notify"]["with"]["success"]
-    for source, short in (("semantic-conventions", "core"), ("semantic-conventions-genai", "genai")):
+    assert all(f"needs.{short}-discover.result" in jobs["notify"]["if"] for short in SHORTS)
+    for source, short in SOURCES:
         discover = jobs[f"{short}-discover"]
         assert discover["needs"] == ["validate-inputs"]
         forwarded = f"${{{{ needs.validate-inputs.outputs.{short}-args }}}}"
@@ -79,7 +88,7 @@ def test_each_source_has_an_isolated_discover_review_chain_and_failures_notify(w
 
 
 def test_the_privileged_review_job_never_executes_code_from_the_automation_branch(workflow):
-    for short in ("core", "genai"):
+    for short in SHORTS:
         job = workflow["jobs"][f"{short}-review"]
         assert job["permissions"] == {"contents": "read", "issues": "write", "pull-requests": "read"}
         checkouts = [s for s in steps_of(job) if str(s.get("uses", "")).startswith("actions/checkout")]
@@ -96,7 +105,7 @@ def test_the_privileged_review_job_never_executes_code_from_the_automation_branc
 
 
 def test_review_creates_issues_before_the_check_that_fails_the_job(workflow):
-    for short in ("core", "genai"):
+    for short in SHORTS:
         names = [s.get("name") for s in steps_of(workflow["jobs"][f"{short}-review"])]
         assert names.index("Create or update review issues") < names.index("Validate state and dispositions")
         check = [
@@ -135,7 +144,7 @@ def run_validation(workflow, tmp_path, **inputs):
 
 def test_discover_jobs_run_only_after_the_inputs_are_validated(workflow):
     assert workflow["jobs"]["validate-inputs"]["permissions"] == {}
-    for short in ("core", "genai"):
+    for short in SHORTS:
         assert workflow["jobs"][f"{short}-discover"]["needs"] == ["validate-inputs"]
         assert "if" not in workflow["jobs"][f"{short}-discover"]["needs"]  # an implicit success() gate applies
 
@@ -143,43 +152,43 @@ def test_discover_jobs_run_only_after_the_inputs_are_validated(workflow):
 @pytest.mark.parametrize("source", ["", "all"])
 def test_a_default_run_forwards_nothing_and_covers_both_sources(workflow, tmp_path, source):
     code, _, outputs = run_validation(workflow, tmp_path, source=source)
-    assert code == 0 and outputs == {"core-args": "", "genai-args": ""}
+    assert code == 0 and outputs == NO_ARGS
 
 
 def test_a_scheduled_run_has_no_inputs_at_all(workflow, tmp_path):
     code, _, outputs = run_validation(workflow, tmp_path, source="", force="")
-    assert code == 0 and outputs == {"core-args": "", "genai-args": ""}
+    assert code == 0 and outputs == NO_ARGS
 
 
 def test_an_explicit_source_without_replay_inputs_forwards_nothing(workflow, tmp_path):
-    for source in ("semantic-conventions", "semantic-conventions-genai"):
+    for source, _ in SOURCES:
         code, _, outputs = run_validation(workflow, tmp_path, source=source)
-        assert code == 0 and outputs == {"core-args": "", "genai-args": ""}
+        assert code == 0 and outputs == NO_ARGS
 
 
-def test_a_core_tag_replay_reaches_only_the_core_watcher(workflow, tmp_path):
-    code, _, outputs = run_validation(workflow, tmp_path, source="semantic-conventions", tag="v1.45.0")
-    assert code == 0 and outputs == {"core-args": " --tag v1.45.0", "genai-args": ""}
+@pytest.mark.parametrize(
+    ("source", "short", "tag"),
+    [("semantic-conventions", "core", "v1.45.0"), ("semantic-conventions-genai", "genai", "v0.1.0")],
+)
+def test_a_tag_replay_of_a_release_mode_source_reaches_only_its_watcher(workflow, tmp_path, source, short, tag):
+    code, _, outputs = run_validation(workflow, tmp_path, source=source, tag=tag)
+    assert code == 0 and outputs == {**NO_ARGS, f"{short}-args": f" --tag {tag}"}
 
 
-def test_a_core_range_needs_both_ends_and_is_forwarded_in_order(workflow, tmp_path):
-    code, _, outputs = run_validation(
-        workflow, tmp_path, source="semantic-conventions", **{"from": "v1.44.0", "to": "v1.45.0"}
-    )
-    assert code == 0 and outputs == {"core-args": " --from v1.44.0 --to v1.45.0", "genai-args": ""}
-    code, out, _ = run_validation(workflow, tmp_path, source="semantic-conventions", **{"from": "v1.44.0"})
-    assert code == 1 and "core range needs both" in out
+@pytest.mark.parametrize(("source", "short"), SOURCES[:2])
+def test_a_release_mode_range_needs_both_ends_and_is_forwarded_in_order(workflow, tmp_path, source, short):
+    code, _, outputs = run_validation(workflow, tmp_path, source=source, **{"from": "v1", "to": "v2"})
+    assert code == 0 and outputs == {**NO_ARGS, f"{short}-args": " --from v1 --to v2"}
+    code, out, _ = run_validation(workflow, tmp_path, source=source, **{"from": "v1"})
+    assert code == 1 and "release-mode source needs both" in out
 
 
-def test_a_genai_range_reaches_only_the_genai_watcher_and_may_be_open_ended(workflow, tmp_path):
-    code, _, outputs = run_validation(
-        workflow, tmp_path, source="semantic-conventions-genai", **{"from": "ebe3d1fb9fdd", "to": "main"}
-    )
-    assert code == 0 and outputs == {"core-args": "", "genai-args": " --from ebe3d1fb9fdd --to main"}
-    code, _, outputs = run_validation(
-        workflow, tmp_path, source="semantic-conventions-genai", **{"from": "ebe3d1fb9fdd"}
-    )
-    assert code == 0 and outputs["genai-args"] == " --from ebe3d1fb9fdd"
+def test_a_commit_mode_range_reaches_only_its_watcher_and_may_be_open_ended(workflow, tmp_path):
+    source = "semantic-conventions-client-side"
+    code, _, outputs = run_validation(workflow, tmp_path, source=source, **{"from": "83fe01b4dcf0", "to": "main"})
+    assert code == 0 and outputs == {**NO_ARGS, "client-side-args": " --from 83fe01b4dcf0 --to main"}
+    code, _, outputs = run_validation(workflow, tmp_path, source=source, **{"from": "83fe01b4dcf0"})
+    assert code == 0 and outputs["client-side-args"] == " --from 83fe01b4dcf0"
 
 
 @pytest.mark.parametrize(
@@ -194,7 +203,7 @@ def test_a_genai_range_reaches_only_the_genai_watcher_and_may_be_open_ended(work
 )
 def test_replay_inputs_without_a_single_source_fail_instead_of_being_dropped(workflow, tmp_path, inputs):
     code, out, outputs = run_validation(workflow, tmp_path, **inputs)
-    assert code == 1 and "single source" in out and "semantic-conventions-genai" in out
+    assert code == 1 and "single source" in out and "semantic-conventions-client-side" in out
     assert outputs == {}  # nothing is forwarded
 
 
@@ -202,10 +211,10 @@ def test_replay_inputs_without_a_single_source_fail_instead_of_being_dropped(wor
     ("inputs", "message"),
     [
         ({"source": "semantic-conventions", "to": "v1.45.0"}, "'to' needs 'from'"),
-        ({"source": "semantic-conventions-genai", "to": "main"}, "'to' needs 'from'"),
+        ({"source": "semantic-conventions-client-side", "to": "main"}, "'to' needs 'from'"),
         ({"source": "semantic-conventions", "tag": "v1.45.0", "from": "v1.44.0"}, "cannot be combined"),
         ({"source": "semantic-conventions", "tag": "v1.45.0", "to": "v1.45.0"}, "'to' needs 'from'"),
-        ({"source": "semantic-conventions-genai", "tag": "v1.45.0"}, "published core release"),
+        ({"source": "semantic-conventions-client-side", "tag": "v0.2.0-dev"}, "has none, use 'from'/'to'"),
         ({"source": "semantic-conventions", "tag": "--force"}, "not a plain tag"),
         ({"source": "semantic-conventions", "tag": "v1 --force"}, "not a plain tag"),
     ],
@@ -219,9 +228,10 @@ def test_force_is_off_by_default_and_forwarded_only_to_the_chosen_source(workflo
     code, _, outputs = run_validation(workflow, tmp_path, source="semantic-conventions", tag="v1.45.0")
     assert code == 0 and "--force" not in outputs["core-args"]
     code, _, outputs = run_validation(workflow, tmp_path, source="semantic-conventions", tag="v1.45.0", force="true")
-    assert outputs == {"core-args": " --tag v1.45.0 --force", "genai-args": ""}
-    code, _, outputs = run_validation(workflow, tmp_path, source="semantic-conventions-genai", force="true")
-    assert code == 0 and outputs == {"core-args": "", "genai-args": " --force"}
+    assert outputs == {**NO_ARGS, "core-args": " --tag v1.45.0 --force"}
+    for source, short in SOURCES[1:]:
+        code, _, outputs = run_validation(workflow, tmp_path, source=source, force="true")
+        assert code == 0 and outputs == {**NO_ARGS, f"{short}-args": " --force"}
 
 
 def test_the_ci_pipeline_runs_this_packages_tests_on_pull_requests():
