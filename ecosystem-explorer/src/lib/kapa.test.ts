@@ -94,15 +94,27 @@ describe("loadKapa", () => {
     return (visible) => report(visible);
   }
 
-  /** jsdom has no layout, so scrollHeight is 0 unless stubbed. */
+  const FOOTER_HEIGHT = 80;
+
+  /**
+   * jsdom has no layout, so place the footer by hand: at the bottom of a page of the given
+   * height, with the page scrolled to the top.
+   */
   function setPageHeight(height: number) {
+    const footerTop = height - FOOTER_HEIGHT;
     Object.defineProperty(document.documentElement, "scrollHeight", {
       configurable: true,
       value: height,
     });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element
+    ) {
+      return { top: this.tagName === "FOOTER" ? footerTop : 0 } as DOMRect;
+    });
   }
 
   afterEach(() => {
+    vi.restoreAllMocks();
     delete (document.documentElement as { scrollHeight?: number }).scrollHeight;
   });
 
@@ -164,6 +176,17 @@ describe("loadKapa", () => {
     } finally {
       Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
     }
+  });
+
+  it("keeps the launcher on a page that overflows by less than the footer height", () => {
+    const report = stubIntersectionObserver();
+    // Scrolls by 20px, but the footer is in view at every scroll position.
+    setPageHeight(window.innerHeight + 20);
+    document.body.innerHTML = "<footer></footer>";
+    loadKapa(options);
+
+    report(true);
+    expect(document.documentElement.hasAttribute("data-kapa-near-footer")).toBe(false);
   });
 
   it("keeps the launcher on pages that fit in the viewport", () => {

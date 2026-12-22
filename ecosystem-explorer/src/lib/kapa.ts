@@ -108,7 +108,7 @@ function preinitialize(win: Window): KapaQueue {
  *
  * Unlike opentelemetry.io, several explorer pages (home, about) fit in the viewport, so their
  * footer is always in view; fading there would hide the launcher for good. The launcher only
- * yields on pages that scroll, where scrolling up brings it back.
+ * yields where the footer starts below the fold, so scrolling up brings it back.
  */
 function yieldToFooter(doc: Document, kapa: KapaQueue): void {
   const win = doc.defaultView;
@@ -120,8 +120,12 @@ function yieldToFooter(doc: Document, kapa: KapaQueue): void {
   let observed: Element | null = null;
 
   const update = () => {
-    const scrolls = root.scrollHeight > win.innerHeight;
-    root.toggleAttribute(FOOTER_FLAG, scrolls && footerVisible && !modalOpen);
+    // Fade only when scrolling to the top would bring the footer out of view, and with it the
+    // launcher back. A page that fits, or barely overflows, shows its footer at every scroll
+    // position, so fading there would hide the launcher for good.
+    const footerTop = observed ? observed.getBoundingClientRect().top + win.scrollY : 0;
+    const footerCanLeave = footerTop >= win.innerHeight;
+    root.toggleAttribute(FOOTER_FLAG, footerCanLeave && footerVisible && !modalOpen);
   };
 
   kapa("onModalOpen", () => {
