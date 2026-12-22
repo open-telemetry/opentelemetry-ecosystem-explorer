@@ -90,13 +90,13 @@ describe("Collector ecosystem landing", () => {
     // Collector has live deltas, so the change strip is present.
     expect(screen.getByRole("list", { name: "Changes in this release" })).toBeInTheDocument();
 
-    // Live counts flow into each stage's deep-link aria-label.
-    expect(screen.getByRole("link", { name: /^Receivers — 116 components$/ })).toHaveAttribute(
+    // Stage links expose their visible text in reading order.
+    expect(screen.getByRole("link", { name: /^116 Receivers\b/ })).toHaveAttribute(
       "href",
       "/collector/components?type=receiver"
     );
-    expect(screen.getByRole("link", { name: /^Exporters — 52 components$/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Extensions — 47 components$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^52 Exporters\b/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^47 Extensions\b/ })).toBeInTheDocument();
   });
 
   it("shows a loading skeleton while data is in flight", () => {
@@ -104,7 +104,7 @@ describe("Collector ecosystem landing", () => {
     renderRouter(<CollectorLandingV1 />);
 
     // Pipeline is replaced by the loading placeholder; no stage links yet.
-    expect(screen.queryByRole("link", { name: /— \d+ components$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^\d+ Receivers\b/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Pipeline anatomy loading/i)).toBeInTheDocument();
   });
 
@@ -114,8 +114,8 @@ describe("Collector ecosystem landing", () => {
 
     // Static fallback values from collector-config.tsx.
     expect(screen.getByText("v0.150.0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Receivers — 98 components$/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Processors — 28 components$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^98 Receivers\b/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^28 Processors\b/ })).toBeInTheDocument();
   });
 
   it("keeps the static lead when a total is present but the config has no total lead", () => {
@@ -166,9 +166,9 @@ describe("Java Agent ecosystem landing", () => {
     );
     renderRouter(<JavaAgentLandingV1 />);
 
-    expect(screen.getByRole("link", { name: /^HTTP — 92 components$/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Databases — 13 components$/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Frameworks — 7 components$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^92 HTTP\b/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^13 Databases\b/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^7 Frameworks\b/ })).toBeInTheDocument();
     expect(screen.getByText("v2.28.1")).toBeInTheDocument();
     // Version-only: Java Agent has no stability data, so there is no delta strip.
     expect(screen.queryByRole("list", { name: "Changes in this release" })).not.toBeInTheDocument();
@@ -178,7 +178,7 @@ describe("Java Agent ecosystem landing", () => {
     useEcosystemLandingData.mockReturnValue(errorState);
     renderRouter(<JavaAgentLandingV1 />);
     expect(screen.getByText("v2.10.0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^HTTP — 32 components$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^32 HTTP\b/ })).toBeInTheDocument();
     // The static fallback is version-only too — never a fabricated delta strip.
     expect(screen.queryByRole("list", { name: "Changes in this release" })).not.toBeInTheDocument();
     // No live total on the fallback path, so the static lead renders with no number.
