@@ -92,26 +92,62 @@ describe("PythonListPageV1", () => {
     ).toHaveAttribute("href", "/python/instrumentation/opentelemetry-instrumentation-flask");
   });
 
-  it("keeps ordering by package name when the data has display names", () => {
-    mockIndex.mockReturnValue({
-      data: {
-        ...pythonIndex,
-        packages: pythonIndex.packages.map((pkg) => ({
-          ...pkg,
-          display_name: pkg.name.endsWith("asyncpg") ? "Zebra" : undefined,
-        })),
-      },
-      loading: false,
-      error: null,
+  describe("with display names", () => {
+    const DISPLAY_NAMES: Record<string, string> = {
+      "opentelemetry-instrumentation-flask": "Flask",
+      "opentelemetry-instrumentation-asyncpg": "Zebra",
+    };
+
+    beforeEach(() => {
+      mockIndex.mockReturnValue({
+        data: {
+          ...pythonIndex,
+          packages: pythonIndex.packages.map((pkg) => ({
+            ...pkg,
+            display_name: DISPLAY_NAMES[pkg.name],
+          })),
+        },
+        loading: false,
+        error: null,
+      });
     });
 
-    renderPage();
+    it.each(["compact", "cards", "table"])(
+      "titles packages by display name in the %s view, sorted by it",
+      (density) => {
+        renderPage(`/python/instrumentation?density=${density}`);
 
-    expect(names()).toEqual([
-      "opentelemetry-instrumentation-asyncpg",
-      "opentelemetry-instrumentation-click",
-      "opentelemetry-instrumentation-flask",
-    ]);
+        expect(names()).toEqual(["Flask", "opentelemetry-instrumentation-click", "Zebra"]);
+      }
+    );
+
+    it.each(["compact", "cards", "table"])(
+      "shows the package name beneath a different display name in the %s view",
+      (density) => {
+        const { container } = renderPage(`/python/instrumentation?density=${density}`);
+
+        const slugs = Array.from(
+          container.querySelectorAll(".td-row__slug, .td-card__slug, .td-table__slug")
+        ).map((el) => el.textContent);
+        expect(slugs).toEqual([
+          "opentelemetry-instrumentation-flask",
+          "opentelemetry-instrumentation-asyncpg",
+        ]);
+      }
+    );
+
+    it("links to the package-name URL and still finds the package by its name", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      expect(screen.getByRole("link", { name: /Flask/ })).toHaveAttribute(
+        "href",
+        "/python/instrumentation/opentelemetry-instrumentation-flask"
+      );
+
+      await user.type(screen.getByRole("searchbox"), "instrumentation-asyncpg");
+      await waitFor(() => expect(names()).toEqual(["Zebra"]));
+    });
   });
 
   it("renders a breadcrumb that does not link to a page that does not exist", () => {
