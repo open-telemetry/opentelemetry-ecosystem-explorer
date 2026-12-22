@@ -110,6 +110,7 @@ const COLLECTOR_LIST_CAPTURES = [
   { name: "collector-list", query: "", ready: ".td-list--compact a" },
   { name: "collector-list-cards", query: "?density=cards", ready: ".td-list--cards a" },
   { name: "collector-list-table", query: "?density=table", ready: ".td-table tbody a" },
+  { name: "collector-list-deprecated", query: "?version=deprecated", ready: ".td-row__removed" },
 ];
 
 // Viewport sizes captured for each page. Edit here to add, remove, or resize.
