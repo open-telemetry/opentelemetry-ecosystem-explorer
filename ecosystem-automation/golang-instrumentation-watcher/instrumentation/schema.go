@@ -1,9 +1,5 @@
 package instrumentation
 
-import (
-	"gopkg.in/yaml.v3"
-)
-
 // SpanKind is the OpenTelemetry span kind of a [Span].
 type SpanKind string
 
@@ -32,10 +28,15 @@ type AttributeType string
 
 // The value types reported by [Attribute.Type].
 const (
-	AttributeTypeString  AttributeType = "string"
-	AttributeTypeLong    AttributeType = "int"
-	AttributeTypeBoolean AttributeType = "boolean"
-	AttributeTypeDouble  AttributeType = "double"
+	AttributeTypeString       AttributeType = "string"
+	AttributeTypeLong         AttributeType = "int"
+	AttributeTypeBoolean      AttributeType = "boolean"
+	AttributeTypeDouble       AttributeType = "double"
+	AttributeTypeAny          AttributeType = "any"
+	AttributeTypeStringArray  AttributeType = "string[]"
+	AttributeTypeLongArray    AttributeType = "int[]"
+	AttributeTypeBooleanArray AttributeType = "boolean[]"
+	AttributeTypeDoubleArray  AttributeType = "double[]"
 )
 
 // Attribute is a single attribute emitted on a [Span] or [Metric].
@@ -44,7 +45,7 @@ type Attribute struct {
 	Ref      string        `yaml:"ref,omitempty"`
 	Name     string        `yaml:"name,omitempty"`
 	Type     AttributeType `yaml:"type,omitempty"`
-	Examples []string      `yaml:"examples,omitempty"`
+	Examples []any         `yaml:"examples,omitempty"`
 }
 
 // Telemetry is the set of [Span] and [Metric] values produced under a single
@@ -69,19 +70,4 @@ type Metric struct {
 	Type       MetricType  `yaml:"type"`
 	Unit       string      `yaml:"unit,omitempty"`
 	Attributes []Attribute `yaml:"attributes,omitempty"`
-}
-
-// MarshalYAML implements [yaml.Marshaler], encoding the [Attribute] as a
-// minimal name/type mapping.
-func (a Attribute) MarshalYAML() (interface{}, error) {
-	node := &yaml.Node{
-		Kind: yaml.MappingNode,
-		Content: []*yaml.Node{
-			{Kind: yaml.ScalarNode, Value: "name"},
-			{Kind: yaml.ScalarNode, Value: a.Name},
-			{Kind: yaml.ScalarNode, Value: "type"},
-			{Kind: yaml.ScalarNode, Value: string(a.Type)},
-		},
-	}
-	return node, nil
 }

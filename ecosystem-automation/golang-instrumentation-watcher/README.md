@@ -44,9 +44,9 @@ libraries:
     source_path: instrumentation/github.com/aws/aws-lambda-go/otellambda
     scope:
       name: go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-lambda-go/otellambda
-    modules:
-      - path: go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-lambda-go/otellambda
-        version: v0.69.0
+    module:
+      path: go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-lambda-go/otellambda
+      version: v0.69.0
     target_module: github.com/aws/aws-lambda-go
     go_min_version: 1.25.0
     library_link: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-lambda-go/otellambda
