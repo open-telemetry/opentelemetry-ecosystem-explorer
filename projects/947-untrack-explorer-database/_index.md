@@ -4,7 +4,7 @@ issue: 947
 type: index
 phase: meta
 status: in-progress
-last_updated: "2026-12-19"
+last_updated: "2026-12-22"
 ---
 
 > [!NOTE]
@@ -65,11 +65,11 @@ and never re-stored, and the history-to-tree ratio has fallen from 2.7x to 2.3x.
 | 2     | [`02-producer.md`](./02-producer.md)             | Emit reproducible archives and the manifest; publish the releases.   | complete    |
 | split | [`02-cache-split.md`](./02-cache-split.md)       | Make `DB_VERSION` schema-only; stamp entries with the content id.    | complete    |
 | 3a    | [`03a-fetch.md`](./03a-fetch.md)                 | Fetch and verify the pinned releases; the equivalence workflow.      | complete    |
-| 3c    | [`03c-change-report.md`](./03c-change-report.md) | The change report in the nightly pull request body.                  | in-progress |
+| 3c    | [`03c-change-report.md`](./03c-change-report.md) | The change report in the nightly pull request body.                  | complete    |
+| 3b    | [`03b-consumers.md`](./03b-consumers.md)         | Fetch the releases in `serve`, the builds and the integration tests. | in-progress |
 
 `status` reflects the work the document describes, not the document itself. The `split` pull request
-between phases 2 and 3 has its own document; those for pull requests 3 and 4 are added as each is
-planned.
+between phases 2 and 3 has its own document; the one for phase 4 is added when it is planned.
 
 ## Prior work
 
