@@ -79,8 +79,11 @@ def _git(repo, *args):
 
 
 @pytest.fixture
-def layer(tmp_path):
+def layer(tmp_path, monkeypatch):
     """A Lambda repo whose 0.25.0 layer predates metadata.yaml, which exists only on main."""
+    # A developer's global config may enable commit signing, which fails or prompts here.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", "/dev/null")
     repo = tmp_path / "repo"
     receiver = repo / "collector/receiver/telemetryapireceiver"
     receiver.mkdir(parents=True)
