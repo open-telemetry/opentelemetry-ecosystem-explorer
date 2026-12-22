@@ -16,6 +16,9 @@ Run development server:
 bun run serve
 ```
 
+`serve`, `build` and `test:integration` first download the generated database if it is missing or
+outdated. See [Generated Database](../CONTRIBUTING.md#generated-database).
+
 Build for production:
 
 ```bash

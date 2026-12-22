@@ -93,6 +93,11 @@ available under Node, where the unit tests run.
 
 ### 2. A tree that differs from the pin stops the script, unless the script installed it
 
+> [!NOTE]
+>
+> Changed in [`03b-consumers.md`](./03b-consumers.md): such a tree is now kept with a warning, and
+> `--force` downloads even when the tree matches.
+
 When `public/data/<ecosystem>` already exists:
 
 - if it digests to the manifest's `content_digest`, the script leaves it alone;

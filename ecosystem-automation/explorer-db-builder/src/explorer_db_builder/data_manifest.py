@@ -136,10 +136,7 @@ def update_entry(
 
 
 def write_manifest(path: Path, manifest: dict) -> None:
-    """Write the manifest exactly as prettier would.
-
-    `.prettierignore` excludes the `public/data` directory, which does not match
-    `public/data-manifest.json`, so anything else fails format:check on every data pull request.
+    """Write the manifest the way `vp fmt` formats it, so data pull requests pass format:check.
 
     Args:
         path: Manifest location. Parent directories are created.

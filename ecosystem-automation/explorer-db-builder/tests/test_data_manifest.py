@@ -131,7 +131,7 @@ def test_update_entry_rejects_a_malformed_digest():
         )
 
 
-def test_write_manifest_sorts_ecosystems_and_matches_prettier(tmp_path):
+def test_write_manifest_sorts_ecosystems_and_matches_vp_fmt(tmp_path):
     path = tmp_path / "data-manifest.json"
     manifest = {"ecosystems": {"javaagent": entry_for(), "collector": entry_for("collector", "d" * 64)}}
 

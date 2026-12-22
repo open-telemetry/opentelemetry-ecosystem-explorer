@@ -226,13 +226,38 @@ describe("fetchDatabase", () => {
     writeTree(target("python"), PYTHON_FILES);
     const { get, calls } = server([python]);
 
-    const outcomes = await run(manifest([python.pin]), get, { force: true });
+    const outcomes = await run(manifest([python.pin]), get);
 
     expect(outcomes).toMatchObject([{ ecosystem: "python", status: "up-to-date" }]);
     expect(calls).toEqual([]);
   });
 
-  it("refuses a different tree without --force and leaves it untouched", async () => {
+  it("downloads a tree that already matches with --force", async () => {
+    const python = release("python", PYTHON_FILES);
+    writeTree(target("python"), PYTHON_FILES);
+    const { get, calls } = server([python]);
+
+    const outcomes = await run(manifest([python.pin]), get, { force: true });
+
+    expect(outcomes).toMatchObject([{ ecosystem: "python", status: "fetched" }]);
+    expect(calls).toEqual([releaseAssetUrl(python.pin)]);
+    expect(snapshot(target("python"))).toEqual(PYTHON_FILES);
+    expect(fetchEntries()).toEqual([]);
+  });
+
+  it("leaves the tree in place when a download fails under --force", async () => {
+    const python = release("python", PYTHON_FILES);
+    writeTree(target("python"), PYTHON_FILES);
+    const unchanged = observe("python");
+    const { get } = server([]);
+
+    const outcomes = await run(manifest([python.pin]), get, { force: true });
+
+    expect(outcomes).toMatchObject([{ ecosystem: "python", status: "failed" }]);
+    unchanged();
+  });
+
+  it("keeps a different tree without --force", async () => {
     const python = release("python", PYTHON_FILES);
     writeTree(target("python"), OLD_TREE);
     const found = dataContentId(target("python"));
@@ -241,7 +266,7 @@ describe("fetchDatabase", () => {
 
     const [outcome] = await run(manifest([python.pin]), get);
 
-    expect(outcome.status).toBe("failed");
+    expect(outcome.status).toBe("kept");
     expect(outcome.detail).toContain(python.pin.contentDigest);
     expect(outcome.detail).toContain(found);
     expect(calls).toEqual([]);
@@ -260,7 +285,7 @@ describe("fetchDatabase", () => {
     expect(fetchEntries()).toEqual([]);
   });
 
-  it("treats a regular file at the target path as a different tree", async () => {
+  it("fails on a regular file at the target path", async () => {
     const python = release("python", PYTHON_FILES);
     writeFileSync(target("python"), "not a directory\n");
     const unchanged = observe("python");
@@ -317,7 +342,7 @@ describe("fetchDatabase", () => {
     expect(snapshot(target("python"))).toEqual(PYTHON_V2_FILES);
   });
 
-  it("still refuses a tree changed after the script installed it", async () => {
+  it("keeps a tree changed after the script installed it", async () => {
     const v1 = release("python", PYTHON_FILES, "v1");
     const v2 = release("python", PYTHON_V2_FILES, "v2");
     const { get, calls } = server([v1, v2]);
@@ -328,7 +353,7 @@ describe("fetchDatabase", () => {
 
     const [outcome] = await run(manifest([v2.pin]), get);
 
-    expect(outcome.status).toBe("failed");
+    expect(outcome.status).toBe("kept");
     expect(outcome.detail).toContain(found);
     expect(outcome.detail).toContain(v2.pin.contentDigest);
     expect(calls).toEqual([releaseAssetUrl(v1.pin)]);
@@ -397,7 +422,7 @@ describe("fetchDatabase", () => {
 
     const [outcome] = await run(manifest([python.pin]), get);
 
-    expect(outcome.status).toBe("failed");
+    expect(outcome.status).toBe("kept");
     expect(calls).toEqual([]);
     unchanged();
   });
@@ -411,7 +436,7 @@ describe("fetchDatabase", () => {
 
     const [outcome] = await run(manifest([python.pin]), get);
 
-    expect(outcome.status).toBe("failed");
+    expect(outcome.status).toBe("kept");
     expect(calls).toEqual([]);
     unchanged();
   });

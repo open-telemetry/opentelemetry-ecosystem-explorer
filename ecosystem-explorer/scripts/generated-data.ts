@@ -33,6 +33,6 @@ export function missingGeneratedData(dataDir: string): string[] {
 export function missingGeneratedDataMessage(missing: string[]): string {
   return (
     `The generated explorer database is missing: ${missing.join(", ")}.\n` +
-    `From the repository root:  uv run explorer-db-builder --clean`
+    `From ecosystem-explorer:  bun run fetch-database --force`
   );
 }

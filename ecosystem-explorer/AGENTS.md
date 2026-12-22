@@ -12,6 +12,8 @@ this directory.
 
 All commands run from `ecosystem-explorer/` with `bun`:
 
+- `bun run fetch-database` — Download the generated database pinned by `public/data-manifest.json`;
+  runs first in `serve`, `build` and `test:integration`
 - `bun run serve` — Vite dev server
 - `bun run build` — Production build (typecheck failures block the build)
 - `bun run typecheck` — TypeScript check without emit
@@ -218,6 +220,8 @@ When reviewing UI changes, check these along with keyboard navigation and focus 
   disappears without warning (#882). Hand-maintained data the frontend fetches goes in a sibling
   directory instead; see the Methodology section of
   `ecosystem-automation/explorer-db-builder/README.md`.
+- Netlify builds use the releases pinned in `public/data-manifest.json`, not generated files
+  committed in the pull request. See "Generated Database" in `CONTRIBUTING.md`.
 
 ## Before finishing
 
