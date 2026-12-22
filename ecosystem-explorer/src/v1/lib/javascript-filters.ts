@@ -15,7 +15,7 @@
  */
 
 import type { JavascriptIndexPackage } from "@/types/javascript";
-import type { DensityMode } from "@/v1/lib/list-filters";
+import { type DensityMode, parsePage } from "@/v1/lib/list-filters";
 
 export type JavascriptPlatformFacet = "browser";
 export type JavascriptBundleFacet = "included" | "not-included";
@@ -67,13 +67,6 @@ function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], 
   if (!raw) return fallback;
   const lower = raw.trim().toLowerCase();
   return (allowed as readonly string[]).includes(lower) ? (lower as T) : fallback;
-}
-
-function parsePage(raw: string | null): number {
-  if (!raw) return 1;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n < 1) return 1;
-  return n;
 }
 
 export function parseJavascriptFilters(input: string | URLSearchParams): JavascriptListFilters {

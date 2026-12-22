@@ -44,8 +44,8 @@ describe("JavascriptListPageV1 — integration", () => {
     });
 
     expect(
-      screen.getByRole("link", { name: /@opentelemetry\/browser-instrumentation on npm/i })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "@opentelemetry/browser-instrumentation" })
+    ).toHaveAttribute("href", "/javascript/instrumentation/browser-instrumentation");
 
     await user.click(screen.getByRole("checkbox", { name: /Browser/i }));
     await waitFor(() => {

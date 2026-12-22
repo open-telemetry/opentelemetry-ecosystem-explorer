@@ -25,6 +25,7 @@ import type { DataState } from "@/hooks/data-state";
 import { useEcosystemStats } from "@/hooks/use-ecosystem-stats";
 import { useJavascriptIndex } from "@/hooks/use-javascript-data";
 import { usePythonIndex } from "@/hooks/use-python-data";
+import { isV1PreviewAvailable, isV1PreviewEnabled, setV1Preview } from "@/lib/v1-preview";
 
 const REPO_URL = "https://github.com/open-telemetry/opentelemetry-ecosystem-explorer";
 
@@ -235,9 +236,31 @@ export function AboutPage({ showJavascript = false }: { showJavascript?: boolean
               </p>
             </div>
           </section>
+          {isV1PreviewAvailable() && <V1PreviewToggle />}
         </div>
       </div>
     </PageContainer>
+  );
+}
+
+/*
+ * Deliberately low-key: lets maintainers check the V1 redesign against production
+ * data. Shown in both sub-apps (they share this page) so it also turns the preview off.
+ */
+function V1PreviewToggle() {
+  const { t } = useTranslation("about");
+  const enabled = isV1PreviewEnabled();
+  return (
+    <p className="text-muted-foreground text-xs">
+      <button
+        type="button"
+        aria-pressed={enabled}
+        onClick={() => setV1Preview(!enabled)}
+        className="hover:text-foreground focus-visible:ring-primary cursor-pointer rounded-sm underline-offset-2 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
+      >
+        {t("v1Preview")}
+      </button>
+    </p>
   );
 }
 

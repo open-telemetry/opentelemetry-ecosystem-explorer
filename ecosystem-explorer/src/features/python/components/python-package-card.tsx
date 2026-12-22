@@ -25,13 +25,18 @@ export function PythonPackageCard({ row }: { row: PythonRow }) {
   return (
     <Link
       to={row.href}
-      aria-label={t("list.card.viewAria", { name: row.name })}
+      aria-label={t("list.card.viewAria", { name: row.displayName })}
       className="group border-border bg-surface-card shadow-surface hover:border-secondary/40 hover:bg-card-secondary relative flex h-full flex-col gap-4 overflow-hidden rounded-lg border p-6 transition-all duration-300"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-foreground group-hover:text-primary flex-1 text-lg leading-tight font-bold break-words transition-colors">
-          {row.name}
-        </h3>
+        <div className="flex-1 space-y-1">
+          <h3 className="text-foreground group-hover:text-primary text-lg leading-tight font-bold break-words transition-colors">
+            {row.displayName}
+          </h3>
+          {row.displayName !== row.name && (
+            <p className="text-muted-foreground font-mono text-xs break-all">{row.name}</p>
+          )}
+        </div>
         <span className="text-muted-foreground shrink-0 text-xs">
           {t("list.card.latest", { version: row.version })}
         </span>

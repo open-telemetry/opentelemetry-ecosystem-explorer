@@ -34,9 +34,14 @@ export interface PythonRelease {
  *
  * `supports_metrics` and `semantic_convention_status` are null when upstream does not
  * say. Null means unknown, so it must not be treated as false or as "none".
+ *
+ * `display_name` is the library's name from the package README, and the builder falls back
+ * to `name` when there is none. It is optional here only because an index built before the
+ * field existed does not have it.
  */
 export interface PythonIndexPackage {
   name: string;
+  display_name?: string;
   description: string | null;
   supports_metrics: boolean | null;
   semantic_convention_status: string | null;
@@ -75,6 +80,8 @@ export interface PythonEntryPoint {
  */
 export interface PythonPackage {
   name: string;
+  /** Null when the README had no usable title. The index entry carries the resolved name. */
+  display_name?: string | null;
   description?: string;
   /** Upstream repository, e.g. "open-telemetry/opentelemetry-python-contrib". */
   repository?: string;

@@ -36,6 +36,7 @@ import { MastodonIcon } from "@/v1/components/icons/mastodon-icon";
 import { SlackIcon } from "@/v1/components/icons/slack-icon";
 import { StackOverflowIcon } from "@/v1/components/icons/stack-overflow-icon";
 import { TrademarkIcon } from "@/v1/components/icons/trademark-icon";
+import { isV1PreviewAvailable, setV1Preview } from "@/lib/v1-preview";
 
 type FooterLink = {
   /** Stable id - also the translation key under v1.footer.{userLinks,developerLinks}.* */
@@ -184,6 +185,20 @@ export function FooterV1() {
                 </a>
               </span>
             </span>
+            {/* Only production visitors who opted into the V1 preview (`lib/v1-preview.ts`) reach this. */}
+            {isV1PreviewAvailable() && (
+              <>
+                {" "}
+                <span aria-hidden="true">·</span>{" "}
+                <button
+                  type="button"
+                  className="td-footer__preview-exit"
+                  onClick={() => setV1Preview(false)}
+                >
+                  {t("v1.footer.exitPreview")}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

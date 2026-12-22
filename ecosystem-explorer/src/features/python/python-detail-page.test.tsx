@@ -72,6 +72,31 @@ describe("PythonDetailPage", () => {
     expect(within(overview).getByText(">=3.10")).toBeInTheDocument();
   });
 
+  it("titles the page with the display name and keeps the package name beneath it", () => {
+    mockIndex.mockReturnValue({
+      data: {
+        ...pythonIndex,
+        packages: pythonIndex.packages.map((pkg) =>
+          pkg.name === FLASK ? { ...pkg, display_name: "Flask" } : pkg
+        ),
+      },
+      loading: false,
+      error: null,
+    });
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Flask" })).toBeInTheDocument();
+    expect(screen.getByText(FLASK)).toBeInTheDocument();
+    // The package file is still requested by the package name.
+    expect(mockPackage).toHaveBeenLastCalledWith(FLASK, "0.66b2");
+  });
+
+  it("shows the package name once when there is no display name", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(screen.getAllByText(FLASK)).toHaveLength(1);
+  });
+
   it("requests the latest release by default and the chosen one with ?version=", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
     expect(mockPackage).toHaveBeenLastCalledWith(FLASK, "0.66b2");

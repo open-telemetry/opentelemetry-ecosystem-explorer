@@ -497,8 +497,8 @@ instalation: # typo should fail strict decoding
 			if len(res.Libraries) != tt.wantLibs {
 				t.Fatalf("Got %d libraries, want %d", len(res.Libraries), tt.wantLibs)
 			}
-			if tt.wantLibs > 0 {
-				tt.assertLib(t, res.Libraries[0])
+			for _, lib := range res.Libraries {
+				tt.assertLib(t, lib)
 			}
 		})
 	}

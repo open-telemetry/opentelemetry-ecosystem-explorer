@@ -363,9 +363,7 @@ describe("InstrumentationConfigField — map entries grow", () => {
 
   it("clicking 'Add entry' twice produces two entries (no key collapse)", async () => {
     const user = userEvent.setup();
-    let stored: unknown = undefined;
     setValueByPath.mockImplementation((_p: unknown, v: unknown) => {
-      stored = v;
       mockState = {
         ...baseState,
         values: {
@@ -390,7 +388,6 @@ describe("InstrumentationConfigField — map entries grow", () => {
     await user.click(screen.getByRole("button", { name: /^add$/i }));
     rerender(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
     expect(screen.getAllByRole("button", { name: /remove entry/i })).toHaveLength(2);
-    void stored;
   });
 
   it("renders nested object and array values as JSON and primitives as plain text", () => {

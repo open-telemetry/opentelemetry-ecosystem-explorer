@@ -27,6 +27,7 @@ import {
   PYTHON_LIST_PATH,
   describeReleases,
   detailPath,
+  displayNameOf,
   metricsFacet,
   resolveVersion,
   semconvFacet,
@@ -130,7 +131,12 @@ export function PythonDetailPage() {
 
   const latest = entry.releases[0].version;
   const description = pkg.description?.trim() || entry.description?.trim() || null;
-  const seoMeta = derivePythonPackageMeta({ name: entry.name, description });
+  const displayName = displayNameOf(entry);
+  const seoMeta = derivePythonPackageMeta({
+    name: entry.name,
+    display_name: displayName,
+    description,
+  });
   const source = sourceUrl(pkg);
   const metrics = metricsFacet(pkg.supports_metrics);
   const semconv = semconvFacet(pkg.semantic_convention_status);
@@ -159,8 +165,11 @@ export function PythonDetailPage() {
 
         <header className="space-y-3">
           <h1 className="text-3xl font-bold break-words md:text-4xl">
-            <span className="text-gradient-brand">{entry.name}</span>
+            <span className="text-gradient-brand">{displayName}</span>
           </h1>
+          {displayName !== entry.name && (
+            <p className="text-muted-foreground font-mono text-sm break-all">{entry.name}</p>
+          )}
           {description && <p className="text-muted-foreground text-base">{description}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <MetricsBadge metrics={metrics} />

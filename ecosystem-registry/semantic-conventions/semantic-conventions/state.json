@@ -4,7 +4,8 @@
     "semantic-conventions": {
       "cursor": null,
       "order": [
-        "semantic-conventions@v1.45.0"
+        "semantic-conventions@v1.45.0",
+        "semantic-conventions@v1.46.0"
       ],
       "reconcile": [],
       "revisions": {
@@ -14,6 +15,13 @@
           "source": "semantic-conventions",
           "status": "pending",
           "tag": "v1.45.0"
+        },
+        "semantic-conventions@v1.46.0": {
+          "commit": "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2",
+          "kind": "release",
+          "source": "semantic-conventions",
+          "status": "pending",
+          "tag": "v1.46.0"
         }
       }
     }

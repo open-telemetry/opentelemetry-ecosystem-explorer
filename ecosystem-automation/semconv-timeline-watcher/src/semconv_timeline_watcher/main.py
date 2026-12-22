@@ -46,7 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = commands.add_parser("run", help="discover, extract and store candidates")
     run.add_argument("--source", action="append", choices=sorted(SOURCES), help="limit to a source; repeatable")
-    run.add_argument("--tag", type=_ref, help="replay one published core release")
+    run.add_argument("--tag", type=_ref, help="replay one published release of a release-mode source")
     run.add_argument(
         "--from", dest="from_ref", type=_ref, help="replay or backfill an explicit range, start (exclusive)"
     )
@@ -68,17 +68,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _validate_run_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> list[str]:
+def _mode(accepted: AcceptedHistory, source: str) -> str | None:
+    """How *source* is monitored, as ``timeline.json`` declares it: ``release`` or ``commit``."""
+    return accepted.sources.get(source, {}).get("mode")
+
+
+def _validate_run_args(
+    args: argparse.Namespace, parser: argparse.ArgumentParser, accepted: AcceptedHistory
+) -> list[str]:
     sources = args.source or sorted(SOURCES)
     manual = args.tag or args.from_ref or args.to_ref
     if manual and len(sources) != 1:
         parser.error("--tag/--from/--to replay a single source: pass exactly one --source")
     if args.to_ref and not args.from_ref:
         parser.error("--to requires --from")
-    if args.tag and (args.from_ref or sources != [pipeline.CORE]):
-        parser.error("--tag replays one core release and cannot be combined with --from")
-    if args.from_ref and sources == [pipeline.CORE] and not args.to_ref:
-        parser.error("a core range needs both --from and --to")
+    releases = len(sources) == 1 and _mode(accepted, sources[0]) == "release"
+    if args.tag and (args.from_ref or not releases):
+        parser.error("--tag replays one release of a release-mode source and cannot be combined with --from")
+    if args.from_ref and releases and not args.to_ref:
+        parser.error("a range of a release-mode source needs both --from and --to")
     return sources
 
 
@@ -100,6 +108,9 @@ def run_command(
     for source in sources:
         store = store_for(args, source)
         try:
+            mode = _mode(accepted, source)
+            if mode not in ("release", "commit"):  # checked before anything is cloned
+                raise ValueError(f"{source} is not monitored in timeline.json (mode {mode!r})")
             store.recover()
             state = store.load_state()
             repo = (repos or {}).get(source) or GitRepo(SemconvRepositoryManager(source, args.repos_dir).setup())
@@ -107,11 +118,11 @@ def run_command(
             if args.carry_branch:
                 for key, entry in carry.carry_pending(store, source, args.carry_branch, accepted).items():
                     current["revisions"].setdefault(key, entry)
-            if source == pipeline.CORE:
+            if mode == "release":
                 client = client or GitHubClient(os.environ.get("GITHUB_TOKEN"))
-                updated, report = pipeline.process_core(store, accepted, repo, client, current, opts)
+                updated, report = pipeline.process_releases(store, accepted, repo, client, current, opts, source)
             else:
-                updated, report = pipeline.process_genai(store, accepted, repo, current, opts, head_ref)
+                updated, report = pipeline.process_commits(store, accepted, repo, current, opts, head_ref, source)
             state["sources"][source] = updated
             store.save_state(state)  # last, so every record it references already exists
             logger.info("%s: %s", source, report)
@@ -227,7 +238,7 @@ def main(argv: list[str] | None = None) -> None:
     command = args.command
     accepted = load_accepted(args.timeline)
     if command == "run":
-        sys.exit(run_command(args, _validate_run_args(args, parser), accepted))
+        sys.exit(run_command(args, _validate_run_args(args, parser, accepted), accepted))
     if command == "review":
         sys.exit(review_command(args, accepted))
     sys.exit(check_command(args, accepted))

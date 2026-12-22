@@ -109,6 +109,11 @@
   line-height: 1;
 }
 
+/* Stage hues are tuned for the 4px edge; lift them for text on dark cards. */
+:root:not([data-theme="light"]) .td-pipeline-stage__count {
+  color: color-mix(in oklab, var(--td-stage-accent) 60%, white);
+}
+
 .td-pipeline-stage__label {
   font-weight: 600;
   font-size: var(--td-fs-base);
