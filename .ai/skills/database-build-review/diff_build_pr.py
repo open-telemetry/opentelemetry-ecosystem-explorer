@@ -198,9 +198,13 @@ def main() -> int:
 
     base, head = args.base_dir, args.head_dir
     for data_dir in (base, head):
-        if not (data_dir / args.ecosystem).is_dir():
-            print(f"No {args.ecosystem} data in {data_dir}.", file=sys.stderr)
+        if not data_dir.is_dir():
+            print(f"{data_dir} is not a directory.", file=sys.stderr)
             return 2
+    # An ecosystem missing on one side was added or removed.
+    if not any((data_dir / args.ecosystem).is_dir() for data_dir in (base, head)):
+        print(f"No {args.ecosystem} data on either side.", file=sys.stderr)
+        return 2
 
     print(f"Ecosystem : {args.ecosystem}")
     print(f"Base      : {base}")

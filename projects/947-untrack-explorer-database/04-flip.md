@@ -103,9 +103,10 @@ other. It is enough to merge while no run is in progress and no nightly pull req
   releases again, and they are never deleted. The next nightly proposes the same data until its
   cause is fixed.
 - **A release asset is missing or altered.** Builds fail and the site stays on its last deploy. The
-  archive is rebuilt from the `registry_commit` in its manifest block and uploaded again. If it
-  compresses differently, `archive_sha256` in the manifest changes with it; `content_digest` must
-  not.
+  archive is rebuilt from the `registry_commit` in its manifest block and uploaded again. Its
+  checksum must match `archive_sha256`, because every commit that pins the release checks it. If the
+  original bytes cannot be reproduced, `archive_sha256` is updated on `main` together with the new
+  asset, and older commits that pin the release no longer build.
 
 ## Out of scope
 
