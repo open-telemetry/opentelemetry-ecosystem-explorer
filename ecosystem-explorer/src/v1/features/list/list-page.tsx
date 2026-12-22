@@ -35,7 +35,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
 import {
   useCollectorComponents,
@@ -181,28 +181,28 @@ function computeCounts(rows: ListRow[]): FacetCounts {
 
 export function CollectorListPageV1() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter.
+  // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter while
+  // preserving any URL hash and router state.
   useEffect(() => {
     if (!searchParams.has("search")) return;
-    setSearchParams(
-      (prev) => {
-        if (!prev.has("search")) return prev;
-        const next = new URLSearchParams(prev);
-        const legacy = next.get("search")?.trim() ?? "";
-        next.delete("search");
-        if (!next.get("q")?.trim()) {
-          if (legacy) next.set("q", legacy);
-          else next.delete("q");
-        }
-        return next;
-      },
-      { replace: true }
+    const next = new URLSearchParams(searchParams);
+    const legacy = next.get("search")?.trim() ?? "";
+    next.delete("search");
+    if (!next.get("q")?.trim()) {
+      if (legacy) next.set("q", legacy);
+      else next.delete("q");
+    }
+    const qs = next.toString();
+    void navigate(
+      { pathname: location.pathname, search: qs ? `?${qs}` : "", hash: location.hash },
+      { replace: true, state: location.state }
     );
-  }, [searchParams, setSearchParams]);
+  }, [location.hash, location.pathname, location.state, navigate, searchParams]);
 
   // Hydrate density from localStorage on first mount if URL doesn't override
   useEffect(() => {
