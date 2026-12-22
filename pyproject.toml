@@ -9,6 +9,7 @@ dependencies = [
     "collector-watcher",
     "configuration-watcher",
     "java-instrumentation-watcher",
+    "java-contrib-watcher",
     "dotnet-instrumentation-watcher",
     "explorer-db-builder",
     "v1-registry-sync",
@@ -30,6 +31,7 @@ exclude = [
 collector-watcher = { workspace = true }
 configuration-watcher = { workspace = true }
 java-instrumentation-watcher = { workspace = true }
+java-contrib-watcher = { workspace = true }
 dotnet-instrumentation-watcher = { workspace = true }
 explorer-db-builder = { workspace = true }
 v1-registry-sync = { workspace = true }
