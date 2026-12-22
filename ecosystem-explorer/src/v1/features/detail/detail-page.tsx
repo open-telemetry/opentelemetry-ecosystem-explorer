@@ -315,7 +315,7 @@ export function CollectorDetailPageV1() {
           <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={selectTab} />
         </aside>
 
-        <main className="td-detail__main">
+        <div className="td-detail__main">
           {deprecatedEntry && (
             <div className="td-detail-notice" role="note">
               <AlertTriangle className="td-detail-notice__icon" aria-hidden />
@@ -363,7 +363,7 @@ export function CollectorDetailPageV1() {
               {activeTab === "examples" && <ExamplesTab snippets={[]} hrefExamples={href} />}
             </DetailTabs>
           </section>
-        </main>
+        </div>
 
         <aside className="td-detail__rail-right" aria-label={t("rightRailLabel")}>
           <VersionTimeline
