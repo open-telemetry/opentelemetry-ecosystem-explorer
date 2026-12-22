@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Net::LDAP instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-net_ldap
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/net_ldap
+version: 0.2.2

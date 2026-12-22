@@ -1,0 +1,8 @@
+{
+  "component_type": "exporter",
+  "description": "Common functionality for the OTLP exporters",
+  "name": "opentelemetry-exporter-otlp-common",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "exporter/otlp-common"
+}

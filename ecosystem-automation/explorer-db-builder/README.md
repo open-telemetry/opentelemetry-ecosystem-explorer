@@ -6,8 +6,8 @@ Automation tool for converting registry data into a content addressed database.
 
 On a nightly basis, the tool regenerates data based on the latest registry entries. It runs one
 pipeline per ecosystem listed in `ECOSYSTEMS` (`src/explorer_db_builder/ecosystems.py`):
-`collector`, `configuration`, `javaagent`, `javascript`, and `python`. Each writes into its own
-directory under `ecosystem-explorer/public/data/`.
+`collector`, `configuration`, `javaagent`, `javascript`, `python`, and `ruby`. Each writes into its
+own directory under `ecosystem-explorer/public/data/`.
 
 Those directories are owned **entirely** by this tool. A `--clean` build `rmtree`s each one before
 rebuilding, so any hand-maintained file placed inside them is deleted without warning — this is what
@@ -63,6 +63,7 @@ ecosystem-explorer/
           opentelemetry-instrumentation-flask/
             opentelemetry-instrumentation-flask-<hash>.json
           ...
+      ruby/                         # Same layout as python/
 ```
 
 js-contrib packages version independently, so `javascript/` has no `versions-index.json` or
@@ -82,6 +83,10 @@ published exactly as the registry has them: `null` means upstream does not say, 
 into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
 release that has none, such as one extracted before the field existed. The published fields are
 listed in `PACKAGE_FIELDS` in `python_builder.py`.
+
+`ruby/` is built the same way from `ecosystem-registry/ruby/`. Releases are ordered as gem versions,
+which can look like `1.0.0.rc1`. Links that contain a version are left to the frontend, because
+storing them would stop releases from sharing a file.
 
 ## Usage
 

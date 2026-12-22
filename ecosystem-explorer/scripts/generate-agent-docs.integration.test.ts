@@ -25,6 +25,7 @@ import {
   writeLatestJsonAliases,
   writeFacetArtifacts,
   generatePythonPages,
+  generateRubyPages,
   collectorSignals,
   javaSignals,
 } from "./generate-agent-docs.mjs";
@@ -148,6 +149,26 @@ describe("agent docs: Python package pages against the registry corpus", () => {
       expect(md).toContain(
         `/data/python/packages/${flask.name}/${flask.name}-${flask.releases[0].hash}.json`
       );
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("agent docs: Ruby gem pages against the registry corpus", () => {
+  it("generates one latest-release Markdown page for every gem", async () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), "agent-docs-ruby-"));
+    try {
+      const { packages } = readJson(resolve(dataDir, "ruby/index.json"));
+      const pages = await generateRubyPages(publicDir, outDir);
+      expect(pages).toHaveLength(packages.length);
+
+      const sdk = packages.find((gem: { name: string }) => gem.name === "opentelemetry-sdk");
+      const md = readFileSync(resolve(outDir, "ruby/components", `${sdk.name}.md`), "utf-8");
+      expect(md).toContain(`- **Version**: ${sdk.version}`);
+      expect(md).toContain("- **Install**: `bundle add opentelemetry-sdk`");
+      expect(md).toContain(`https://rubydoc.info/gems/${sdk.name}/${sdk.version}`);
+      expect(md).toContain(`/tree/${sdk.name}/v${sdk.version}/sdk`);
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

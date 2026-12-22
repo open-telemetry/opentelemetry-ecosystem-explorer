@@ -37,10 +37,12 @@ import {
   instrumentationDetailPath,
   javascriptDetailPath,
   pythonInstrumentationDetailPath,
+  rubyGemDetailPath,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
   deriveJavascriptMeta,
   derivePythonPackageMeta,
+  deriveRubyGemMeta,
 } from "../src/lib/seo/derive.ts";
 
 const isTruthyEnv = (value) => ["true", "1", "yes"].includes((value ?? "").toLowerCase());
@@ -61,6 +63,7 @@ const STATIC_SITEMAP_HINTS = {
   "/java-agent/instrumentation": { changefreq: "daily", priority: "0.8" },
   "/python/instrumentation": { changefreq: "daily", priority: "0.8" },
   "/javascript/instrumentation": { changefreq: "daily", priority: "0.8" },
+  "/ruby/components": { changefreq: "daily", priority: "0.8" },
   "/java-agent/configuration": { changefreq: "weekly", priority: "0.7" },
   "/java-agent/configuration/builder": { changefreq: "weekly", priority: "0.6" },
   "/java-agent/releases": { changefreq: "weekly", priority: "0.7" },
@@ -166,6 +169,17 @@ async function pythonRoutes(publicPath) {
   );
 }
 
+async function rubyRoutes(publicPath) {
+  const index = await readJson(publicPath, "data/ruby/index.json");
+  if (!Array.isArray(index.packages)) {
+    throw new Error("Ruby index does not contain a packages array");
+  }
+
+  return Object.fromEntries(
+    index.packages.map((gem) => [rubyGemDetailPath(gem), deriveRubyGemMeta(gem)])
+  );
+}
+
 const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 async function semanticConventionsDocUrls(outputDir) {
@@ -220,6 +234,7 @@ export async function generateSeo(publicPath = publicDir, outputDir = distDir) {
     ...(await collectorRoutes(publicPath)),
     ...(await javaAgentRoutes(publicPath)),
     ...(await pythonRoutes(publicPath)),
+    ...(await rubyRoutes(publicPath)),
   };
 
   // routes.json — sorted keys for stable diffs.

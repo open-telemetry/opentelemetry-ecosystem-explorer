@@ -166,6 +166,11 @@ a.td-ecosystem-card:focus-visible {
   color: hsl(var(--otel-orange-hsl));
 }
 
+.td-ecosystem-card__icon--ruby {
+  background-color: hsl(var(--otel-purple-hsl) / 0.15);
+  color: hsl(var(--otel-purple-hsl));
+}
+
 .td-ecosystem-card__name {
   font-size: var(--td-fs-h5);
   font-weight: 700;

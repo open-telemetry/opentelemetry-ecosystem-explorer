@@ -1,0 +1,7 @@
+component_type: sdk
+description: A stats collection and distributed tracing framework
+name: opentelemetry-sdk-experimental
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: sdk_experimental
+version: 0.6.1

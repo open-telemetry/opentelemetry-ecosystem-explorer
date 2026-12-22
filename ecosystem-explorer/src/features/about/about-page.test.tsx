@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import userEvent from "@testing-library/user-event";
 import * as v1Preview from "@/lib/v1-preview";
 import { pythonIndex } from "@/test/python-fixtures";
+import { rubyIndex } from "@/test/ruby-fixtures";
 import { AboutPage } from "./about-page";
 
 const SAMPLE_JAVA_AGENT_STATS = { version_count: 5, library_count: 263 };
@@ -29,6 +30,7 @@ const SAMPLE_DATA = {
   "/data/javaagent/ecosystem-stats.json": { ok: true, body: SAMPLE_JAVA_AGENT_STATS },
   "/data/collector/ecosystem-stats.json": { ok: true, body: SAMPLE_COLLECTOR_STATS },
   [PYTHON_INDEX_URL]: { ok: true, body: pythonIndex },
+  "/data/ruby/index.json": { ok: true, body: rubyIndex },
   [JAVASCRIPT_INDEX_URL]: {
     ok: true,
     body: { ecosystem: "javascript", packages: [{ name: "instrumentation-express" }] },
@@ -164,6 +166,16 @@ describe("AboutPage", () => {
         "/javascript/instrumentation"
       );
       expect(screen.getByText("1 instrumentation package")).toBeInTheDocument();
+    });
+
+    it("links to the Ruby components with a gem count", async () => {
+      await renderAboutPage();
+
+      expect(screen.getByRole("link", { name: "Ruby components" })).toHaveAttribute(
+        "href",
+        "/ruby/components"
+      );
+      expect(screen.getByText("3 gems")).toBeInTheDocument();
     });
 
     it("displays zero for a loaded but empty index", async () => {

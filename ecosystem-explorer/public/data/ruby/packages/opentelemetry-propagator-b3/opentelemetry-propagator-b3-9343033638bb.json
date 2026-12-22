@@ -1,0 +1,8 @@
+{
+  "component_type": "propagator",
+  "description": "B3 Context Propagation Extension for the OpenTelemetry framework",
+  "name": "opentelemetry-propagator-b3",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "propagator/b3"
+}

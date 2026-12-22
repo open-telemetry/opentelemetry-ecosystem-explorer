@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "Delayed Job instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-delayed_job",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "instrumentation/delayed_job"
+}

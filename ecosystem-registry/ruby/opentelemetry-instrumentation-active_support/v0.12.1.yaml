@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: ActiveSupport instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-active_support
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/active_support
+version: 0.12.1

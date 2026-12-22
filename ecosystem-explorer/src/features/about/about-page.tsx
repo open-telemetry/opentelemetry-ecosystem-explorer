@@ -25,6 +25,7 @@ import type { DataState } from "@/hooks/data-state";
 import { useEcosystemStats } from "@/hooks/use-ecosystem-stats";
 import { useJavascriptIndex } from "@/hooks/use-javascript-data";
 import { usePythonIndex } from "@/hooks/use-python-data";
+import { useRubyIndex } from "@/hooks/use-ruby-data";
 import { isV1PreviewAvailable, isV1PreviewEnabled, setV1Preview } from "@/lib/v1-preview";
 
 const REPO_URL = "https://github.com/open-telemetry/opentelemetry-ecosystem-explorer";
@@ -33,6 +34,7 @@ export function AboutPage({ showJavascript = false }: { showJavascript?: boolean
   const { t } = useTranslation("about");
   const { data: ecosystemStats, error: ecosystemStatsError } = useEcosystemStats();
   const pythonIndex = usePythonIndex();
+  const rubyIndex = useRubyIndex();
   return (
     <PageContainer>
       <Seo />
@@ -107,6 +109,12 @@ export function AboutPage({ showJavascript = false }: { showJavascript?: boolean
                 </p>
               )}
               <PackageCatalogCard ecosystem="python" index={pythonIndex} />
+              <PackageCatalogCard
+                ecosystem="ruby"
+                index={rubyIndex}
+                to="/ruby/components"
+                countKey="ecosystems.ruby.count"
+              />
               <EcosystemCard
                 title={t("ecosystems.semanticConventions.title")}
                 to="/semantic-conventions"
@@ -292,17 +300,21 @@ function EcosystemCard({
 function PackageCatalogCard({
   ecosystem,
   index: { data, error },
+  to = `/${ecosystem}/instrumentation`,
+  countKey = "ecosystems.packages",
 }: {
-  ecosystem: "python" | "javascript";
+  ecosystem: "python" | "javascript" | "ruby";
   index: DataState<{ packages: readonly unknown[] }>;
+  to?: string;
+  countKey?: string;
 }) {
   const { t } = useTranslation("about");
   const summary = data
-    ? t("ecosystems.packages", { count: data.packages.length })
+    ? t(countKey, { count: data.packages.length })
     : t(error ? `ecosystems.${ecosystem}.error` : `ecosystems.${ecosystem}.loading`);
 
   return (
-    <EcosystemCard title={t(`ecosystems.${ecosystem}.title`)} to={`/${ecosystem}/instrumentation`}>
+    <EcosystemCard title={t(`ecosystems.${ecosystem}.title`)} to={to}>
       <p aria-live="polite" aria-atomic="true">
         {summary}
       </p>

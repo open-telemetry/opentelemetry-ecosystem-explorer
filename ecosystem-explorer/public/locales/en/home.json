@@ -18,6 +18,10 @@
       "title": "OpenTelemetry Python Instrumentation",
       "description": "Browse Python instrumentation packages, the libraries they support, and their metrics and semantic convention status."
     },
+    "ruby": {
+      "title": "OpenTelemetry Ruby",
+      "description": "Browse the OpenTelemetry Ruby gems: API, SDK, exporters, instrumentation, propagators and more."
+    },
     "semanticConventions": {
       "title": "Semantic Conventions",
       "description": "Follow the shared attribute vocabulary and how it evolved — with an interactive convention-history timeline."
@@ -79,6 +83,12 @@
           "tagline": "Auto-instrumentation",
           "description": "Browse the JavaScript and browser instrumentation packages, bundled browser modules, and Node auto-instrumentation coverage.",
           "unit": "packages"
+        },
+        "ruby": {
+          "name": "OpenTelemetry Ruby",
+          "tagline": "Gems",
+          "description": "Browse the OpenTelemetry Ruby gems: API, SDK, exporters, instrumentation, propagators and more.",
+          "unit": "gems"
         }
       },
       "metricLabels": {

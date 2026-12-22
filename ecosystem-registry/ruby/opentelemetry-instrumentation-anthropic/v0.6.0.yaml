@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Anthropic instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-anthropic
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/anthropic
+version: 0.6.0

@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Rack instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-rack
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/rack
+version: 0.32.0

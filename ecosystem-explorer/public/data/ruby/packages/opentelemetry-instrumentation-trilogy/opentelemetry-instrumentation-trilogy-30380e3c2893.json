@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "Trilogy instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-trilogy",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "instrumentation/trilogy"
+}

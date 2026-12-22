@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: All-in-one instrumentation bundle for the OpenTelemetry framework
+name: opentelemetry-instrumentation-all
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/all
+version: 0.103.0

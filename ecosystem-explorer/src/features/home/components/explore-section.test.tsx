@@ -30,6 +30,7 @@ describe("ExploreSection", () => {
       "/java-agent",
       "/collector",
       "/python/instrumentation",
+      "/ruby/components",
       "/semantic-conventions",
     ]);
     expect(

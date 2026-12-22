@@ -1,0 +1,7 @@
+component_type: exporter
+description: Experimental OTLP Logs exporter for the OpenTelemetry framework
+name: opentelemetry-exporter-otlp-logs
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: exporter/otlp-logs
+version: 0.7.1

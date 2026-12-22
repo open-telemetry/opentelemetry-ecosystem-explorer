@@ -33,6 +33,13 @@
       "loading": "Loading Python package count…",
       "error": "We couldn't load the Python package count right now."
     },
+    "ruby": {
+      "title": "Ruby components",
+      "loading": "Loading Ruby gem count…",
+      "error": "We couldn't load the Ruby gem count right now.",
+      "count_one": "{{count}} gem",
+      "count_other": "{{count}} gems"
+    },
     "semanticConventions": {
       "title": "Semantic Conventions",
       "description": "Explore the OpenTelemetry conventions and their release timeline."

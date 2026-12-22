@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "FactoryBot instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-factory_bot",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "instrumentation/factory_bot"
+}

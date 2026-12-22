@@ -1,0 +1,8 @@
+component_type: propagator
+description: Google Cloud Trace Context Propagation Extension for the OpenTelemetry
+  framework
+name: opentelemetry-propagator-google_cloud_trace_context
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: propagator/google_cloud_trace_context
+version: 0.4.0

@@ -1,0 +1,7 @@
+component_type: processor
+description: Baggage Span Processor for the OpenTelemetry framework
+name: opentelemetry-processor-baggage
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: processor/baggage
+version: 0.6.0

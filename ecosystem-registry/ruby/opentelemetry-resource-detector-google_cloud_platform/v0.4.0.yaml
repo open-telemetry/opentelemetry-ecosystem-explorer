@@ -1,0 +1,7 @@
+component_type: resource-detector
+description: Google Cloud Platform resource detection helpers for OpenTelemetry
+name: opentelemetry-resource-detector-google_cloud_platform
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: resources/google_cloud_platform
+version: 0.4.0

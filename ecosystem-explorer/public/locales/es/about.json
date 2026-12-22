@@ -33,6 +33,13 @@
       "loading": "Cargando el número de paquetes de Python…",
       "error": "No pudimos cargar el número de paquetes de Python en este momento."
     },
+    "ruby": {
+      "title": "Componentes de Ruby",
+      "loading": "Cargando el número de gemas de Ruby…",
+      "error": "No pudimos cargar el número de gemas de Ruby en este momento.",
+      "count_one": "{{count}} gema",
+      "count_other": "{{count}} gemas"
+    },
     "semanticConventions": {
       "title": "Convenciones semánticas",
       "description": "Explora las convenciones de OpenTelemetry y la cronología de sus versiones."

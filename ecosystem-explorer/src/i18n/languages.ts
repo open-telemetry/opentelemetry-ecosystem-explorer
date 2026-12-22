@@ -45,4 +45,5 @@ export const NAMESPACES = [
   "detail",
   "semantic-conventions",
   "python",
+  "ruby",
 ] as const;

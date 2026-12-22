@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: HTTP instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-http
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/http
+version: 0.31.0

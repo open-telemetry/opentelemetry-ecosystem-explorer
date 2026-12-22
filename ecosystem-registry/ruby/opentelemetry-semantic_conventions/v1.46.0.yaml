@@ -1,0 +1,7 @@
+component_type: utility
+description: Semantic Convention definitions for OpenTelemetry
+name: opentelemetry-semantic_conventions
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: semantic_conventions
+version: 1.46.0

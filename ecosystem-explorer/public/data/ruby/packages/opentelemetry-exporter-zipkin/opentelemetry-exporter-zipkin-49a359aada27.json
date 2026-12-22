@@ -1,0 +1,8 @@
+{
+  "component_type": "exporter",
+  "description": "Zipkin trace exporter for the OpenTelemetry framework",
+  "name": "opentelemetry-exporter-zipkin",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "exporter/zipkin"
+}

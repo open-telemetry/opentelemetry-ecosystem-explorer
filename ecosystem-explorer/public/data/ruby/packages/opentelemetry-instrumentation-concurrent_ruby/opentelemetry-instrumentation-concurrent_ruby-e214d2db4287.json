@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "ConcurrentRuby instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-concurrent_ruby",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "instrumentation/concurrent_ruby"
+}

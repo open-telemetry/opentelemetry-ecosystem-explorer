@@ -1,0 +1,7 @@
+component_type: propagator
+description: Jaeger Context Propagation Extension for the OpenTelemetry framework
+name: opentelemetry-propagator-jaeger
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: propagator/jaeger
+version: 0.25.2

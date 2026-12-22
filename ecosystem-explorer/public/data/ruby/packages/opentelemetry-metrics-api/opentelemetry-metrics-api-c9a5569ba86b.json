@@ -1,0 +1,8 @@
+{
+  "component_type": "api",
+  "description": "A stats collection and distributed tracing framework",
+  "name": "opentelemetry-metrics-api",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "metrics_api"
+}

@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: ActionPack instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-action_pack
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/action_pack
+version: 0.19.0

@@ -1,0 +1,7 @@
+component_type: propagator
+description: Vitess Context Propagation Extension for the OpenTelemetry framework
+name: opentelemetry-propagator-vitess
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: propagator/vitess
+version: 0.5.0

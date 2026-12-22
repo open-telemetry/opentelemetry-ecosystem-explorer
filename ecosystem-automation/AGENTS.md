@@ -8,6 +8,7 @@ Python pipelines that watch upstream OpenTelemetry projects and write versioned 
 - `dotnet-instrumentation-watcher/` — .NET automatic instrumentation components
 - `js-instrumentation-watcher/` — JavaScript (js-contrib) instrumentations
 - `python-instrumentation-watcher/` — Python (python-contrib) instrumentations
+- `ruby-watcher/` — Ruby gems (opentelemetry-ruby and opentelemetry-ruby-contrib)
 - `configuration-watcher/` — Declarative configuration schema
 - `conformance-watcher/` — Semantic-convention conformance reports
 - `explorer-db-builder/` — Builds the content-addressed database the frontend reads
@@ -31,7 +32,7 @@ Run from the repository root:
 - `uv run ruff format ecosystem-automation/` — Format
 - `uv run collector-watcher` / `uv run java-instrumentation-watcher` /
   `uv run dotnet-instrumentation-watcher` / `uv run js-instrumentation-watcher` /
-  `uv run python-instrumentation-watcher` / `uv run configuration-watcher` /
+  `uv run python-instrumentation-watcher` / `uv run ruby-watcher` / `uv run configuration-watcher` /
   `uv run conformance-watcher` / `uv run explorer-db-builder` / `uv run v1-registry-sync` — Run a
   watcher or tool
 
@@ -58,7 +59,8 @@ non-negotiable rules:
   independently (Python via a hybrid lockstep/independent model — see
   `projects/135-python-instrumentation/02-schema-design.md`), so they are written per package as a
   single file — `javascript/{package-name}/v{version}.yaml` /
-  `python/{package-name}/v{version}.yaml` — rather than an aggregated per-version directory.
+  `python/{package-name}/v{version}.yaml` — rather than an aggregated per-version directory. Ruby
+  gems also version independently and use the same layout: `ruby/{gem-name}/v{version}.yaml`.
   Conformance reports (`conformance/`) are the exception to semantic versioning: upstream reports
   represent publication commits rather than semver releases. They are stored in place under
   `ecosystem-registry/conformance/` (`report.json` and `source.yaml`), with Git history recording
@@ -104,7 +106,7 @@ were editing.
 - Manually deleting a version directory shifts the deprecation baseline for the collector watcher
   and produces false-positive deprecations on the next sync. Use the watcher's helpers instead.
 - The `explorer-db-builder` output directories
-  (`public/data/{javaagent,configuration,collector,javascript,python}/`) are builder-owned:
+  (`public/data/{javaagent,configuration,collector,javascript,python,ruby}/`) are builder-owned:
   `--clean` `rmtree`s them, so a curated file committed inside one disappears on the next clean run
   (#882). Put hand-maintained frontend data in a sibling directory instead; the builder README's
   Methodology section lists them. A new pipeline's output directory is builder-owned and belongs in

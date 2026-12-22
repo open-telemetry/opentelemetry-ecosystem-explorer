@@ -110,6 +110,12 @@ const ConfigurationBuilderPage = lazy(() =>
 const PythonListPage = lazy(() =>
   import("@/v1/features/python/python-list-page").then((m) => ({ default: m.PythonListPageV1 }))
 );
+const RubyListPage = lazy(() =>
+  import("@/v1/features/ruby/ruby-list-page").then((m) => ({ default: m.RubyListPageV1 }))
+);
+const RubyDetailPage = lazy(() =>
+  import("@/v1/features/ruby/ruby-detail-page").then((m) => ({ default: m.RubyDetailPageV1 }))
+);
 const PythonDetailPage = lazy(() =>
   import("@/v1/features/python/python-detail-page").then((m) => ({
     default: m.PythonDetailPageV1,
@@ -187,6 +193,9 @@ export function V1App() {
               />
               <Route path="/python/instrumentation" element={<PythonListPage />} />
               <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
+              <Route path="/ruby" element={<Navigate to="/ruby/components" replace />} />
+              <Route path="/ruby/components" element={<RubyListPage />} />
+              <Route path="/ruby/components/:name" element={<RubyDetailPage />} />
               <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
               <Route path="/javascript/instrumentation/:name" element={<JavascriptDetailPage />} />
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
