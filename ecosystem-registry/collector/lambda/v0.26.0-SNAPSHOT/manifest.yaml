@@ -1,0 +1,56 @@
+distribution: lambda
+version: 0.26.0-SNAPSHOT
+repository: opentelemetry-lambda
+source_ref: a0507467122c1a9a16bf26086df7bfe916f0cd16
+upstream:
+  core: 0.167.0
+  contrib: 0.167.0
+components:
+- type: exporter
+  source: contrib
+  name: prometheusremotewriteexporter
+- type: exporter
+  source: core
+  name: debugexporter
+- type: exporter
+  source: core
+  name: otlpexporter
+- type: exporter
+  source: core
+  name: otlphttpexporter
+- type: extension
+  source: contrib
+  name: basicauthextension
+- type: extension
+  source: contrib
+  name: sigv4authextension
+- type: processor
+  source: contrib
+  name: filterprocessor
+- type: processor
+  source: contrib
+  name: probabilisticsamplerprocessor
+- type: processor
+  source: contrib
+  name: resourcedetectionprocessor
+- type: processor
+  source: contrib
+  name: transformprocessor
+- type: processor
+  source: core
+  name: batchprocessor
+- type: processor
+  source: core
+  name: memorylimiterprocessor
+- type: processor
+  source: lambda
+  name: coldstartprocessor
+- type: processor
+  source: lambda
+  name: decoupleprocessor
+- type: receiver
+  source: core
+  name: otlpreceiver
+- type: receiver
+  source: lambda
+  name: telemetryapireceiver

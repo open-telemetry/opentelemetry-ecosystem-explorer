@@ -23,6 +23,7 @@ from semantic_version import Version
 from collector_watcher.collector_sync import CollectorSync
 from collector_watcher.distribution_manifest import DistributionManifestSync
 from collector_watcher.inventory_manager import InventoryManager
+from collector_watcher.lambda_layer import LambdaLayerSync
 from collector_watcher.repository_manager import RepositoryManager
 from collector_watcher.type_defs import MANIFEST_DISTRIBUTIONS
 
@@ -74,6 +75,12 @@ def main():
         help="Delete existing release versions NOT listed in --versions before backfilling. "
         "Requires --backfill and --versions.",
     )
+    parser.add_argument(
+        "--lambda-snapshot",
+        metavar="REF",
+        help="Only record an unreleased Lambda layer from this opentelemetry-lambda ref (e.g. main), "
+        "as the next version's SNAPSHOT. A later layer release replaces it.",
+    )
     args = parser.parse_args()
 
     if args.prune_unlisted and not (args.backfill and args.versions):
@@ -104,6 +111,7 @@ def main():
         manager = RepositoryManager()
         paths = manager.setup_all_repositories()
         releases_path = manager.setup_repository("releases")
+        lambda_path = manager.setup_repository("lambda")
         logger.info("Repositories ready.")
         logger.info("")
 
@@ -119,6 +127,11 @@ def main():
             repos=dist_config,
             inventory_manager=inventory_manager,
         )
+
+        lambda_sync = LambdaLayerSync(str(lambda_path), inventory_manager, collector_sync)
+        if args.lambda_snapshot:
+            lambda_sync.snapshot(args.lambda_snapshot)
+            return
 
         manifest_sync = DistributionManifestSync(str(releases_path), inventory_manager)
         # core and contrib are both scanned and manifest-backed; the rest are manifest-only.
@@ -163,6 +176,7 @@ def main():
             collector_sync.sync()
             # After the scan, so releases just recorded for core/contrib are picked up too.
             manifest_sync.sync()
+            lambda_sync.sync()
 
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)

@@ -31,7 +31,7 @@ from watcher_common.readme_store import (
     write_readme_index,
 )
 
-from .type_defs import COMPONENT_TYPES, DistributionName, ManifestDistributionName
+from .type_defs import COMPONENT_TYPES, LAMBDA_DISTRIBUTION, DistributionName, ManifestDistributionName
 
 logger = logging.getLogger(__name__)
 
@@ -242,6 +242,41 @@ class InventoryManager:
         with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
         return data.get("components") or []
+
+    def save_layer_manifest(
+        self,
+        version: Version,
+        repository: str,
+        source_ref: str,
+        upstream: dict[str, str],
+        components: list[dict[str, str]],
+    ) -> None:
+        """Write what a Collector Lambda layer ships and the Collector releases it pins.
+
+        Args:
+            source_ref: Tag or commit the record was read from
+            upstream: Pinned Collector release per repository (``core``, ``contrib``)
+            components: ``{type, source, name}`` entries, already sorted
+        """
+        data = {
+            "distribution": LAMBDA_DISTRIBUTION,
+            "version": str(version),
+            "repository": repository,
+            "source_ref": source_ref,
+            "upstream": upstream,
+            "components": components,
+        }
+        content = yaml.dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
+        atomic_write(
+            self.get_version_dir(LAMBDA_DISTRIBUTION, version) / self.DISTRIBUTION_MANIFEST_FILE,
+            content.encode("utf-8"),
+        )
+
+    def load_layer_manifest(self, version: Version) -> dict[str, Any]:
+        """Return the full record written by ``save_layer_manifest``."""
+        path = self.get_version_dir(LAMBDA_DISTRIBUTION, version) / self.DISTRIBUTION_MANIFEST_FILE
+        with open(path, encoding="utf-8") as f:
+            return yaml.safe_load(f)
 
     def readme_index_exists(self, distribution: DistributionName, version: Version) -> bool:
         """Accept only a validated index as the README sync completion signal."""

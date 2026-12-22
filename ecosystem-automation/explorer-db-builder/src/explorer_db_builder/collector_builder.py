@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from collector_watcher.inventory_manager import InventoryManager
-from collector_watcher.type_defs import MANIFEST_DISTRIBUTIONS
+from collector_watcher.type_defs import LAMBDA_DISTRIBUTION, MANIFEST_DISTRIBUTIONS
 from semantic_version import Version
 
 from explorer_db_builder.collector_database_writer import CollectorDatabaseWriter
@@ -237,6 +237,42 @@ def _carry_forward_manifests(
     return effective
 
 
+def _load_lambda_layers(inventory_manager: InventoryManager) -> dict[Version, list[dict]]:
+    """Group Lambda layer records by the Collector release they pin, newest layer first.
+
+    Layers have their own version, while the database is keyed by Collector release, so a layer is
+    published under the release it was built from. Most Collector releases have no layer, and one
+    can have several.
+    """
+    layers: dict[Version, list[dict]] = {}
+    for layer_version in inventory_manager.list_inventory_versions(LAMBDA_DISTRIBUTION):
+        layer = inventory_manager.load_layer_manifest(layer_version)
+        layers.setdefault(Version(layer["upstream"]["core"]), []).append(layer)
+    return layers
+
+
+def _load_lambda_components(
+    layer: dict, inventory_manager: InventoryManager, db_writer: CollectorDatabaseWriter
+) -> list[dict]:
+    """Transform a layer's Lambda-only components, publishing their READMEs."""
+    layer_version = Version(layer["version"])
+    readmes: dict[str, str] = {}
+    for name, markdown_hash in inventory_manager.load_component_readme_map(LAMBDA_DISTRIBUTION, layer_version).items():
+        content = inventory_manager.load_component_readme_content(LAMBDA_DISTRIBUTION, name, markdown_hash)
+        if content is not None and db_writer.write_markdown(name, markdown_hash, content):
+            readmes[name] = markdown_hash
+
+    inventory = inventory_manager.load_versioned_inventory(LAMBDA_DISTRIBUTION, layer_version)
+    components = transform_collector_components(inventory, LAMBDA_DISTRIBUTION, readmes)
+    for component in components:
+        # Layer tags and paths do not follow the v{version}/{type}/{name} layout of core/contrib.
+        component["source_url"] = (
+            f"https://github.com/open-telemetry/{layer['repository']}/tree/{layer['source_ref']}"
+            f"/collector/{component['type']}/{component['name']}"
+        )
+    return components
+
+
 def _verify_manifest_members(version: Version, components: list[dict], manifests: dict[str, list]) -> None:
     """Reject manifests naming core/contrib components that have no source record.
 
@@ -263,6 +299,7 @@ def _process_version(
     manifests: dict[str, list] | None = None,
     source_versions: dict[str, Version] | None = None,
     published_manifests: dict[str, list] | None = None,
+    lambda_layer: dict | None = None,
 ) -> tuple[dict[str, str], list[dict], str, list[str]]:
     """Load, transform, and write all components for a single version.
 
@@ -285,6 +322,7 @@ def _process_version(
             ``version`` for each.
         published_manifests: The manifests the releases repository recorded for this very
             version, if any. Every core/contrib member they name must resolve to a component.
+        lambda_layer: The newest Lambda layer built from this version, if any.
 
     Returns:
         Tuple of (component_map, components, bundle_hash, distributions_present) where
@@ -334,6 +372,14 @@ def _process_version(
             distributions_present.append(distribution)
         logger.info("  %s: %d components", distribution, len(components))
         all_components.extend(components)
+
+    if lambda_layer:
+        all_components.extend(_load_lambda_components(lambda_layer, inventory_manager, db_writer))
+        layer_manifest = {LAMBDA_DISTRIBUTION: lambda_layer["components"]}
+        _verify_manifest_members(version, all_components, layer_manifest)
+        manifests = {**(manifests or {}), **layer_manifest}
+        distributions_present.append(LAMBDA_DISTRIBUTION)
+        logger.info("  lambda: layer %s", lambda_layer["version"])
 
     if published_manifests:
         _verify_manifest_members(version, all_components, published_manifests)
@@ -389,6 +435,7 @@ def run_collector_builder(
         source_versions = {d: set(inventory_manager.list_release_versions(d)) for d in DISTRIBUTIONS}
         _validate_manifest_coverage(manifests_by_version, source_versions)
         effective_manifests = _carry_forward_manifests(manifests_by_version)
+        lambda_layers = _load_lambda_layers(inventory_manager)
         logger.info("Processing %d collector release version(s)", len(versions))
 
         processed_versions: list[Version] = []
@@ -400,9 +447,11 @@ def run_collector_builder(
         latest_components_by_dist: dict[str, list[dict]] = {}
         distribution_latest: dict[str, str] = {}
         latest_manifests: dict[str, list] = {}
+        version_layers: dict[Version, dict[str, list[str]]] = {}
 
         for version in versions:
             manifests = manifests_by_version[version]
+            layers = lambda_layers.get(version, [])
             component_map, components, bundle_hash, dists = _process_version(
                 version,
                 inventory_manager,
@@ -410,6 +459,7 @@ def run_collector_builder(
                 effective_manifests[version],
                 _resolve_source_versions(version, source_versions, published=bool(manifests)),
                 manifests,
+                layers[0] if layers else None,
             )
             if not component_map:
                 continue
@@ -425,6 +475,9 @@ def run_collector_builder(
                 if d not in distribution_latest:
                     distribution_latest[d] = str(version)
                     latest_components_by_dist[d] = [c for c in components if c.get("distribution") == d]
+            if layers:
+                version_layers[version] = {LAMBDA_DISTRIBUTION: [layer["version"] for layer in layers]}
+                latest_manifests.setdefault(LAMBDA_DISTRIBUTION, layers[0]["components"])
             for d in manifests:
                 if d not in latest_manifests:
                     latest_manifests[d] = manifests[d]
@@ -442,12 +495,14 @@ def run_collector_builder(
         # apply every distribution's latest manifest regardless of how far source releases are ahead.
         # Shallow copies keep the version records (and their content hashes) untouched.
         active_catalog_components: list[dict] = []
-        for d in DISTRIBUTIONS:
+        for d in [*DISTRIBUTIONS, LAMBDA_DISTRIBUTION]:
             active_catalog_components.extend(dict(c) for c in latest_components_by_dist.get(d, []))
         apply_manifest_distributions(active_catalog_components, latest_manifests)
         active_catalog_components.sort(key=lambda c: c["id"])
 
-        db_writer.write_version_list(processed_versions, bundle_hashes, version_distributions, distribution_latest)
+        db_writer.write_version_list(
+            processed_versions, bundle_hashes, version_distributions, distribution_latest, version_layers
+        )
         db_writer.write_index(active_catalog_components)
         deprecated_components = _build_deprecations_index(
             inventory_manager.load_deprecations(), component_maps_by_version, components_by_version_id

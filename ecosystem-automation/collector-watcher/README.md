@@ -32,6 +32,7 @@ You can specify custom repository locations using environment variables:
 
 - `OTEL_COLLECTOR_CORE_PATH` - Path to local opentelemetry-collector-core repository
 - `OTEL_COLLECTOR_CONTRIB_PATH` - Path to local opentelemetry-collector-contrib repository
+- `OTEL_LAMBDA_PATH` - Path to local opentelemetry-lambda repository
 
 If not set, repositories will be automatically cloned to `tmp_repos/`.
 
@@ -52,6 +53,19 @@ This will:
 - Retry missing `component-readmes.yaml` indexes for all tracked releases using their own tags.
   Completed indexes (including empty maps) are skipped; README write failures are logged and retried
   on the next run without rewriting component metadata or updating the deprecation baseline.
+
+### Lambda Layer
+
+The Collector Lambda layer has its own version, so records live under `lambda/v{layer version}/` and
+name the Collector release the layer pins. Layers released before opentelemetry-lambda added
+`metadata.yaml` are skipped. Backfill does not cover them yet.
+
+To preview an unreleased layer, record it as the next version's SNAPSHOT. The next layer release
+replaces it:
+
+```bash
+uv run collector-watcher --lambda-snapshot main
+```
 
 ### Backfill Mode
 

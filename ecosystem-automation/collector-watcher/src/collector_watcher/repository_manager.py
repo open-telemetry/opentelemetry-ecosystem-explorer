@@ -33,12 +33,14 @@ REPO_URLS = {
     "core": "https://github.com/open-telemetry/opentelemetry-collector.git",
     "contrib": "https://github.com/open-telemetry/opentelemetry-collector-contrib.git",
     "releases": "https://github.com/open-telemetry/opentelemetry-collector-releases.git",
+    "lambda": "https://github.com/open-telemetry/opentelemetry-lambda.git",
 }
 
 ENV_VAR_NAMES = {
     "core": "OTEL_COLLECTOR_CORE_PATH",
     "contrib": "OTEL_COLLECTOR_CONTRIB_PATH",
     "releases": "OTEL_COLLECTOR_RELEASES_PATH",
+    "lambda": "OTEL_LAMBDA_PATH",
 }
 
 

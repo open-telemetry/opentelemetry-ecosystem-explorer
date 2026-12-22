@@ -1,0 +1,30 @@
+{
+  "description": "This processor decouples the receiver and exporter ends of the pipeline. This allows the Lambda function to finish before traces/metrics/logs have been exported by the collector.",
+  "display_name": "Decouple Processor",
+  "distribution": "lambda",
+  "ecosystem": "collector",
+  "id": "lambda-decoupleprocessor",
+  "markdown_hash": "abfe9ca44704",
+  "name": "decoupleprocessor",
+  "repository": "opentelemetry-lambda",
+  "source_url": "https://github.com/open-telemetry/opentelemetry-lambda/tree/a0507467122c1a9a16bf26086df7bfe916f0cd16/collector/processor/decoupleprocessor",
+  "status": {
+    "class": "processor",
+    "codeowners": {
+      "active": [
+        "open-telemetry/lambda-extension-approvers"
+      ]
+    },
+    "distributions": [
+      "lambda"
+    ],
+    "stability": {
+      "development": [
+        "logs",
+        "metrics",
+        "traces"
+      ]
+    }
+  },
+  "type": "processor"
+}

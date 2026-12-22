@@ -39,6 +39,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { useTranslation } from "react-i18next";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
 import { Seo } from "@/components/seo/seo";
+import { LambdaLayerNotice } from "@/features/collector/components/lambda-layer-notice";
 import { CollectorReadmeTab } from "@/features/collector/components/collector-readme-tab";
 import {
   useCollectorComponent,
@@ -47,6 +48,7 @@ import {
   useCollectorVersions,
   useComponentVersions,
 } from "@/hooks/use-collector-data";
+import { LAMBDA_DISTRIBUTION, resolveLambdaLayer } from "@/lib/lambda-layer";
 import { DEFAULT_TITLE } from "@/lib/seo/constants";
 import { deriveCollectorMeta } from "@/lib/seo/derive";
 import type { CollectorComponent } from "@/types/collector";
@@ -251,6 +253,10 @@ export function CollectorDetailPageV1() {
   const signals = emittedSignals(component);
   const href = release.sourceHref(component, deprecatedEntry?.last_version);
 
+  const lambdaLayer = component.status?.distributions?.includes(LAMBDA_DISTRIBUTION)
+    ? resolveLambdaLayer(versionsQ.data, version)
+    : null;
+
   const siblingComponents = deprecatedView
     ? (deprecationsQuery.data?.components ?? [])
     : (componentsQ.data ?? []);
@@ -330,6 +336,9 @@ export function CollectorDetailPageV1() {
               </div>
             </div>
           )}
+          {lambdaLayer && component.distribution === LAMBDA_DISTRIBUTION && (
+            <LambdaLayerNotice layer={lambdaLayer} />
+          )}
           <DetailHeader
             type={componentType}
             distribution={component.distribution}
@@ -380,7 +389,10 @@ export function CollectorDetailPageV1() {
               `${detailBase}/diff?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
             }
           />
-          <CompatibilityCard distributions={component.status?.distributions} />
+          <CompatibilityCard
+            distributions={component.status?.distributions}
+            lambdaLayer={lambdaLayer?.layerVersion}
+          />
         </aside>
       </div>
     </div>

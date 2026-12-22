@@ -33,6 +33,8 @@
  * rather than remapped onto the four buckets (decision #10).
  */
 
+import { LambdaLayerNotice } from "@/features/collector/components/lambda-layer-notice";
+import { LAMBDA_DISTRIBUTION, resolveLambdaLayer } from "@/lib/lambda-layer";
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -257,6 +259,13 @@ export function CollectorListPageV1() {
   const pagedRows = filteredRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const counts = useMemo(() => computeCounts(allRows), [allRows]);
 
+  const lambdaLayer =
+    !deprecatedView &&
+    filters.distributions.length === 1 &&
+    filters.distributions[0] === LAMBDA_DISTRIBUTION
+      ? resolveLambdaLayer(versionsData, currentVersion)
+      : null;
+
   const loading = versionsLoading || componentsLoading;
   const error = versionsError || componentsError;
 
@@ -312,6 +321,11 @@ export function CollectorListPageV1() {
 
           <div className="td-list-page__main">
             <ActiveFilterChips filters={filters} onChange={updateFilters} />
+            {lambdaLayer && (
+              <div className="mb-4">
+                <LambdaLayerNotice layer={lambdaLayer} />
+              </div>
+            )}
 
             {error && (
               <div role="alert" className="td-empty">

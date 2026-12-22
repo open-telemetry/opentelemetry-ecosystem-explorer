@@ -29,6 +29,7 @@
       "contrib",
       "core",
       "k8s",
+      "lambda",
       "otlp",
       "prometheus"
     ],
