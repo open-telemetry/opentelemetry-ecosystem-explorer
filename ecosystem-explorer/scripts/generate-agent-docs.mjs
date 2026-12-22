@@ -1019,7 +1019,7 @@ async function readLatestManifest(publicPath, { ecosystem, manifestSections }) {
  * redirect so the read stays a single request; the hashed files remain for
  * callers that want an immutable, pinned URL.
  *
- * Written into the build output only — `public/data` is the committed
+ * Written into the build output only — `public/data` is the
  * content-addressed store that the Python `explorer-db-builder` owns and
  * garbage-collects.
  *

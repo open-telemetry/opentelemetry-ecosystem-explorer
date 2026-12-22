@@ -9,12 +9,14 @@ pipeline per ecosystem listed in `ECOSYSTEMS` (`src/explorer_db_builder/ecosyste
 `collector`, `configuration`, `javaagent`, `javascript`, and `python`. Each writes into its own
 directory under `ecosystem-explorer/public/data/`.
 
-Those directories are owned **entirely** by this tool. A `--clean` build `rmtree`s each one before
-rebuilding, so any hand-maintained file placed inside them is deleted without warning — this is what
-silently removed the curated `javaagent/announcements.json` in #882. Curated content that the
-frontend fetches must live in a sibling directory the builder never writes to. Today those are
-`public/data/announcements/` and `public/data/activity/` (a v1 stub that a generated feed is
-expected to replace).
+Those directories are not in git: the nightly publishes them as GitHub releases, and
+`ecosystem-explorer/public/data-manifest.json` pins the ones the site uses. They are owned
+**entirely** by this tool. A `--clean` build `rmtree`s each one before rebuilding, so any
+hand-maintained file placed inside them is deleted without warning — this is what silently removed
+the curated `javaagent/announcements.json` in #882. Curated content that the frontend fetches must
+live in a sibling directory the builder never writes to, and `.gitignore` must list that directory
+as an exception. Today those are `public/data/announcements/`, `public/data/defaults/` and
+`public/data/semantic-conventions/`.
 
 The output file structure looks like:
 

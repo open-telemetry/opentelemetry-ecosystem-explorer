@@ -26,6 +26,12 @@ CLAUDE.local.md
 ecosystem-explorer/.fetch-*
 ecosystem-explorer/.data-installed/
 
+# Generated database, downloaded by scripts/fetch-database.ts. Only hand-maintained directories are tracked.
+ecosystem-explorer/public/data/*
+!ecosystem-explorer/public/data/announcements/
+!ecosystem-explorer/public/data/defaults/
+!ecosystem-explorer/public/data/semantic-conventions/
+
 # dotenv
 .envrc
 

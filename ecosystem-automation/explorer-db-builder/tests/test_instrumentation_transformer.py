@@ -71,7 +71,7 @@ class TestMakeListInstrumentation:
         # The Configuration Builder reads `configurations` off the slim list
         # entries to render per-module options. Dropping them showed "No
         # configurable options for this module" for every module once a bundle
-        # existed (CI missed it because committed data has no bundle_hash yet).
+        # existed (CI missed it because its data had no bundle_hash).
         configs = [
             {
                 "name": "otel.x",
