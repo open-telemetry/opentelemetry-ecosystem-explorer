@@ -35,7 +35,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
 import { useCollectorComponent, useComponentVersions } from "@/hooks/use-collector-data";
 import { deriveCollectorDiffMeta } from "@/lib/seo/derive";
-import type { CollectorComponent } from "@/types/collector";
+import type { CollectorComponent, ComponentStatus } from "@/types/collector";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import { diffSchemas, type SchemaKey } from "@/v1/lib/schema-diff";
 
@@ -48,20 +48,33 @@ function extractKeys(): SchemaKey[] {
 }
 
 interface MetadataDelta {
-  /**
-   * The component's declared stability levels (alpha, beta, stable…), not the
-   * signals those levels cover — `signalsAdded`/`signalsRemoved` carry those.
-   */
+  /** The component's overall set of declared stability levels. */
   stabilityLevelsChanged?: { from: string[]; to: string[] };
+  signalStabilityChanges: Array<{ signal: string; from: string[]; to: string[] }>;
   descriptionChanged?: { from: string; to: string };
   signalsAdded: string[];
   signalsRemoved: string[];
 }
 
+/** Invert the registry's level-to-signals mapping, retaining every level for each signal. */
+function stabilityBySignal(stability: ComponentStatus["stability"]): Map<string, string[]> {
+  const bySignal = new Map<string, string[]>();
+  for (const [level, signals] of Object.entries(stability)) {
+    for (const signal of new Set(signals)) {
+      const levels = bySignal.get(signal) ?? [];
+      levels.push(level);
+      bySignal.set(signal, levels);
+    }
+  }
+  return bySignal;
+}
+
 function metadataDiff(a: CollectorComponent, b: CollectorComponent): MetadataDelta {
-  const out: MetadataDelta = { signalsAdded: [], signalsRemoved: [] };
-  const aLevels = Object.keys(a.status?.stability ?? {}).sort();
-  const bLevels = Object.keys(b.status?.stability ?? {}).sort();
+  const out: MetadataDelta = { signalsAdded: [], signalsRemoved: [], signalStabilityChanges: [] };
+  const aStability = a.status?.stability ?? {};
+  const bStability = b.status?.stability ?? {};
+  const aLevels = Object.keys(aStability).sort();
+  const bLevels = Object.keys(bStability).sort();
   // Joined only to compare. The joined form is an internal encoding and must
   // never reach the page — callers format the arrays as a readable list.
   if (aLevels.join("|") !== bLevels.join("|")) {
@@ -70,12 +83,26 @@ function metadataDiff(a: CollectorComponent, b: CollectorComponent): MetadataDel
   if ((a.description ?? "") !== (b.description ?? "")) {
     out.descriptionChanged = { from: a.description ?? "", to: b.description ?? "" };
   }
-  const aSig = new Set(Object.values(a.status?.stability ?? {}).flat());
-  const bSig = new Set(Object.values(b.status?.stability ?? {}).flat());
-  for (const s of bSig) if (!aSig.has(s)) out.signalsAdded.push(s);
-  for (const s of aSig) if (!bSig.has(s)) out.signalsRemoved.push(s);
+  const aSignals = stabilityBySignal(aStability);
+  const bSignals = stabilityBySignal(bStability);
+  for (const signal of bSignals.keys()) {
+    if (!aSignals.has(signal)) out.signalsAdded.push(signal);
+  }
+  for (const [signal, from] of aSignals) {
+    const to = bSignals.get(signal);
+    if (!to) {
+      out.signalsRemoved.push(signal);
+      continue;
+    }
+    from.sort();
+    to.sort();
+    if (from.join("|") !== to.join("|")) {
+      out.signalStabilityChanges.push({ signal, from, to });
+    }
+  }
   out.signalsAdded.sort();
   out.signalsRemoved.sort();
+  out.signalStabilityChanges.sort((a, b) => a.signal.localeCompare(b.signal));
   return out;
 }
 
@@ -88,6 +115,7 @@ function formatLevels(levels: string[], t: TFunction<"detail">): string {
 function hasMetadataChanges(delta: MetadataDelta): boolean {
   return Boolean(
     delta.stabilityLevelsChanged ||
+    delta.signalStabilityChanges.length > 0 ||
     delta.descriptionChanged ||
     delta.signalsAdded.length > 0 ||
     delta.signalsRemoved.length > 0
@@ -233,6 +261,16 @@ export function CollectorDiffPageV1() {
                       />
                     </li>
                   )}
+                  {metaDelta.signalStabilityChanges.map(({ signal, from, to }) => (
+                    <li key={`stability-${signal}`}>
+                      <Trans
+                        i18nKey="diff.signalStabilityChanged"
+                        ns="detail"
+                        values={{ signal, from: formatLevels(from, t), to: formatLevels(to, t) }}
+                        components={{ label: <strong /> }}
+                      />
+                    </li>
+                  ))}
                   {metaDelta.signalsAdded.map((s) => (
                     <li key={`add-${s}`} className="td-diff-section__add">
                       {t("diff.signalAdded", { signal: s })}

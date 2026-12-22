@@ -139,11 +139,108 @@ describe("CollectorDiffPageV1", () => {
     expect(screen.getByText("Stability levels:").closest("li")).toHaveTextContent(
       "Stability levels: alpha → beta"
     );
+    expect(screen.getByText("Stability (traces):").closest("li")).toHaveTextContent(
+      "Stability (traces): alpha → beta"
+    );
     expect(screen.queryByText(/\|/)).not.toBeInTheDocument();
     // A metrics signal was added between the two versions.
     expect(screen.getByText("+ signal metrics")).toBeInTheDocument();
+    expect(screen.queryByText("Stability (metrics):")).not.toBeInTheDocument();
     // The description was reworded.
     expect(screen.getByText("Description was updated.")).toBeInTheDocument();
+  });
+
+  it("detects Elasticsearch metrics promotion when the overall stability levels stay the same", () => {
+    const from = makeComponent({
+      id: "contrib-elasticsearchexporter",
+      name: "elasticsearchexporter",
+      type: "exporter",
+      distribution: "contrib",
+      display_name: "Elasticsearch Exporter",
+      description: "Exports telemetry to Elasticsearch.",
+      status: {
+        class: "exporter",
+        stability: { beta: ["logs", "traces"], development: ["metrics", "profiles"] },
+        distributions: ["contrib"],
+      },
+    });
+    const to = makeComponent({
+      ...from,
+      status: {
+        class: "exporter",
+        stability: { beta: ["logs", "metrics", "traces"], development: ["profiles"] },
+        distributions: ["contrib"],
+      },
+    });
+    vi.mocked(useComponentVersions).mockReturnValue({
+      data: ["0.163.0", "0.154.0"],
+      loading: false,
+      error: null,
+    });
+    mockByVersion({ "0.154.0": { data: from }, "0.163.0": { data: to } });
+
+    renderAtRoute(
+      "/collector/components/contrib/elasticsearchexporter/diff?from=0.154.0&to=0.163.0"
+    );
+
+    expect(screen.getByText("Stability (metrics):").closest("li")).toHaveTextContent(
+      "Stability (metrics): development → beta"
+    );
+    expect(screen.queryByText("Stability levels:")).not.toBeInTheDocument();
+    expect(screen.queryByText("Stability (logs):")).not.toBeInTheDocument();
+    expect(screen.queryByText("+ signal metrics")).not.toBeInTheDocument();
+    expect(screen.queryByText("− signal metrics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("No metadata changes between these versions.")
+    ).not.toBeInTheDocument();
+  });
+
+  it("compares every stability level for a signal and keeps removed signals separate", () => {
+    const from = makeComponent({
+      status: {
+        class: "receiver",
+        stability: { beta: ["traces", "logs"], alpha: ["traces"] },
+        distributions: ["core"],
+      },
+    });
+    const to = makeComponent({
+      status: {
+        class: "receiver",
+        stability: { stable: ["traces"], beta: ["traces"] },
+        distributions: ["core"],
+      },
+    });
+    mockByVersion({ "0.149.0": { data: from }, "0.150.0": { data: to } });
+
+    renderAtRoute(`${BASE}?from=0.149.0&to=0.150.0`);
+
+    expect(screen.getByText("Stability (traces):").closest("li")).toHaveTextContent(
+      "Stability (traces): alpha, beta → beta, stable"
+    );
+    expect(screen.getByText("− signal logs")).toBeInTheDocument();
+    expect(screen.queryByText("Stability (logs):")).not.toBeInTheDocument();
+  });
+
+  it("ignores ordering differences in stability levels and signals", () => {
+    const from = makeComponent({
+      status: {
+        class: "receiver",
+        stability: { beta: ["traces", "logs"], alpha: ["traces"] },
+        distributions: ["core"],
+      },
+    });
+    const to = makeComponent({
+      status: {
+        class: "receiver",
+        stability: { alpha: ["traces"], beta: ["logs", "traces", "traces"] },
+        distributions: ["core"],
+      },
+    });
+    mockByVersion({ "0.149.0": { data: from }, "0.150.0": { data: to } });
+
+    renderAtRoute(`${BASE}?from=0.149.0&to=0.150.0`);
+
+    expect(screen.getByText("No metadata changes between these versions.")).toBeInTheDocument();
   });
 
   it("shows the designed empty state for the config-schema section", () => {
