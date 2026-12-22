@@ -15,6 +15,7 @@
  */
 import "./faro";
 import "./i18n/config";
+import "./kapa";
 import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/index.css";

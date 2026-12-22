@@ -64,5 +64,14 @@
       "ccBy": "CC BY 4.0",
       "exitPreview": "Volver al sitio actual"
     }
+  },
+  "askAi": {
+    "modalTitle": "OpenTelemetry AI",
+    "disclaimer": "Obtén respuestas basadas en opentelemetry.io, el Ecosystem Explorer, el GitHub de OpenTelemetry y otros recursos. Las respuestas pueden contener errores: comprueba los detalles de componentes e instrumentaciones en sus páginas del explorador. [Comparte tu opinión](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues).",
+    "exampleQuestions": [
+      "¿Qué receivers del Collector admiten logs?",
+      "¿Qué métricas emite el agente de Java para JDBC?",
+      "¿Cómo configuro el filter processor?"
+    ]
   }
 }

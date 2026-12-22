@@ -21,11 +21,19 @@ BUN_FLAGS = "--frozen-lockfile"
 command = "bun run netlify-build:production"
 
 [context.production.environment]
+# Public id of opentelemetry.io's Kapa "Ask AI" integration (also in that site's HTML). Kapa
+# answers only on domains enabled for the integration: explorer.opentelemetry.io, deploy previews
+# and the v1 branch deploy. Other branch deploys and local builds leave it unset.
+VITE_KAPA_WEBSITE_ID = "2b645d39-e001-4c2b-bfbd-aa4f25453385"
 VITE_FARO_URL = "https://faro-collector-prod-us-east-2.grafana.net/collect/e587d17d38a90612e9dbedd3a3146b77"
+
+[context.deploy-preview.environment]
+VITE_KAPA_WEBSITE_ID = "2b645d39-e001-4c2b-bfbd-aa4f25453385"
 
 [context.v1.environment]
 VITE_FEATURE_FLAG_V1_REDESIGN = "true"
 VITE_FEATURE_FLAG_DEV_SHOWCASE = "true"
+VITE_KAPA_WEBSITE_ID = "2b645d39-e001-4c2b-bfbd-aa4f25453385"
 
 [[edge_functions]]
 function = "agent-negotiation"
