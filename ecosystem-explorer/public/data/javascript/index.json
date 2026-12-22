@@ -3,15 +3,15 @@
   "packages": [
     {
       "conformance": {
-        "hash": "262cc1ebce6a",
-        "registry_ref": "v1.45.0",
+        "hash": "f9d66cd3d239",
+        "registry_ref": "v1.46.0",
         "scenario_classes": [
           "console",
           "errors",
           "web_vitals"
         ],
         "summary": {
-          "findings": 6,
+          "findings": 13,
           "recommended": {
             "declared": 4,
             "emitted": 3
