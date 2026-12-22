@@ -187,10 +187,9 @@ func ScanMetadataRepo(repoPath string, catalog *ConfigurationCatalog) (*ScanResu
 	return &ScanResult{Libraries: libraries}, nil
 }
 
-// ExtractReadmes reads README.md files for each library in libs from repoPath.
-// For each library, it checks <SourcePath>/README.md first and falls back to
-// walking up to the enclosing go.mod directory (for subpackage metadata.yaml
-// files that share a parent module README.md). Empty READMEs are skipped.
+// ExtractReadmes reads non-empty README.md files for libs under repoPath,
+// checking SourcePath first and walking up to the nearest ancestor go.mod
+// before the repo root.
 func ExtractReadmes(repoPath string, libs []Library) (map[string][]byte, error) {
 	root, err := os.OpenRoot(repoPath)
 	if err != nil {
@@ -203,7 +202,8 @@ func ExtractReadmes(repoPath string, libs []Library) (map[string][]byte, error) 
 		if lib.Name == "" || lib.SourcePath == "" {
 			continue
 		}
-		dir := path.Clean(lib.SourcePath)
+		startDir := path.Clean(lib.SourcePath)
+		dir := startDir
 		for {
 			readmePath := path.Join(dir, "README.md")
 			data, err := root.ReadFile(readmePath)
@@ -216,15 +216,14 @@ func ExtractReadmes(repoPath string, libs []Library) (map[string][]byte, error) 
 			if !os.IsNotExist(err) {
 				return nil, fmt.Errorf("failed to read %s: %w", readmePath, err)
 			}
-			// Stop walking up once we hit a go.mod boundary or the repo root.
-			if _, modErr := root.Stat(path.Join(dir, "go.mod")); modErr == nil {
-				break
-			}
-			if dir == "." || dir == "/" {
-				break
+			// Allow leaving SourcePath's own go.mod for split submodules with a shared parent README.md.
+			if dir != startDir {
+				if _, modErr := root.Stat(path.Join(dir, "go.mod")); modErr == nil {
+					break
+				}
 			}
 			parent := path.Dir(dir)
-			if parent == dir {
+			if parent == dir || parent == "." || parent == "/" {
 				break
 			}
 			dir = parent

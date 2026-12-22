@@ -45,7 +45,7 @@ type Attribute struct {
 	Ref      string        `yaml:"ref,omitempty"`
 	Name     string        `yaml:"name,omitempty"`
 	Type     AttributeType `yaml:"type,omitempty"`
-	Examples []string      `yaml:"examples,omitempty"`
+	Examples []any         `yaml:"examples,omitempty"`
 }
 
 // Telemetry is the set of [Span] and [Metric] values produced under a single

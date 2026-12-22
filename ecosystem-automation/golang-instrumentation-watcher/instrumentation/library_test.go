@@ -942,23 +942,37 @@ func TestScanRepo(t *testing.T) {
 }
 
 func TestAttributeYAMLRoundTrip(t *testing.T) {
-	attr := Attribute{
-		ID:       "attr.http.method",
-		Ref:      "http.request.method",
-		Name:     "http.request.method",
-		Type:     AttributeTypeString,
-		Examples: []string{"GET", "POST"},
+	attrs := []Attribute{
+		{
+			ID:       "attr.http.status_code",
+			Ref:      "http.response.status_code",
+			Name:     "http.response.status_code",
+			Type:     AttributeTypeLong,
+			Examples: []any{200, 404},
+		},
+		{
+			ID:       "attr.http.method",
+			Ref:      "http.request.method",
+			Name:     "http.request.method",
+			Type:     AttributeTypeString,
+			Examples: []any{"GET", "POST"},
+		},
+		{
+			Name:     "custom.mixed",
+			Type:     AttributeTypeAny,
+			Examples: []any{"ok", 1, 1.5, true},
+		},
 	}
-	data, err := yaml.Marshal(attr)
+	data, err := yaml.Marshal(attrs)
 	if err != nil {
 		t.Fatalf("yaml.Marshal(Attribute): %v", err)
 	}
-	var got Attribute
+	var got []Attribute
 	if err := yaml.Unmarshal(data, &got); err != nil {
 		t.Fatalf("yaml.Unmarshal(Attribute): %v", err)
 	}
-	if !reflect.DeepEqual(got, attr) {
-		t.Errorf("Attribute round-trip = %+v, want %+v", got, attr)
+	if !reflect.DeepEqual(got, attrs) {
+		t.Errorf("Attribute round-trip = %+v, want %+v", got, attrs)
 	}
 }
 
@@ -971,6 +985,11 @@ func TestExtractReadmes(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(localDir, "README.md"), []byte("# Gin\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Repo root README should not be inherited by undocumented instrumentations.
+	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# Repo Root\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -987,6 +1006,19 @@ func TestExtractReadmes(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Split submodule with its own child go.mod falling back to shared parent README.md
+	otelchttpDir := filepath.Join(root, "instrumentation/net/http/otelchttp")
+	otelchttpClientDir := filepath.Join(otelchttpDir, "client")
+	if err := os.MkdirAll(otelchttpClientDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(otelchttpClientDir, "go.mod"), []byte("module example.com/otelchttp/client\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(otelchttpDir, "README.md"), []byte("# OTelcHTTP\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
 	// Library with whitespace-only README.md (skipped)
 	emptyDir := filepath.Join(root, "instrumentation/empty")
 	if err := os.MkdirAll(emptyDir, 0o755); err != nil {
@@ -999,6 +1031,7 @@ func TestExtractReadmes(t *testing.T) {
 	libs := []Library{
 		{Metadata: metadata.Metadata{Name: "gin", SourcePath: "instrumentation/gin"}},
 		{Metadata: metadata.Metadata{Name: "http-client", SourcePath: "instrumentation/http/client"}},
+		{Metadata: metadata.Metadata{Name: "otelchttp-client", SourcePath: "instrumentation/net/http/otelchttp/client"}},
 		{Metadata: metadata.Metadata{Name: "empty", SourcePath: "instrumentation/empty"}},
 		{Metadata: metadata.Metadata{Name: "missing", SourcePath: "instrumentation/missing"}},
 	}
@@ -1012,6 +1045,9 @@ func TestExtractReadmes(t *testing.T) {
 	}
 	if string(got["http-client"]) != "# HTTP\n" {
 		t.Errorf("http-client README = %q, want # HTTP\\n", got["http-client"])
+	}
+	if string(got["otelchttp-client"]) != "# OTelcHTTP\n" {
+		t.Errorf("otelchttp-client README = %q, want # OTelcHTTP\\n", got["otelchttp-client"])
 	}
 	if _, ok := got["empty"]; ok {
 		t.Error("whitespace-only README should be skipped")
