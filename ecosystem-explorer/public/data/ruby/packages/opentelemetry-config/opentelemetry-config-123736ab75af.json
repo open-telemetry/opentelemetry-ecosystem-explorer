@@ -1,0 +1,8 @@
+{
+  "component_type": "utility",
+  "description": "Declarative Config implementation for OpenTelemetry",
+  "name": "opentelemetry-config",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "config"
+}

@@ -157,6 +157,13 @@ def test_package_releases_are_listed_by_package_then_newest_first(tmp_path):
     ]
 
 
+def test_ruby_releases_are_ordered_as_gem_versions(tmp_path):
+    base = write_packages(tmp_path / "base", {"a": [("0.9.0", "1")]})
+    head = write_packages(tmp_path / "head", {"a": [("0.9.0", "1"), ("1.0.0.rc1", "2"), ("1.0.0", "3")]})
+
+    assert compare_ecosystem(base, head, "ruby").versions_added == ["a 1.0.0", "a 1.0.0.rc1"]
+
+
 def test_older_version_rewritten(tmp_path):
     base = write_versioned(tmp_path / "base", {"2.33.0": {"a": "1", "b": "2"}, "2.34.0": {"a": "1"}}, "2.34.0")
     head = write_versioned(tmp_path / "head", {"2.33.0": {"a": "9", "b": "2"}, "2.34.0": {"a": "1"}}, "2.34.0")

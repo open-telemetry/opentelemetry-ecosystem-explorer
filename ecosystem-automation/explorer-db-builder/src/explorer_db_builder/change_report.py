@@ -24,8 +24,10 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 from packaging.version import Version as Pep440Version
+from ruby_watcher.gem_version import gem_version_key
 from semantic_version import Version as SemVer
 
 from explorer_db_builder.archive_writer import relative_files
@@ -141,8 +143,13 @@ READERS: dict[str, Callable[[Path], Snapshot]] = {
     "collector": partial(_read_versioned, component_keys=("components",)),
     "javascript": _read_packages,
     "python": _read_packages,
+    "ruby": _read_packages,
     "configuration": _read_configuration,
 }
+
+
+# Ecosystems whose versions are not SemVer.
+VERSION_KEYS: dict[str, Callable[[str], Any]] = {"python": Pep440Version, "ruby": gem_version_key}
 
 
 def read_snapshot(directory: Path, ecosystem: str) -> Snapshot:
@@ -157,7 +164,7 @@ def read_snapshot(directory: Path, ecosystem: str) -> Snapshot:
 
 
 def _newest_first(versions: Iterable[str], ecosystem: str) -> list[str]:
-    parse = Pep440Version if ecosystem == "python" else SemVer
+    parse = VERSION_KEYS.get(ecosystem, SemVer)
     by_version = sorted(versions, key=lambda version: parse(version.rpartition(" ")[2]), reverse=True)
     return sorted(by_version, key=lambda version: version.rpartition(" ")[0])
 

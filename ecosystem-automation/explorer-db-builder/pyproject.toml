@@ -10,6 +10,7 @@ dependencies = [
     "js-instrumentation-watcher",
     "packaging>=24.0",
     "python-instrumentation-watcher",
+    "ruby-watcher",
     "watcher-common",
 ]
 
@@ -17,6 +18,7 @@ dependencies = [
 collector-watcher = { workspace = true }
 js-instrumentation-watcher = { workspace = true }
 python-instrumentation-watcher = { workspace = true }
+ruby-watcher = { workspace = true }
 watcher-common = { workspace = true }
 
 [project.scripts]

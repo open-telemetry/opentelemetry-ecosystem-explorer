@@ -1,0 +1,78 @@
+{
+  "breadcrumb": {
+    "explorer": "Explorador",
+    "ruby": "Ruby",
+    "components": "Componentes"
+  },
+  "types": {
+    "label": "Tipo",
+    "instrumentation": "Instrumentación",
+    "exporter": "Exportador",
+    "propagator": "Propagador",
+    "resource-detector": "Detector de recursos",
+    "sampler": "Muestreador",
+    "processor": "Procesador",
+    "api": "API",
+    "sdk": "SDK",
+    "utility": "Utilidad"
+  },
+  "list": {
+    "title": "Componentes de Ruby",
+    "titleAccent": "Componentes",
+    "titleRest": "de Ruby",
+    "description": "Explora las gemas publicadas por OpenTelemetry Ruby y OpenTelemetry Ruby Contrib.",
+    "loading": "Cargando gemas de Ruby…",
+    "count": "Mostrando {{shown}} de {{total}} gemas",
+    "error": {
+      "title": "No se pudieron cargar las gemas de Ruby",
+      "description": "Algo salió mal al cargar la lista. Inténtalo de nuevo en un momento."
+    },
+    "empty": {
+      "title": "Ninguna gema coincide",
+      "lead": "Prueba con otra búsqueda o borra los filtros."
+    },
+    "filters": {
+      "groupAriaLabel": "Filtrar gemas",
+      "searchLabel": "Buscar",
+      "searchPlaceholder": "Buscar gemas…",
+      "reset": "Restablecer filtros"
+    },
+    "table": {
+      "name": "Gema",
+      "version": "Última",
+      "description": "Descripción"
+    }
+  },
+  "detail": {
+    "back": "Todos los componentes de Ruby",
+    "loading": "Cargando gema…",
+    "latest": "Última",
+    "releases": "Versiones",
+    "siblings": "Gemas de Ruby",
+    "railLabel": "Navegación de gemas",
+    "error": {
+      "title": "No se pudo cargar esta gema",
+      "description": "Algo salió mal al cargar {{name}}. Inténtalo de nuevo en un momento."
+    },
+    "notFound": {
+      "title": "Gema no encontrada",
+      "description": "No existe ninguna gema de OpenTelemetry Ruby llamada \"{{name}}\"."
+    },
+    "invalidVersion": "No se encontró la versión {{version}} de esta gema. Se muestra la {{latest}}.",
+    "overview": {
+      "title": "Resumen",
+      "version": "Versión",
+      "requiresRuby": "Versión de Ruby requerida",
+      "notSpecified": "No especificado"
+    },
+    "links": {
+      "source": "Código fuente",
+      "docs": "Documentación de la API",
+      "rubygems": "RubyGems"
+    },
+    "install": {
+      "title": "Instalación",
+      "copy": "Copiar comando"
+    }
+  }
+}

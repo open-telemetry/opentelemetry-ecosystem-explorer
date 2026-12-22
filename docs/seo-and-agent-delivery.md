@@ -63,6 +63,7 @@ requesting `text/markdown`) yields real content:
 - Collector components → `dist/collector/components/{distribution}/{name}.md`.
 - Java instrumentations → `dist/java-agent/instrumentation/{name}.md`.
 - Python instrumentation packages → `dist/python/instrumentation/{name}.md`.
+- Ruby gems → `dist/ruby/components/{name}.md`.
 - Section indexes → `dist/agent/collector/index.md`, `.../versions.md`, and the javaagent
   equivalents.
 - `llms.txt` (concise index) and `llms-full.txt` (index plus inlined section content).
@@ -80,10 +81,10 @@ re-parses it with a minimal converter — see below.
 - `dist/sitemap.xml` — the full crawlable URL set (app routes plus machine-readable doc resources
   such as `llms.txt` and the schemas), absolute against the production origin.
 
-Python package pages (`/python/instrumentation/:name`) are enumerated from
-`public/data/python/index.json`. Their Markdown, package-specific metadata, and sitemap entries are
-generated for the latest release. Unknown package names are not present in the route manifest and
-return a real 404.
+Python package pages (`/python/instrumentation/:name`) and Ruby gem pages (`/ruby/components/:name`)
+are enumerated from `public/data/python/index.json` and `public/data/ruby/index.json`. Their
+Markdown, package-specific metadata, and sitemap entries are generated for the latest release.
+Unknown package names are not present in the route manifest and return a real 404.
 
 ## Client-side SEO
 
@@ -104,6 +105,7 @@ and is the delivery layer for non-JS clients. It:
 - **Redirects the deprecated Java route** — `/java-agent/instrumentation/:version/:name` returns a
   301 to `/java-agent/instrumentation/:name?version=:version`. The SPA performs the same hop with a
   React `<Navigate>`, which HTTP-only clients never execute.
+- **Redirects `/ruby`** to `/ruby/components` with a 301, for the same reason.
 - **Serves documentation assets** with correct content types and strict 404s — `llms.txt`,
   `/agent/**` Markdown, `/schemas` and `/data` JSON, `sitemap.xml`, and `robots.txt`. Passing
   through a conditional revalidation status (304) untouched is important; collapsing it to 404

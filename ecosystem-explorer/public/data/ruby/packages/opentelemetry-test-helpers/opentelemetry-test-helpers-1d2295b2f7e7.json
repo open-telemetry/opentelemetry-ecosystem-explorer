@@ -1,0 +1,8 @@
+{
+  "component_type": "utility",
+  "description": "A collection of helpers for testing OpenTelemetry Ruby",
+  "name": "opentelemetry-test-helpers",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "test_helpers"
+}

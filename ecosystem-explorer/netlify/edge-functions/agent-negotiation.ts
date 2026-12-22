@@ -130,7 +130,7 @@ async function fetchMarkdown(context: Context, mdPath: string): Promise<string |
 // resolve client-side): versioned Collector lists, Collector component diffs,
 // the Java instrumentation version list, and historical Java instrumentation
 // detail pages (?version=<version>, e.g. instrumentations removed before the
-// latest release). Python package pages are enumerated from the package index.
+// latest release). Python and Ruby package pages are enumerated from their package index.
 const JAVA_VERSION_PARAM = /^\d[\w.+-]*$/;
 
 function isDynamicKnownRoute(pathname: string, searchParams?: URLSearchParams): boolean {
@@ -526,6 +526,14 @@ export default async (request: Request, context: Context) => {
     return new Response(null, {
       status: 301,
       headers: { Location: `/java-agent/instrumentation/${name}?${params}` },
+    });
+  }
+
+  // `/ruby` has no page of its own; the SPA sends it to the list the same way.
+  if (lookupPath === "/ruby") {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: `/ruby/components${url.search}` },
     });
   }
 

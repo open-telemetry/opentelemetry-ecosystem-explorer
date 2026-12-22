@@ -30,6 +30,7 @@ import listEn from "../../public/locales/en/list.json";
 import detailEn from "../../public/locales/en/detail.json";
 import semanticConventionsEn from "../../public/locales/en/semantic-conventions.json";
 import pythonEn from "../../public/locales/en/python.json";
+import rubyEn from "../../public/locales/en/ruby.json";
 
 void i18n.use(initReactI18next).init({
   lng: "en",
@@ -47,6 +48,7 @@ void i18n.use(initReactI18next).init({
     "detail",
     "semantic-conventions",
     "python",
+    "ruby",
   ],
   defaultNS: "common",
   resources: {
@@ -63,6 +65,7 @@ void i18n.use(initReactI18next).init({
       detail: detailEn,
       "semantic-conventions": semanticConventionsEn,
       python: pythonEn,
+      ruby: rubyEn,
     },
   },
 });

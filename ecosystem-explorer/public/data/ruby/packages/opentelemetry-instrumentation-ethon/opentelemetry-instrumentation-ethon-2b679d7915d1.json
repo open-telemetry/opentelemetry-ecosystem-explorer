@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "Ethon instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-ethon",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "instrumentation/ethon"
+}

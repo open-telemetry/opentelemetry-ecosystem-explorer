@@ -1,0 +1,8 @@
+{
+  "component_type": "resource-detector",
+  "description": "Container resource detection helpers for OpenTelemetry",
+  "name": "opentelemetry-resource-detector-container",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "resources/container"
+}

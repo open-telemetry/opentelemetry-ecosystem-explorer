@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { isEnabled } from "@/lib/feature-flags";
@@ -83,6 +83,12 @@ const ConfigurationBuilderPage = lazy(() =>
 );
 const PythonListPage = lazy(() =>
   import("@/features/python/python-list-page").then((m) => ({ default: m.PythonListPage }))
+);
+const RubyListPage = lazy(() =>
+  import("@/features/ruby/ruby-list-page").then((m) => ({ default: m.RubyListPage }))
+);
+const RubyDetailPage = lazy(() =>
+  import("@/features/ruby/ruby-detail-page").then((m) => ({ default: m.RubyDetailPage }))
 );
 const PythonDetailPage = lazy(() =>
   import("@/features/python/python-detail-page").then((m) => ({ default: m.PythonDetailPage }))
@@ -155,6 +161,9 @@ export function LegacyApp() {
               />
               <Route path="/python/instrumentation" element={<PythonListPage />} />
               <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
+              <Route path="/ruby" element={<Navigate to="/ruby/components" replace />} />
+              <Route path="/ruby/components" element={<RubyListPage />} />
+              <Route path="/ruby/components/:name" element={<RubyDetailPage />} />
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"

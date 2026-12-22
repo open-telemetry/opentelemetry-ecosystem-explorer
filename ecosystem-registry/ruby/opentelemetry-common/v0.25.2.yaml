@@ -1,0 +1,7 @@
+component_type: utility
+description: Common helpers for OpenTelemetry
+name: opentelemetry-common
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: common
+version: 0.25.2

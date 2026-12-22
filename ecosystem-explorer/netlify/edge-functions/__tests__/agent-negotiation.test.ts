@@ -893,6 +893,27 @@ describe("agent-negotiation legacy Java version route", () => {
   });
 });
 
+describe("agent-negotiation /ruby", () => {
+  it.each(["/ruby", "/ruby/"])(
+    "redirects %s to the component list, keeping the query",
+    async (path) => {
+      const context = contextWith(async () => htmlShell());
+      const res = await handler(get(`${path}?type=exporter`), context);
+      expect(res?.status).toBe(301);
+      expect(res?.headers.get("location")).toBe("/ruby/components?type=exporter");
+    }
+  );
+
+  it("returns 404 for an unknown gem", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/ruby/components/nope"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+});
+
 describe("agent-negotiation Markdown alternate advertising", () => {
   const routes = { "/collector": { title: "Collector — X", description: "d" } };
 

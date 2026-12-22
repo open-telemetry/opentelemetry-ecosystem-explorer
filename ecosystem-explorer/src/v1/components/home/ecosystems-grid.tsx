@@ -15,22 +15,22 @@
  */
 
 /*
- * EcosystemsGrid — four active cards (Collector, Java Agent, Python instrumentation,
- * JavaScript instrumentation) plus four dashed "coming soon" placeholders. Counts are
+ * EcosystemsGrid — five active cards (Collector, Java Agent, Python instrumentation,
+ * JavaScript instrumentation, Ruby) plus four dashed "coming soon" placeholders. Counts are
  * the canonical 2026-05-19 values from
  * `projects/84-ui-ux-design/ecosystem-explorer-v1-mockups.html`; they stay hardcoded
  * until the data layer exposes synchronous totals.
  */
 
 import type { ReactNode } from "react";
-import { Boxes, Network, Package } from "lucide-react";
+import { Boxes, Gem, Network, Package } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { JavaIcon } from "@/components/icons/java-icon";
 import { type Stability, StatusPill } from "@/components/ui/status-pill";
 
-export type ActiveEcosystemId = "collector" | "java-agent" | "python" | "javascript";
+export type ActiveEcosystemId = "collector" | "java-agent" | "python" | "javascript" | "ruby";
 export type ComingSoonEcosystemId = "python" | "go" | "js" | "dotnet";
 
 export interface ActiveEcosystem {
@@ -78,6 +78,11 @@ const DEFAULT_ACTIVE: ActiveEcosystem[] = [
     id: "javascript",
     href: "/javascript/instrumentation",
     icon: <Package className="td-ecosystem-card__icon-svg" aria-hidden />,
+  },
+  {
+    id: "ruby",
+    href: "/ruby/components",
+    icon: <Gem className="td-ecosystem-card__icon-svg" aria-hidden />,
   },
 ];
 

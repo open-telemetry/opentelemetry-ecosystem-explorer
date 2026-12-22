@@ -1,0 +1,7 @@
+component_type: resource-detector
+description: AWS resource detector for OpenTelemetry
+name: opentelemetry-resource-detector-aws
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: resources/aws
+version: 0.7.0

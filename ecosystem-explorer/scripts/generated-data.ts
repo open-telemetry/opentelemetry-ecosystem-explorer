@@ -22,6 +22,7 @@ const SENTINELS = [
   "configuration/versions-index.json",
   "javascript/index.json",
   "python/index.json",
+  "ruby/index.json",
 ];
 
 export function missingGeneratedData(dataDir: string): string[] {

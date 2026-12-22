@@ -7,6 +7,7 @@
       "javaAgent": "Java Agent",
       "collector": "Collector",
       "python": "Python",
+      "ruby": "Ruby",
       "about": "About"
     }
   },

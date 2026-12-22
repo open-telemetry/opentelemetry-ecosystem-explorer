@@ -1,0 +1,8 @@
+{
+  "component_type": "exporter",
+  "description": "Jaeger trace exporter for the OpenTelemetry framework",
+  "name": "opentelemetry-exporter-jaeger",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": "< 3.2",
+  "source_path": "exporter/jaeger"
+}

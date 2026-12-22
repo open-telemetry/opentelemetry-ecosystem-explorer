@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Koala instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-koala
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/koala
+version: 0.24.0

@@ -1,0 +1,7 @@
+component_type: propagator
+description: XRay Context Propagation Extension for the OpenTelemetry framework
+name: opentelemetry-propagator-xray
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: propagator/xray
+version: 0.27.1

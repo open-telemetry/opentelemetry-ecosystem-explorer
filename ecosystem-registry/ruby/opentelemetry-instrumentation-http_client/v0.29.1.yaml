@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: HttpClient instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-http_client
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/http_client
+version: 0.29.1

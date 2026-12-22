@@ -30,6 +30,9 @@ ecosystem-registry/
 │   └── opentelemetry-instrumentation-example/
 │       ├── v0.49b0.yaml                  # One file per version of this package
 │       └── v0.48b0.yaml
+├── ruby/                                 # Per-gem, per-version (NOT aggregated)
+│   └── opentelemetry-sdk/
+│       └── v1.14.0.yaml                  # One file per version of this gem
 ├── configuration/
 │   ├── v1.0.0/
 │   │   ├── opentelemetry_configuration.yaml   # Root declarative-config schema
@@ -71,10 +74,10 @@ ecosystem-registry/
 ## Key Principles
 
 - **Aggregated YAML files**: One file per component type per version (human-readable, git-friendly).
-  JavaScript and Python are the exceptions — their packages version independently (Python via a
-  hybrid lockstep/independent model), so each stores one file per package version rather than an
-  aggregated per-version file (see [JavaScript Structure](#javascript-structure) and
-  [Python Structure](#python-structure)).
+  JavaScript, Python and Ruby are the exceptions — their packages version independently (Python via
+  a hybrid lockstep/independent model), so each stores one file per package version rather than an
+  aggregated per-version file (see [JavaScript Structure](#javascript-structure),
+  [Python Structure](#python-structure) and [Ruby Structure](#ruby-structure)).
 - **Version-scoped**: Each version has a complete, independent snapshot that can be regenerated from
   source
 
@@ -282,6 +285,41 @@ version: 0.48b0
   recent release tag before parsing and only extracts packages with a real published version, since
   `main`'s `version.py` always holds an unreleased `.dev` version that never changes between
   releases
+
+## Ruby Structure
+
+Gems from `opentelemetry-ruby` and `opentelemetry-ruby-contrib` version independently, so every gem
+gets its own directory and one YAML file per version.
+
+### Ruby Version Directory Layout
+
+```text
+ruby/
+└── {gem-name}/                     # RubyGems name, e.g. opentelemetry-sdk
+    └── v{version}.yaml             # e.g. v1.14.0.yaml — one file per version of this gem
+```
+
+### Ruby File Format
+
+**Example**: `ruby/opentelemetry-sdk/v1.14.0.yaml`
+
+```yaml
+component_type: sdk
+description: A stats collection and distributed tracing framework
+name: opentelemetry-sdk
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: ">= 3.3"
+source_path: sdk
+version: 1.14.0
+```
+
+**Key Features**:
+
+- Metadata comes from the gemspec at the gem's newest `{gem-name}/v{version}` tag, so gems that have
+  never been released are not recorded
+- `component_type` is derived from the gem's name
+- `required_ruby_version` is omitted when the gemspec computes it instead of using a literal
+- No `-SNAPSHOT` versions
 
 ## Configuration Structure
 

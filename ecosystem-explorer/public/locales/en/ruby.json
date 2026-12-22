@@ -1,0 +1,78 @@
+{
+  "breadcrumb": {
+    "explorer": "Explorer",
+    "ruby": "Ruby",
+    "components": "Components"
+  },
+  "types": {
+    "label": "Type",
+    "instrumentation": "Instrumentation",
+    "exporter": "Exporter",
+    "propagator": "Propagator",
+    "resource-detector": "Resource detector",
+    "sampler": "Sampler",
+    "processor": "Processor",
+    "api": "API",
+    "sdk": "SDK",
+    "utility": "Utility"
+  },
+  "list": {
+    "title": "Ruby components",
+    "titleAccent": "Ruby",
+    "titleRest": "components",
+    "description": "Browse the gems published by OpenTelemetry Ruby and OpenTelemetry Ruby Contrib.",
+    "loading": "Loading Ruby gems…",
+    "count": "Showing {{shown}} of {{total}} gems",
+    "error": {
+      "title": "Couldn't load Ruby gems",
+      "description": "Something went wrong while loading the list. Try again in a moment."
+    },
+    "empty": {
+      "title": "No gems match",
+      "lead": "Try a different search or clear the filters."
+    },
+    "filters": {
+      "groupAriaLabel": "Filter gems",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search gems…",
+      "reset": "Reset filters"
+    },
+    "table": {
+      "name": "Gem",
+      "version": "Latest",
+      "description": "Description"
+    }
+  },
+  "detail": {
+    "back": "All Ruby components",
+    "loading": "Loading gem…",
+    "latest": "Latest",
+    "releases": "Releases",
+    "siblings": "Ruby gems",
+    "railLabel": "Gem navigation",
+    "error": {
+      "title": "Couldn't load this gem",
+      "description": "Something went wrong while loading {{name}}. Try again in a moment."
+    },
+    "notFound": {
+      "title": "Gem not found",
+      "description": "There is no OpenTelemetry Ruby gem named \"{{name}}\"."
+    },
+    "invalidVersion": "Version {{version}} was not found for this gem. Showing {{latest}}.",
+    "overview": {
+      "title": "Overview",
+      "version": "Version",
+      "requiresRuby": "Requires Ruby",
+      "notSpecified": "Not specified"
+    },
+    "links": {
+      "source": "Source",
+      "docs": "API docs",
+      "rubygems": "RubyGems"
+    },
+    "install": {
+      "title": "Install",
+      "copy": "Copy command"
+    }
+  }
+}

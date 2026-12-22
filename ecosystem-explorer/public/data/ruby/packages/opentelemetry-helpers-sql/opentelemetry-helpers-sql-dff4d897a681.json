@@ -1,0 +1,8 @@
+{
+  "component_type": "utility",
+  "description": "SQL helpers for the OpenTelemetry framework",
+  "name": "opentelemetry-helpers-sql",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "helpers/sql"
+}

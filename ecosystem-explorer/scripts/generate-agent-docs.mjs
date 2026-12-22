@@ -22,7 +22,9 @@ import {
   activeStaticRouteMeta,
   pythonInstrumentationDetailPath,
   javascriptDetailPath,
+  rubyGemDetailPath,
 } from "../src/lib/seo/derive.ts";
+import { gemLinks, installCommand } from "../src/lib/ruby-links.ts";
 import {
   assertValidHistory,
   revisionKey,
@@ -173,7 +175,7 @@ function buildJavaAgentVersions(versions) {
 /**
  * Builds the root llms.txt markdown.
  *
- * `collectorPages`, `javaPages`, and `pythonPages` are `{ label, pageUrl }` lists for every
+ * `collectorPages`, `javaPages`, `pythonPages` and `rubyPages` are `{ label, pageUrl }` lists for every
  * latest-version detail page. They are listed here (matching the sitemap URLs)
  * so the file provides full coverage of the site's documented pages; each page
  * URL also serves Markdown when its `.md` suffix is appended.
@@ -184,7 +186,8 @@ function buildLlmsTxt(
   javaPages,
   pythonPages = [],
   semconvPages = [],
-  javascriptPages = []
+  javascriptPages = [],
+  rubyPages = []
 ) {
   const pageList = (pages) =>
     pages.map(({ label, pageUrl }) => `- [${label}](${pageUrl})`).join("\n");
@@ -237,8 +240,9 @@ Agents can fetch specific component data using the following URL patterns:
 - **Collector Components**: \`/data/collector/components/{id}/latest.json\`
 - **Java Agent Instrumentations**: \`/data/javaagent/instrumentations/{id}/latest.json\`
 - **Python Instrumentation Packages**: look up the latest release hash in \`/data/python/index.json\`, then fetch \`/data/python/packages/{name}/{name}-{hash}.json\`
+- **Ruby Gems**: look up the latest release hash in \`/data/ruby/index.json\`, then fetch \`/data/ruby/packages/{name}/{name}-{hash}.json\`
 
-Collector and Java Agent \`latest.json\` aliases serve the current release. Python package files are content-addressed; use the package's latest release hash from \`/data/python/index.json\`. To pin a specific build, use its content-addressed JSON URL, which never changes once published:
+Collector and Java Agent \`latest.json\` aliases serve the current release. Python and Ruby package files are content-addressed; use the package's latest release hash from \`/data/python/index.json\` or \`/data/ruby/index.json\`. To pin a specific build, use its content-addressed JSON URL, which never changes once published:
 
 - **Collector Components**: \`/data/collector/components/{id}/{id}-{hash}.json\`
 - **Java Agent Instrumentations**: \`/data/javaagent/instrumentations/{id}/{id}-{hash}.json\`
@@ -292,6 +296,12 @@ ${pageList(javaPages)}
 Every package below has a Markdown page (append \`.md\` to the URL):
 
 ${pageList(pythonPages)}
+
+## Ruby Gems
+
+Every gem below has a Markdown page (append \`.md\` to the URL):
+
+${pageList(rubyPages)}
 ${javascriptSection}`;
 }
 
@@ -661,6 +671,43 @@ export function buildPythonInstrumentationPage(pkg, version, jsonUrl) {
   }
 
   lines.push(
+    "## Data",
+    "",
+    `- **JSON**: [${jsonUrl}](${jsonUrl})`,
+    `- **Explore**: [${pageUrl}](${pageUrl})`,
+    ""
+  );
+  return lines.join("\n");
+}
+
+export function buildRubyGemPage(gem, version, jsonUrl) {
+  const pageUrl = rubyGemDetailPath(gem);
+  const links = gemLinks(gem, version);
+  const lines = [
+    `# ${escapeCell(gem.name)}`,
+    "",
+    "<!-- llms-txt-link: /llms.txt -->",
+    "",
+    "> OpenTelemetry Ruby gem",
+    "",
+  ];
+
+  if (gem.description) {
+    lines.push(gem.description, "");
+  }
+
+  lines.push(`- **Type**: ${escapeCell(gem.component_type)}`, `- **Version**: ${version}`);
+  if (gem.required_ruby_version) {
+    lines.push(`- **Requires Ruby**: ${escapeCell(gem.required_ruby_version)}`);
+  }
+  lines.push(`- **Install**: \`${installCommand(gem.name, version, version)}\``);
+  if (links.source) {
+    lines.push(`- **Source**: [${links.source}](${links.source})`);
+  }
+  lines.push(
+    `- **API docs**: [${links.docs}](${links.docs})`,
+    `- **RubyGems**: [${links.rubygems}](${links.rubygems})`,
+    "",
     "## Data",
     "",
     `- **JSON**: [${jsonUrl}](${jsonUrl})`,
@@ -1468,6 +1515,37 @@ export async function generatePythonPages(publicPath, outputRoot = distDir) {
   return pages;
 }
 
+export async function generateRubyPages(publicPath, outputRoot = distDir) {
+  const dataDir = path.join(publicPath, "data/ruby");
+  const index = JSON.parse(await fs.readFile(path.join(dataDir, "index.json"), "utf-8"));
+  if (!Array.isArray(index.packages)) {
+    throw new Error("Ruby index does not contain a packages array");
+  }
+
+  const outDir = path.join(outputRoot, "ruby/components");
+  await fs.mkdir(outDir, { recursive: true });
+  const pages = [];
+  for (const entry of [...index.packages].sort((a, b) => byCodeUnit(a.name, b.name))) {
+    // The name becomes a file path below.
+    if (!/^[A-Za-z0-9][\w.-]*$/.test(entry.name)) {
+      throw new Error(`Invalid Ruby gem name in index: ${entry.name}`);
+    }
+    const release = entry.releases?.[0];
+    if (!release?.hash) {
+      throw new Error(`Ruby gem ${entry.name} has no latest release hash`);
+    }
+
+    const file = `packages/${entry.name}/${entry.name}-${release.hash}.json`;
+    const gem = JSON.parse(await fs.readFile(path.join(dataDir, file), "utf-8"));
+    await fs.writeFile(
+      path.join(outDir, `${entry.name}.md`),
+      buildRubyGemPage(gem, release.version, `/data/ruby/${file}`)
+    );
+    pages.push({ label: entry.name, pageUrl: rubyGemDetailPath(entry) });
+  }
+  return pages;
+}
+
 async function withValidatedReport(publicPath, entry) {
   if (!entry.conformance) return entry;
   const { name, conformance } = entry;
@@ -1600,6 +1678,8 @@ async function generateDocs() {
   console.log(` - Generated ${javascriptPages.length} JavaScript instrumentation package pages`);
   const pythonPages = await generatePythonPages(publicDir);
   console.log(` - Generated ${pythonPages.length} Python instrumentation package pages`);
+  const rubyPages = await generateRubyPages(publicDir);
+  console.log(` - Generated ${rubyPages.length} Ruby gem pages`);
   await writeLatestJsonAliases(publicDir);
   const semconv = await writeSemanticConventionsHistory(publicDir);
   console.log(` - Generated ${semconv.pages.length} semantic convention history pages`);
@@ -1610,7 +1690,8 @@ async function generateDocs() {
     javaPages,
     pythonPages,
     semconv.pages,
-    javascriptPages
+    javascriptPages,
+    rubyPages
   );
 
   await fs.writeFile(path.join(collectorAgentDir, "index.md"), collectorIndexMd);

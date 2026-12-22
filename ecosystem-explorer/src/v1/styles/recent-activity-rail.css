@@ -131,6 +131,11 @@
   letter-spacing: 0;
 }
 
+/* For labels whose case matters, such as API and SDK. */
+.td-pill--keep-case {
+  text-transform: none;
+}
+
 .td-pill--stable {
   background-color: hsl(var(--color-success-hsl) / 0.15);
   color: hsl(var(--color-success-hsl));

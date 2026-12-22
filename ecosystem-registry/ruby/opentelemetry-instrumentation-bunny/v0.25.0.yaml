@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Bunny instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-bunny
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/bunny
+version: 0.25.0

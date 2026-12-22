@@ -1,0 +1,8 @@
+{
+  "component_type": "instrumentation",
+  "description": "REST Client instrumentation for the OpenTelemetry framework",
+  "name": "opentelemetry-instrumentation-restclient",
+  "repository": "open-telemetry/opentelemetry-ruby-contrib",
+  "required_ruby_version": ">= 3.2",
+  "source_path": "instrumentation/restclient"
+}

@@ -1,0 +1,8 @@
+{
+  "component_type": "utility",
+  "description": "Registry for the OpenTelemetry Instrumentation Libraries",
+  "name": "opentelemetry-registry",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "registry"
+}

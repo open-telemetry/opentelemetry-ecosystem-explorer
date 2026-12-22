@@ -61,6 +61,12 @@ export interface JavascriptPackageLike {
   platform?: string | null;
 }
 
+/** Minimal shape of a Ruby gem record (from data/ruby/index.json). */
+export interface RubyGemLike {
+  name: string;
+  description?: string | null;
+}
+
 const MAX_DESCRIPTION = 160;
 
 /**
@@ -113,6 +119,19 @@ export function pythonInstrumentationDetailPath(
  */
 export function javascriptDetailPath(pkg: Pick<JavascriptPackageLike, "name">): string {
   return `/javascript/instrumentation/${encodeURIComponent(pkg.name)}`;
+}
+
+/** Canonical, version-less detail path for a Ruby gem. */
+export function rubyGemDetailPath(gem: Pick<RubyGemLike, "name">): string {
+  return `/ruby/components/${encodeURIComponent(gem.name)}`;
+}
+
+/** SEO title + description for a Ruby gem detail page. */
+export function deriveRubyGemMeta(gem: RubyGemLike): SeoMeta {
+  return {
+    title: `${gem.name} — OpenTelemetry Ruby`,
+    description: clampDescription(gem.description) || `${gem.name} gem for OpenTelemetry Ruby.`,
+  };
 }
 
 /** SEO title + description for a JavaScript package detail page. */
@@ -210,6 +229,12 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
     description:
       "Browse and search OpenTelemetry Python contrib instrumentation packages: instrumented " +
       "libraries, supported versions, metrics and semantic convention status.",
+  },
+  "/ruby/components": {
+    title: "Ruby Components — OpenTelemetry Ecosystem Explorer",
+    description:
+      "Browse and search OpenTelemetry Ruby gems: API, SDK, exporters, instrumentation, " +
+      "propagators, resource detectors, samplers and processors.",
   },
   "/java-agent": {
     title: "OpenTelemetry Java Agent — Ecosystem Explorer",

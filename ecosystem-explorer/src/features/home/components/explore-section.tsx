@@ -18,6 +18,7 @@ import { JavaIcon } from "@/components/icons/java-icon";
 import { PipelineIcon } from "@/components/icons/pipeline-icon";
 import { PythonIcon } from "@/components/icons/python-icon";
 import { SemanticConventionsIcon } from "@/components/icons/semantic-conventions-icon";
+import { Gem } from "lucide-react";
 import { NavigationCard } from "@/components/ui/navigation-card";
 
 export function ExploreSection() {
@@ -62,6 +63,13 @@ export function ExploreSection() {
             description={t("explore.python.description")}
             href="/python/instrumentation"
             icon={<PythonIcon className="h-8 w-8" />}
+            variant="compact"
+          />
+          <NavigationCard
+            title={t("explore.ruby.title")}
+            description={t("explore.ruby.description")}
+            href="/ruby/components"
+            icon={<Gem className="text-primary h-8 w-8" aria-hidden="true" />}
             variant="compact"
           />
           <NavigationCard

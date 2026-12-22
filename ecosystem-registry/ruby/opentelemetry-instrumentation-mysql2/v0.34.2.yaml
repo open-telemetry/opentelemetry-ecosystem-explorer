@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Mysql2 instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-mysql2
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/mysql2
+version: 0.34.2

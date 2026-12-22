@@ -808,6 +808,12 @@ class TestRunBuilderOrchestrator:
         with patch("explorer_db_builder.main.run_python_builder", return_value=0) as mock:
             yield mock
 
+    @pytest.fixture(autouse=True)
+    def mock_ruby(self):
+        # Same reason as mock_javascript.
+        with patch("explorer_db_builder.main.run_ruby_builder", return_value=0) as mock:
+            yield mock
+
     @patch("explorer_db_builder.main.run_collector_builder")
     @patch("explorer_db_builder.main.run_configuration_builder")
     @patch("explorer_db_builder.main.run_javaagent_builder")

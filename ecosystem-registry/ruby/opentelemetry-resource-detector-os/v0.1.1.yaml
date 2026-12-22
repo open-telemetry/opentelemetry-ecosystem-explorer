@@ -1,0 +1,7 @@
+component_type: resource-detector
+description: OS resource detector for OpenTelemetry
+name: opentelemetry-resource-detector-os
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: resources/os
+version: 0.1.1

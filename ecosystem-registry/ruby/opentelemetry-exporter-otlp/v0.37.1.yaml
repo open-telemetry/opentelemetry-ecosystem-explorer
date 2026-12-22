@@ -1,0 +1,7 @@
+component_type: exporter
+description: OTLP exporter for the OpenTelemetry framework
+name: opentelemetry-exporter-otlp
+repository: open-telemetry/opentelemetry-ruby
+required_ruby_version: '>= 3.3'
+source_path: exporter/otlp
+version: 0.37.1

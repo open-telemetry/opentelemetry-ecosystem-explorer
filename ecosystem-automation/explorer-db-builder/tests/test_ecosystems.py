@@ -22,10 +22,11 @@ from explorer_db_builder.database_writer import DatabaseWriter
 from explorer_db_builder.ecosystems import DATA_ROOT, ECOSYSTEMS, ecosystem_dir
 from explorer_db_builder.javascript_database_writer import JavascriptDatabaseWriter
 from explorer_db_builder.python_database_writer import PythonDatabaseWriter
+from explorer_db_builder.ruby_database_writer import RubyDatabaseWriter
 
 
 def test_ecosystems_are_the_generated_directories():
-    assert ECOSYSTEMS == ("collector", "configuration", "javaagent", "javascript", "python")
+    assert ECOSYSTEMS == ("collector", "configuration", "javaagent", "javascript", "python", "ruby")
 
 
 def test_every_ecosystem_lives_under_the_data_root():
@@ -42,6 +43,7 @@ def test_topology_matches_the_writers_that_own_the_directories():
         "javaagent": DatabaseWriter().database_dir,
         "javascript": JavascriptDatabaseWriter().database_dir,
         "python": PythonDatabaseWriter().database_dir,
+        "ruby": RubyDatabaseWriter().database_dir,
     }
 
     assert set(dirs) == set(ECOSYSTEMS)

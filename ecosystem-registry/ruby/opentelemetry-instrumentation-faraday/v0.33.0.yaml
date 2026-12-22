@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Faraday instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-faraday
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/faraday
+version: 0.33.0

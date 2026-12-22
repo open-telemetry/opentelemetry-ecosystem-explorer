@@ -29,6 +29,7 @@ const SENTINELS = [
   "configuration/versions-index.json",
   "javascript/index.json",
   "python/index.json",
+  "ruby/index.json",
 ];
 
 let dataDir: string;

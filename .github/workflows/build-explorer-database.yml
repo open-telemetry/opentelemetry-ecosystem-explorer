@@ -17,6 +17,7 @@ on:
           - "collector"
           - "javascript"
           - "python"
+          - "ruby"
         default: "all"
 
 permissions:

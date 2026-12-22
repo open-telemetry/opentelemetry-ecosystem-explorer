@@ -27,6 +27,8 @@ import {
   pythonInstrumentationDetailPath,
   deriveJavascriptMeta,
   javascriptDetailPath,
+  deriveRubyGemMeta,
+  rubyGemDetailPath,
 } from "../src/lib/seo/derive";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -89,6 +91,30 @@ describe("SEO generation: Python package pages", () => {
       }
 
       expect(routes["/python/instrumentation/unknown-package"]).toBeUndefined();
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("SEO generation: Ruby gem pages", () => {
+  it("adds every gem to the routes manifest and the sitemap", async () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), "seo-ruby-"));
+    try {
+      await generateSeo(publicDir, outDir);
+
+      const routes = JSON.parse(readFileSync(resolve(outDir, "seo/routes.json"), "utf-8"));
+      const sitemap = readFileSync(resolve(outDir, "sitemap.xml"), "utf-8");
+      const { packages: gems } = JSON.parse(
+        readFileSync(resolve(publicDir, "data/ruby/index.json"), "utf-8")
+      );
+
+      expect(routes["/ruby/components"]).toBeDefined();
+      for (const gem of gems) {
+        const route = rubyGemDetailPath(gem);
+        expect(routes[route]).toEqual(deriveRubyGemMeta(gem));
+        expect(sitemap).toContain(`<loc>${SITE_ORIGIN}${route}</loc>`);
+      }
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

@@ -1,0 +1,7 @@
+component_type: instrumentation
+description: Que instrumentation for the OpenTelemetry framework
+name: opentelemetry-instrumentation-que
+repository: open-telemetry/opentelemetry-ruby-contrib
+required_ruby_version: '>= 3.3'
+source_path: instrumentation/que
+version: 0.13.0

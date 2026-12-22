@@ -1,0 +1,8 @@
+{
+  "component_type": "api",
+  "description": "Logs API implementation for OpenTelemetry",
+  "name": "opentelemetry-logs-api",
+  "repository": "open-telemetry/opentelemetry-ruby",
+  "required_ruby_version": ">= 3.3",
+  "source_path": "logs_api"
+}

@@ -65,7 +65,7 @@ describe("Header", () => {
     expect(collectorLink).toHaveAttribute("href", "/collector");
   });
 
-  it("links to the Python instrumentation catalogue", () => {
+  it("links to the Python and Ruby catalogues", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -77,6 +77,10 @@ describe("Header", () => {
     expect(screen.getAllByRole("link", { name: "Python" })[0]).toHaveAttribute(
       "href",
       "/python/instrumentation"
+    );
+    expect(screen.getAllByRole("link", { name: "Ruby" })[0]).toHaveAttribute(
+      "href",
+      "/ruby/components"
     );
   });
 
