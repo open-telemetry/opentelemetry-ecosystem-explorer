@@ -77,10 +77,6 @@ export function PipelineAnatomy({ title, lead, stages, noFlow = false }: Pipelin
                   ? ({ ["--td-stage-accent" as never]: stage.accentColor } as React.CSSProperties)
                   : undefined
               }
-              aria-label={t("pipelineAnatomy.stageAriaLabel", {
-                label: stage.label,
-                count: stage.count,
-              })}
             >
               <span className="td-pipeline-stage__edge" aria-hidden />
               <div className="td-pipeline-stage__count">{stage.count}</div>
