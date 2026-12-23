@@ -92,8 +92,8 @@ const JavaInstrumentationListPage = lazy(() =>
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
-  import("@/features/java-agent/java-configuration-list-page").then((m) => ({
-    default: m.JavaConfigurationListPage,
+  import("@/v1/features/java-agent/java-configuration-list-page").then((m) => ({
+    default: m.JavaConfigurationListPageV1,
   }))
 );
 const JavaReleaseComparisonPage = lazy(() =>

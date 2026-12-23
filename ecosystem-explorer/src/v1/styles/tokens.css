@@ -74,6 +74,14 @@
     --color-error-hsl: 0 91% 82%; /* deprecated pill: 71% measured 4.33:1 on its tinted fill */
 
     /*
+     * Syntax highlight tokens — tuned to clear WCAG AA (4.5:1+) on the
+     * V1 dark brand-slate surfaces (#161822 / #1e202c).
+     */
+    --syntax-comment-hsl: 215 18% 68%;
+    --syntax-key-hsl: 28 95% 68%;
+    --syntax-punct-hsl: 215 20% 74%;
+
+    /*
      * Cover-block + stats-band stay dark across themes by design
      * (per the v1 mockup + opentelemetry.io hero treatment). The light-theme
      * override below redeclares these with the same values — symmetric
@@ -98,6 +106,11 @@
     --muted-foreground-hsl: 215 16% 40%;
     --border-hsl: 214 32% 85%;
     --color-error-hsl: 0 74% 42%;
+
+    /* Syntax highlight tokens — deepened to clear WCAG AA (4.5:1+) on light code surfaces. */
+    --syntax-comment-hsl: 215 16% 36%;
+    --syntax-key-hsl: 26 92% 30%;
+    --syntax-punct-hsl: 215 20% 32%;
 
     /* Cover-block + stats-band stay dark across themes (per mockup + opentelemetry.io). */
     --cover-block-bg-from-hsl: 232 31% 15%; /* #1a1d33 */
