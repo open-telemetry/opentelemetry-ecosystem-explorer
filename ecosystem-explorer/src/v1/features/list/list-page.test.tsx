@@ -255,6 +255,28 @@ describe("CollectorListPageV1", () => {
   });
 
   it.each([
+    ["?search=otlp&ref=docs", "?ref=docs&q=otlp&density=table"],
+    ["?q=otlp&ref=docs", "?q=otlp&ref=docs&density=table"],
+    ["?search=otlp&density=cards", "?density=cards&q=otlp"],
+  ])("applies the saved view to %s without dropping the rest of the URL", (search, expected) => {
+    window.localStorage.setItem("explorer:listDensity", "table");
+    renderPage({
+      pathname: "/collector/components",
+      search,
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe(
+      `/collector/components${expected}#results`
+    );
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+  });
+
+  it.each([
     ["+0.149.0+", "0.149.0", "?version=0.149.0", "0.149.0"],
     ["+%09+", "", "", ""],
     ["v0.149.0", "0.149.0", "?version=0.149.0", "0.149.0"],
