@@ -91,6 +91,11 @@ const JavaInstrumentationListPage = lazy(() =>
     default: m.JavaInstrumentationListPage,
   }))
 );
+const JavaInstrumentationDetailPage = lazy(() =>
+  import("@/v1/features/java-agent/java-instrumentation-detail-page").then((m) => ({
+    default: m.JavaInstrumentationDetailPageV1,
+  }))
+);
 const JavaConfigurationListPage = lazy(() =>
   import("@/features/java-agent/java-configuration-list-page").then((m) => ({
     default: m.JavaConfigurationListPage,
@@ -161,7 +166,11 @@ export function V1App() {
 
               <Route
                 path="/java-agent/instrumentation/:param"
-                element={<InstrumentationHandler />}
+                element={
+                  <InstrumentationHandler>
+                    <JavaInstrumentationDetailPage />
+                  </InstrumentationHandler>
+                }
               />
               <Route
                 path="/java-agent/instrumentation/:version/:name"
