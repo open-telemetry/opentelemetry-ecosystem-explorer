@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { TFunction } from "i18next";
 
 /**
  * Kapa.ai "Ask AI" widget, the same assistant opentelemetry.io runs (see its
@@ -57,12 +58,28 @@ export interface KapaOptions {
   onModalOpen?: () => void;
 }
 
+/**
+ * Resolves the widget strings from the `layout` namespace. i18next resolves
+ * `loadNamespaces` even when the locale file fails to load, and `t` then returns the key,
+ * so the text needs defaults and the questions may not be an array.
+ */
+export function kapaStrings(t: TFunction<"layout">): KapaOptions["strings"] {
+  const questions: unknown = t("askAi.exampleQuestions", { returnObjects: true });
+  return {
+    modalTitle: t("askAi.modalTitle", { defaultValue: "OpenTelemetry AI" }),
+    disclaimer: t("askAi.disclaimer", { defaultValue: "Answers can be wrong." }),
+    exampleQuestions: Array.isArray(questions) ? questions : [],
+  };
+}
+
 /** Attributes for the widget script tag. Exported for tests. */
 export function kapaScriptAttributes({
   websiteId,
   openOnCommandK,
   strings,
 }: KapaOptions): Record<string, string> {
+  // Kapa splits this attribute on commas, so a question must not contain one.
+  const exampleQuestions = strings.exampleQuestions.map((q) => q.replaceAll(",", "")).join(",");
   return {
     "data-website-id": websiteId,
     "data-project-name": "OpenTelemetry",
@@ -74,8 +91,7 @@ export function kapaScriptAttributes({
     "data-modal-override-open-id": "ask-ai-trigger",
     "data-modal-title": strings.modalTitle,
     "data-chat-disclaimer": strings.disclaimer,
-    // Kapa splits this attribute on commas, so a question must not contain one.
-    "data-example-questions": strings.exampleQuestions.map((q) => q.replaceAll(",", "")).join(","),
+    ...(exampleQuestions && { "data-example-questions": exampleQuestions }),
     "data-user-analytics-fingerprint-enabled": "true",
     "data-modal-size": "80%",
     "data-font-size-lg": "1rem",
