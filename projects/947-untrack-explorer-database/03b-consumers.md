@@ -3,7 +3,7 @@ title: "Phase 3b: Consumers"
 issue: 947
 type: plan
 phase: 3
-status: in-progress
+status: complete
 last_updated: "2026-12-22"
 ---
 
@@ -115,5 +115,5 @@ change `--force` downloads and replaces every selected ecosystem. No second flag
   `vp build` runs.
 - The pull request's own deploy preview log shows five fetched ecosystems.
 
-After merge, the first production deploy log is checked the same way and recorded in
-[`NEXT-STEPS.md`](./NEXT-STEPS.md), which meets that gate for phase 4.
+The first production deploy after the merge is recorded in [`NEXT-STEPS.md`](./NEXT-STEPS.md), which
+meets that gate for phase 4.
