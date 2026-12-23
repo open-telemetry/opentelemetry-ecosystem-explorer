@@ -148,8 +148,10 @@ has.
 
 Record numbers; findings here are non-blocking.
 
-- **Lighthouse** (Chrome DevTools, mobile preset) on the production preview for `/`, `/collector/components`, one
-  Collector component page, and `/java-agent/instrumentation`: performance score, LCP, TBT, CLS.
+- **Lighthouse** (Chrome DevTools, mobile preset) on the production preview for `/`,
+  `/collector/components`, one Collector component page, and `/java-agent/instrumentation`.
+  Append `?v1=on` to each URL so clearing storage does not switch the audit to legacy.
+  Record performance score, LCP, TBT, CLS.
 - **Bundle**: `bun run build` prints chunk sizes. Note every chunk above 500 kB.
 - **IndexedDB**: after browsing both ecosystems, run `await navigator.storage.estimate()` in the
   console and note `usage`.
