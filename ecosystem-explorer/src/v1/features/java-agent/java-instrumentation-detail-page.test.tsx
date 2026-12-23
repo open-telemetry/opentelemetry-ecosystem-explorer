@@ -25,6 +25,7 @@ vi.mock("@/hooks/use-javaagent-data", () => ({
   useVersions: vi.fn(),
   useInstrumentation: vi.fn(),
   useInstrumentations: vi.fn(),
+  useInstrumentationVersions: vi.fn(),
 }));
 
 vi.mock(
@@ -48,7 +49,12 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-import { useVersions, useInstrumentation, useInstrumentations } from "@/hooks/use-javaagent-data";
+import {
+  useVersions,
+  useInstrumentation,
+  useInstrumentations,
+  useInstrumentationVersions,
+} from "@/hooks/use-javaagent-data";
 import { TelemetryComparisonSection } from "@/features/java-agent/components/telemetry-comparison/telemetry-comparison-section";
 
 const mockVersionsData = {
@@ -133,6 +139,11 @@ describe("JavaInstrumentationDetailPageV1", () => {
     });
     vi.mocked(useInstrumentations).mockReturnValue({
       data: mockSiblings,
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useInstrumentationVersions).mockReturnValue({
+      data: ["2.0.0", "1.9.0"],
       loading: false,
       error: null,
     });
@@ -251,10 +262,11 @@ describe("JavaInstrumentationDetailPageV1", () => {
       "/java-agent/instrumentation/spring-webmvc-6.0"
     );
 
-    // Tabs
+    // Tabs & focusable tabpanel
     expect(screen.getByRole("tab", { name: "Details" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Telemetry" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Configuration" })).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "0");
 
     // Version timeline
     const timeline = screen.getByRole("region", { name: /version/i });
@@ -266,6 +278,48 @@ describe("JavaInstrumentationDetailPageV1", () => {
       "href",
       "/java-agent/instrumentation/jdbc?version=1.9.0"
     );
+  });
+
+  it("filters timeline and release selector to versions containing the instrumentation", () => {
+    vi.mocked(useInstrumentation).mockReturnValue({
+      data: mockInstrumentation,
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useInstrumentationVersions).mockReturnValue({
+      data: ["1.9.0"],
+      loading: false,
+      error: null,
+    });
+
+    renderWithRouter("/java-agent/instrumentation/jdbc?version=1.9.0");
+
+    const timeline = screen.getByRole("region", { name: /version/i });
+    expect(within(timeline).getByRole("link", { name: "1.9.0" })).toBeInTheDocument();
+    expect(within(timeline).queryByRole("link", { name: "2.0.0" })).not.toBeInTheDocument();
+
+    const select = screen.getByRole("combobox", { name: /release/i });
+    expect(within(select).getByRole("option", { name: "1.9.0" })).toBeInTheDocument();
+    expect(within(select).queryByRole("option", { name: /2\.0\.0/ })).not.toBeInTheDocument();
+  });
+
+  it("falls back to the current version in the timeline while availability is loading", () => {
+    vi.mocked(useInstrumentation).mockReturnValue({
+      data: mockInstrumentation,
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useInstrumentationVersions).mockReturnValue({
+      data: null,
+      loading: true,
+      error: null,
+    });
+
+    renderWithRouter("/java-agent/instrumentation/jdbc?version=1.9.0");
+
+    const timeline = screen.getByRole("region", { name: /version/i });
+    expect(within(timeline).getByRole("link", { name: "1.9.0" })).toBeInTheDocument();
+    expect(within(timeline).queryByRole("link", { name: "2.0.0" })).not.toBeInTheDocument();
   });
 
   it("renders tooltip triggers as labeled native buttons", () => {

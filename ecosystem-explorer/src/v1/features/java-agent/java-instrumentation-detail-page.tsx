@@ -51,7 +51,12 @@ import {
   getSemanticConventionInfo,
 } from "@/features/java-agent/utils/format";
 import { buildSourceUrl, isSafeUrl } from "@/features/java-agent/utils/url";
-import { useInstrumentation, useInstrumentations, useVersions } from "@/hooks/use-javaagent-data";
+import {
+  useInstrumentation,
+  useInstrumentations,
+  useInstrumentationVersions,
+  useVersions,
+} from "@/hooks/use-javaagent-data";
 import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { DEFAULT_TITLE } from "@/lib/seo/constants";
 import { deriveInstrumentationMeta } from "@/lib/seo/derive";
@@ -115,6 +120,12 @@ export function JavaInstrumentationDetailPageV1() {
   // Sibling list for the left rail; best-effort so a slow or failed list never blocks detail.
   const { data: siblingEntries } = useInstrumentations(
     shouldFetchInstrumentation && version ? version : ""
+  );
+
+  // Per-instrumentation release presence so the timeline and release selector
+  // only link to versions that actually contain this instrumentation.
+  const { data: instrumentationVersions } = useInstrumentationVersions(
+    shouldFetchInstrumentation ? (param ?? "") : ""
   );
 
   const loading =
@@ -298,9 +309,18 @@ export function JavaInstrumentationDetailPageV1() {
   const hasMetrics = instrumentation.telemetry?.some((entry) => (entry.metrics?.length ?? 0) > 0);
   const hasEvents = instrumentation.telemetry?.some((entry) => (entry.events?.length ?? 0) > 0);
 
-  const timeline = (versionsData?.versions ?? []).map((v) => ({
-    version: v.version,
-    summary: v.is_latest ? t("detail.v1.latestBadge") : undefined,
+  // Only include releases that contain this instrumentation; fall back to the
+  // currently viewed release while per-version availability is loading or unavailable.
+  const availableVersions =
+    instrumentationVersions && instrumentationVersions.length > 0
+      ? instrumentationVersions
+      : version && version !== "latest"
+        ? [version]
+        : [];
+
+  const timeline = availableVersions.map((v) => ({
+    version: v,
+    summary: v === latestVersion ? t("detail.v1.latestBadge") : undefined,
   }));
 
   function handleTabKeyDown(event: React.KeyboardEvent, index: number) {
@@ -397,30 +417,25 @@ export function JavaInstrumentationDetailPageV1() {
               )}
             </div>
             <div className="td-java-detail-header__controls">
-              {versionsData &&
-                versionsData.versions.length > 0 &&
-                version &&
-                version !== "latest" && (
-                  <div className="td-java-detail-release">
-                    <label htmlFor={releaseSelectId} className="td-java-detail-release__label">
-                      {t("detail.v1.releaseLabel")}
-                    </label>
-                    <select
-                      id={releaseSelectId}
-                      className="td-facet__select td-java-detail-release__select"
-                      value={version}
-                      onChange={(e) => handleVersionChange(e.target.value)}
-                    >
-                      {versionsData.versions.map((v) => (
-                        <option key={v.version} value={v.version}>
-                          {v.is_latest
-                            ? t("detail.v1.latestOption", { version: v.version })
-                            : v.version}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+              {availableVersions.length > 0 && version && version !== "latest" && (
+                <div className="td-java-detail-release">
+                  <label htmlFor={releaseSelectId} className="td-java-detail-release__label">
+                    {t("detail.v1.releaseLabel")}
+                  </label>
+                  <select
+                    id={releaseSelectId}
+                    className="td-facet__select td-java-detail-release__select"
+                    value={version}
+                    onChange={(e) => handleVersionChange(e.target.value)}
+                  >
+                    {availableVersions.map((v) => (
+                      <option key={v} value={v}>
+                        {v === latestVersion ? t("detail.v1.latestOption", { version: v }) : v}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               {(sourceUrl || libraryLink) && (
                 <div className="td-detail-header__actions td-java-detail-header__actions">
                   {sourceUrl && (
@@ -477,6 +492,7 @@ export function JavaInstrumentationDetailPageV1() {
               role="tabpanel"
               id={`td-panel-${activeTab}`}
               aria-labelledby={`td-tab-${activeTab}`}
+              tabIndex={0}
               className="td-tabs__panel"
             >
               {activeTab === "details" && (
