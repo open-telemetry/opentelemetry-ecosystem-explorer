@@ -180,6 +180,20 @@ function computeCounts(rows: ListRow[]): FacetCounts {
   return counts;
 }
 
+/** Adds the saved list view to `params` unless they already set one. Returns true if it did. */
+function applySavedDensity(params: URLSearchParams): boolean {
+  if (params.has("density")) return false;
+  try {
+    const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
+    if (saved !== "cards" && saved !== "compact" && saved !== "table") return false;
+    if (saved === DEFAULT_FILTERS.density) return false;
+    params.set("density", saved);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function CollectorListPageV1() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -188,7 +202,8 @@ export function CollectorListPageV1() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter while
-  // preserving any URL hash and router state.
+  // preserving any URL hash and router state. The saved density goes into the
+  // same navigation, because a second one would start from the old URL.
   useEffect(() => {
     if (!searchParams.has("search")) return;
     const next = new URLSearchParams(searchParams);
@@ -198,6 +213,7 @@ export function CollectorListPageV1() {
       if (legacy) next.set("q", legacy);
       else next.delete("q");
     }
+    applySavedDensity(next);
     const qs = next.toString();
     void navigate(
       { pathname: location.pathname, search: qs ? `?${qs}` : "", hash: location.hash },
@@ -207,24 +223,20 @@ export function CollectorListPageV1() {
 
   // Hydrate density from localStorage on first mount if URL doesn't override
   useEffect(() => {
-    if (searchParams.has("density")) return;
-    try {
-      const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
-      if (saved === "cards" || saved === "compact" || saved === "table") {
-        if (saved !== DEFAULT_FILTERS.density) {
-          updateFilters({ density: saved }, /* replace= */ true);
-        }
-      }
-    } catch {
-      /* ignore */
-    }
+    if (searchParams.has("search")) return;
+    const next = new URLSearchParams(searchParams);
+    if (!applySavedDensity(next)) return;
+    void navigate(
+      { pathname: location.pathname, search: `?${next.toString()}`, hash: location.hash },
+      { replace: true, state: location.state }
+    );
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function updateFilters(patch: Partial<ListFilters>, replace = false) {
+  function updateFilters(patch: Partial<ListFilters>) {
     const next: ListFilters = { ...filters, ...patch };
     const qs = serializeFilters(next).toString();
-    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" }, { replace });
+    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" });
     if (patch.density) {
       try {
         window.localStorage.setItem(DENSITY_STORAGE_KEY, patch.density);
