@@ -97,8 +97,8 @@ const JavaConfigurationListPage = lazy(() =>
   }))
 );
 const JavaReleaseComparisonPage = lazy(() =>
-  import("@/features/java-agent/java-release-comparison-page").then((m) => ({
-    default: m.JavaReleaseComparisonPage,
+  import("@/v1/features/java-agent/java-release-comparison-page").then((m) => ({
+    default: m.JavaReleaseComparisonPageV1,
   }))
 );
 
@@ -119,7 +119,7 @@ const AboutPage = lazy(() =>
   import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
 );
 // Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage/JavaReleaseComparisonPage above.
+// same as AboutPage above.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,

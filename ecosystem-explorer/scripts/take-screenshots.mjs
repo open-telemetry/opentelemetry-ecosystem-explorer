@@ -282,6 +282,24 @@ async function takeScreenshots() {
           await page.screenshot({ path: p("detail-configuration"), fullPage: true });
           if (isFirstViewport) await recordA11y(page, "detail-configuration", theme);
 
+          await visit(
+            page,
+            "java-releases",
+            `${BASE_URL}/java-agent/releases`,
+            'main [role="tabpanel"]'
+          );
+          await page.screenshot({ path: p("java-releases"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-releases", theme);
+
+          await visit(
+            page,
+            "java-releases-metrics",
+            `${BASE_URL}/java-agent/releases?tab=metrics`,
+            "main table"
+          );
+          await page.screenshot({ path: p("java-releases-metrics"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-releases-metrics", theme);
+
           for (const { name, query, ready } of COLLECTOR_LIST_CAPTURES) {
             if (name !== "collector-list" && !includeOptional(name)) continue;
             await visit(
