@@ -31,8 +31,11 @@ Run these from `ecosystem-explorer/` after `bun install --frozen-lockfile`.
   can't target production. The first run also needs `bunx playwright install chromium`.
 
   ```bash
-  VITE_FEATURE_FLAG_V1_REDESIGN=true bun run build && bun run screenshots:capture
+  VITE_FEATURE_FLAG_V1_REDESIGN=true bun run build && ACCEPTANCE_DEV_SHOWCASE=false bun run screenshots:capture
   ```
+
+  `ACCEPTANCE_DEV_SHOWCASE=false` skips `/_dev/components`, which this build doesn't include; without
+  it the capture aborts on the 404.
 
   It writes `screenshots/<viewport>-<theme>-<page>.png` (desktop 1800, tablet 768, mobile 390;
   dark and light) and `a11y/<page>-<theme>.json`. `scripts/take-screenshots.mjs` lists the routes it
@@ -49,6 +52,8 @@ is stored per browser, so keep them in separate profiles or windows, one of them
 every capability of the legacy page: filters and their options, search, sort, data fields, links
 out, and URL query parameters. Then find each one on V1, and paste a legacy URL with its query
 string into the preview window to check that deep links still land on the equivalent state.
+
+JavaScript has no legacy pages, so parity is `n/a` for `/javascript/*`.
 
 Fails when a capability is missing, or a legacy URL lands on the wrong state or a 404. Before filing,
 search both decision logs, `projects/1189-v1-launch/NEXT-STEPS.md` and
@@ -122,7 +127,8 @@ each as a non-blocking finding that names both components and what a shared vers
 - **Non-text contrast**: focus rings, input borders, and icons that carry meaning reach 3:1 in both
   themes. axe covers text contrast.
 
-Every failure here is a WCAG 2.1 AA blocker.
+Every failure here is a WCAG 2.1 AA blocker, unless production's legacy page has it too (see
+"Blocker criteria" in [`SKILL.md`](SKILL.md)).
 
 ## i18n (both tiers)
 
@@ -135,7 +141,8 @@ findings.
 Key parity between `en` and `es` is a unit test that CI runs on every PR:
 `bun run test src/i18n/locale-parity.test.ts`.
 
-Every failure here is a missing-i18n blocker.
+Every failure here is a missing-i18n blocker, with the same exception for problems production already
+has.
 
 ## Performance (key pages, both tiers)
 
@@ -149,7 +156,8 @@ Record numbers; findings here are non-blocking.
 - **Release diffs**: time `/java-agent/releases` between the oldest and newest versions, and a
   Collector component diff across its widest version range.
 - **Field data**: the production Grafana dashboard linked from the performance review sub-issue.
-  Production runs the legacy app until go-live, so its numbers are the baseline to compare against.
+  Sessions tagged `v1_preview: true` are the preview; the rest run the legacy app and are the
+  baseline to compare against.
 
 File a finding for anything a user would notice as slow, such as a spinner that lasts more than about
 two seconds or janky scrolling, with the numbers as evidence.

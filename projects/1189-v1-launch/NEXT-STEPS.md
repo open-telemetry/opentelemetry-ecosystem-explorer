@@ -4,7 +4,7 @@ issue: 1189
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-12-16"
+last_updated: "2026-12-23"
 ---
 
 # Roadmap — V1 launch
@@ -46,21 +46,21 @@ In order. #1189 tracks each one.
 ## Carried over from #84
 
 Open items from the archived [#84 roadmap](../84-ui-ux-design/NEXT-STEPS.md), checked against `main`
-on 2026-12-16:
+on 2026-12-23:
 
-| Item                                                                                                  | Status | Where it goes                                                                               |
-| ----------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| Recent-activity rail reads a hand-written stub (`public/data/activity/feed.json`, May 2026)           | Open   | Launch issue: generate the feed or hide the rail; production must not show made-up activity |
-| Go-live ("PR 8") scope                                                                                | Open   | Go-live issue under #1189                                                                   |
-| `DESIGN_V1.md` Status / Forward sections describe Phase 2                                             | Open   | #1287                                                                                       |
-| GlobalSearch "see all results" page                                                                   | Open   | #1544 (PR #1551), `Post-V1`                                                                 |
-| Release dates on `ReleaseCard` (watcher doesn't capture tag dates)                                    | Open   | `Post-V1`                                                                                   |
-| Per-version config schemas for the Configuration tab and diff (decision #9)                           | Open   | `Post-V1`, pipeline work                                                                    |
-| Per-version timeline summaries (`VersionTimeline` `summary` is never populated)                       | Open   | `Post-V1`                                                                                   |
-| Java Agent landing links use `?search=` instead of the list-filter contract                           | Open   | Java instrumentation list port                                                              |
-| `/simplify` follow-ups: shared focus ring, tests querying BEM classes, showcase `Section` `bare` flag | Open   | `Post-V1`, low priority                                                                     |
-| FacetPanel mobile drawer focus management                                                             | Done   | Dialog semantics, focus trap and scroll lock are in `facet-panel.tsx`                       |
-| Java Agent search fan-out                                                                             | Done   | Resolved by the consolidated bundle (#645)                                                  |
+| Item                                                                                                  | Status | Where it goes                                                                              |
+| ----------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
+| Recent-activity rail reads a hand-written stub                                                        | Done   | Rail hidden and stub removed (#1621, PR #1633); generating a real feed is post-launch work |
+| Go-live ("PR 8") scope                                                                                | Open   | #1601                                                                                      |
+| `DESIGN_V1.md` Status / Forward sections describe Phase 2                                             | Open   | #1287                                                                                      |
+| GlobalSearch "see all results" page                                                                   | Open   | #1544 (PR #1551), `Post-V1`                                                                |
+| Release dates on `ReleaseCard` (watcher doesn't capture tag dates)                                    | Open   | `Post-V1`                                                                                  |
+| Per-version config schemas for the Configuration tab and diff (decision #9)                           | Open   | `Post-V1`, pipeline work                                                                   |
+| Per-version timeline summaries (`VersionTimeline` only labels the latest version)                     | Open   | `Post-V1`                                                                                  |
+| Java Agent landing links use `?search=` instead of the list-filter contract                           | Open   | #1616 (Java instrumentation list port)                                                     |
+| `/simplify` follow-ups: shared focus ring, tests querying BEM classes, showcase `Section` `bare` flag | Open   | `Post-V1`, low priority                                                                    |
+| FacetPanel mobile drawer focus management                                                             | Done   | Dialog semantics, focus trap and scroll lock are in `facet-panel.tsx`                      |
+| Java Agent search fan-out                                                                             | Done   | Resolved by the consolidated bundle (#645)                                                 |
 
 ## Decision log
 
@@ -77,7 +77,7 @@ Decisions before 2026-09-29 are in the
 | 2026-12-16 | Python and JavaScript ship with V1; the `JAVASCRIPT_INSTRUMENTATION` flag is removed.                                                                                                | They get their own readiness review.                                                                                          |
 | 2026-12-16 | The five Java Agent tier 2 pages are ported to `src/v1/` before launch, one blocker issue per page.                                                                                  | Supersedes the light-review recommendation in the #1195 review. Semconv and About get a light review; the 404 page is kept.   |
 | 2026-12-16 | Missing Collector detail sections (Docker commands, per-signal stability, telemetry, internal telemetry, feature gates) don't block.                                                 | `Post-V1`. Hidden READMEs on active components do block.                                                                      |
-| 2026-12-16 | List facets keep V1's behavior: OR within a facet, AND across facets. Only legacy `?search=` URLs are fixed.                                                                         | Legacy Collector signals required all selected; recorded in `DESIGN_V1.md` via #1287.                                         |
+| 2026-12-16 | List facets keep V1's behavior: OR within a facet, AND across facets. Only legacy `?search=` URLs are fixed.                                                                         | Legacy Collector signals required all selected; to be recorded in `DESIGN_V1.md` (#1287).                                     |
 | 2026-12-16 | The 40 untranslated `es` semantic-conventions strings (#1503) are fixed for launch.                                                                                                  |                                                                                                                               |
 | 2026-12-16 | A hidden toggle previews V1 on production (`?v1=on`, `/about`), replacing the `v1` staging branch and `sync-main-to-v1.yml`.                                                         | #1594. Faro tags preview sessions `v1_preview`. The go-live PR removes the toggle.                                            |
 | 2026-12-16 | No LegacyApp freeze; open PRs that add to it are accepted.                                                                                                                           |                                                                                                                               |

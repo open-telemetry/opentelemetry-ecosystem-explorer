@@ -24,8 +24,7 @@ Both modes write the same report, using [`checklist.md`](checklist.md).
   leave with `?v1=off` or "Back to the current site" in the V1 footer.
 - **Production** (legacy, the parity reference): <https://explorer.opentelemetry.io/> in a browser
   profile or private window that has not turned the preview on.
-- **Local V1**, for the automated captures and until #1594 is deployed: see "Tools" in
-  [`readiness.md`](readiness.md).
+- **Local V1**, for the automated captures: see "Tools" in [`readiness.md`](readiness.md).
 
 ## Pages
 
@@ -51,6 +50,7 @@ Each route belongs to one **area**, which maps it to a review sub-issue:
 | Layout + Home         | `/` and the shared layout (navbar, footer, CNCF callout, search)    |
 | Collector             | `/collector` and everything under it                                |
 | Java Agent            | `/java-agent` and everything under it                               |
+| Python and JavaScript | `/python/*` and `/javascript/*`                                     |
 | Semconv / About / 404 | `/semantic-conventions/*`, `/about`, the catch-all 404               |
 
 ## Steps
@@ -59,9 +59,10 @@ Each route belongs to one **area**, which maps it to a review sub-issue:
    dimension), with each route's tier. The step is done when every route in scope has a tier and,
    for tier 2, a decision.
 2. **Freshness.** Production deploys from `main` on every merge, so the preview is `main`. Record
-   the `main` SHA you review (`git rev-parse --short origin/main` after a fetch); if a PR merged in
-   the last few minutes, wait for its deploy. Review locally only for the captures or when the
-   preview isn't available.
+   the upstream `main` SHA you review
+   (`git ls-remote https://github.com/open-telemetry/opentelemetry-ecosystem-explorer.git main`;
+   `origin/main` may be a stale fork); if a PR merged in the last few minutes, wait for its deploy.
+   Review locally only for the captures or when the preview isn't available.
 3. **Review.** Run every check your mode assigns to each route. Done means every row of the
    checklist has a result (`pass`, `fail`, or `n/a` with a reason) and every `fail` has evidence:
    a screenshot path, an axe rule id, a console error, or the URL plus the steps that reproduce it.
