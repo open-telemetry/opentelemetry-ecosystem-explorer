@@ -49,7 +49,16 @@ export interface InstrumentationLike {
 
 export interface PythonPackageLike {
   name: string;
+  display_name?: string | null;
   description?: string | null;
+}
+
+/** Minimal shape of a JavaScript package record (from data/javascript/index.json). */
+export interface JavascriptPackageLike {
+  name: string;
+  npm_package?: string | null;
+  description?: string | null;
+  platform?: string | null;
 }
 
 const MAX_DESCRIPTION = 160;
@@ -97,6 +106,29 @@ export function pythonInstrumentationDetailPath(
   return `/python/instrumentation/${encodeURIComponent(packageInfo.name)}`;
 }
 
+/**
+ * Canonical, version-less detail path for a JavaScript package. `name` is the
+ * unscoped registry slug (e.g. "instrumentation-express"), never the scoped npm
+ * name, so the path has exactly one segment after the list route.
+ */
+export function javascriptDetailPath(pkg: Pick<JavascriptPackageLike, "name">): string {
+  return `/javascript/instrumentation/${encodeURIComponent(pkg.name)}`;
+}
+
+/** SEO title + description for a JavaScript package detail page. */
+export function deriveJavascriptMeta(pkg: JavascriptPackageLike): SeoMeta {
+  const label = pkg.npm_package?.trim() || pkg.name;
+  const title = `${label} — OpenTelemetry JavaScript`;
+  const description = pkg.description?.trim()
+    ? clampDescription(pkg.description)
+    : clampDescription(
+        `${label} is an OpenTelemetry ${
+          pkg.platform === "browser" ? "browser" : "JavaScript"
+        } instrumentation package.`
+      );
+  return { title, description };
+}
+
 /** SEO title + description for a Collector component detail page. */
 export function deriveCollectorMeta(component: CollectorComponentLike): SeoMeta {
   const label = component.display_name || component.name;
@@ -111,6 +143,17 @@ export function deriveCollectorMeta(component: CollectorComponentLike): SeoMeta 
   return { title, description };
 }
 
+/** SEO title + description for a Collector component version comparison page. */
+export function deriveCollectorDiffMeta(
+  component: Pick<CollectorComponentLike, "name" | "display_name">
+): SeoMeta {
+  const label = component.display_name || component.name;
+  return {
+    title: `Compare ${label} versions — OpenTelemetry Collector`,
+    description: clampDescription(`Compare ${label} between OpenTelemetry Collector releases.`),
+  };
+}
+
 /** SEO title + description for a Java instrumentation detail page. */
 export function deriveInstrumentationMeta(instrumentation: InstrumentationLike): SeoMeta {
   const label = instrumentation.display_name || instrumentation.name;
@@ -123,10 +166,11 @@ export function deriveInstrumentationMeta(instrumentation: InstrumentationLike):
 
 /** SEO title + description for a Python instrumentation package detail page. */
 export function derivePythonPackageMeta(packageInfo: PythonPackageLike): SeoMeta {
-  const title = `${packageInfo.name} — Python instrumentation`;
+  const label = packageInfo.display_name || packageInfo.name;
+  const title = `${label} — Python instrumentation`;
   const description = packageInfo.description
     ? clampDescription(packageInfo.description)
-    : clampDescription(`${packageInfo.name} instrumentation package for OpenTelemetry Python.`);
+    : clampDescription(`${label} instrumentation package for OpenTelemetry Python.`);
   return { title, description };
 }
 
@@ -211,8 +255,7 @@ export const STATIC_ROUTE_META: Record<string, SeoMeta> = {
 };
 
 /**
- * Fixed routes served only when both `VITE_FEATURE_FLAG_V1_REDESIGN` and
- * `VITE_FEATURE_FLAG_JAVASCRIPT_INSTRUMENTATION` are enabled.
+ * Fixed routes served only when `VITE_FEATURE_FLAG_V1_REDESIGN` is enabled.
  */
 export const JAVASCRIPT_STATIC_ROUTE_META: Record<string, SeoMeta> = {
   "/javascript/instrumentation": {

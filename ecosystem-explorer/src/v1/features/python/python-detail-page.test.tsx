@@ -67,6 +67,49 @@ describe("PythonDetailPageV1", () => {
     expect(screen.getByText("0.66b2", { selector: ".td-pill" })).toBeInTheDocument();
   });
 
+  describe("with a display name", () => {
+    beforeEach(() => {
+      mockIndex.mockReturnValue({
+        data: {
+          ...pythonIndex,
+          packages: pythonIndex.packages.map((pkg) =>
+            pkg.name === FLASK ? { ...pkg, display_name: "Flask" } : pkg
+          ),
+        },
+        loading: false,
+        error: null,
+      });
+    });
+
+    it("titles the page, breadcrumb and tab with it, and keeps the package name beneath", () => {
+      document.title = "Previous page";
+
+      renderPage(`/python/instrumentation/${FLASK}`);
+
+      expect(screen.getByRole("heading", { level: 1, name: "Flask" })).toBeInTheDocument();
+      expect(document.querySelector(".td-detail-header__slug")).toHaveTextContent(FLASK);
+      const crumbs = screen.getByRole("navigation", { name: /breadcrumb/i });
+      expect(within(crumbs).getByText("Flask")).toHaveAttribute("aria-current", "page");
+      expect(document.title).toBe("Flask — Python instrumentation");
+    });
+
+    it("lists siblings by display name and still installs by package name", () => {
+      renderPage(`/python/instrumentation/${FLASK}`);
+
+      expect(screen.getByRole("link", { name: /Flask/ })).toHaveAttribute(
+        "href",
+        `/python/instrumentation/${FLASK}`
+      );
+      expect(screen.getByText(`pip install ${FLASK}==0.66b2`)).toBeInTheDocument();
+    });
+  });
+
+  it("shows no package name beneath a title that already is one", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(document.querySelector(".td-detail-header__slug")).toBeNull();
+  });
+
   it.each([
     [FLASK, `${FLASK} — Python instrumentation`],
     ["missing-package", null],

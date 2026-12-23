@@ -15,7 +15,7 @@
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -90,12 +90,17 @@ const deprecatedComponent: DeprecatedIndexComponent = {
 
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+  return (
+    <>
+      <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
+      <div data-testid="location-state">{JSON.stringify(location.state ?? null)}</div>
+    </>
+  );
 }
 
-function renderPage(initialPath = "/collector/components") {
+function renderPage(initialEntry: InitialEntry = "/collector/components") {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route
           path="/collector/components"
@@ -141,6 +146,14 @@ describe("CollectorListPageV1", () => {
       loading: false,
       error: null,
     });
+  });
+
+  it("replaces the previous page's title", () => {
+    document.title = "OpenTelemetry Collector";
+
+    renderPage();
+
+    expect(document.title).toBe("Collector Components — OpenTelemetry Ecosystem Explorer");
   });
 
   it("renders all rows with no filters applied", () => {
@@ -199,6 +212,68 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
     expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
     expect(screen.queryByText("Count Connector")).not.toBeInTheDocument();
+  });
+
+  it("accepts legacy ?search= URLs and rewrites them to ?q=", () => {
+    renderPage("/collector/components?search=otlp");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("otlp");
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=otlp");
+  });
+
+  it("prefers q over legacy search and strips search from the URL", () => {
+    renderPage("/collector/components?q=prometheus&search=otlp");
+
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("OTLP Receiver")).not.toBeInTheDocument();
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=prometheus");
+  });
+
+  it("strips blank legacy ?search= from the URL", () => {
+    renderPage("/collector/components?search=%20%20");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components");
+  });
+
+  it("preserves hash and router state when rewriting legacy ?search=", () => {
+    renderPage({
+      pathname: "/collector/components",
+      search: "?search=otlp",
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=otlp#results");
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+  });
+
+  it.each([
+    ["?search=otlp&ref=docs", "?ref=docs&q=otlp&density=table"],
+    ["?q=otlp&ref=docs", "?q=otlp&ref=docs&density=table"],
+    ["?search=otlp&density=cards", "?density=cards&q=otlp"],
+  ])("applies the saved view to %s without dropping the rest of the URL", (search, expected) => {
+    window.localStorage.setItem("explorer:listDensity", "table");
+    renderPage({
+      pathname: "/collector/components",
+      search,
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe(
+      `/collector/components${expected}#results`
+    );
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
   });
 
   it.each([

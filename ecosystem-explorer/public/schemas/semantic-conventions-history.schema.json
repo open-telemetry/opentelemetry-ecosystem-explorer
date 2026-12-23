@@ -40,7 +40,7 @@
                 "type": "object",
                 "properties": {
                   "mode": {
-                    "description": "Discovered from published releases (core).",
+                    "description": "Discovered from published releases (core, GenAI).",
                     "type": "string",
                     "const": "release"
                   },
@@ -92,7 +92,7 @@
                 "type": "object",
                 "properties": {
                   "mode": {
-                    "description": "Discovered from commits, with no release tags (GenAI).",
+                    "description": "Discovered from commits, with no published release (client-side).",
                     "type": "string",
                     "const": "commit"
                   },

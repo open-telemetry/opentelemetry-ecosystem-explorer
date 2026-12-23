@@ -122,7 +122,7 @@ function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], 
   return (allowed as readonly string[]).includes(lower) ? (lower as T) : fallback;
 }
 
-function parsePage(raw: string | null): number {
+export function parsePage(raw: string | null): number {
   if (!raw) return 1;
   const trimmed = raw.trim();
   if (!/^\d+$/.test(trimmed)) return 1;
@@ -141,7 +141,8 @@ export function parseFilters(input: string | URLSearchParams): ListFilters {
     stabilities: parseCsv(params.getAll("stability"), STABILITIES),
     distributions: parseCsv(params.getAll("distribution"), DISTRIBUTIONS),
     version: normalizeCollectorRelease(params.get("version")),
-    q: params.get("q")?.trim() ?? "",
+    // Legacy collector URLs used `?search=`; accept it as an alias for `?q=`.
+    q: params.get("q")?.trim() || params.get("search")?.trim() || "",
     sort: parseEnum(params.get("sort"), SORTS, "name"),
     density: parseEnum(params.get("density"), DENSITIES, "compact"),
     page: parsePage(params.get("page")),

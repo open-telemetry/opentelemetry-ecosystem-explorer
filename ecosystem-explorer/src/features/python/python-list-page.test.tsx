@@ -75,6 +75,53 @@ describe("PythonListPage", () => {
     expect(screen.getByText("Showing 3 of 3 (3 total)")).toBeInTheDocument();
   });
 
+  describe("with display names", () => {
+    const named = {
+      ...pythonIndex,
+      packages: pythonIndex.packages.map((pkg) => ({
+        ...pkg,
+        display_name: { flask: "Flask", click: "click", asyncpg: "asyncpg" }[
+          pkg.name.replace("opentelemetry-instrumentation-", "")
+        ],
+      })),
+    };
+
+    beforeEach(() => {
+      mockIndex.mockReturnValue({ data: named, loading: false, error: null });
+    });
+
+    it("titles each card with its display name, sorted by it, and keeps the package name beneath", () => {
+      renderPage();
+
+      expect(names()).toEqual(["asyncpg", "click", "Flask"]);
+      expect(screen.getByText("opentelemetry-instrumentation-flask")).toBeInTheDocument();
+    });
+
+    it("links to the package-name URL and labels the link with the display name", () => {
+      renderPage();
+
+      expect(screen.getByRole("link", { name: "View details for Flask" })).toHaveAttribute(
+        "href",
+        "/python/instrumentation/opentelemetry-instrumentation-flask"
+      );
+    });
+
+    it("finds a package by its display name or its package name", () => {
+      renderPage("/python/instrumentation?q=flask");
+      expect(names()).toEqual(["Flask"]);
+
+      cleanup();
+      renderPage("/python/instrumentation?q=instrumentation-flask");
+      expect(names()).toEqual(["Flask"]);
+    });
+  });
+
+  it("does not repeat the package name under a card that has no display name", () => {
+    renderPage();
+
+    expect(screen.getAllByText("opentelemetry-instrumentation-flask")).toHaveLength(1);
+  });
+
   it("links each card to its detail page", () => {
     renderPage();
 

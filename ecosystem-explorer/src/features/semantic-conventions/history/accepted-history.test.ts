@@ -44,8 +44,8 @@ describe("authored history", () => {
   });
 
   it("keeps every release under a source-qualified key, spec-era apart from core", () => {
-    expect(data.releases).toHaveLength(48);
-    expect(new Set(data.releases.map((r) => r.key)).size).toBe(48);
+    expect(data.releases).toHaveLength(51);
+    expect(new Set(data.releases.map((r) => r.key)).size).toBe(51);
     for (const release of data.releases) {
       expect(release.key).toMatch(/^[a-z-]+@v\d+\.\d+\.\d+$/);
       expect(release.key.endsWith(`@${release.tag}`)).toBe(true);
@@ -59,6 +59,14 @@ describe("authored history", () => {
       dateBasis: "release-published-at",
       baseline: "semantic-conventions@v1.43.0",
     });
+    // GenAI's first release has no earlier release to name as its baseline.
+    expect(release("semantic-conventions-genai@v0.1.0")).toEqual({
+      key: "semantic-conventions-genai@v0.1.0",
+      tag: "v0.1.0",
+      commit: "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
+      date: "2026-11-21",
+      dateBasis: "release-published-at",
+    });
   });
 
   it("keeps a patch release's baseline on the release it patched", () => {
@@ -67,15 +75,19 @@ describe("authored history", () => {
     expect(release("semantic-conventions@v1.42.0")?.baseline).toBe("semantic-conventions@v1.41.0");
   });
 
-  it("covers core through v1.44.0 and GenAI through its first native commit", () => {
+  it("covers core through v1.46.0, GenAI through its first release and client-side through its import", () => {
     const source = (id: string) => data.sources.find((s) => s.id === id);
     expect(source("semantic-conventions")).toMatchObject({
       mode: "release",
-      reviewedThrough: { tag: "v1.44.0", commit: "e10a930844c6951757a43b849d364f7d056ac32b" },
+      reviewedThrough: { tag: "v1.46.0", commit: "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2" },
     });
     expect(source("semantic-conventions-genai")).toMatchObject({
+      mode: "release",
+      reviewedThrough: { tag: "v0.1.0", commit: "d0e74ba6c48bcc4ded473b1828a8212f06b23753" },
+    });
+    expect(source("semantic-conventions-client-side")).toMatchObject({
       mode: "commit",
-      reviewedThrough: { commit: "ebe3d1fb9fdda3398099e11ef91c4c490912f88d" },
+      reviewedThrough: { commit: "83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339" },
     });
     expect(source("opentelemetry-specification")?.mode).toBe("frozen");
   });
@@ -107,6 +119,22 @@ describe("authored history", () => {
     expect(data.events.filter((e) => e.lane === "genai").map((e) => e.id)).toContain("genai-moved");
   });
 
+  it("moves the client-side lane's browser, app, device and session conventions together", () => {
+    const lane = data.lanes.find((l) => l.id === "browser")!;
+    expect(lane.namespaces).toEqual(["app", "browser", "device", "session"]);
+    expect(lane.migration).toEqual({
+      eventId: "browser-moved",
+      from: "semantic-conventions",
+      to: "semantic-conventions-client-side",
+    });
+    const moved = eventNamed("browser-moved");
+    expect(moved).toMatchObject({ type: "moved", revision: "semantic-conventions@v1.46.0" });
+    expect(moved.evidence?.map((e) => [e.source, e.namespaces])).toEqual([
+      ["semantic-conventions", lane.namespaces],
+      ["semantic-conventions-client-side", lane.namespaces],
+    ]);
+  });
+
   it("carries evidence inline on the events it supports", () => {
     expect(eventNamed("genai-moved").evidence).toEqual([
       expect.objectContaining({ source: "semantic-conventions" }),
@@ -123,7 +151,13 @@ describe("authored history", () => {
         .filter((e) => e.evidence)
         .map((e) => e.id)
         .sort()
-    ).toEqual(["genai-moved", "http-freeze", "process-attributes-rc", "process-rc"]);
+    ).toEqual([
+      "browser-moved",
+      "genai-moved",
+      "http-freeze",
+      "process-attributes-rc",
+      "process-rc",
+    ]);
   });
 
   it("holds no candidate or unreviewed state", () => {

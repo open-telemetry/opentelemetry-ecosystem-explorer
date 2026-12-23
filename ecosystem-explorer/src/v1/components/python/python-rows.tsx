@@ -57,7 +57,8 @@ export function PythonCompactList({ rows }: PythonViewProps) {
           <span aria-hidden className="td-row__stripe" style={STRIPE_STYLE} />
           <div className="td-row__main">
             <div className="td-row__title-line">
-              <strong className="td-row__name">{row.name}</strong>
+              <strong className="td-row__name">{row.displayName}</strong>
+              {row.displayName !== row.name && <code className="td-row__slug">{row.name}</code>}
             </div>
             {row.description && <p className="td-row__description">{row.description}</p>}
           </div>
@@ -81,8 +82,9 @@ export function PythonCardView({ rows }: PythonViewProps) {
         <Link key={row.name} to={row.href} className="td-card">
           <span aria-hidden className="td-card__stripe" style={STRIPE_STYLE} />
           <div className="td-card__head">
-            <strong className="td-card__name">{row.name}</strong>
+            <strong className="td-card__name">{row.displayName}</strong>
           </div>
+          {row.displayName !== row.name && <code className="td-card__slug">{row.name}</code>}
           {row.description && <p className="td-card__description">{row.description}</p>}
           <div className="td-card__meta">
             <span>{t("list.card.latest", { version: row.version })}</span>
@@ -115,7 +117,10 @@ export function PythonTableView({ rows }: PythonViewProps) {
               <td>
                 <Link to={row.href} className="td-table__name">
                   <span aria-hidden className="td-table__dot" style={STRIPE_STYLE} />
-                  <strong>{row.name}</strong>
+                  <strong>{row.displayName}</strong>
+                  {row.displayName !== row.name && (
+                    <code className="td-table__slug">{row.name}</code>
+                  )}
                 </Link>
               </td>
               <td>{row.version}</td>

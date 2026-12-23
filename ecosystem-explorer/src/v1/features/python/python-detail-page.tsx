@@ -39,6 +39,7 @@ import {
   PYTHON_LIST_PATH,
   describeReleases,
   detailPath,
+  displayNameOf,
   metricsFacet,
   resolveVersion,
   semconvFacet,
@@ -87,8 +88,17 @@ export function PythonDetailPageV1() {
   const siblings: SiblingItem[] = useMemo(
     () =>
       (index?.packages ?? [])
-        .map((p) => ({ id: p.name, name: p.name, displayName: p.name, href: detailPath(p.name) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .map((p) => ({
+          id: p.name,
+          name: p.name,
+          displayName: displayNameOf(p),
+          href: detailPath(p.name),
+        }))
+        .sort(
+          (a, b) =>
+            a.displayName.localeCompare(b.displayName, undefined, { sensitivity: "base" }) ||
+            a.name.localeCompare(b.name)
+        ),
     [index]
   );
 
@@ -144,7 +154,12 @@ export function PythonDetailPageV1() {
 
   const latest = entry.releases[0].version;
   const description = pkg.description?.trim() || entry.description?.trim() || null;
-  const seoMeta = derivePythonPackageMeta({ name: entry.name, description });
+  const displayName = displayNameOf(entry);
+  const seoMeta = derivePythonPackageMeta({
+    name: entry.name,
+    display_name: displayName,
+    description,
+  });
   const source = sourceUrl(pkg);
   const metrics = metricsFacet(pkg.supports_metrics);
   const semconv = semconvFacet(pkg.semantic_convention_status);
@@ -168,7 +183,7 @@ export function PythonDetailPageV1() {
   return (
     <div className="td-detail">
       <Seo title={seoMeta.title} description={seoMeta.description} />
-      <SubNav crumbs={crumbs(entry.name)} />
+      <SubNav crumbs={crumbs(displayName)} />
 
       <div className="td-detail__layout td-box td-box--light">
         <aside className="td-detail__rail-left" aria-label={t("detail.railLabel")}>
@@ -189,9 +204,12 @@ export function PythonDetailPageV1() {
 
           <header className="td-detail-header">
             <div className="td-detail-header__title-row">
-              <h1 className="td-detail-header__title">{entry.name}</h1>
+              <h1 className="td-detail-header__title">{displayName}</h1>
               <span className="td-pill td-pill--info">{resolved.version}</span>
             </div>
+            {displayName !== entry.name && (
+              <code className="td-detail-header__slug">{entry.name}</code>
+            )}
             {description && <p className="td-detail-header__description">{description}</p>}
             <div className="td-detail-header__signals">
               <span className={`td-pill ${METRICS_PILL[metrics]}`} data-metrics={metrics}>

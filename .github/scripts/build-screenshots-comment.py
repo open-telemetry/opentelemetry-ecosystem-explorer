@@ -143,7 +143,8 @@ def main() -> None:
     footer = (
         f"_Captured from [`{short_sha}`]({commit_url}) on `{head_ref}` "
         f"· [workflow run]({run_url})"
-        f"· {timestamp}_"
+        f"· {timestamp}_\n\n"
+        "_Images are deleted 30 days after the PR closes._"
     )
 
     body = (

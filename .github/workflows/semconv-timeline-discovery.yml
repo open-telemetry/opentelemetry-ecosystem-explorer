@@ -9,10 +9,11 @@ on:
       source:
         description: "Source to process; replay inputs below need exactly one"
         type: choice
-        options: [all, semantic-conventions, semantic-conventions-genai]
+        options:
+          [all, semantic-conventions, semantic-conventions-genai, semantic-conventions-client-side]
         default: all
       tag:
-        description: "Replay one published core release (e.g. v1.45.0)"
+        description: "Replay one published release of core or genai (e.g. v1.45.0)"
         type: string
         default: ""
       from:
@@ -43,6 +44,7 @@ jobs:
     outputs:
       core-args: ${{ steps.args.outputs.core-args }}
       genai-args: ${{ steps.args.outputs.genai-args }}
+      client-side-args: ${{ steps.args.outputs.client-side-args }}
     steps:
       # Replay inputs act on exactly one source. Reject combinations that would otherwise be silently dropped,
       # and build the extra watcher arguments here so that the discover jobs only forward them.
@@ -57,37 +59,41 @@ jobs:
         run: |
           fail() { echo "::error title=Invalid replay inputs::$1"; exit 1; }
           [ "$FORCE" = "true" ] || FORCE=""
+          outputs() {
+            echo "core-args=$1" >> "$GITHUB_OUTPUT"
+            echo "genai-args=$2" >> "$GITHUB_OUTPUT"
+            echo "client-side-args=$3" >> "$GITHUB_OUTPUT"
+          }
           if [ -z "$TAG$FROM_REF$TO_REF$FORCE" ]; then
-            echo "core-args=" >> "$GITHUB_OUTPUT"
-            echo "genai-args=" >> "$GITHUB_OUTPUT"
+            outputs "" "" ""
             exit 0
           fi
+          # Mirrors each source's mode in timeline.json: releases are replayed by tag, commit ranges by from/to.
           case "$SOURCE" in
-            semantic-conventions | semantic-conventions-genai) ;;
-            *) fail "tag, from, to and force replay a single source: set source to semantic-conventions or semantic-conventions-genai (got '${SOURCE:-all}'), or clear the replay inputs." ;;
+            semantic-conventions | semantic-conventions-genai) MODE=release ;;
+            semantic-conventions-client-side) MODE=commit ;;
+            *) fail "tag, from, to and force replay a single source: set source to semantic-conventions, semantic-conventions-genai or semantic-conventions-client-side (got '${SOURCE:-all}'), or clear the replay inputs." ;;
           esac
           for ref in "$TAG" "$FROM_REF" "$TO_REF"; do
             [ -z "$ref" ] || [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || fail "'$ref' is not a plain tag, branch or commit."
           done
           [ -z "$TO_REF" ] || [ -n "$FROM_REF" ] || fail "'to' needs 'from'."
           [ -z "$TAG" ] || { [ -z "$FROM_REF" ] && [ -z "$TO_REF" ]; } || fail "'tag' cannot be combined with 'from' or 'to'."
-          if [ "$SOURCE" = "semantic-conventions-genai" ]; then
-            [ -z "$TAG" ] || fail "'tag' replays a published core release; use semantic-conventions, or 'from'/'to' for genai."
+          if [ "$MODE" = "commit" ]; then
+            [ -z "$TAG" ] || fail "'tag' replays a published release; $SOURCE has none, use 'from'/'to'."
           else
-            [ -z "$FROM_REF" ] || [ -n "$TO_REF" ] || fail "a core range needs both 'from' and 'to'."
+            [ -z "$FROM_REF" ] || [ -n "$TO_REF" ] || fail "a range of a release-mode source needs both 'from' and 'to'."
           fi
           args=""
           [ -z "$TAG" ] || args="$args --tag $TAG"
           [ -z "$FROM_REF" ] || args="$args --from $FROM_REF"
           [ -z "$TO_REF" ] || args="$args --to $TO_REF"
           [ -z "$FORCE" ] || args="$args --force"
-          if [ "$SOURCE" = "semantic-conventions" ]; then
-            echo "core-args=$args" >> "$GITHUB_OUTPUT"
-            echo "genai-args=" >> "$GITHUB_OUTPUT"
-          else
-            echo "core-args=" >> "$GITHUB_OUTPUT"
-            echo "genai-args=$args" >> "$GITHUB_OUTPUT"
-          fi
+          case "$SOURCE" in
+            semantic-conventions) outputs "$args" "" "" ;;
+            semantic-conventions-genai) outputs "" "$args" "" ;;
+            semantic-conventions-client-side) outputs "" "" "$args" ;;
+          esac
 
   core-discover:
     name: Discover semantic-conventions
@@ -160,7 +166,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -268,7 +274,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -305,15 +311,132 @@ jobs:
           uv run semconv-timeline-watcher --registry-dir "$REGISTRY_DIR" check --source
           semantic-conventions-genai
 
+  client-side-discover:
+    name: Discover semantic-conventions-client-side
+    needs: [validate-inputs]
+    if: >-
+      (github.event_name != 'schedule' || github.repository ==
+      'open-telemetry/opentelemetry-ecosystem-explorer') && (inputs.source == '' || inputs.source ==
+      'all' || inputs.source == 'semantic-conventions-client-side')
+    permissions:
+      contents: write # Push candidate files and processing state to the automation branch
+      pull-requests: write # Create or update the automated candidate PR
+    uses: $/.github/workflows/reusable-registry-sync.yml
+    with:
+      # Replay arguments come from validate-inputs, which rejects any that do not apply to a single source.
+      watcher-command:
+        "uv run semconv-timeline-watcher run --source semantic-conventions-client-side
+        --carry-branch otelbot/automated-semconv-timeline-client-side${{
+        needs.validate-inputs.outputs.client-side-args }}"
+      registry-path: "ecosystem-registry/semantic-conventions/semantic-conventions-client-side/"
+      branch-name: "otelbot/automated-semconv-timeline-client-side"
+      pr-title: "[automated] Update semantic-conventions-client-side timeline candidates"
+      pr-body: |
+        Automated discovery of upstream `semantic-conventions-client-side` changes.
+
+        This PR only records candidate evidence and processing state. Merging it accepts nothing: a maintainer
+        records dispositions in the candidate files and edits `timeline.json` in a separate change.
+        See `ecosystem-automation/semconv-timeline-watcher/README.md`.
+      cache-key-suffix: "semconv-timeline-client-side"
+    secrets:
+      OTELBOT_PRIVATE_KEY: ${{ secrets.OTELBOT_PRIVATE_KEY }}
+
+  client-side-review:
+    name: Update semantic-conventions-client-side review issues
+    needs: [client-side-discover]
+    if: ${{ !cancelled() && needs.client-side-discover.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Read candidate files
+      issues: write # Create or update review issues
+      pull-requests: read # Find the open automation PR
+    env:
+      BRANCH: otelbot/automated-semconv-timeline-client-side
+    steps:
+      - name: Find an open automation PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "open=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # All code that runs with the issue-writing token comes from this trusted checkout of the default branch.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The automation branch is only read as data (JSON candidate files) into a separate directory; nothing in
+      # it is installed, imported or executed.
+      - name:
+          Checkout the automation branch as data (its candidates are not on the default branch yet)
+        if: steps.pr.outputs.open == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BRANCH }}
+          path: automation-data
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: ".python-version"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Create or update review issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          REGISTRY_DIR:
+            ${{ steps.pr.outputs.open == 'true' &&
+            'automation-data/ecosystem-registry/semantic-conventions' ||
+            'ecosystem-registry/semantic-conventions' }}
+        run:
+          uv run semconv-timeline-watcher --registry-dir "$REGISTRY_DIR" review --source
+          semantic-conventions-client-side
+
+      # After the issues exist, fail the job (and so notify) on anything a maintainer must fix: failed
+      # revisions, invalid files or dispositions, and moved tags.
+      - name: Validate state and dispositions
+        if: ${{ !cancelled() }}
+        env:
+          REGISTRY_DIR:
+            ${{ steps.pr.outputs.open == 'true' &&
+            'automation-data/ecosystem-registry/semantic-conventions' ||
+            'ecosystem-registry/semantic-conventions' }}
+        run:
+          uv run semconv-timeline-watcher --registry-dir "$REGISTRY_DIR" check --source
+          semantic-conventions-client-side
+
   notify:
     name: Notify on semconv-timeline-watcher failure
     permissions:
       contents: read # Checkout reusable workflow source
       issues: write # Open or comment on the semconv-timeline-watcher failure-tracking issue
-    needs: [core-discover, core-review, genai-discover, genai-review]
+    needs:
+      [
+        core-discover,
+        core-review,
+        genai-discover,
+        genai-review,
+        client-side-discover,
+        client-side-review,
+      ]
     if:
       ${{ !cancelled() && (needs.core-discover.result != 'skipped' || needs.genai-discover.result !=
-      'skipped') }}
+      'skipped' || needs.client-side-discover.result != 'skipped') }}
     uses: $/.github/workflows/reusable-workflow-notification.yml
     with:
       success: ${{ !contains(needs.*.result, 'failure') }}

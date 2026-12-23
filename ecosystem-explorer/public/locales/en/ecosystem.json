@@ -10,8 +10,7 @@
     "empty": "Release information is not yet available for this ecosystem."
   },
   "pipelineAnatomy": {
-    "defaultTitle": "Pipeline anatomy",
-    "stageAriaLabel": "{{label}} — {{count}} components"
+    "defaultTitle": "Pipeline anatomy"
   },
   "quickEntry": {
     "defaultTitle": "Quick entries",

@@ -17,7 +17,7 @@ import type { JSX } from "react";
 
 export function BetaBadge(): JSX.Element {
   return (
-    <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs font-medium text-yellow-500">
+    <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs font-medium text-yellow-800 dark:text-yellow-400">
       Beta
     </span>
   );

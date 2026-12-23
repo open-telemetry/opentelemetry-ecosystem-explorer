@@ -36,7 +36,7 @@ const variantStyles: Record<BadgeVariant, { base: string; glow: string }> = {
     glow: "shadow-sm shadow-secondary/20",
   },
   secondary: {
-    base: "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400",
+    base: "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-300",
     glow: "shadow-sm shadow-slate-500/20",
   },
   success: {
@@ -44,7 +44,7 @@ const variantStyles: Record<BadgeVariant, { base: string; glow: string }> = {
     glow: "shadow-sm shadow-green-500/20",
   },
   info: {
-    base: "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400",
+    base: "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300",
     glow: "shadow-sm shadow-blue-500/20",
   },
   warning: {
@@ -52,7 +52,7 @@ const variantStyles: Record<BadgeVariant, { base: string; glow: string }> = {
     glow: "shadow-sm shadow-orange-500/20",
   },
   error: {
-    base: "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400",
+    base: "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300",
     glow: "shadow-sm shadow-red-500/20",
   },
   muted: {

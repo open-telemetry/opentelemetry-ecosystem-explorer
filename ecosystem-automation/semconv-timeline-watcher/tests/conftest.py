@@ -205,7 +205,8 @@ GENAI_REGISTRY = """
 
 @pytest.fixture
 def genai(tmp_path, monkeypatch):
-    """A commit-mode repo with no tags: a reviewed start commit, then relevant and irrelevant commits."""
+    """A commit-mode repo with no tags (GenAI before its first release): a reviewed start commit, then relevant and
+    irrelevant commits."""
     path = tmp_path / "semantic-conventions-genai"
     path.mkdir()
     init_repo(path)
@@ -319,7 +320,36 @@ def accepted(accepted_file):
     return load_accepted(accepted_file)
 
 
-CORE, GENAI = pipeline.CORE, pipeline.GENAI
+@pytest.fixture
+def genai_releases(tmp_path, genai, accepted_file):
+    """GenAI after its first release: ``v0.1.0`` tagged after the fixture commits, the source in release mode and
+    ``reviewedThrough`` still at the start commit, as it was when the source was switched."""
+    write(
+        genai["path"],
+        "CHANGELOG.md",
+        """
+        # Changelog
+
+        ## v0.1.0
+
+        - Add `gen_ai.prompt.version` ([#137](https://github.com/open-telemetry/semantic-conventions-genai/pull/137))
+        """,
+    )
+    sha = commit(genai["path"], "Prepare release v0.1.0 (#740)", "2026-11-21T00:27:32+00:00", genai["monkeypatch"])
+    run_git(genai["path"], "tag", "v0.1.0")
+    data = json.loads(accepted_file.read_text(encoding="utf-8"))
+    data["sources"][1]["mode"] = "release"
+    path = tmp_path / "timeline-genai-releases.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return {
+        "accepted": load_accepted(path),
+        "file": path,
+        "sha": sha,
+        "releases": [release("v0.1.0", "2026-11-21T00:29:01Z")],
+    }
+
+
+CORE, GENAI, CLIENT_SIDE = pipeline.CORE, pipeline.GENAI, pipeline.CLIENT_SIDE
 RELEASES = [
     release("v1.0.0", "2026-01-01T10:00:00Z"),
     release("v1.0.1", "2026-01-20T10:00:00Z"),
@@ -330,10 +360,13 @@ RELEASES = [
 
 
 def run_core(store, accepted, core, state=None, **opts):
-    return pipeline.process_core(
-        store, accepted, core["git"], FakeClient(RELEASES), state or pipeline.empty_source_state(), opts
+    return pipeline.process_releases(
+        store, accepted, core["git"], FakeClient(RELEASES), state or pipeline.empty_source_state(), opts, CORE
     )
 
 
 def run_genai(store, accepted, genai, state=None, **opts):
-    return pipeline.process_genai(store, accepted, genai["git"], state or pipeline.empty_source_state(), opts, "main")
+    """The ``genai`` fixture as a commit-mode source, as GenAI was before it published releases."""
+    return pipeline.process_commits(
+        store, accepted, genai["git"], state or pipeline.empty_source_state(), opts, "main", GENAI
+    )

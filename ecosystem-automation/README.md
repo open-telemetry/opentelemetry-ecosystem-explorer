@@ -10,6 +10,7 @@ repository root using `uv` commands.**
 - **collector-watcher**: Collects and aggregates metadata from OpenTelemetry Collector components
 - **java-instrumentation-watcher**: Collects and aggregates metadata from the OpenTelemetry Java
   Instrumentation project
+- **java-contrib-watcher**: Collects component metadata from the OpenTelemetry Java Contrib project
 - **dotnet-instrumentation-watcher**: Collects and aggregates metadata from the OpenTelemetry .NET
   Automatic Instrumentation project
 - **js-instrumentation-watcher**: Collects metadata from the OpenTelemetry JavaScript
@@ -35,6 +36,7 @@ uv run pytest ecosystem-automation/
 # Run tests for a specific package
 uv run pytest ecosystem-automation/collector-watcher/tests/
 uv run pytest ecosystem-automation/java-instrumentation-watcher/tests/
+uv run pytest ecosystem-automation/java-contrib-watcher/tests/
 uv run pytest ecosystem-automation/dotnet-instrumentation-watcher/tests/
 uv run pytest ecosystem-automation/js-instrumentation-watcher/tests/
 uv run pytest ecosystem-automation/configuration-watcher/tests/

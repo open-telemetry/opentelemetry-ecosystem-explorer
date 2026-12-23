@@ -23,17 +23,17 @@ from semconv_timeline_watcher.accepted import load_accepted
 from semconv_timeline_watcher.github_client import GitHubError
 from semconv_timeline_watcher.state import Store
 
-from .conftest import CORE, GENAI, RELEASES, FakeClient
+from .conftest import CLIENT_SIDE, CORE, GENAI, RELEASES, FakeClient
 
 
 def parse(*argv):
     return cli.build_parser().parse_args(list(argv))
 
 
-def test_manual_replay_arguments_are_validated():
+def test_manual_replay_arguments_are_validated(accepted):
     parser = cli.build_parser()
     ok = parse("run", "--source", CORE, "--tag", "v1.1.0")
-    assert cli._validate_run_args(ok, parser) == [CORE]
+    assert cli._validate_run_args(ok, parser, accepted) == [CORE]
     for argv in [
         ["run", "--tag", "v1.1.0"],  # a replay must name its single source
         ["run", "--source", CORE, "--source", GENAI, "--from", "a1"],
@@ -42,10 +42,33 @@ def test_manual_replay_arguments_are_validated():
         ["run", "--source", GENAI, "--tag", "v1.0.0"],
     ]:
         with pytest.raises(SystemExit):
-            cli._validate_run_args(parse(*argv), parser)
+            cli._validate_run_args(parse(*argv), parser, accepted)
     for bad in ["--tag=-x", "--tag=a b", "--from=$(x)", "--to=;ls"]:
         with pytest.raises(SystemExit):
             parse("run", "--source", CORE, bad)
+
+
+def test_each_source_runs_in_the_mode_timeline_json_declares(tmp_path, accepted, genai, genai_releases, capsys):
+    parser, released = cli.build_parser(), genai_releases["accepted"]
+    replay = parse("run", "--source", GENAI, "--tag", "v0.1.0")
+    assert cli._validate_run_args(replay, parser, released) == [GENAI]
+    with pytest.raises(SystemExit):
+        cli._validate_run_args(replay, parser, accepted)  # a commit-mode source has no release to replay
+    with pytest.raises(SystemExit):
+        cli._validate_run_args(parse("run", "--source", GENAI, "--from", "v0.1.0"), parser, released)
+
+    args = parse("--registry-dir", str(tmp_path / "reg"), "--timeline", str(genai_releases["file"]), "run")
+    code = cli.run_command(
+        args,
+        [GENAI, CLIENT_SIDE],
+        released,
+        client=FakeClient(genai_releases["releases"]),
+        repos={GENAI: genai["git"]},  # no client-side clone: an undeclared source must fail before cloning
+        head_ref="HEAD",
+    )
+    assert code == 1 and f"{CLIENT_SIDE} is not monitored in timeline.json" in capsys.readouterr().err
+    state = Store(tmp_path / "reg" / GENAI).load_state()
+    assert list(state["sources"][GENAI]["revisions"]) == [f"{GENAI}@v0.1.0"]
 
 
 def test_a_failing_source_does_not_block_or_corrupt_the_other(tmp_path, accepted, accepted_file, core, genai):

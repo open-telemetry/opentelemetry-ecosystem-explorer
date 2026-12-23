@@ -23,6 +23,7 @@ import {
   computeCounts,
   describeReleases,
   detailPath,
+  displayNameOf,
   metricsFacet,
   paginate,
   parseFilters,
@@ -83,17 +84,29 @@ describe("metricsFacet and semconvFacet", () => {
 });
 
 describe("toRow", () => {
-  it("uses the package name as the title and never invents a display name", () => {
-    const row = toRow(entry());
-    expect(row).toMatchObject({
+  it("maps an index entry to a row", () => {
+    expect(toRow(entry({ display_name: "Flask" }))).toMatchObject({
       name: "opentelemetry-instrumentation-flask",
+      displayName: "Flask",
       version: "0.66b2",
       releaseCount: 3,
       metrics: "supported",
       semconv: "migration",
       href: "/python/instrumentation/opentelemetry-instrumentation-flask",
     });
-    expect(row).not.toHaveProperty("displayName");
+  });
+
+  it("falls back to the package name when there is no display name", () => {
+    // An index built before display names existed has no key at all.
+    expect(toRow(entry()).displayName).toBe("opentelemetry-instrumentation-flask");
+    expect(displayNameOf({ name: "pkg", display_name: "" })).toBe("pkg");
+    expect(displayNameOf({ name: "pkg", display_name: "  " })).toBe("pkg");
+    expect(displayNameOf({ name: "pkg", display_name: " Flask " })).toBe("Flask");
+  });
+
+  it("keeps the package name as the URL key when a display name exists", () => {
+    const row = toRow(entry({ display_name: "Flask" }));
+    expect(row.href).toBe("/python/instrumentation/opentelemetry-instrumentation-flask");
   });
 
   it("keeps a missing or blank description as null", () => {
@@ -186,6 +199,19 @@ describe("applyFilters, sortRows and counts", () => {
     expect(applyFilters(rows, { ...DEFAULT_FILTERS, q: "nothing-matches" })).toEqual([]);
   });
 
+  it("searches the display name as well as the package name", () => {
+    const named = [
+      entry({
+        name: "opentelemetry-instrumentation-aiohttp-client",
+        display_name: "aiohttp client",
+      }),
+      entry({ name: "opentelemetry-instrumentation-wsgi", display_name: "WSGI" }),
+    ].map(toRow);
+    expect(applyFilters(named, { ...DEFAULT_FILTERS, q: "aiohttp client" })).toHaveLength(1);
+    expect(applyFilters(named, { ...DEFAULT_FILTERS, q: "wsgi" })).toHaveLength(1);
+    expect(applyFilters(named, { ...DEFAULT_FILTERS, q: "instrumentation-wsgi" })).toHaveLength(1);
+  });
+
   it("filters metrics so unknown is not the same as unsupported", () => {
     const unknown = applyFilters(rows, { ...DEFAULT_FILTERS, metrics: ["unknown"] });
     const unsupported = applyFilters(rows, { ...DEFAULT_FILTERS, metrics: ["unsupported"] });
@@ -220,6 +246,38 @@ describe("applyFilters, sortRows and counts", () => {
       "opentelemetry-instrumentation-flask",
     ]);
     expect(rows[0].name).toBe("opentelemetry-instrumentation-flask");
+  });
+
+  it("sorts by package name when asked, whatever the display names are", () => {
+    const named = [
+      entry({ name: "opentelemetry-instrumentation-flask", display_name: "Flask" }),
+      entry({ name: "opentelemetry-instrumentation-aiohttp-client", display_name: "Zebra" }),
+    ].map(toRow);
+    expect(sortRows(named).map((r) => r.name)).toEqual([
+      "opentelemetry-instrumentation-flask",
+      "opentelemetry-instrumentation-aiohttp-client",
+    ]);
+    expect(sortRows(named, "name").map((r) => r.name)).toEqual([
+      "opentelemetry-instrumentation-aiohttp-client",
+      "opentelemetry-instrumentation-flask",
+    ]);
+  });
+
+  it("sorts by display name, ignoring case, and breaks ties by package name", () => {
+    const named = [
+      entry({ name: "opentelemetry-instrumentation-pymysql", display_name: "PyMySQL" }),
+      entry({ name: "opentelemetry-instrumentation-asyncio", display_name: "asyncio" }),
+      entry({ name: "opentelemetry-instrumentation-wsgi", display_name: "WSGI" }),
+      entry({ name: "opentelemetry-instrumentation-b", display_name: "Same" }),
+      entry({ name: "opentelemetry-instrumentation-a", display_name: "same" }),
+    ].map(toRow);
+    expect(sortRows(named).map((r) => r.displayName)).toEqual([
+      "asyncio",
+      "PyMySQL",
+      "same",
+      "Same",
+      "WSGI",
+    ]);
   });
 
   it("counts every package once per facet", () => {

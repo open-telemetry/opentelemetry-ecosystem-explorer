@@ -13,7 +13,7 @@
 # limitations under the License.
 #
 
-"""Repository managers for the two monitored sources."""
+"""Repository managers for the monitored sources."""
 
 import logging
 from pathlib import Path
@@ -30,6 +30,10 @@ SOURCES = {
     "semantic-conventions-genai": {
         "url": "https://github.com/open-telemetry/semantic-conventions-genai.git",
         "env": "SEMCONV_GENAI_REPO_PATH",
+    },
+    "semantic-conventions-client-side": {
+        "url": "https://github.com/open-telemetry/semantic-conventions-client-side.git",
+        "env": "SEMCONV_CLIENT_SIDE_REPO_PATH",
     },
 }
 # Commit-mode sources are read at the remote default branch, resolved to a SHA before extraction.

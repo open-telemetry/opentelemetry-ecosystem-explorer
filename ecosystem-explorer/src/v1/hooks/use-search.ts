@@ -24,7 +24,8 @@ import { search, type SearchResult } from "@/lib/search";
  * input source is a typeahead.
  */
 export function useSearch(query: string): DataState<SearchResult[]> {
-  const [state, setState] = useState<DataState<SearchResult[]>>({
+  const [state, setState] = useState<DataState<SearchResult[]> & { query: string }>({
+    query: "",
     data: [],
     loading: false,
     error: null,
@@ -35,18 +36,19 @@ export function useSearch(query: string): DataState<SearchResult[]> {
 
     async function run() {
       if (!query.trim()) {
-        setState({ data: [], loading: false, error: null });
+        setState({ query, data: [], loading: false, error: null });
         return;
       }
 
-      setState((prev) => ({ data: prev.data, loading: true, error: null }));
+      setState((prev) => ({ query, data: prev.data, loading: true, error: null }));
       try {
         const results = await search(query);
         if (cancelled) return;
-        setState({ data: results, loading: false, error: null });
+        setState({ query, data: results, loading: false, error: null });
       } catch (err) {
         if (cancelled) return;
         setState({
+          query,
           data: [],
           loading: false,
           error: err instanceof Error ? err : new Error(String(err)),
@@ -60,5 +62,7 @@ export function useSearch(query: string): DataState<SearchResult[]> {
     };
   }, [query]);
 
-  return state;
+  if (state.query === query) return state;
+  if (!query.trim()) return { data: [], loading: false, error: null };
+  return { data: state.data, loading: true, error: null };
 }

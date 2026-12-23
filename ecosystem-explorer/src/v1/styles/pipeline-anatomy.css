@@ -105,8 +105,13 @@
 .td-pipeline-stage__count {
   font-size: var(--td-fs-h4);
   font-weight: 700;
-  color: var(--td-stage-accent);
+  color: color-mix(in oklab, var(--td-stage-accent) 65%, hsl(var(--foreground-hsl)));
   line-height: 1;
+}
+
+/* Stage hues are tuned for the 4px edge; lift them for text on dark cards. */
+:root:not([data-theme="light"]) .td-pipeline-stage__count {
+  color: color-mix(in oklab, var(--td-stage-accent) 60%, white);
 }
 
 .td-pipeline-stage__label {

@@ -24,8 +24,8 @@ or a bug/regression (not fine). Most of the work here is telling those apart.
 
 Read this first — the review only makes sense against these mechanics.
 
-- **One pipeline per ecosystem**: `javaagent`, `configuration`, `collector`, `javascript` (the
-  `ECOSYSTEMS` tuple in `ecosystems.py`). `--ecosystem` selects one (default `all`). Each writes
+- **One pipeline per ecosystem**: `collector`, `configuration`, `javaagent`, `javascript`, `python`
+  (the `ECOSYSTEMS` tuple in `ecosystems.py`). `--ecosystem` selects one (default `all`). Each writes
   its own subtree under `ecosystem-explorer/public/data/`.
 - **Content addressing.** Each component version is written to `<name>-<hash>.json` where `hash` is
   a 12-char SHA-256 over the component's key-sorted, whitespace-normalized JSON
@@ -44,9 +44,9 @@ Read this first — the review only makes sense against these mechanics.
     `diff_build_pr.py` reports its "versions" as `<package>-<v>`.
   - configuration is a schema tree (`versions/<v>.json`), **not** per-component
     content-addressed — the hash-churn analysis below doesn't apply to it; review it by reading the
-    schema diff directly. Its starter templates (`starters/<v>.json`) are generated from upstream's
-    `examples/otel-getting-started.yaml`, so a starter diff should mirror a change to that example
-    in the registry.
+    schema diff directly (step 2). Its starter templates (`starters/<v>.json`) are generated from
+    upstream's `examples/otel-getting-started.yaml`, so a starter diff should mirror a change to that
+    example in the registry.
 - **The nightly always builds clean.** It `rmtree`s each ecosystem directory and rebuilds every
   blob, so the tree in an automated PR is exactly what the registry produces and nothing survives
   from an earlier run. Deletions are therefore normal in a data PR: they are stale blobs and stale
@@ -114,21 +114,42 @@ clean build, so a PR that both adds and deletes blobs is the normal shape.
 Establish what *should* have changed: usually a single new registry release (e.g. a new
 `ecosystem-registry/java/javaagent/.../v2.30.0/`). That sets your expectation for the diff.
 
-### 2. Run the churn analyzer
+### 2. Download both sides and run the churn analyzer
 
-`diff_build_pr.py` does the manual work: fetches the PR head, diffs every `versions/*-index.json`
-manifest against the base, and reports new versions, per-component hash churn split into
-new-version vs **historical rewrites**, orphaned (unreferenced) blobs, and the **field-level diffs
-grouped by identical change** so a cascade shows up as one group covering N files.
-
-`diff_build_pr.py` is bundled alongside this `SKILL.md` (under `.ai/skills/database-build-review/`).
-Run it from the repo root:
+Each side's `data-manifest.json` pins the releases that hold its data. From the repo root, with
+`<remote>` pointing at the open-telemetry repository:
 
 ```bash
-python .ai/skills/database-build-review/diff_build_pr.py \
-  --repo-root . --ecosystem javaagent --pr <PR>
-# base defaults to the open-telemetry remote's main; override with --base <ref>.
-# Use --head <ref> instead of --pr if you already have the branch fetched.
+work=$(mktemp -d)
+git fetch <remote> main
+git fetch <remote> pull/<PR>/head:refs/build-review/pr<PR>
+
+download() { # <side> <ref>
+  mkdir -p "$work/$1/public/data"
+  git show "$2:ecosystem-explorer/public/data-manifest.json" > "$work/$1/manifest.json"
+  bun ecosystem-explorer/scripts/fetch-database.ts \
+    --manifest "$work/$1/manifest.json" --data-dir "$work/$1/public/data"
+}
+download base "$(git merge-base <remote>/main refs/build-review/pr<PR>)"
+download head refs/build-review/pr<PR>
+
+uv run python .ai/skills/database-build-review/diff_build_pr.py --ecosystem javaagent \
+  --base-dir "$work/base/public/data" --head-dir "$work/head/public/data"
+```
+
+To review a local build, pass `--head-dir ecosystem-explorer/public/data`.
+
+`diff_build_pr.py` diffs every `versions/*-index.json` manifest against the base, and reports new
+versions, per-component hash churn split into new-version vs **historical rewrites**, orphaned
+(unreferenced) blobs, and the **field-level diffs grouped by identical change** so a cascade shows
+up as one group covering N files.
+
+It covers `javaagent`, `collector` and `javascript`, and reads only component blobs. For
+`configuration`, `python`, and files such as bundles and indexes, compare the two sides directly:
+
+```bash
+git diff --no-index --stat "$work/base/public/data" "$work/head/public/data"
+git diff --no-index "$work/base/public/data/python" "$work/head/public/data/python"
 ```
 
 Read the report top-down:
