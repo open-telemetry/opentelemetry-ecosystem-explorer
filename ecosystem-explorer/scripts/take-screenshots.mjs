@@ -120,6 +120,17 @@ const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
 ];
 
+// List pages grow with the registry and repeat the same row layout, so only the
+// top is captured to keep the images on the screenshots branch small.
+const LIST_MAX_HEIGHT = 4000;
+
+const listShot = (page, filePath) =>
+  page.screenshot({
+    path: filePath,
+    fullPage: true,
+    clip: { x: 0, y: 0, width: page.viewportSize().width, height: LIST_MAX_HEIGHT },
+  });
+
 // Themes captured for each page/viewport. Dark first because it's the default.
 const THEMES = ["dark", "light"];
 
@@ -255,7 +266,7 @@ async function takeScreenshots() {
             `${BASE_URL}/java-agent/instrumentation`,
             'main a[href^="/java-agent/instrumentation/"]'
           );
-          await page.screenshot({ path: p("instrumentation-list"), fullPage: true });
+          await listShot(page, p("instrumentation-list"));
           if (isFirstViewport) await recordA11y(page, "instrumentation-list", theme);
 
           // Java detail tabs are required in both apps, which share this page.
@@ -281,7 +292,7 @@ async function takeScreenshots() {
               `${BASE_URL}/collector/components${query}`,
               config.appMode === "v1" ? ready : 'main a[href^="/collector/components/"]'
             );
-            await page.screenshot({ path: p(name), fullPage: true });
+            await listShot(page, p(name));
             if (isFirstViewport) await recordA11y(page, name, theme);
           }
 
