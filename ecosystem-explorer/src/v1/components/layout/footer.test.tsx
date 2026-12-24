@@ -56,8 +56,11 @@ const expectedRightLinks = [
   },
   { name: "Privacy Policy", url: "https://www.linuxfoundation.org/legal/privacy-policy" },
   { name: "Trademark Usage", url: "https://www.linuxfoundation.org/legal/trademark-usage" },
-  { name: "Marketing Guidelines", url: "/community/marketing-guidelines/" },
-  { name: "Site-build info", url: "/site/" },
+  {
+    name: "Marketing Guidelines",
+    url: "https://opentelemetry.io/community/marketing-guidelines/",
+  },
+  { name: "Site-build info", url: "https://opentelemetry.io/site/" },
 ];
 
 describe("FooterV1", () => {
@@ -91,12 +94,16 @@ describe("FooterV1", () => {
     expect(rel).toMatch(/\bnoreferrer\b/);
   });
 
-  it("does not open internal links in a new tab", () => {
-    renderFooter();
+  it.each(["Marketing Guidelines", "Site-build info"])(
+    "opens the opentelemetry.io page for %s in a new tab",
+    (name) => {
+      renderFooter();
 
-    const internal = screen.getByRole("link", { name: "Marketing Guidelines" });
-    expect(internal).not.toHaveAttribute("target");
-  });
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  );
 
   it('preserves rel="me" on the Mastodon link alongside noopener noreferrer', () => {
     renderFooter();

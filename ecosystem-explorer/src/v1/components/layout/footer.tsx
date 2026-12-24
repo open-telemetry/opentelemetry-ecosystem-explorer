@@ -113,12 +113,12 @@ const developerLinks: FooterLink[] = [
   },
   {
     id: "marketingGuidelines",
-    url: "/community/marketing-guidelines/",
+    url: "https://opentelemetry.io/community/marketing-guidelines/",
     icon: <Megaphone className="td-footer__icon" aria-hidden />,
   },
   {
     id: "siteBuildInfo",
-    url: "/site/",
+    url: "https://opentelemetry.io/site/",
     icon: <Hammer className="td-footer__icon" aria-hidden />,
   },
 ];
