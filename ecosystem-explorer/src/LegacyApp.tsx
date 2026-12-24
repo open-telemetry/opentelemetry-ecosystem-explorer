@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { Route } from "react-router-dom";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -117,12 +118,14 @@ const DevComponentsPage = lazy(() =>
  * v1's table becomes the only table.
  */
 export function LegacyApp() {
+  const { t } = useTranslation("layout");
+
   return (
     <div className="bg-background flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 pt-16">
         <ErrorBoundary>
-          <Suspense fallback={<Loader label="Loading…" />}>
+          <Suspense fallback={<Loader label={t("loader.label")} />}>
             <TrackedRoutes>
               <Route path="/" element={<HomePage />} />
               <Route path="/java-agent" element={<JavaAgentPage />} />

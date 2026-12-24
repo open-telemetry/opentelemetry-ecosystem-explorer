@@ -16,8 +16,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeEach } from "vite-plus/test";
+import i18n from "i18next";
 import { ThemeProvider } from "@/theme-context";
 import { ThemeToggle } from "./theme-toggle";
+import layoutEs from "../../../../public/locales/es/layout.json";
 
 function renderToggle() {
   return render(
@@ -68,5 +70,25 @@ describe("ThemeToggle", () => {
     await user.click(await screen.findByRole("menuitem", { name: /dark/i }));
 
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("renders the Spanish trigger and menu when the language is switched", async () => {
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+
+    try {
+      renderToggle();
+      const user = userEvent.setup();
+      const trigger = screen.getByRole("button", { name: "Alternar tema (Automático)" });
+
+      await user.click(trigger);
+      expect(await screen.findByRole("menuitem", { name: "Claro" })).toBeInTheDocument();
+      expect(screen.getByRole("menuitem", { name: "Automático" })).toBeInTheDocument();
+      await user.click(screen.getByRole("menuitem", { name: "Oscuro" }));
+
+      expect(trigger).toHaveAccessibleName("Alternar tema (Oscuro)");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });
