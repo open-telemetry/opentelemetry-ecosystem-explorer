@@ -341,6 +341,7 @@
     "label": "Versión"
   },
   "multiGroupCard": {
+    "label": "Grupo {{name}} con {{count}} instrumentaciones",
     "versions_one": "{{count}} versión",
     "versions_other": "{{count}} versiones"
   },
