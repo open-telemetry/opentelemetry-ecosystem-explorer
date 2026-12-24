@@ -13,8 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import i18n from "i18next";
 import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -25,6 +26,7 @@ import {
 } from "@/hooks/use-collector-data";
 import type { DeprecatedIndexComponent, IndexComponent } from "@/types/collector";
 import { CollectorListPageV1 } from "@/v1/features/list/list-page";
+import collectorEs from "../../../../public/locales/es/collector.json";
 
 vi.mock("@/hooks/use-collector-data", () => ({
   useCollectorComponents: vi.fn(),
@@ -408,5 +410,49 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("density=cards");
     expect(window.localStorage.getItem("explorer:listDensity")).toBe("cards");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  describe("in Spanish", () => {
+    beforeEach(async () => {
+      i18n.addResourceBundle("es", "collector", collectorEs, true, true);
+      await i18n.changeLanguage("es");
+    });
+
+    afterEach(async () => {
+      await i18n.changeLanguage("en");
+    });
+
+    it("renders the breadcrumbs, heading and result count", () => {
+      renderPage("/collector/components?type=receiver");
+
+      const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+      expect(
+        within(breadcrumb)
+          .getAllByRole("listitem")
+          .map((crumb) => crumb.textContent)
+      ).toEqual(["Explorador", "Collector", "Componentes"]);
+      const heading = screen.getByRole("heading", { level: 1, name: "Componentes del Collector" });
+      expect(within(heading).getByText("Collector")).toHaveClass("td-cover-block__title-accent");
+      expect(screen.getByText("Mostrando 2 de 2 (4 en total)")).toBeInTheDocument();
+    });
+
+    it("renders the loading state", () => {
+      vi.mocked(useCollectorComponents).mockReturnValue({ data: null, loading: true, error: null });
+      renderPage();
+
+      expect(screen.getAllByText("Cargando componentes…")).toHaveLength(2);
+      expect(screen.queryByText("Loading components…")).not.toBeInTheDocument();
+    });
+
+    it("renders the error title", () => {
+      vi.mocked(useCollectorComponents).mockReturnValue({
+        data: null,
+        loading: false,
+        error: new Error("network down"),
+      });
+      renderPage();
+
+      expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron cargar los componentes");
+    });
   });
 });

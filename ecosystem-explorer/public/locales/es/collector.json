@@ -44,6 +44,15 @@
     }
   },
   "listV1": {
+    "crumbs": {
+      "explorer": "Explorador",
+      "collector": "Collector",
+      "components": "Componentes"
+    },
+    "heading": "Componentes del <accent>Collector</accent>",
+    "loading": "Cargando componentes…",
+    "count": "Mostrando {{shown}} de {{filtered}} ({{total}} en total)",
+    "errorTitle": "No se pudieron cargar los componentes",
     "facets": {
       "type": {
         "options": {

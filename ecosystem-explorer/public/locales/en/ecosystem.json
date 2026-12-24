@@ -1,4 +1,8 @@
 {
+  "crumbs": {
+    "explorer": "Explorer",
+    "ecosystems": "Ecosystems"
+  },
   "releaseCard": {
     "eyebrow": "Latest release",
     "ariaLabel": "Latest release {{version}}",
@@ -10,7 +14,8 @@
     "empty": "Release information is not yet available for this ecosystem."
   },
   "pipelineAnatomy": {
-    "defaultTitle": "Pipeline anatomy"
+    "defaultTitle": "Pipeline anatomy",
+    "loadingAriaLabel": "{{title}} loading"
   },
   "quickEntry": {
     "defaultTitle": "Quick entries",

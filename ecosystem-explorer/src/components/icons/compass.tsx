@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 /** Animated Compass SVG Component, hidden when not visible in viewport. */
 export function Compass({ className }: { className?: string }) {
+  const { t } = useTranslation("common");
   const needleGroupRef = useRef<SVGGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isVisible, setIsVisible] = useState(true);
@@ -81,7 +83,7 @@ export function Compass({ className }: { className?: string }) {
     <div ref={containerRef} className={className}>
       <svg
         viewBox="0 0 200 200"
-        aria-label="Animated Compass"
+        aria-label={t("icons.compass")}
         role="img"
         className="h-full w-full"
         style={{
