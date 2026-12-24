@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { describe, it, expect } from "vite-plus/test";
+import i18n from "i18next";
+import javaAgentEs from "../../../../public/locales/es/java-agent.json";
+import { describe, it, expect, afterEach } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
@@ -42,6 +44,10 @@ const defaultFilters: FilterState = {
 };
 
 describe("InstrumentationGroupCard", () => {
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
   describe("singleton group (1 instrumentation)", () => {
     const singletonGroup: InstrumentationGroup = {
       displayName: "JDBC",
@@ -64,6 +70,14 @@ describe("InstrumentationGroupCard", () => {
 
       expect(screen.getByText("JDBC")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "View details for JDBC" })).toBeInTheDocument();
+    });
+
+    it("localizes the accessible name of the detail link in Spanish", async () => {
+      i18n.addResourceBundle("es", "java-agent", javaAgentEs);
+      await i18n.changeLanguage("es");
+      renderGroupCard(singletonGroup, defaultFilters);
+
+      expect(screen.getByRole("link", { name: "Ver detalles de JDBC" })).toBeInTheDocument();
     });
 
     it("does not show version count badge", () => {
@@ -111,6 +125,16 @@ describe("InstrumentationGroupCard", () => {
       renderGroupCard(multiGroup, defaultFilters);
 
       expect(screen.getByText("Apache HttpClient")).toBeInTheDocument();
+    });
+
+    it("localizes the accessible name of the group button in Spanish", async () => {
+      i18n.addResourceBundle("es", "java-agent", javaAgentEs);
+      await i18n.changeLanguage("es");
+      renderGroupCard(multiGroup, defaultFilters);
+
+      expect(
+        screen.getByRole("button", { name: "Grupo Apache HttpClient con 2 instrumentaciones" })
+      ).toBeInTheDocument();
     });
 
     it("shows version count badge", () => {
