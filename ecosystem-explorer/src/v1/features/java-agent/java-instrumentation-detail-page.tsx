@@ -367,11 +367,7 @@ export function JavaInstrumentationDetailPageV1() {
             items={siblings}
             activeId={instrumentation.name}
           />
-          <OnPageAnchors
-            anchors={anchors}
-            activeId={activeTab}
-            onSelectTab={handleRailSelectTab}
-          />
+          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={handleRailSelectTab} />
         </aside>
 
         <div className="td-detail__main td-java-detail__main">
