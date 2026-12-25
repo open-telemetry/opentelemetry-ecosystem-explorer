@@ -184,6 +184,16 @@ describe("JavaConfigurationListPageV1", () => {
     expect(screen.getByText("Found 3 configurations")).toBeInTheDocument();
   });
 
+  it.each([
+    ["", /^Open filters$/, /^Filters$/],
+    ["?search=jdbc&type=boolean", /^Open filters\b.*\b2 active\b/, /^Filters 2$/],
+  ])("labels the filter button for %j", async (search, name, text) => {
+    renderPage(`/java-agent/configuration${search}`);
+
+    expect(screen.getByRole("button", { name })).toHaveTextContent(text);
+    await screen.findByText(/^Found \d+ configurations?$/);
+  });
+
   it("renders empty state when no configurations match", async () => {
     renderPage("/java-agent/configuration?search=definitely-not-a-config");
 
