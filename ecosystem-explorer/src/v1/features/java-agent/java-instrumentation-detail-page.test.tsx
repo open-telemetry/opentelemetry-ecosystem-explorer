@@ -544,5 +544,35 @@ describe("JavaInstrumentationDetailPageV1", () => {
         replace: true,
       });
     });
+
+    it("scrolls to and focuses the tabpanel when selecting a section from On this page", async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewMock = vi.fn();
+      const origRaf = window.requestAnimationFrame;
+      window.requestAnimationFrame = (cb) => {
+        cb(0);
+        return 0;
+      };
+
+      try {
+        renderWithRouter("/java-agent/instrumentation/jdbc");
+        const panel = screen.getByRole("tabpanel");
+        panel.scrollIntoView = scrollIntoViewMock;
+
+        const onPageNav = screen.getByRole("navigation", { name: /on this page/i });
+        await user.click(within(onPageNav).getByRole("button", { name: "Telemetry" }));
+
+        expect(screen.getByRole("tab", { name: "Telemetry" })).toHaveAttribute(
+          "aria-selected",
+          "true"
+        );
+        expect(scrollIntoViewMock).toHaveBeenCalledWith(
+          expect.objectContaining({ block: "start" })
+        );
+        expect(panel).toHaveFocus();
+      } finally {
+        window.requestAnimationFrame = origRaf;
+      }
+    });
   });
 });

@@ -625,6 +625,48 @@ describe("javaagent-data", () => {
     });
   });
 
+  describe("loadInstrumentationVersions", () => {
+    it("returns only releases containing the instrumentation in versions-index order", async () => {
+      vi.spyOn(idbCache, "getCached").mockImplementation(async (key: string) => {
+        if (key === "versions-index") return mockVersionsIndex;
+        if (key === "manifest-2.10.0") return mockVersionManifest;
+        if (key === "manifest-2.9.0") {
+          return {
+            ...mockVersionManifest,
+            version: "2.9.0",
+            instrumentations: {},
+            custom_instrumentations: { "akka-actor": "customhash" },
+          };
+        }
+        return null;
+      });
+
+      const versions = await javaagentData.loadInstrumentationVersions("akka-actor");
+      expect(versions).toEqual(["2.10.0", "2.9.0"]);
+
+      const absentVersions = await javaagentData.loadInstrumentationVersions("spring-webmvc");
+      expect(absentVersions).toEqual(["2.10.0"]);
+    });
+
+    it("propagates manifest fetch errors instead of returning a partial version list", async () => {
+      vi.spyOn(idbCache, "getCached").mockImplementation(async (key: string) => {
+        if (key === "versions-index") return mockVersionsIndex;
+        if (key === "manifest-2.10.0") return mockVersionManifest;
+        return null;
+      });
+
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+        ok: false,
+        status: 503,
+        statusText: "Service Unavailable",
+      });
+
+      await expect(javaagentData.loadInstrumentationVersions("akka-actor")).rejects.toThrow(
+        /503 Service Unavailable/
+      );
+    });
+  });
+
   describe("cache lookup options", () => {
     it.each([
       {

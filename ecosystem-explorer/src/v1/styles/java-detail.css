@@ -312,3 +312,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Wrap long unbroken inline code tokens (e.g. Java class names in Standalone
+ * Library READMEs) so narrow mobile viewports (320px/390px) never overflow. */
+.td-java-detail .td-tabs__panel :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+/* Keep inline prose links visually distinguishable from surrounding text
+ * (WCAG link-in-text-block) without relying on color alone. */
+.td-java-detail .td-tabs__panel .prose a {
+  text-decoration: underline;
+}

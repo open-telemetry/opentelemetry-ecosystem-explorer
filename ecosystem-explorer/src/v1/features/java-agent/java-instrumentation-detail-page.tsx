@@ -95,6 +95,7 @@ export function JavaInstrumentationDetailPageV1() {
   const navigate = useNavigate();
   const releaseSelectId = useId();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const tabPanelRef = useRef<HTMLDivElement | null>(null);
 
   const [showComparison, setShowComparison] = useState(false);
   const tab = parseTabParam(searchParams.get("tab"));
@@ -337,6 +338,20 @@ export function JavaInstrumentationDetailPageV1() {
     tabRefs.current[nextTab]?.focus();
   }
 
+  function handleRailSelectTab(next: DetailTab) {
+    handleTabChange(parseTabParam(next));
+    requestAnimationFrame(() => {
+      const panel = tabPanelRef.current;
+      if (!panel) return;
+      const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      panel.scrollIntoView?.({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      panel.focus({ preventScroll: true });
+    });
+  }
+
   return (
     <div className="td-detail td-java-detail">
       <Seo title={seo.title} description={seo.description} />
@@ -355,7 +370,7 @@ export function JavaInstrumentationDetailPageV1() {
           <OnPageAnchors
             anchors={anchors}
             activeId={activeTab}
-            onSelectTab={(next) => handleTabChange(parseTabParam(next))}
+            onSelectTab={handleRailSelectTab}
           />
         </aside>
 
@@ -489,6 +504,7 @@ export function JavaInstrumentationDetailPageV1() {
             </div>
 
             <div
+              ref={tabPanelRef}
               role="tabpanel"
               id={`td-panel-${activeTab}`}
               aria-labelledby={`td-tab-${activeTab}`}

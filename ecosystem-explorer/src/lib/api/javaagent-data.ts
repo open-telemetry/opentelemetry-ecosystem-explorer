@@ -124,12 +124,8 @@ export async function loadInstrumentationVersions(id: string): Promise<string[]>
     index.versions,
     MAX_INSTRUMENTATION_FETCH_CONCURRENCY,
     async (entry) => {
-      try {
-        const manifest = await loadVersionManifest(entry.version);
-        return Boolean(manifest.instrumentations[id] || manifest.custom_instrumentations?.[id]);
-      } catch {
-        return false;
-      }
+      const manifest = await loadVersionManifest(entry.version);
+      return Boolean(manifest.instrumentations[id] || manifest.custom_instrumentations?.[id]);
     }
   );
   return index.versions.filter((_, i) => present[i]).map((v) => v.version);
