@@ -87,8 +87,8 @@ const NotFoundPage = lazy(() =>
   }))
 );
 const JavaInstrumentationListPage = lazy(() =>
-  import("@/features/java-agent/java-instrumentation-list-page").then((m) => ({
-    default: m.JavaInstrumentationListPage,
+  import("@/v1/features/java-agent/java-instrumentation-list-page").then((m) => ({
+    default: m.JavaInstrumentationListPageV1,
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
