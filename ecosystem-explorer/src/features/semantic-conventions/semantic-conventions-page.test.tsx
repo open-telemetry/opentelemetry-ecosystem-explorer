@@ -23,7 +23,6 @@ import semanticConventionsEs from "../../../public/locales/es/semantic-conventio
 
 type Translations = { [key: string]: string | Translations };
 
-/** Flattens nested translations into `[dotted.key, value]` pairs. */
 function flatten(translations: Translations, prefix = ""): [string, string][] {
   return Object.entries(translations).flatMap(([key, value]) =>
     typeof value === "string"
