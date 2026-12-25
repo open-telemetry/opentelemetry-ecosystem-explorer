@@ -62,6 +62,7 @@ type GlowVariant = "accent" | "secondary" | "success" | "info" | "warning" | "er
 const ECOSYSTEM_VARIANT: Record<SearchResultEcosystem, GlowVariant> = {
   collector: "info", // blue family — Collector is the technical-platform face
   "java-agent": "accent", // OTel-secondary (orange) — Java Agent is brand-forward
+  python: "success", // green keeps it apart from Collector (blue), Java Agent (orange) and pages (grey)
   page: "muted", // navigational chrome, low emphasis
 };
 

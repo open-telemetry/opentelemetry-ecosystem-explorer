@@ -39,6 +39,7 @@
       "collector": "Collector",
       "collector-contrib": "Collector Contrib",
       "java-agent": "Java Agent",
+      "python": "Python",
       "dotnet": ".NET",
       "page": "Page"
     },
