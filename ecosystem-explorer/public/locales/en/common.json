@@ -16,5 +16,10 @@
     "title": "404 - Page Not Found",
     "description": "The page you're looking for doesn't exist. You may have mistyped the address or the page may have moved.",
     "returnHome": "Return to Home"
+  },
+  "icons": {
+    "compass": "Animated Compass",
+    "java": "Java Icon with Coffee Cup and Bar Chart",
+    "otelLogo": "OpenTelemetry Logo"
   }
 }
