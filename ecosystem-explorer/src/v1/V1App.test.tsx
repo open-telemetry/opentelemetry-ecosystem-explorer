@@ -68,6 +68,22 @@ vi.mock("@/hooks/use-javascript-data", () => ({
       : { data: null, loading: false, error: null },
 }));
 
+vi.mock("@/hooks/use-javaagent-data", async (importOriginal) => {
+  // The same objects on every call, as the real hooks return them.
+  const index = {
+    versions: [
+      { version: "2.0.0", is_latest: true },
+      { version: "1.9.0", is_latest: false },
+    ],
+  };
+  const list = [{ name: "jdbc", scope: { name: "jdbc" }, has_spans: true, has_metrics: false }];
+  return {
+    ...(await importOriginal<typeof import("@/hooks/use-javaagent-data")>()),
+    useVersions: () => ({ data: index, loading: false, error: null }),
+    useInstrumentations: () => ({ data: list, loading: false, error: null }),
+  };
+});
+
 const receiver: CollectorComponent = {
   id: "core-otlpreceiver",
   name: "otlpreceiver",
@@ -215,6 +231,26 @@ describe("V1App", () => {
       })
     ).toBeInTheDocument();
     // The app shell owns the only <main>; the detail page must not add another.
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+  });
+
+  it.each([
+    ["/java-agent/instrumentation", "/java-agent/instrumentation/jdbc"],
+    ["/java-agent/instrumentation/latest", "/java-agent/instrumentation/jdbc"],
+    ["/java-agent/instrumentation/1.9.0", "/java-agent/instrumentation/jdbc?version=1.9.0"],
+  ])("serves the Java Agent instrumentation list at %s", async (path, detailHref) => {
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Java Agent Instrumentations" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^JDBC/i })).toHaveAttribute("href", detailHref);
     expect(container.querySelectorAll("main")).toHaveLength(1);
   });
 });

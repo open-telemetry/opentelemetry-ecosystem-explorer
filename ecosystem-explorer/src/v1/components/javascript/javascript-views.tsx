@@ -210,7 +210,7 @@ export function JavascriptFacetDrawerToggle({
       }
     >
       <Filter className="h-4 w-4" aria-hidden focusable="false" />
-      <span>{t("facetToggle.label")}</span>
+      <span>{t("facetToggle.label")}</span>{" "}
       {count > 0 && <span className="td-facet-toggle__badge">{count}</span>}
     </button>
   );

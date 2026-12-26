@@ -148,7 +148,7 @@
 
 .td-list--cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -280,6 +280,7 @@
   height: 0.625rem;
   border-radius: 50%;
   align-self: center;
+  flex-shrink: 0;
 }
 
 .td-table__slug {
