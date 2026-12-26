@@ -2,9 +2,9 @@
 // content-addressed inventory on disk.
 //
 // A [Manager] reads and writes [Inventory] envelopes under a flat,
-// version-named directory layout. Versions are validated and ordered with the
-// helpers [IsValidVersion], [IsSnapshot], and [NextSnapshot], and inventory
-// contents are content-addressed via [ContentHash].
+// version-named directory layout. Versions are validated and ordered with
+// [IsValidVersion], and inventory contents are content-addressed via
+// [ContentHash].
 package inventory
 
 import (
@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"golang.org/x/mod/semver"
 	"gopkg.in/yaml.v3"
 
 	"github.com/open-telemetry/opentelemetry-ecosystem-explorer/golang-instrumentation-watcher/instrumentation"
@@ -82,22 +83,6 @@ func (m *Manager) ListVersions() ([]string, error) {
 	return versions, nil
 }
 
-// ListSnapshotVersions returns the stored snapshot (prerelease) versions,
-// newest-to-oldest, as identified by [IsSnapshot].
-func (m *Manager) ListSnapshotVersions() ([]string, error) {
-	versions, err := m.ListVersions()
-	if err != nil {
-		return nil, err
-	}
-	var snapshots []string
-	for _, v := range versions {
-		if IsSnapshot(v) {
-			snapshots = append(snapshots, v)
-		}
-	}
-	return snapshots, nil
-}
-
 // ListReleaseVersions returns the stored release (non-prerelease) versions,
 // newest-to-oldest.
 func (m *Manager) ListReleaseVersions() ([]string, error) {
@@ -107,48 +92,11 @@ func (m *Manager) ListReleaseVersions() ([]string, error) {
 	}
 	var releases []string
 	for _, v := range versions {
-		if !IsSnapshot(v) {
+		if semver.Prerelease(v) == "" {
 			releases = append(releases, v)
 		}
 	}
 	return releases, nil
-}
-
-// CleanupSnapshots removes all snapshot version directories reported by
-// [Manager.ListSnapshotVersions] and returns the number removed.
-func (m *Manager) CleanupSnapshots() (int, error) {
-	snapshots, err := m.ListSnapshotVersions()
-	if err != nil {
-		return 0, err
-	}
-	count := 0
-	for _, snapshot := range snapshots {
-		if err := os.RemoveAll(m.VersionDir(snapshot)); err != nil {
-			return count, err
-		}
-		count++
-	}
-	return count, nil
-}
-
-// CleanupSnapshotsExcept removes all snapshot version directories except keep,
-// returning the number removed.
-func (m *Manager) CleanupSnapshotsExcept(keep string) (int, error) {
-	snapshots, err := m.ListSnapshotVersions()
-	if err != nil {
-		return 0, err
-	}
-	count := 0
-	for _, snapshot := range snapshots {
-		if snapshot == keep {
-			continue
-		}
-		if err := os.RemoveAll(m.VersionDir(snapshot)); err != nil {
-			return count, err
-		}
-		count++
-	}
-	return count, nil
 }
 
 // VersionExists reports whether the version directory and its inventory file
