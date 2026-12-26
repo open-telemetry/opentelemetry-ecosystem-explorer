@@ -56,8 +56,7 @@
         "devstats": "CNCF DevStats",
         "privacyPolicy": "Privacy Policy",
         "trademarkUsage": "Trademark Usage",
-        "marketingGuidelines": "Marketing Guidelines",
-        "siteBuildInfo": "Site-build info"
+        "marketingGuidelines": "Marketing Guidelines"
       },
       "authors": "OpenTelemetry Authors",
       "docsLicense": "Docs",
