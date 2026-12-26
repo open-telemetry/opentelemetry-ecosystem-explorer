@@ -3,9 +3,19 @@ title: "Issue #84 — Explorer UI/UX Design"
 issue: 84
 type: index
 phase: meta
-status: in-progress
-last_updated: "2026-09-29"
+status: archived
+last_updated: "2026-12-16"
 ---
+
+> [!IMPORTANT]
+>
+> **Archived on 2026-12-16.** All five redesign phases are merged and #84 is closed. The V1 launch
+> is tracked in
+> [#1189](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/1189), with its
+> planning in [`1189-v1-launch/`](../1189-v1-launch/_index.md). This folder is kept as the record of
+> how the redesign was planned and why.
+
+<!-- markdownlint-disable-next-line MD028 -->
 
 > [!NOTE]
 >

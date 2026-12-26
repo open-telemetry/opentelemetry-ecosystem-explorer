@@ -26,32 +26,40 @@ over every route. A review of a single page that has no review sub-issue runs ev
 
 Run these from `ecosystem-explorer/` after `bun install --frozen-lockfile`.
 
-- **Screenshots and axe against staging.** No local build needed. The first run also needs
-  `bunx playwright install chromium`.
+- **Screenshots and axe** run against a local V1 build. The capture script checks which app
+  rendered, and production renders legacy until the preview is turned on in the browser, so it
+  can't target production. The first run also needs `bunx playwright install chromium`.
 
   ```bash
-  ACCEPTANCE_BASE_URL=https://v1--otel-ecosystem-explorer.netlify.app bun run screenshots:capture
+  VITE_FEATURE_FLAG_V1_REDESIGN=true bun run build && ACCEPTANCE_DEV_SHOWCASE=false bun run screenshots:capture
   ```
+
+  `ACCEPTANCE_DEV_SHOWCASE=false` skips `/_dev/components`, which this build doesn't include; without
+  it the capture aborts on the 404.
 
   It writes `screenshots/<viewport>-<theme>-<page>.png` (desktop 1800, tablet 768, mobile 390;
   dark and light) and `a11y/<page>-<theme>.json`. `scripts/take-screenshots.mjs` lists the routes it
   captures; every other route gets the same widths and themes by hand in a browser.
 
-- **Local V1**, when staging is behind `main`:
-  `VITE_FEATURE_FLAG_V1_REDESIGN=true bun run serve --port 5199 --strictPort` for browsing, or
-  `VITE_FEATURE_FLAG_V1_REDESIGN=true bun run build` followed by `bun run screenshots:capture` for
-  the captures. The tracked `.env.development` sets the flag to `false`, so pass it on every run.
+- **Local V1 for browsing**, when the production preview isn't available:
+  `VITE_FEATURE_FLAG_V1_REDESIGN=true bun run serve --port 5199 --strictPort`. The tracked
+  `.env.development` sets the flag to `false`, so pass it on every run.
 
 ## Legacy parity (tier 1)
 
-Open the same path on production (legacy) and on staging (V1). Write down every capability of the
-legacy page: filters and their options, search, sort, data fields, links out, and URL query
-parameters. Then find each one on V1, and paste a legacy URL with its query string into staging to
-check that deep links still land on the equivalent state.
+Open the same path on production (legacy) and on the production preview (V1). The preview choice
+is stored per browser, so keep them in separate profiles or windows, one of them private. Write down
+every capability of the legacy page: filters and their options, search, sort, data fields, links
+out, and URL query parameters. Then find each one on V1, and paste a legacy URL with its query
+string into the preview window to check that deep links still land on the equivalent state.
+
+JavaScript has no legacy pages, so parity is `n/a` for `/javascript/*`.
 
 Fails when a capability is missing, or a legacy URL lands on the wrong state or a 404. Before filing,
-search the decision log in `projects/84-ui-ux-design/NEXT-STEPS.md`: a removal recorded there was
-intentional and is not a regression.
+search both decision logs, `projects/1189-v1-launch/NEXT-STEPS.md` and
+`projects/84-ui-ux-design/NEXT-STEPS.md`: a removal or deferral recorded there was intentional and
+is not a regression. Then check the result against the exceptions under "Blocker criteria" in
+[`SKILL.md`](SKILL.md).
 
 ## Layout integration (tier 2)
 
@@ -59,8 +67,8 @@ The legacy page renders inside the V1 navbar and footer. Check that exactly one 
 render, that the theme toggle recolors the page body as well as the navbar and footer, that the language menu
 translates the page, and that the page works the way it does on production, without console errors.
 
-Fails on clashing legacy styles (a broken visual), on a feature that works on production and fails on
-staging (a functional regression), or on console errors.
+Fails on clashing legacy styles (a broken visual), on a feature that works on production and fails in
+the preview (a functional regression), or on console errors.
 
 ## Visual (both tiers)
 
@@ -119,11 +127,12 @@ each as a non-blocking finding that names both components and what a shared vers
 - **Non-text contrast**: focus rings, input borders, and icons that carry meaning reach 3:1 in both
   themes. axe covers text contrast.
 
-Every failure here is a WCAG 2.1 AA blocker.
+Every failure here is a WCAG 2.1 AA blocker, unless production's legacy page has it too (see
+"Blocker criteria" in [`SKILL.md`](SKILL.md)).
 
 ## i18n (both tiers)
 
-On staging, switch the language menu to Español. Any English left in the UI is a finding: visible
+On the production preview, switch the language menu to Español. Any English left in the UI is a finding: visible
 text, `aria-label`s (read them in the browser's accessibility tree), `title` tooltips, placeholders,
 empty, error, and loading states, and number or date formats. Registry data (component names,
 descriptions, attribute keys), product names, and code identifiers stay in English and are not
@@ -132,21 +141,25 @@ findings.
 Key parity between `en` and `es` is a unit test that CI runs on every PR:
 `bun run test src/i18n/locale-parity.test.ts`.
 
-Every failure here is a missing-i18n blocker.
+Every failure here is a missing-i18n blocker, with the same exception for problems production already
+has.
 
 ## Performance (key pages, both tiers)
 
 Record numbers; findings here are non-blocking.
 
-- **Lighthouse** (Chrome DevTools, mobile preset) on staging for `/`, `/collector/components`, one
-  Collector component page, and `/java-agent/instrumentation`: performance score, LCP, TBT, CLS.
+- **Lighthouse** (Chrome DevTools, mobile preset) on the production preview for `/`,
+  `/collector/components`, one Collector component page, and `/java-agent/instrumentation`.
+  Append `?v1=on` to each URL so clearing storage does not switch the audit to legacy.
+  Record performance score, LCP, TBT, CLS.
 - **Bundle**: `bun run build` prints chunk sizes. Note every chunk above 500 kB.
 - **IndexedDB**: after browsing both ecosystems, run `await navigator.storage.estimate()` in the
   console and note `usage`.
 - **Release diffs**: time `/java-agent/releases` between the oldest and newest versions, and a
   Collector component diff across its widest version range.
 - **Field data**: the production Grafana dashboard linked from the performance review sub-issue.
-  Production runs the legacy app until go-live, so its numbers are the baseline to compare against.
+  Sessions tagged `v1_preview: true` are the preview; the rest run the legacy app and are the
+  baseline to compare against.
 
 File a finding for anything a user would notice as slow, such as a spinner that lasts more than about
 two seconds or janky scrolling, with the numbers as evidence.
