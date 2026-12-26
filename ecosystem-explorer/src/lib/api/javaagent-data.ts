@@ -21,7 +21,7 @@ import type {
   VersionsIndex,
   Configuration,
 } from "@/types/javaagent";
-import { STORES, pruneOldEntries } from "./idb-cache";
+import { STORES } from "./idb-cache";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
 import { mapWithConcurrency } from "@/lib/map-with-concurrency";
 
@@ -48,10 +48,6 @@ export async function loadVersions(): Promise<VersionsIndex> {
     { validate: (d) => Array.isArray(d.versions) && d.versions.length > 0 }
   );
   if (!data) throw new Error("Versions index returned null unexpectedly");
-
-  // Trigger background cache pruning. The guard inside pruneOldEntries ensures
-  // this runs at most once every 24 hours regardless of how often loadVersions is called.
-  pruneOldEntries().catch(() => {});
 
   return data;
 }

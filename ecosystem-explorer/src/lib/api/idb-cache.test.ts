@@ -22,8 +22,12 @@ import {
   clearAllCached,
   closeDB,
   pruneOldEntries,
+  schedulePrune,
   STORES,
 } from "./idb-cache";
+import { trackEvent, trackMeasurement } from "@/lib/telemetry";
+
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn(), trackMeasurement: vi.fn() }));
 
 describe("idb-cache", () => {
   beforeEach(async () => {
@@ -378,6 +382,95 @@ describe("idb-cache", () => {
       ).toEqual({
         name: "x",
       });
+    });
+  });
+
+  describe("when storage quota is exceeded", () => {
+    function quotaError() {
+      return new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    }
+
+    it("prunes stale entries and retries the write", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const now = Date.now();
+      vi.setSystemTime(now - 10 * 24 * 60 * 60 * 1000);
+      await setCached("stale", { d: 1 }, STORES.METADATA);
+      vi.setSystemTime(now);
+      // A recent scheduled prune must not stop the quota prune from running.
+      await pruneOldEntries(30);
+
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        await setCached("fresh", { d: 2 }, STORES.METADATA);
+
+        const db = await initDB();
+        expect(await db.get(STORES.METADATA, "stale")).toBeUndefined();
+        expect(await getCached("fresh", STORES.METADATA)).toEqual({ d: 2 });
+        expect(consoleError).not.toHaveBeenCalled();
+      } finally {
+        put.mockRestore();
+        consoleError.mockRestore();
+      }
+    });
+
+    it("reports once and stops writing when the retry also fails", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      await initDB();
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+        throw quotaError();
+      });
+      try {
+        await Promise.all([setCached("a", 1, STORES.METADATA), setCached("b", 2, STORES.METADATA)]);
+        // One failed write and its retry each; later writes are skipped.
+        const attempts = put.mock.calls.length;
+        await setCached("c", 3, STORES.METADATA);
+
+        expect(put).toHaveBeenCalledTimes(attempts);
+        expect(consoleError).toHaveBeenCalledTimes(1);
+        expect(trackEvent).toHaveBeenCalledWith("idb_cache_quota_exceeded");
+      } finally {
+        put.mockRestore();
+        consoleError.mockRestore();
+      }
+    });
+  });
+
+  describe("schedulePrune", () => {
+    it("reports entry counts and the storage estimate after pruning", async () => {
+      vi.mocked(trackMeasurement).mockClear();
+      vi.stubGlobal("navigator", {
+        storage: {
+          estimate: async () => ({
+            usage: 5000,
+            quota: 100000,
+            usageDetails: { indexedDB: 4000 },
+          }),
+        },
+      });
+      try {
+        await setCached("a", 1, STORES.INSTRUMENTATIONS);
+        await setCached("b", 2, STORES.INSTRUMENTATIONS);
+
+        schedulePrune();
+        schedulePrune();
+
+        await vi.waitFor(() => expect(trackMeasurement).toHaveBeenCalled());
+        expect(trackMeasurement).toHaveBeenCalledTimes(1);
+        expect(trackMeasurement).toHaveBeenCalledWith(
+          "idb_cache_size",
+          expect.objectContaining({
+            entries_instrumentations: 2,
+            entries_global_configurations: 0,
+            origin_usage_bytes: 5000,
+            origin_quota_bytes: 100000,
+            indexeddb_usage_bytes: 4000,
+          })
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

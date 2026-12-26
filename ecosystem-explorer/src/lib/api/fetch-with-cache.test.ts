@@ -16,6 +16,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test";
 import "fake-indexeddb/auto";
 import { fetchWithCache } from "./fetch-with-cache";
+import { loadVersions as loadCollectorVersions } from "./collector-data";
 import * as idbCache from "./idb-cache";
 import { STORES } from "./idb-cache";
 
@@ -294,5 +295,52 @@ describe("fetchWithCache", () => {
 
     const result = await fetchWithCache("test-html", "/data.json", STORES.CONFIGURATION);
     expect(result).toEqual(staleData);
+  });
+
+  describe("cache maintenance", () => {
+    const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+
+    function mockJsonResponse(data: unknown) {
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+        ok: true,
+        json: async () => data,
+      });
+    }
+
+    it("prunes stale entries in a session that only loads collector data", async () => {
+      const db = await idbCache.initDB();
+      const staleAt = Date.now() - TEN_DAYS_MS;
+      await db.put(STORES.INSTRUMENTATIONS, {
+        key: "stale-java-entry",
+        data: {},
+        cachedAt: staleAt,
+        lastAccessedAt: staleAt,
+      });
+      mockJsonResponse({ versions: [{ version: "0.150.0", is_latest: true }] });
+
+      await loadCollectorVersions();
+
+      await vi.waitFor(async () => {
+        expect(await db.get(STORES.INSTRUMENTATIONS, "stale-java-entry")).toBeUndefined();
+      });
+    });
+
+    it("keeps loading data and reports once when storage quota is exceeded", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      });
+      mockJsonResponse({ test: "value" });
+
+      for (const key of ["quota-1", "quota-2", "quota-3"]) {
+        expect(await fetchWithCache(key, "/url", STORES.METADATA)).toEqual({ test: "value" });
+      }
+
+      expect(consoleError).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledWith(
+        expect.stringContaining("quota exceeded"),
+        expect.any(DOMException)
+      );
+    });
   });
 });

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { openDB, type IDBPDatabase } from "idb";
+import { trackEvent, trackMeasurement } from "@/lib/telemetry";
 
 const DB_NAME = "otel-explorer-cache";
 const DB_VERSION = 32;
@@ -42,6 +43,12 @@ interface CacheEntry<T> {
 let dbInstance: IDBPDatabase | null = null;
 let dbInitPromise: Promise<IDBPDatabase> | null = null;
 let dbInitFailed = false;
+let pruneScheduled = false;
+let quotaPrune: Promise<void> | null = null;
+let quotaReported = false;
+// Set once a write still fails after pruning. Later writes are skipped so a
+// full profile does not pay for a prune and a retry on every fetch.
+let writesDisabled = false;
 
 function isExpired(cachedAt: number): boolean {
   const now = Date.now();
@@ -83,6 +90,25 @@ function isConnectionClosedError(error: unknown): boolean {
   );
 }
 
+function isQuotaError(error: unknown): boolean {
+  return (error as { name?: unknown } | null)?.name === "QuotaExceededError";
+}
+
+function reportQuotaExceeded(error: unknown): void {
+  if (quotaReported) return;
+  quotaReported = true;
+  trackEvent("idb_cache_quota_exceeded");
+  console.error("Browser storage quota exceeded; continuing without caching:", error);
+}
+
+/** Concurrent writers that hit the quota share one prune. */
+function pruneForQuota(): Promise<void> {
+  quotaPrune ??= pruneOldEntries(7, { force: true }).finally(() => {
+    quotaPrune = null;
+  });
+  return quotaPrune;
+}
+
 export async function initDB(): Promise<IDBPDatabase> {
   if (!isIDBAvailable()) {
     throw new Error("IndexedDB is not available in this environment");
@@ -94,6 +120,7 @@ export async function initDB(): Promise<IDBPDatabase> {
   if (dbInitPromise) return dbInitPromise;
 
   dbInitPromise = (async () => {
+    let opened: IDBPDatabase | undefined;
     try {
       const db = await openDB(DB_NAME, DB_VERSION, {
         upgrade(db) {
@@ -108,9 +135,13 @@ export async function initDB(): Promise<IDBPDatabase> {
         // open and its upgrade never completes, leaving that tab waiting on a
         // promise that neither resolves nor rejects.
         blocking() {
+          // closeDB() only knows the current connection. One opened by an init
+          // that closeDB() interrupted is no longer tracked, so close it here.
+          opened?.close();
           closeDB();
         },
       });
+      opened = db;
       dbInstance = db;
       dbInitPromise = null;
       return db;
@@ -155,6 +186,7 @@ export async function getCached<T>(
 }
 
 export async function setCached<T>(key: string, data: T, store: StoreName): Promise<void> {
+  if (writesDisabled) return;
   try {
     const db = await initDB();
     const entry: CacheEntry<T> = {
@@ -164,8 +196,20 @@ export async function setCached<T>(key: string, data: T, store: StoreName): Prom
       lastAccessedAt: Date.now(),
       contentId: currentContentId(),
     };
-    await db.put(store, entry);
+    try {
+      await db.put(store, entry);
+    } catch (error) {
+      if (!isQuotaError(error)) throw error;
+      await pruneForQuota();
+      if (writesDisabled) return;
+      await db.put(store, entry);
+    }
   } catch (error) {
+    if (isQuotaError(error)) {
+      writesDisabled = true;
+      reportQuotaExceeded(error);
+      return;
+    }
     logCacheError(`Failed to cache data for %s:`, key, error);
   }
 }
@@ -181,14 +225,19 @@ export async function clearAllCached(): Promise<void> {
 
 /**
  * Removes entries not accessed within `maxAgeDays` days.
- * A 24-hour frequency guard prevents excessive disk I/O on every navigation.
+ * A 24-hour frequency guard prevents excessive disk I/O on every navigation;
+ * `force` skips the guard, and leaves it untouched, to free space after a
+ * quota error.
  */
-export async function pruneOldEntries(maxAgeDays = 7): Promise<void> {
+export async function pruneOldEntries(
+  maxAgeDays = 7,
+  options?: { force?: boolean }
+): Promise<void> {
   try {
     const db = await initDB();
     const now = Date.now();
 
-    const lastPruneEntry = await db.get(STORES.METADATA, PRUNE_KEY);
+    const lastPruneEntry = options?.force ? null : await db.get(STORES.METADATA, PRUNE_KEY);
     if (lastPruneEntry) {
       const lastPrunedAt = (lastPruneEntry as CacheEntry<number>).data;
       if (now - lastPrunedAt < PRUNE_INTERVAL_MS) return;
@@ -221,6 +270,7 @@ export async function pruneOldEntries(maxAgeDays = 7): Promise<void> {
       await tx.done;
     }
 
+    if (options?.force) return;
     await db.put(STORES.METADATA, {
       key: PRUNE_KEY,
       data: now,
@@ -231,7 +281,47 @@ export async function pruneOldEntries(maxAgeDays = 7): Promise<void> {
     // A closed connection mid-prune is expected and harmless for this
     // best-effort background task; only surface genuine failures.
     if (isConnectionClosedError(error)) return;
+    if (isQuotaError(error)) {
+      reportQuotaExceeded(error);
+      return;
+    }
     logCacheError("Failed to prune old cache entries:", error);
+  }
+}
+
+/**
+ * Starts the background prune once per page load. Called from the shared fetch
+ * layer so every ecosystem's pages trigger it.
+ */
+export function schedulePrune(): void {
+  if (pruneScheduled || !isIDBAvailable()) return;
+  pruneScheduled = true;
+  void pruneOldEntries().then(reportCacheSize);
+}
+
+/**
+ * Sends cache entry counts and the browser's storage estimate to Faro. The
+ * estimate covers the whole origin and is padded by browsers; only Chromium
+ * breaks out IndexedDB, through the non-standard `usageDetails`.
+ */
+async function reportCacheSize(): Promise<void> {
+  // Report on the open connection only, so this never reopens a closed database.
+  const db = dbInstance;
+  if (!db) return;
+  try {
+    const values: Record<string, number> = {};
+    for (const store of Object.values(STORES)) {
+      values[`entries_${store.replaceAll("-", "_")}`] = await db.count(store);
+    }
+    const estimate: (StorageEstimate & { usageDetails?: { indexedDB?: number } }) | undefined =
+      await navigator.storage?.estimate?.();
+    if (estimate?.usage !== undefined) values.origin_usage_bytes = estimate.usage;
+    if (estimate?.quota !== undefined) values.origin_quota_bytes = estimate.quota;
+    const idbBytes = estimate?.usageDetails?.indexedDB;
+    if (idbBytes !== undefined) values.indexeddb_usage_bytes = idbBytes;
+    trackMeasurement("idb_cache_size", values);
+  } catch {
+    // Best-effort telemetry.
   }
 }
 
@@ -242,6 +332,10 @@ export function closeDB(): void {
   }
   dbInitPromise = null;
   dbInitFailed = false;
+  pruneScheduled = false;
+  quotaPrune = null;
+  quotaReported = false;
+  writesDisabled = false;
 }
 
 export function isIDBAvailable(): boolean {
