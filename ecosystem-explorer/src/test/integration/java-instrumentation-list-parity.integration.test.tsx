@@ -22,8 +22,6 @@ import { loadVersions } from "@/lib/api/javaagent-data";
 import { JavaInstrumentationListPageV1 } from "@/v1/features/java-agent/java-instrumentation-list-page";
 import { installFetchInterceptor, uninstallFetchInterceptor } from "./helpers/fetch-interceptor";
 
-// TODO: remove this file with the legacy page. It opens the same links on both.
-
 const LIST = "/java-agent/instrumentation";
 const LINK = `a[href^="${LIST}/"]`;
 const LEGACY_GROUP = 'button[aria-label*=" group with "]';

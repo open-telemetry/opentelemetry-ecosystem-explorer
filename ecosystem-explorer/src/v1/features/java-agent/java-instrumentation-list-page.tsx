@@ -125,7 +125,6 @@ export function JavaInstrumentationListPageV1() {
     redirect = next.toString();
   }
 
-  /** Sets each parameter, or removes it when its value is empty. */
   function updateParams(patch: Record<string, string>, options?: { replace?: boolean }) {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
