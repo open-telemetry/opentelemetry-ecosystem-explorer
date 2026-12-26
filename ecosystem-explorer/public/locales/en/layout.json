@@ -25,6 +25,10 @@
     "dark": "Dark",
     "auto": "Auto"
   },
+  "loader": {
+    "label": "Loading…",
+    "hint": "This may take a moment"
+  },
   "v1": {
     "navBar": {
       "homeAriaLabel": "OpenTelemetry — Home",
@@ -59,6 +63,7 @@
         "marketingGuidelines": "Marketing Guidelines",
         "siteBuildInfo": "Site-build info"
       },
+      "present": "present",
       "authors": "OpenTelemetry Authors",
       "docsLicense": "Docs",
       "ccBy": "CC BY 4.0",

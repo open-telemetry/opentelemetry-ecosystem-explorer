@@ -17,9 +17,11 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach } from "vite-plus/test";
 import userEvent from "@testing-library/user-event";
+import i18n from "i18next";
 import * as v1Preview from "@/lib/v1-preview";
 import { FooterV1 } from "./footer";
 import { ThemeProvider } from "@/theme-context";
+import layoutEs from "../../../../public/locales/es/layout.json";
 
 function renderFooter() {
   return render(
@@ -122,6 +124,18 @@ describe("FooterV1", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByText(/2019.*present/)).toBeInTheDocument();
     expect(within(footer).getByText(/OpenTelemetry Authors/)).toBeInTheDocument();
+  });
+
+  it("renders the copyright year span in Spanish when the language is switched", async () => {
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+
+    try {
+      renderFooter();
+      expect(screen.getByRole("contentinfo")).toHaveTextContent("© 2019–actualidad");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   describe("V1 preview exit", () => {

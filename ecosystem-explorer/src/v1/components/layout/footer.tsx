@@ -173,7 +173,7 @@ export function FooterV1() {
           </div>
           <div className="td-footer__center">
             <span className="td-footer__copyright">
-              &copy; 2019&ndash;present{" "}
+              &copy; 2019&ndash;{t("v1.footer.present")}{" "}
               <span className="td-footer__authors">
                 {t("v1.footer.authors")} | {t("v1.footer.docsLicense")}{" "}
                 <a

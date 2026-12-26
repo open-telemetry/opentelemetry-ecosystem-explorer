@@ -17,6 +17,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vite-plus/test";
+import i18n from "i18next";
 import { V1App } from "@/v1/V1App";
 import { ThemeProvider } from "@/theme-context";
 import {
@@ -27,6 +28,7 @@ import {
   useComponentVersions,
 } from "@/hooks/use-collector-data";
 import type { CollectorComponent, DeprecatedIndexComponent } from "@/types/collector";
+import layoutEs from "../../public/locales/es/layout.json";
 
 vi.mock("@/hooks/use-collector-data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-collector-data")>()),
@@ -158,6 +160,29 @@ describe("V1App", () => {
     );
 
     expect(container.querySelector(".v1-app > main")).toHaveClass("min-h-screen");
+  });
+
+  it("shows the route loading fallback in Spanish when the language is switched", async () => {
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+
+    try {
+      // No other test in this file visits this route, so its lazy page is still loading here.
+      render(
+        <ThemeProvider>
+          <MemoryRouter initialEntries={["/semantic-conventions"]}>
+            <V1App />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+
+      const fallback = screen.getByRole("status");
+      expect(fallback).toHaveTextContent("Cargando…");
+      expect(fallback).toHaveTextContent("Esto puede tardar un momento");
+      await waitForRoute();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("serves /javascript/instrumentation", async () => {
