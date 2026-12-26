@@ -41,7 +41,8 @@
   },
   "compat": {
     "title": "Compatibilidad",
-    "distributions": "Distribuciones"
+    "distributions": "Distribuciones",
+    "lambdaLayer": "Capa Lambda"
   },
   "diff": {
     "breadcrumbLabel": "Comparación",

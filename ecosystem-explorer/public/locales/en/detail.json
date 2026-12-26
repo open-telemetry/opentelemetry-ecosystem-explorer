@@ -41,7 +41,8 @@
   },
   "compat": {
     "title": "Compatibility",
-    "distributions": "Distributions"
+    "distributions": "Distributions",
+    "lambdaLayer": "Lambda layer"
   },
   "diff": {
     "breadcrumbLabel": "Diff",

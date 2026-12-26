@@ -17,7 +17,7 @@
 import type { CollectorComponent, VersionsIndex } from "@/types/collector";
 
 type ComponentAddress = Pick<CollectorComponent, "distribution" | "name">;
-type ComponentSource = Pick<CollectorComponent, "repository" | "type" | "name">;
+type ComponentSource = Pick<CollectorComponent, "repository" | "source_url" | "type" | "name">;
 
 /** URL releases use bare manifest versions; blank input leaves the release implicit. */
 export function normalizeCollectorRelease(value: string | null | undefined): string | null {
@@ -66,6 +66,7 @@ export function collectorReleaseContext({
       return `/collector/components/${component.distribution}/${component.name}${suffix}`;
     },
     sourceHref(component: ComponentSource, lastVersion?: string): string | null {
+      if (component.source_url) return component.source_url;
       if (!component.repository) return null;
       const version = deprecated ? normalizeCollectorRelease(lastVersion) : selectedVersion;
       if (deprecated && !version) return null;

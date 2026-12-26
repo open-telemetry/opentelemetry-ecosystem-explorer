@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { LambdaLayerNotice } from "@/features/collector/components/lambda-layer-notice";
+import { LAMBDA_DISTRIBUTION, resolveLambdaLayer } from "@/lib/lambda-layer";
 import { useMemo, useState } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -244,6 +246,11 @@ function CollectorComponentsContent({ urlVersion }: { urlVersion?: string }) {
     stabilityFilter,
     signalFilter,
   ]);
+
+  const lambdaLayer =
+    distributionFilter === LAMBDA_DISTRIBUTION && !deprecatedView
+      ? resolveLambdaLayer(versionData, currentVersion)
+      : null;
 
   const handleVersionChange = (val: string) => {
     const params = new URLSearchParams(searchParams);
@@ -545,6 +552,8 @@ function CollectorComponentsContent({ urlVersion }: { urlVersion?: string }) {
           </div>
         </div>
       </div>
+
+      {lambdaLayer && <LambdaLayerNotice layer={lambdaLayer} />}
 
       {componentsError || versionsError ? (
         <div className="flex flex-col items-center justify-center space-y-4 py-32 text-center text-red-500">

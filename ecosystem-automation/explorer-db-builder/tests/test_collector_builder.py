@@ -1160,3 +1160,59 @@ class TestManifestMembership:
         ) as f:
             assert json.load(f)["status"]["distributions"] == ["otlp"]
         assert _load_index(tmp_path)["contrib-otlpreceiver"]["distributions"] == ["otlp"]
+
+
+class TestLambdaLayers:
+    def _build(self, tmp_path, layer_versions):
+        """Build with the given layers, all pinned to Collector 0.155.0."""
+        manager = _make_mock_inventory_manager()
+        load_inventory = manager.load_versioned_inventory.side_effect
+        manager.list_inventory_versions.return_value = [Version(v) for v in layer_versions]
+        manager.load_layer_manifest.side_effect = lambda version: {
+            "version": str(version),
+            "repository": "opentelemetry-lambda",
+            "source_ref": f"layer-collector/{version}",
+            "upstream": {"core": "0.155.0", "contrib": "0.155.0"},
+            "components": [
+                _entry("processor", "lambda", "decoupleprocessor"),
+                _entry("receiver", "contrib", "otlpreceiver"),
+            ],
+        }
+        lambda_inventory = {
+            "repository": "opentelemetry-lambda",
+            "components": {"processor": [{"name": "decoupleprocessor", "metadata": {"type": "decouple"}}]},
+        }
+        manager.load_versioned_inventory.side_effect = lambda dist, version: (
+            lambda_inventory if dist == "lambda" else load_inventory(dist, version)
+        )
+        assert run_collector_builder(manager, CollectorDatabaseWriter(database_dir=str(tmp_path))) == 0
+        return json.loads((tmp_path / "versions-index.json").read_text())
+
+    def test_layer_is_published_under_the_collector_release_it_pins(self, tmp_path):
+        index = self._build(tmp_path, ["0.27.0", "0.26.0"])
+
+        assert index["distributions"]["lambda"] == {"latest": "0.155.0"}
+        newest, pinned = index["versions"]
+        assert "lambda" not in newest["distributions"]
+        assert "distribution_releases" not in newest
+        assert "lambda" in pinned["distributions"]
+        assert pinned["distribution_releases"] == {"lambda": ["0.27.0", "0.26.0"]}
+
+        manifest = json.loads((tmp_path / "versions/0.155.0-index.json").read_text())["components"]
+        component_id = "lambda-decoupleprocessor"
+        component = json.loads(
+            (tmp_path / f"components/{component_id}/{component_id}-{manifest[component_id]}.json").read_text()
+        )
+        assert component["source_url"] == (
+            "https://github.com/open-telemetry/opentelemetry-lambda/tree/layer-collector/0.27.0"
+            "/collector/processor/decoupleprocessor"
+        )
+
+    def test_active_catalog_uses_the_latest_layer(self, tmp_path):
+        self._build(tmp_path, ["0.26.0"])
+        members = {
+            c["id"]
+            for c in json.loads((tmp_path / "index.json").read_text())["components"]
+            if "lambda" in c["distributions"]
+        }
+        assert members == {"lambda-decoupleprocessor", "contrib-otlpreceiver"}

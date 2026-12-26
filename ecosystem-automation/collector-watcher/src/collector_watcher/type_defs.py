@@ -19,7 +19,11 @@ This module contains common type aliases used across the codebase.
 
 from typing import Literal
 
-DistributionName = Literal["core", "contrib"]
+DistributionName = Literal["core", "contrib", "lambda"]
+
+# The Collector Lambda layer. Versioned independently of the Collector (see lambda_layer.py), so it
+# must stay out of MANIFEST_DISTRIBUTIONS, whose records are keyed by Collector version.
+LAMBDA_DISTRIBUTION: Literal["lambda"] = "lambda"
 
 # Every distribution whose membership is read from its builder manifest in
 # opentelemetry-collector-releases, mapped to its directory name under ``distributions/``.
@@ -36,7 +40,7 @@ MANIFEST_DISTRIBUTIONS: dict[ManifestDistributionName, str] = {
     "ebpf-profiler": "otelcol-ebpf-profiler",
 }
 
-# Repositories the watcher clones: the scanned distributions plus the releases repo.
-RepositoryName = Literal["core", "contrib", "releases"]
+# Repositories the watcher clones: the scanned distributions plus the releases and Lambda repos.
+RepositoryName = Literal["core", "contrib", "releases", "lambda"]
 
 COMPONENT_TYPES = ["connector", "exporter", "extension", "processor", "receiver"]
