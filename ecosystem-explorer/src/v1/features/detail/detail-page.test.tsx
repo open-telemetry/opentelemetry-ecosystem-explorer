@@ -409,6 +409,30 @@ describe("CollectorDetailPageV1", () => {
     expect(screen.getByRole("heading", { name: "Compatibility" })).toBeInTheDocument();
   });
 
+  it("shows where the component ships, with the docker pull command", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "Distribution Availability" })).toBeInTheDocument();
+    expect(screen.getByText("docker pull otel/opentelemetry-collector:latest")).toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when the Distributions anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+    await user.click(screen.getByRole("link", { name: "Distributions" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("distributions")).toHaveFocus();
+  });
+
   it("lists only the releases the component actually appears in", () => {
     // Regression: the rail was fed the global versions index, so a component
     // introduced in the newest release still linked every older version. Those

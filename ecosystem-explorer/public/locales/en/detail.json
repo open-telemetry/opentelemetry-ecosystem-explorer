@@ -77,7 +77,8 @@
     "configuration": "Configuration",
     "readme": "README",
     "attributes": "Emitted attributes",
-    "examples": "Examples"
+    "examples": "Examples",
+    "distributions": "Distributions"
   },
   "tabs": {
     "ariaLabel": "Component sections",
