@@ -49,18 +49,16 @@ globally, so do not duplicate it per page. A new static route also needs an entr
   use `*.integration.test.ts(x)` and run with `bun run test:integration`.
 - The unit suite and `bun run typecheck` must run without the generated database.
   `public/data/{javaagent,collector,configuration,javascript,python}/` is builder output that is not
-  always present in a checkout, so a test that reads it belongs in the integration suite. The
-  `typecheck-without-database` job in `.github/workflows/build-and-test.yml` enforces this on every
-  PR. Check it locally before pushing:
+  in git, so a test that reads it belongs in the integration suite. The `typecheck-without-database`
+  job in `.github/workflows/build-and-test.yml` enforces this on every PR. Check it locally before
+  pushing:
 
   ```bash
-  tmp=$(mktemp -d)
-  mv public/data/javaagent public/data/collector public/data/configuration public/data/javascript public/data/python "$tmp"/
-  (
-    trap 'mv "$tmp"/* public/data/' EXIT
-    bun run typecheck && bun run test
-  )
+  rm -rf public/data/{javaagent,collector,configuration,javascript,python}
+  bun run typecheck && bun run test
   ```
+
+  `bun run fetch-database` downloads it again.
 
 - Resolve content-addressed corpus files through the version manifest (`versions/<v>-index.json` →
   `<id>-<hash>.json`) or the production loader (`loadAllInstrumentations` in
@@ -216,12 +214,13 @@ When reviewing UI changes, check these along with keyboard navigation and focus 
   parameters.
 - Route params are unvalidated. Pages must validate URL params and handle missing data gracefully.
 - `public/data/{javaagent,configuration,collector,javascript,python}/` is generated and owned by
-  `explorer-db-builder`: a `--clean` build `rmtree`s each one, so a curated file committed inside
+  `explorer-db-builder`: a `--clean` build `rmtree`s each one, so a curated file placed inside
   disappears without warning (#882). Hand-maintained data the frontend fetches goes in a sibling
   directory instead; see the Methodology section of
   `ecosystem-automation/explorer-db-builder/README.md`.
-- Netlify builds use the releases pinned in `public/data-manifest.json`, not generated files
-  committed in the pull request. See "Generated Database" in `CONTRIBUTING.md`.
+- The generated database is not in git, so search tools that follow `.gitignore` skip it. `serve`,
+  `build` and `test:integration` download the releases pinned in `public/data-manifest.json`. See
+  "Generated Database" in `CONTRIBUTING.md`.
 
 ## Before finishing
 

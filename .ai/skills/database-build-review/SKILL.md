@@ -1,6 +1,6 @@
 ---
 name: database-build-review
-description: Review the PR produced by the Build Explorer Database workflow (.github/workflows/build-explorer-database.yml) and decide whether the generated diff is correct. Use after a nightly or manual explorer-db-builder run when a new registry release lands and the automated "[automated] Update explorer database (<ecosystem>)" PR needs sign-off, when a build produced an unexpectedly large diff, when files were/weren't deleted as expected, or when deciding whether a change needs a corrections overlay.
+description: Review the PR produced by the Build Explorer Database workflow (.github/workflows/build-explorer-database.yml) and decide whether the data change is correct. Use after a nightly or manual explorer-db-builder run when a new registry release lands and the automated "[automated] Update explorer database (<ecosystem>)" PR needs sign-off, when a build produced an unexpectedly large diff, when files were/weren't deleted as expected, or when deciding whether a change needs a corrections overlay.
 ---
 
 # Database build review
@@ -9,9 +9,10 @@ The `Build Explorer Database` workflow runs `explorer-db-builder`, which turns
 `ecosystem-registry/` data into the content-addressed database the frontend reads under
 `ecosystem-explorer/public/data/<ecosystem>/`. On success it force-pushes to
 `otelbot/automated-explorer-database-update-<ecosystem>` and opens/updates a PR titled
-`[automated] Update explorer database (<ecosystem>)`.
+`[automated] Update explorer database (<ecosystem>)`. The generated data is not in git:
+the PR changes only `data-manifest.json`, and its body summarizes what changed in the data.
 
-This skill reviews that PR: confirm the diff matches what the input change should produce, spot
+This skill reviews that PR: confirm the data diff matches what the input change should produce, spot
 churn that shouldn't be there, and decide whether anything needs a **corrections overlay** rather
 than being merged as-is.
 
@@ -65,11 +66,8 @@ Read this first — the review only makes sense against these mechanics.
 - **`ecosystem-explorer/public/data-manifest.json`** pins, per ecosystem, the release that carries
   that ecosystem's archive: its tag, the digest of the unpacked tree and the checksum of the
   published asset. Only the blocks whose data changed are rewritten, so a single-ecosystem
-  promotion touches one block and leaves the others untouched. The two can legitimately move
-  apart. A block changing with no data change is the first run or data a pull request regenerated
-  by hand. Data changing with no block change is a build repairing a committed tree that had
-  drifted (for example two data pull requests merged out of order). Anything else is worth asking
-  about.
+  promotion touches one block and leaves the others untouched. It is the only file an
+  automated PR changes.
 
 ## Mental model: why *historical* versions get rewritten
 
@@ -109,7 +107,7 @@ gh pr view <PR> --repo open-telemetry/opentelemetry-ecosystem-explorer --json ti
 ```
 
 The body records the promoted `Ecosystem` and what triggered the run. Every automated build is a
-clean build, so a PR that both adds and deletes blobs is the normal shape.
+clean build, so a data change that both adds and deletes blobs is the normal shape.
 
 Establish what *should* have changed: usually a single new registry release (e.g. a new
 `ecosystem-registry/java/javaagent/.../v2.30.0/`). That sets your expectation for the diff.

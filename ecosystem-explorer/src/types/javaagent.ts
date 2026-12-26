@@ -63,7 +63,7 @@ export interface InstrumentationIndexEntry {
   has_standalone_library?: boolean;
   /**
    * Precomputed search terms (sorted, deduped). Optional: absent in older
-   * committed indexes, where search degrades to name/display_name/description.
+   * indexes, where search degrades to name/display_name/description.
    */
   search_terms?: string[];
 }
