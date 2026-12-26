@@ -63,6 +63,7 @@ import {
   SiblingNavigator,
   type SiblingItem,
 } from "@/v1/components/detail/sibling-navigator";
+import { StabilityDetails } from "@/v1/components/detail/stability-details";
 import { PipelinePlacement } from "@/v1/components/detail/pipeline-placement";
 import {
   type AttributeRow,
@@ -269,6 +270,7 @@ export function CollectorDetailPageV1() {
 
   const anchors: OnPageAnchor[] = [
     { id: "placement", label: t("anchors.placement") },
+    { id: "stability", label: t("anchors.stability") },
     { id: "configuration", label: t("anchors.configuration"), tab: "configuration" },
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
@@ -346,6 +348,8 @@ export function CollectorDetailPageV1() {
           <section id="placement">
             <PipelinePlacement activeType={componentType} activeName={displayName} />
           </section>
+
+          <StabilityDetails stability={component.status?.stability} />
 
           <section id="content">
             <DetailTabs active={activeTab} onChange={selectTab}>

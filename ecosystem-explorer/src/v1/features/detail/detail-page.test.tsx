@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -407,6 +407,17 @@ describe("CollectorDetailPageV1", () => {
 
     // Compatibility card renders (it returns null unless distributions exist).
     expect(screen.getByRole("heading", { name: "Compatibility" })).toBeInTheDocument();
+  });
+
+  it("shows per-signal stability with a level legend", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    const table = screen.getByRole("table", { name: "Stability Levels" });
+    expect(within(table).getByRole("columnheader", { name: "traces" })).toBeInTheDocument();
+    expect(within(table).getAllByText("Stable")).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "Stability Legend" })).toBeInTheDocument();
   });
 
   it("lists only the releases the component actually appears in", () => {
