@@ -6,7 +6,7 @@ instrumentation-github-com-jackc-pgx-v5-otelcpgx: instrumentation-github-com-jac
 instrumentation-github-com-linode-linodego-v2-otelclinodego: instrumentation-github-com-linode-linodego-v2-otelclinodego-bf5f811c2246.md
 instrumentation-github-com-olivere-elastic-v7-otelcelastic: instrumentation-github-com-olivere-elastic-v7-otelcelastic-e44fc2b26ac8.md
 instrumentation-github-com-opensearch-project-opensearch-go-v5-otelcopensearch: instrumentation-github-com-opensearch-project-opensearch-go-v5-otelcopensearch-fa62487fea87.md
-instrumentation-github-com-rabbitmq-amqp091-go-otelcamqp091: instrumentation-github-com-rabbitmq-amqp091-go-otelcamqp091-580086a94890.md
+instrumentation-github-com-rabbitmq-amqp091-go-otelcamqp091: instrumentation-github-com-rabbitmq-amqp091-go-otelcamqp091-afdf8aa37d8e.md
 instrumentation-github-com-redis-go-redis-v9-otelcredis: instrumentation-github-com-redis-go-redis-v9-otelcredis-1f8ab6e4ed86.md
 instrumentation-github-com-sirupsen-logrus-otelclogrus: instrumentation-github-com-sirupsen-logrus-otelclogrus-f21a84db8412.md
 instrumentation-github-com-stripe-stripe-go-v81-otelcstripe: instrumentation-github-com-stripe-stripe-go-v81-otelcstripe-f81c03f5bcae.md
@@ -15,7 +15,7 @@ instrumentation-go-mongodb-org-mongo-driver-mongo-otelcmongo: instrumentation-go
 instrumentation-go-mongodb-org-mongo-driver-v2-mongo-otelcmongo: instrumentation-go-mongodb-org-mongo-driver-v2-mongo-otelcmongo-2874ab6c3eb5.md
 instrumentation-go-opentelemetry-io-otel-otelcotel: instrumentation-go-opentelemetry-io-otel-otelcotel-ac2ea061348a.md
 instrumentation-go-uber-org-zap-otelczap: instrumentation-go-uber-org-zap-otelczap-19b718c2c819.md
-instrumentation-google-golang-org-genai-otelcgenai: instrumentation-google-golang-org-genai-otelcgenai-2ef0f582b9b0.md
+instrumentation-google-golang-org-genai-otelcgenai: instrumentation-google-golang-org-genai-otelcgenai-28f2f7cfb720.md
 instrumentation-google-golang-org-grpc-otelcgrpc-client: instrumentation-google-golang-org-grpc-otelcgrpc-client-5d14d51eab7d.md
 instrumentation-google-golang-org-grpc-otelcgrpc-server: instrumentation-google-golang-org-grpc-otelcgrpc-server-5d14d51eab7d.md
 instrumentation-log-otelclog: instrumentation-log-otelclog-b1ac80374d50.md
