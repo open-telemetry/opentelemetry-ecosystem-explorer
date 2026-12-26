@@ -108,6 +108,14 @@
     "description_other": "Explore {{count}} available instrumentations.",
     "invalidVersion": "Version \"{{version}}\" was not found. Showing the latest version ({{latest}}) instead.",
     "dismiss": "Dismiss",
+    "crumbs": {
+      "explorer": "Explorer",
+      "javaAgent": "Java Agent",
+      "instrumentations": "Instrumentations"
+    },
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Instrumentations",
+    "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
     "loading": "Loading instrumentations...",
     "error": {
       "title": "Error loading data",

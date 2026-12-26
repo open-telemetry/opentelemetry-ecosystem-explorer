@@ -42,8 +42,8 @@
   "facetToggle": {
     "label": "Filters",
     "openAriaLabel": "Open filters",
-    "openWithCountAriaLabel_one": "Open filters ({{count}} active)",
-    "openWithCountAriaLabel_other": "Open filters ({{count}} active)"
+    "openWithCountAriaLabel_one": "Open filters, {{count}} active",
+    "openWithCountAriaLabel_other": "Open filters, {{count}} active"
   },
   "views": {
     "table": {

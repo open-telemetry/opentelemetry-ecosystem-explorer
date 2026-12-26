@@ -385,7 +385,7 @@ describe("PythonListPageV1", () => {
   it("exposes the filter drawer toggle with the active filter count", () => {
     renderPage("/python/instrumentation?metrics=supported,unknown");
 
-    expect(screen.getByRole("button", { name: "Open filters (2 active)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open filters, 2 active" })).toBeInTheDocument();
   });
 
   it("opens the filters as a drawer on a narrow screen and closes it with Escape", async () => {
