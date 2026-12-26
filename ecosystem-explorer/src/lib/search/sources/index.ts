@@ -18,6 +18,7 @@ import type { SearchSource } from "../types";
 import { collectorSearchSource } from "./collector";
 import { javaAgentSearchSource } from "./java-agent";
 import { pageSearchSource } from "./pages";
+import { pythonSearchSource } from "./python";
 
 /**
  * Registry of every search source. This is the single edit point for adding an
@@ -31,4 +32,5 @@ export const SEARCH_SOURCES: readonly SearchSource[] = [
   pageSearchSource,
   javaAgentSearchSource,
   collectorSearchSource,
+  pythonSearchSource,
 ];

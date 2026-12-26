@@ -16,7 +16,7 @@
 
 import type { Stability } from "@/components/ui/status-pill";
 
-export type SearchResultEcosystem = "collector" | "java-agent" | "page";
+export type SearchResultEcosystem = "collector" | "java-agent" | "python" | "page";
 
 export interface SearchResult {
   title: string;
