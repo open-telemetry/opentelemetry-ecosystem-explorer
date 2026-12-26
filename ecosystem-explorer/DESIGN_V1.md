@@ -661,6 +661,23 @@ import { TypeStripe } from "@/components/ui/type-stripe";
 </li>;
 ```
 
+### Java Agent release comparison (`/java-agent/releases`)
+
+`src/v1/features/java-agent/java-release-comparison-page.tsx` +
+`src/v1/styles/java-release-comparison.css`.
+
+- Composed inside `<SubNav>` + `.td-box` + `.td-box__container` using `.td-jrc*` layout classes.
+- Scopes theme-aware diff status tokens (`--td-jrc-added-hsl`, `--td-jrc-changed-hsl`,
+  `--td-jrc-removed-hsl`, `--td-jrc-warning-hsl`) on `.td-jrc` with `[data-theme="light"]` overrides
+  so summary totals, status icons, pills, and invalid-comparison banners clear WCAG AA in both
+  themes.
+- Reuses `.td-tabs*` with roving-tabindex keyboard support (`ArrowLeft`/`ArrowRight`/`Home`/`End`)
+  for switching between **Changes Summary** and **All Metrics**, and wraps the aggregate metrics
+  table in `.td-table-wrap` (`overflow-x: auto`) so wide metric names scroll inside the table
+  wrapper without page-level overflow at 320px–390px.
+- Preserves URL-persisted state (`?from=`, `?to=`, `?status=`, `?telemetry=`, `?tab=`) and links
+  removed instrumentations to their source release (`?version=${fromVersion}`).
+
 ---
 
 ## Forward — what's coming

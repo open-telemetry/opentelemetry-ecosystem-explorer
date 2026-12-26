@@ -3,8 +3,8 @@ title: "Phase 3c: Change report"
 issue: 947
 type: plan
 phase: 3
-status: in-progress
-last_updated: "2026-12-19"
+status: complete
+last_updated: "2026-12-22"
 ---
 
 > [!NOTE]
@@ -174,8 +174,9 @@ the ecosystem is unchanged. The gate in [`NEXT-STEPS.md`](./NEXT-STEPS.md) is me
 three nightly pull requests after the merge, with data changes and one of them adding an upstream
 version, have matched their diffs. They are recorded here:
 
-| Pull request | Date | Ecosystems changed | Matches the diff |
-| ------------ | ---- | ------------------ | ---------------- |
+| Pull request | Date       | Ecosystems changed | Matches the diff                                                                             |
+| ------------ | ---------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| #1652        | 2026-12-22 | `javascript`       | yes: `browser-instrumentation` changed, one file added, one removed and `index.json` changed |
 
 ## Testing before merge
 

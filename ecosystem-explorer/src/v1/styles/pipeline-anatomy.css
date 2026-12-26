@@ -105,7 +105,7 @@
 .td-pipeline-stage__count {
   font-size: var(--td-fs-h4);
   font-weight: 700;
-  color: var(--td-stage-accent);
+  color: color-mix(in oklab, var(--td-stage-accent) 65%, hsl(var(--foreground-hsl)));
   line-height: 1;
 }
 

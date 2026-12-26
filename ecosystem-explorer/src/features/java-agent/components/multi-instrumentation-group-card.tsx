@@ -63,7 +63,10 @@ export function MultiInstrumentationGroupCard({
         onClick={() => setExpanded(!expanded)}
         className="hover:bg-card-secondary/50 relative z-10 w-full cursor-pointer p-6 text-left transition-colors"
         aria-expanded={expanded}
-        aria-label={`${group.displayName} group with ${group.instrumentations.length} instrumentations`}
+        aria-label={t("multiGroupCard.label", {
+          name: group.displayName,
+          count: group.instrumentations.length,
+        })}
       >
         <div className="space-y-4">
           {/* Header Region */}

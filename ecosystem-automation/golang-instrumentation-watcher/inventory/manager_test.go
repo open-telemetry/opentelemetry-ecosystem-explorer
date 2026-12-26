@@ -501,3 +501,49 @@ func TestDeleteVersion(t *testing.T) {
 		t.Errorf("DeleteVersion(missing) = %v, %v; want false, nil", deleted, err)
 	}
 }
+
+func TestSaveReadmes(t *testing.T) {
+	dir := t.TempDir()
+	m := NewManager(dir)
+
+	readmes := map[string][]byte{
+		"otelhttp-client": []byte("# HTTP\n"),
+	}
+	if err := m.SaveReadmes("v0.1.0", readmes); err != nil {
+		t.Fatalf("SaveReadmes() error = %v", err)
+	}
+
+	wantFile := "otelhttp-client-" + ContentHash([]byte("# HTTP\n")) + ".md"
+	stored, err := os.ReadFile(filepath.Join(dir, "library_readmes", wantFile))
+	if err != nil {
+		t.Fatalf("failed to read stored README: %v", err)
+	}
+	if string(stored) != "# HTTP\n" {
+		t.Errorf("stored README = %q, want # HTTP\\n", stored)
+	}
+
+	indexData, err := os.ReadFile(filepath.Join(dir, "v0.1.0", "library-readmes.yaml"))
+	if err != nil {
+		t.Fatalf("failed to read library-readmes.yaml: %v", err)
+	}
+	var index map[string]string
+	if err := yaml.Unmarshal(indexData, &index); err != nil {
+		t.Fatalf("failed to unmarshal library-readmes.yaml: %v", err)
+	}
+	if index["otelhttp-client"] != wantFile {
+		t.Errorf("index[otelhttp-client] = %q, want %q", index["otelhttp-client"], wantFile)
+	}
+
+	// Empty map still writes an empty library-readmes.yaml completion index.
+	if err := m.SaveReadmes("v0.2.0", nil); err != nil {
+		t.Fatalf("SaveReadmes(nil) error = %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "v0.2.0", "library-readmes.yaml")); err != nil {
+		t.Errorf("expected empty library-readmes.yaml to exist: %v", err)
+	}
+
+	// Reject library names with path traversal
+	if err := m.SaveReadmes("v0.3.0", map[string][]byte{"../escaped": []byte("# bad")}); err == nil {
+		t.Error("expected error for path traversal library name, got nil")
+	}
+}

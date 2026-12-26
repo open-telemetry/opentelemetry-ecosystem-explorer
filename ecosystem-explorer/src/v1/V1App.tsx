@@ -92,13 +92,13 @@ const JavaInstrumentationListPage = lazy(() =>
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
-  import("@/features/java-agent/java-configuration-list-page").then((m) => ({
-    default: m.JavaConfigurationListPage,
+  import("@/v1/features/java-agent/java-configuration-list-page").then((m) => ({
+    default: m.JavaConfigurationListPageV1,
   }))
 );
 const JavaReleaseComparisonPage = lazy(() =>
-  import("@/features/java-agent/java-release-comparison-page").then((m) => ({
-    default: m.JavaReleaseComparisonPage,
+  import("@/v1/features/java-agent/java-release-comparison-page").then((m) => ({
+    default: m.JavaReleaseComparisonPageV1,
   }))
 );
 
@@ -119,7 +119,7 @@ const AboutPage = lazy(() =>
   import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
 );
 // Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage/JavaReleaseComparisonPage above.
+// same as AboutPage above.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,
@@ -151,7 +151,7 @@ export function V1App() {
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
-      <main className="min-h-screen flex-1 pt-16">
+      <main className="min-h-screen flex-1 pt-[var(--td-navbar-height)]">
         <ErrorBoundary>
           <Suspense fallback={<Loader label="Loading…" />}>
             <TrackedRoutes>

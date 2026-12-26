@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { pythonIndex } from "@/test/python-fixtures";
@@ -90,6 +90,64 @@ describe("PythonListPageV1", () => {
     expect(
       screen.getByRole("link", { name: /opentelemetry-instrumentation-flask/ })
     ).toHaveAttribute("href", "/python/instrumentation/opentelemetry-instrumentation-flask");
+  });
+
+  describe("with display names", () => {
+    const DISPLAY_NAMES: Record<string, string> = {
+      "opentelemetry-instrumentation-flask": "Flask",
+      "opentelemetry-instrumentation-asyncpg": "Zebra",
+    };
+
+    beforeEach(() => {
+      mockIndex.mockReturnValue({
+        data: {
+          ...pythonIndex,
+          packages: pythonIndex.packages.map((pkg) => ({
+            ...pkg,
+            display_name: DISPLAY_NAMES[pkg.name],
+          })),
+        },
+        loading: false,
+        error: null,
+      });
+    });
+
+    it.each(["compact", "cards", "table"])(
+      "titles packages by display name in the %s view, sorted by it",
+      (density) => {
+        renderPage(`/python/instrumentation?density=${density}`);
+
+        expect(names()).toEqual(["Flask", "opentelemetry-instrumentation-click", "Zebra"]);
+      }
+    );
+
+    it.each(["compact", "cards", "table"])(
+      "shows the package name beneath a different display name in the %s view",
+      (density) => {
+        const { container } = renderPage(`/python/instrumentation?density=${density}`);
+
+        const slugs = Array.from(
+          container.querySelectorAll(".td-row__slug, .td-card__slug, .td-table__slug")
+        ).map((el) => el.textContent);
+        expect(slugs).toEqual([
+          "opentelemetry-instrumentation-flask",
+          "opentelemetry-instrumentation-asyncpg",
+        ]);
+      }
+    );
+
+    it("links to the package-name URL and still finds the package by its name", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      expect(screen.getByRole("link", { name: /Flask/ })).toHaveAttribute(
+        "href",
+        "/python/instrumentation/opentelemetry-instrumentation-flask"
+      );
+
+      await user.type(screen.getByRole("searchbox"), "instrumentation-asyncpg");
+      await waitFor(() => expect(names()).toEqual(["Zebra"]));
+    });
   });
 
   it("renders a breadcrumb that does not link to a page that does not exist", () => {
@@ -216,6 +274,32 @@ describe("PythonListPageV1", () => {
     await user.click(screen.getByRole("button", { name: "Clear all" }));
     expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
     expect(names()).toHaveLength(3);
+  });
+
+  it.each([
+    ["Clear all", "metrics=supported"],
+    ["Clear all filters", "metrics=unsupported&semconv=migration"],
+  ])("cancels a pending search when clicking %s", (button, params) => {
+    vi.useFakeTimers();
+    try {
+      renderPage(`/python/instrumentation?${params}`);
+      const search = () => screen.getByRole("searchbox", { name: "Search" });
+      fireEvent.change(search(), { target: { value: "flask" } });
+      expect(search()).toHaveValue("flask");
+      expect(screen.getByTestId("location")).toHaveTextContent(`?${params}`);
+
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+      expect(search()).toHaveValue("");
+      expect(names()).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("searches name and description through the search facet", async () => {

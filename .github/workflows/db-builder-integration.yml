@@ -126,8 +126,8 @@ jobs:
           # Beside the real manifest, so `vp fmt` finds the repository's own config by searching
           # upward and bunx resolves the explorer's installed vp. A probe under RUNNER_TEMP
           # would get the formatter's defaults and an unpinned download, a weaker check than
-          # format:check. Not the real path: that file is tracked once the first nightly lands, and
-          # this step would overwrite it with fabricated values while later steps still run.
+          # format:check. Not the real path: that file is tracked, and this step would
+          # overwrite it with fabricated values while later steps still run.
           MANIFEST: ecosystem-explorer/public/data-manifest-probe.json
           PLAN: ${{ runner.temp }}/archives/archive-plan.json
           ECOSYSTEMS: ${{ steps.ecosystems.outputs.all }}

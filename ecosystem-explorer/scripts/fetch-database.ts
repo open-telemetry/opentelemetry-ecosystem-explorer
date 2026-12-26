@@ -49,7 +49,7 @@ export interface FetchOptions {
 
 export interface Outcome {
   ecosystem: string;
-  status: "fetched" | "up-to-date" | "failed";
+  status: "fetched" | "up-to-date" | "kept" | "failed";
   detail: string;
 }
 
@@ -71,6 +71,7 @@ const USAGE =
   "usage: bun scripts/fetch-database.ts [--manifest <path>] [--data-dir <dir>/public/data] [--ecosystem <name>]... [--force]";
 
 const INSTALLED_DIR = ".data-installed";
+const DIGEST = /^[0-9a-f]{64}$/;
 const INSTALLED_RECORD = /^([0-9a-f]{64})\n$/;
 
 const fetchGet: HttpGet = (url, init) => fetch(url, init);
@@ -219,7 +220,7 @@ async function fetchEcosystem(
   const { ecosystem } = pin;
   const target = path.join(options.dataDir, ecosystem);
   const found = existingDigest(target);
-  if (found === pin.contentDigest) {
+  if (!options.force && found === pin.contentDigest) {
     return recordInstalled("up-to-date", pin, options.stagingRoot);
   }
   if (
@@ -229,8 +230,8 @@ async function fetchEcosystem(
   ) {
     return {
       ecosystem,
-      status: "failed",
-      detail: `${target} differs from the pin: found ${found}, pinned content_digest ${pin.contentDigest}; rerun with --force to replace it`,
+      status: DIGEST.test(found) ? "kept" : "failed",
+      detail: `${target} differs from the pin: found ${found}, pinned content_digest ${pin.contentDigest}; run "bun run fetch-database --ecosystem ${ecosystem} --force" to replace it`,
     };
   }
 

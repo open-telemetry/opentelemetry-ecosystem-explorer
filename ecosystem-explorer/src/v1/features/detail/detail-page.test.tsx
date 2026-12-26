@@ -179,6 +179,15 @@ describe("CollectorDetailPageV1", () => {
     expect(screen.queryByText("Component not found")).not.toBeInTheDocument();
   });
 
+  it("leaves the main landmark to V1App", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
+  });
+
   it("shows the loading state while versions are in flight and no ?version= is present", () => {
     mockHooks({
       versionsState: { data: null, loading: true, error: null },

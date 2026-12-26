@@ -84,7 +84,7 @@
     --syntax-string-hsl: 95 60% 65%;
     --syntax-number-hsl: 330 80% 72%;
     --syntax-keyword-hsl: 265 70% 78%;
-    --syntax-punct-hsl: 220 22% 55%;
+    --syntax-punct-hsl: 220 22% 65%;
   }
 
   [data-theme="light"] {
@@ -128,7 +128,7 @@
 
     /* Syntax — darkened for contrast against the light code pane background */
     --syntax-comment-hsl: 220 12% 42%;
-    --syntax-key-hsl: 28 90% 38%;
+    --syntax-key-hsl: 28 90% 30%;
     --syntax-string-hsl: 95 50% 30%;
     --syntax-number-hsl: 330 65% 42%;
     --syntax-keyword-hsl: 265 55% 46%;

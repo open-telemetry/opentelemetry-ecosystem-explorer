@@ -78,7 +78,7 @@ func walkMatchingFile(rootPath, targetFilename string) ([]discoveredFile, error)
 			if err != nil {
 				return err
 			}
-			files = append(files, discoveredFile{RelPath: relPath, FilePath: path})
+			files = append(files, discoveredFile{RelPath: filepath.ToSlash(relPath), FilePath: path})
 		}
 
 		return nil

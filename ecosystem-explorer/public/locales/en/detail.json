@@ -69,6 +69,7 @@
     "errorLead": "Those two versions couldn't be loaded. Check the version numbers in the URL, or head back to the component and pick the pair again.",
     "heading": "Comparing <name>{{name}}</name>",
     "stabilityLevelsChanged": "<label>Stability levels:</label> {{from}} → {{to}}",
+    "signalStabilityChanged": "<label>Stability ({{signal}}):</label> {{from}} → {{to}}",
     "stabilityNone": "none"
   },
   "anchors": {

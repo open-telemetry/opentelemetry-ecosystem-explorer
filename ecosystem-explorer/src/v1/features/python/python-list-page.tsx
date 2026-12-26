@@ -73,6 +73,7 @@ export function PythonListPageV1() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
+  const [searchResetNonce, setSearchResetNonce] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { data: index, loading, error } = usePythonIndex();
 
@@ -104,6 +105,12 @@ export function PythonListPageV1() {
         /* ignore */
       }
     }
+  }
+
+  function handleClearAll() {
+    // Remount to cancel pending edits even when the URL query is already empty.
+    setSearchResetNonce((n) => n + 1);
+    updateFilters({ q: "", metrics: [], semconv: [] });
   }
 
   const allRows = useMemo(() => (index ? index.packages.map(toRow) : []), [index]);
@@ -194,6 +201,7 @@ export function PythonListPageV1() {
           <div className="td-list-page__rail">
             <FacetPanelShell isOpen={drawerOpen} onClose={() => setDrawerOpen(false)}>
               <SearchFacet
+                key={searchResetNonce}
                 title={t("list.filters.searchLabel")}
                 placeholder={t("list.filters.searchPlaceholder")}
                 value={filters.q}
@@ -243,11 +251,7 @@ export function PythonListPageV1() {
                     <X className="td-chip__x" aria-hidden focusable="false" />
                   </button>
                 ))}
-                <button
-                  type="button"
-                  className="td-chip td-chip--clear"
-                  onClick={() => updateFilters({ q: "", metrics: [], semconv: [] })}
-                >
+                <button type="button" className="td-chip td-chip--clear" onClick={handleClearAll}>
                   {tl("chips.clearAll")}
                 </button>
               </div>
@@ -279,7 +283,7 @@ export function PythonListPageV1() {
                   <button
                     type="button"
                     className="td-btn td-btn--outline-regular"
-                    onClick={() => updateFilters({ q: "", metrics: [], semconv: [] })}
+                    onClick={handleClearAll}
                   >
                     {t("list.empty.clearAll")}
                   </button>

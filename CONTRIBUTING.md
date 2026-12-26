@@ -242,6 +242,29 @@ This repository contains three components:
 Reference implementations: [collector-watcher](https://github.com/jaydeluca/collector-watcher),
 [instrumentation-explorer](https://github.com/jaydeluca/instrumentation-explorer)
 
+### Generated Database
+
+The site reads a database that `explorer-db-builder` generates from the registry. A nightly job
+publishes it as GitHub releases and opens a pull request that updates
+`ecosystem-explorer/public/data-manifest.json`, which pins the releases the site uses.
+
+`bun run serve`, `bun run build` and `bun run test:integration` download the pinned releases when
+your copy is missing or outdated. To see the output of a local build instead:
+
+```bash
+uv run explorer-db-builder --clean   # from the repository root
+cd ecosystem-explorer
+bun run serve                        # keeps your build and prints a warning
+bun run fetch-database --force       # goes back to the pinned releases
+```
+
+Netlify always builds from the pinned releases. A change that touches both the builder output and
+the frontend lands in this order:
+
+1. A pull request with the builder change. The current frontend must still work with its output.
+2. The nightly pull request with the new data.
+3. A pull request with the frontend change.
+
 ### Running Code Quality Checks
 
 Before committing changes, run these checks to ensure your code will pass our CI pipeline:

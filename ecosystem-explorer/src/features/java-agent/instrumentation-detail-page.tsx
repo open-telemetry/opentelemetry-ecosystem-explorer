@@ -170,21 +170,21 @@ export function InstrumentationDetailPage() {
           <DetailCard className="border-yellow-500/50 bg-yellow-500/5">
             <div className="flex gap-4">
               <AlertCircle
-                className="h-6 w-6 flex-shrink-0 text-yellow-600 dark:text-yellow-400"
+                className="h-6 w-6 flex-shrink-0 text-yellow-800 dark:text-yellow-400"
                 aria-hidden="true"
               />
               <div className="flex-1 space-y-3">
-                <h3 className="font-semibold text-yellow-600 dark:text-yellow-400">
+                <h3 className="font-semibold text-yellow-800 dark:text-yellow-400">
                   {t("detail.error.versionNotFound")}
                 </h3>
-                <p className="text-sm text-yellow-600/90 dark:text-yellow-400/90">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   Version <code className="rounded bg-yellow-500/10 px-1 py-0.5">{version}</code>{" "}
                   {t("detail.error.versionDoesNotExist")}
                 </p>
                 {latestVersion && param && (
                   <Link
                     to={`/java-agent/instrumentation/${param}?version=${latestVersion}`}
-                    className="inline-flex items-center gap-1.5 text-sm text-yellow-600 underline hover:no-underline dark:text-yellow-400"
+                    className="inline-flex items-center gap-1.5 text-sm text-yellow-800 underline hover:no-underline dark:text-yellow-400"
                   >
                     {t("detail.error.viewLatest", { name: param, latestVersion })}
                   </Link>

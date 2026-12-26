@@ -364,6 +364,34 @@ describe("CollectorComponentsPage", () => {
     expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["?q=prometheus", "prometheus"],
+    ["?search=&q=prometheus", "prometheus"],
+    ["?search=prometheus&q=otlp", "prometheus"],
+  ])("filters by the redesigned list's q parameter: %s", (query, expected) => {
+    renderPage(`/collector/components${query}`);
+
+    expect(screen.getByRole("textbox")).toHaveValue(expected);
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("OTLP Receiver")).not.toBeInTheDocument();
+  });
+
+  it("replaces q when the search is edited and removes it when cleared", async () => {
+    const user = userEvent.setup();
+    renderPage("/collector/components?q=prometheu&type=receiver");
+
+    const input = screen.getByRole("textbox");
+    await user.type(input, "s");
+    expect(screen.getByTestId("location").textContent).toBe(
+      "/collector/components?type=receiver&search=prometheus"
+    );
+
+    await user.clear(input);
+    expect(input).toHaveValue("");
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?type=receiver");
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+  });
+
   it("toggling a signal button updates aria-pressed and the URL", async () => {
     const user = userEvent.setup();
     renderPage("/collector/components");

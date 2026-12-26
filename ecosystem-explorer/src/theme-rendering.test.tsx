@@ -19,7 +19,9 @@ import tailwind from "@tailwindcss/postcss";
 import postcss, { type AcceptedPlugin, type Root, type Rule } from "postcss";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { BetaBadge } from "@/components/ui/beta-badge";
 import { GlowBadge } from "@/components/ui/glow-badge";
+import { StabilityBadge } from "@/components/ui/stability-badge";
 import { StatusPill } from "@/components/ui/status-pill";
 import { ThemeProvider } from "@/theme-context";
 
@@ -89,12 +91,16 @@ describe("rendered badge theme selectors", () => {
       <ThemeProvider>
         <StatusPill stability="stable" />
         <GlowBadge variant="info">Information</GlowBadge>
+        <BetaBadge />
+        <StabilityBadge stability="development" />
       </ThemeProvider>
     );
 
     for (const [badge, className] of [
       [screen.getByText("Stable"), "dark:text-green-400"],
       [screen.getByText("Information"), "dark:text-blue-300"],
+      [screen.getByText("Beta"), "dark:text-yellow-400"],
+      [screen.getByText("dev"), "dark:text-yellow-400"],
     ] as const) {
       const rule = darkColorRule(className);
       expect(badge.matches(rule.selector)).toBe(mode === "dark");

@@ -62,9 +62,7 @@ export function SearchableMultiSelect({
               isOpen ? "border-primary/50 ring-primary/20 ring-2" : ""
             }`}
           >
-            <span
-              className={selected.length === 0 ? "text-muted-foreground/50" : "text-foreground"}
-            >
+            <span className={selected.length === 0 ? "text-muted-foreground" : "text-foreground"}>
               {selected.length === 0 ? placeholder : `${selected.length} selected`}
             </span>
             <ChevronDown

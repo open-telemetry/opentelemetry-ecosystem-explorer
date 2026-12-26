@@ -18,8 +18,9 @@
  * Pure catalogue logic for the Python instrumentation list and detail pages, shared by
  * LegacyApp and V1App so both read the same URLs and apply the same filters.
  *
- * Nothing here is derived from data the database does not have: there is no display name,
- * so the package name is the title, and null flags stay "unknown" rather than becoming false.
+ * Nothing here is derived from data the database does not have: the title is the display name
+ * the database publishes (the package name when it has none), and null flags stay "unknown"
+ * rather than becoming false.
  */
 
 import type { PythonIndexPackage, PythonPackage, PythonRelease } from "@/types/python";
@@ -39,7 +40,10 @@ export type DensityMode = "cards" | "compact" | "table";
 export const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
 
 export interface PythonRow {
+  /** The package name, which is also the URL key. */
   name: string;
+  /** What to show as the title: the library's name, or the package name when there is none. */
+  displayName: string;
   description: string | null;
   version: string;
   releaseCount: number;
@@ -81,9 +85,18 @@ export function semconvFacet(value: string | null | undefined): string {
   return trimmed || UNKNOWN_SEMCONV;
 }
 
+/**
+ * The title to show for a package. An index built before display names existed has no
+ * `display_name`, so a missing or blank one falls back to the package name.
+ */
+export function displayNameOf(entry: Pick<PythonIndexPackage, "name" | "display_name">): string {
+  return entry.display_name?.trim() || entry.name;
+}
+
 export function toRow(entry: PythonIndexPackage): PythonRow {
   return {
     name: entry.name,
+    displayName: displayNameOf(entry),
     description: entry.description?.trim() || null,
     version: entry.version,
     releaseCount: entry.releases?.length ?? 0,
@@ -156,14 +169,30 @@ export function applyFilters(rows: PythonRow[], filters: PythonFilters): PythonR
   return rows.filter((row) => {
     if (filters.metrics.length > 0 && !filters.metrics.includes(row.metrics)) return false;
     if (filters.semconv.length > 0 && !filters.semconv.includes(row.semconv)) return false;
-    if (q && !`${row.name} ${row.description ?? ""}`.toLowerCase().includes(q)) return false;
+    if (q && !`${row.displayName} ${row.name} ${row.description ?? ""}`.toLowerCase().includes(q)) {
+      return false;
+    }
     return true;
   });
 }
 
-/** Name order is the only sort the data supports; there is no per-package timestamp. */
-export function sortRows(rows: PythonRow[]): PythonRow[] {
-  return rows.slice().sort((a, b) => a.name.localeCompare(b.name));
+/**
+ * Name order, ignoring case, is the only sort the data supports; there is no per-package
+ * timestamp. By default it sorts by display name, so the order matches the titles on screen. A
+ * caller that shows package names as titles passes `"name"`. The package name breaks ties so the
+ * order is stable.
+ */
+export function sortRows(
+  rows: PythonRow[],
+  by: "displayName" | "name" = "displayName"
+): PythonRow[] {
+  return rows
+    .slice()
+    .sort(
+      (a, b) =>
+        a[by].localeCompare(b[by], undefined, { sensitivity: "base" }) ||
+        a.name.localeCompare(b.name)
+    );
 }
 
 export interface FacetCounts {
