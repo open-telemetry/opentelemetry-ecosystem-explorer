@@ -132,9 +132,28 @@
       "versionsError": "Error al cargar versiones",
       "versionNotFound": "Versión no encontrada",
       "versionDoesNotExist": "La versión no existe.",
+      "versionDoesNotExistDetail": "La versión {{version}} no existe en el registro.",
       "viewLatest": "Ver {{name}} en la versión más reciente ({{latestVersion}})",
       "title": "Error al cargar instrumentación",
-      "notFound": "Instrumentación no encontrada"
+      "notFound": "Instrumentación no encontrada",
+      "backToList": "Explorar todas las instrumentaciones"
+    },
+    "v1": {
+      "crumbs": {
+        "explorer": "Explorador",
+        "javaAgent": "Java Agent",
+        "instrumentations": "Instrumentaciones"
+      },
+      "eyebrow": "Java Agent",
+      "railLabel": "Navegación de instrumentaciones",
+      "rightRailLabel": "Historial de versiones",
+      "siblingsTitle": "Instrumentaciones",
+      "tabsAriaLabel": "Secciones de instrumentación",
+      "releaseLabel": "Versión",
+      "latestOption": "{{version}} (última)",
+      "latestBadge": "Última",
+      "sourceAction": "Código en GitHub",
+      "libraryAction": "Sitio de la biblioteca"
     },
     "badges": {
       "disabledByDefault": "Deshabilitado por defecto",

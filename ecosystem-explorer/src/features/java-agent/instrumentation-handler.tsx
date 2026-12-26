@@ -13,10 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { ReactNode } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { InstrumentationDetailPage } from "./instrumentation-detail-page";
 
-export function InstrumentationHandler() {
+export function InstrumentationHandler({ children }: { children?: ReactNode } = {}) {
   const { param } = useParams<{ param: string }>();
 
   const isVersion = /^\d+\.\d+\.\d+$/.test(param as string) || param == "latest";
@@ -24,5 +25,5 @@ export function InstrumentationHandler() {
   if (isVersion) {
     return <Navigate to={`/java-agent/instrumentation?version=${param}`} replace />;
   }
-  return <InstrumentationDetailPage />;
+  return <>{children ?? <InstrumentationDetailPage />}</>;
 }

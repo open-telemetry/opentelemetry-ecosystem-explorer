@@ -115,6 +115,23 @@ export async function loadInstrumentation(
 }
 
 /**
+ * Returns the Java Agent releases that contain `id` (either as a standard or
+ * custom instrumentation), preserving the newest-first order of `versions-index.json`.
+ */
+export async function loadInstrumentationVersions(id: string): Promise<string[]> {
+  const index = await loadVersions();
+  const present = await mapWithConcurrency(
+    index.versions,
+    MAX_INSTRUMENTATION_FETCH_CONCURRENCY,
+    async (entry) => {
+      const manifest = await loadVersionManifest(entry.version);
+      return Boolean(manifest.instrumentations[id] || manifest.custom_instrumentations?.[id]);
+    }
+  );
+  return index.versions.filter((_, i) => present[i]).map((v) => v.version);
+}
+
+/**
  * Loads the consolidated per-version list bundle in a single request. The bundle
  * is the slim shape the list page reads (telemetry collapsed to
  * has_spans/has_metrics/has_events flags); detail pages still load full per-instrumentation
