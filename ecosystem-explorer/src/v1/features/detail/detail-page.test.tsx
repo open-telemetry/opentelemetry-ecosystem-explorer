@@ -415,9 +415,24 @@ describe("CollectorDetailPageV1", () => {
     renderAtRoute("/collector/components/core/otlpreceiver");
 
     const table = screen.getByRole("table", { name: "Stability Levels" });
-    expect(within(table).getByRole("columnheader", { name: "traces" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "Traces" })).toBeInTheDocument();
     expect(within(table).getAllByText("Stable")).toHaveLength(3);
     expect(screen.getByRole("heading", { name: "Stability Legend" })).toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when the Stability anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+    await user.click(screen.getByRole("link", { name: "Stability" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("stability")).toHaveFocus();
   });
 
   it("lists only the releases the component actually appears in", () => {

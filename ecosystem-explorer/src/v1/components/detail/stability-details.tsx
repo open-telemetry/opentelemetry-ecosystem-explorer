@@ -48,6 +48,10 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
   const signals = Array.from(new Set(Object.values(stability ?? {}).flat()));
   const levelOf = (signal: string) =>
     levels.find((level) => stability?.[level]?.includes(signal)) ?? null;
+  // Known signals reuse the translated card badge labels; anything else falls
+  // back to the registry name.
+  const signalLabel = (signal: string) =>
+    t(`card.badges.${signal}.label`, { defaultValue: signal.replace(/_/g, " ") });
   const label = (level: string) =>
     t(`detail.stabilityLabels.${level.toLowerCase()}`, { defaultValue: level });
 
@@ -60,13 +64,19 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
         <p className="td-stability__empty">{t("detail.noStability")}</p>
       ) : (
         <>
-          <div className="td-stability__table-wrap">
+          {/* Focusable so keyboard users can scroll a wide table (Safari doesn't focus scrollers). */}
+          <div
+            className="td-stability__table-wrap"
+            role="group"
+            aria-labelledby="stability-title"
+            tabIndex={0}
+          >
             <table className="td-stability__table" aria-labelledby="stability-title">
               <thead>
                 <tr>
                   {signals.map((signal) => (
                     <th key={signal} scope="col" className="td-stability__signal">
-                      {signal.replace(/_/g, " ")}
+                      {signalLabel(signal)}
                     </th>
                   ))}
                 </tr>

@@ -15,6 +15,7 @@
  */
 
 import { render, screen, within } from "@testing-library/react";
+import i18n from "i18next";
 import { describe, it, expect } from "vite-plus/test";
 
 import { StabilityDetails } from "./stability-details";
@@ -30,7 +31,7 @@ describe("StabilityDetails", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((th) => th.textContent)
-    ).toEqual(["traces", "metrics", "logs"]);
+    ).toEqual(["Traces", "Metrics", "Logs"]);
     expect(
       within(table)
         .getAllByRole("cell")
@@ -43,6 +44,32 @@ describe("StabilityDetails", () => {
     expect(legend[0]).toHaveTextContent(/Beta/);
     expect(legend[0]).toHaveTextContent("Same as Alpha, but the configuration options");
     expect(legend[1]).toHaveTextContent(/Alpha/);
+  });
+
+  it("makes the scrollable table reachable from the keyboard", () => {
+    render(<StabilityDetails stability={{ beta: ["traces"] }} />);
+
+    const scroller = screen.getByRole("group", { name: "Stability Levels" });
+    expect(scroller).toHaveAttribute("tabindex", "0");
+    expect(within(scroller).getByRole("table")).toBeInTheDocument();
+  });
+
+  it("translates known signal names and falls back to the registry name", async () => {
+    const collectorEs = await import("../../../../public/locales/es/collector.json");
+    i18n.addResourceBundle("es", "collector", collectorEs.default, true, true);
+    await i18n.changeLanguage("es");
+
+    try {
+      render(<StabilityDetails stability={{ beta: ["traces", "metrics", "entity_events"] }} />);
+
+      expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
+        "Trazas",
+        "Métricas",
+        "entity events",
+      ]);
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("replaces underscores in signal names", () => {
