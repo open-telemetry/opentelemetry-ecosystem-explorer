@@ -134,6 +134,9 @@ export function SearchFacet({
   const [local, setLocal] = useState(value);
   const [lastProp, setLastProp] = useState(value);
   const debounced = useDebouncedValue(local, debounceMs);
+  const [lastDebounced, setLastDebounced] = useState(debounced);
+  // The value this facet last emitted and hasn't yet seen come back as `value`.
+  const [pendingEcho, setPendingEcho] = useState<string | null>(null);
 
   // Reflect external `value` changes (e.g. the panel's "Clear all") into the
   // input. Render-time sync per React's "storing information from previous
@@ -142,7 +145,16 @@ export function SearchFacet({
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   if (value !== lastProp) {
     setLastProp(value);
-    setLocal(value);
+    setPendingEcho(null);
+    // Our own emit coming back is not an external change: resetting the input
+    // to it would drop any key typed since the debounce fired.
+    if (value !== pendingEcho) setLocal(value);
+  }
+
+  // Mirrors the emit condition in the effect below.
+  if (debounced !== lastDebounced) {
+    setLastDebounced(debounced);
+    if (debounced !== value) setPendingEcho(debounced);
   }
 
   // Emit only when the user's edits settle. Keyed on `debounced` alone: adding
