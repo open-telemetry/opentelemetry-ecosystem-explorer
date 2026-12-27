@@ -309,6 +309,7 @@ libraries:
         import _ "go.opentelemetry.io/otelc-contrib/instrumentation/github.com/apache/cassandra-gocql-driver/v2/otelcgocql"
     semantic_conventions:
       - DATABASE_CLIENT_SPANS
+      - DATABASE_CLIENT_METRICS
     stability: experimental
     telemetry:
       - when: default
@@ -414,6 +415,64 @@ libraries:
                   - java.net.UnknownHostException
                   - server_certificate_invalid
                   - timeout
+              - name: server.address
+                type: string
+                examples:
+                  - /tmp/my.sock
+                  - 10.1.2.80
+                  - example.com
+              - name: server.port
+                type: int
+                examples:
+                  - 80
+                  - 443
+                  - 8080
+        metrics:
+          - name: db.client.operation.duration
+            type: histogram
+            unit: s
+            attributes:
+              - name: db.namespace
+                type: string
+                examples:
+                  - customers
+                  - test.users
+              - name: db.operation.name
+                type: string
+                examples:
+                  - HMSET
+                  - SELECT
+                  - findAndModify
+              - name: db.response.status_code
+                type: string
+                examples:
+                  - 08P01
+                  - "102"
+                  - "404"
+                  - ORA-17002
+              - name: db.system.name
+                type: string
+              - name: error.type
+                type: string
+                examples:
+                  - "500"
+                  - java.net.UnknownHostException
+                  - server_certificate_invalid
+                  - timeout
+              - name: network.peer.address
+                type: string
+                examples:
+                  - /tmp/my.sock
+                  - 10.1.2.80
+              - name: network.peer.port
+                type: int
+                examples:
+                  - 65123
+              - name: network.transport
+                type: string
+                examples:
+                  - tcp
+                  - udp
               - name: server.address
                 type: string
                 examples:
@@ -2729,6 +2788,10 @@ libraries:
                   - gpt-4-0613
               - name: gen_ai.system
                 type: string
+              - name: gen_ai.usage.cache_read.input_tokens
+                type: int
+                examples:
+                  - 1024
               - name: gen_ai.usage.input_tokens
                 type: int
                 examples:
