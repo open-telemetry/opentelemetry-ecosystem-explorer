@@ -94,6 +94,7 @@ export function JavaInstrumentationDetailPageV1() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const releaseSelectId = useId();
+  const releaseErrorId = useId();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabPanelRef = useRef<HTMLDivElement | null>(null);
 
@@ -125,9 +126,8 @@ export function JavaInstrumentationDetailPageV1() {
 
   // Per-instrumentation release presence so the timeline and release selector
   // only link to versions that actually contain this instrumentation.
-  const { data: instrumentationVersions } = useInstrumentationVersions(
-    shouldFetchInstrumentation ? (param ?? "") : ""
-  );
+  const { data: instrumentationVersions, error: instrumentationVersionsError } =
+    useInstrumentationVersions(shouldFetchInstrumentation ? (param ?? "") : "");
 
   const loading =
     versionsLoading || instrumentationLoading || (version === "latest" && !versionsError);
@@ -437,6 +437,7 @@ export function JavaInstrumentationDetailPageV1() {
                     id={releaseSelectId}
                     className="td-facet__select td-java-detail-release__select"
                     value={version}
+                    aria-describedby={instrumentationVersionsError ? releaseErrorId : undefined}
                     onChange={(e) => handleVersionChange(e.target.value)}
                   >
                     {availableVersions.map((v) => (
@@ -445,6 +446,11 @@ export function JavaInstrumentationDetailPageV1() {
                       </option>
                     ))}
                   </select>
+                  {instrumentationVersionsError && (
+                    <p id={releaseErrorId} className="td-java-detail-release__note" role="status">
+                      {t("detail.v1.versionsLoadError")}
+                    </p>
+                  )}
                 </div>
               )}
               {(sourceUrl || libraryLink) && (

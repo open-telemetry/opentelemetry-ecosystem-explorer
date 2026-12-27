@@ -320,6 +320,33 @@ describe("JavaInstrumentationDetailPageV1", () => {
     const timeline = screen.getByRole("region", { name: /version/i });
     expect(within(timeline).getByRole("link", { name: "1.9.0" })).toBeInTheDocument();
     expect(within(timeline).queryByRole("link", { name: "2.0.0" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Could not load other releases.")).not.toBeInTheDocument();
+  });
+
+  it("shows a localized note and keeps the current release when other releases fail to load", () => {
+    vi.mocked(useInstrumentation).mockReturnValue({
+      data: mockInstrumentation,
+      loading: false,
+      error: null,
+    });
+    vi.mocked(useInstrumentationVersions).mockReturnValue({
+      data: null,
+      loading: false,
+      error: new Error("503 Service Unavailable"),
+    });
+
+    renderWithRouter("/java-agent/instrumentation/jdbc?version=1.9.0");
+
+    const timeline = screen.getByRole("region", { name: /version/i });
+    expect(within(timeline).getByRole("link", { name: "1.9.0" })).toBeInTheDocument();
+    expect(within(timeline).queryByRole("link", { name: "2.0.0" })).not.toBeInTheDocument();
+
+    const note = screen.getByRole("status");
+    expect(note).toHaveTextContent("Could not load other releases.");
+
+    const select = screen.getByRole("combobox", { name: /release/i });
+    expect(select).toHaveAttribute("aria-describedby", note.id);
+    expect(within(select).getByRole("option", { name: "1.9.0" })).toBeInTheDocument();
   });
 
   it("renders tooltip triggers as labeled native buttons", () => {

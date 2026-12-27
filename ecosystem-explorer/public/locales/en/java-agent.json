@@ -158,6 +158,7 @@
       "siblingsTitle": "Instrumentations",
       "tabsAriaLabel": "Instrumentation sections",
       "releaseLabel": "Release",
+      "versionsLoadError": "Could not load other releases.",
       "latestOption": "{{version}} (latest)",
       "latestBadge": "Latest",
       "sourceAction": "Source on GitHub",

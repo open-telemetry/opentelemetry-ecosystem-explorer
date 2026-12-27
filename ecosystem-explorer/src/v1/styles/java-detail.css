@@ -120,6 +120,12 @@
   width: 100%;
 }
 
+.td-java-detail-release__note {
+  margin: 0;
+  font-size: var(--td-fs-xs);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
 /* ---------- Details tab sections ---------- */
 
 .td-java-detail-sections {
@@ -291,6 +297,12 @@
   background-color: hsl(var(--card-hsl));
   color: hsl(var(--foreground-hsl));
   box-shadow: 0 1px 2px hsl(var(--foreground-hsl) / 0.08);
+}
+
+/* Clear the fixed navbar (64px desktop, 104px mobile) when "On this page"
+ * scrolls the active tab panel into view. */
+.td-java-detail .td-tabs__panel {
+  scroll-margin-top: calc(var(--td-navbar-height, 64px) + 1rem);
 }
 
 /* Constrain legacy TelemetrySection / ConfigurationSelector controls inside

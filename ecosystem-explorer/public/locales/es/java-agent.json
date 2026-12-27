@@ -158,6 +158,7 @@
       "siblingsTitle": "Instrumentaciones",
       "tabsAriaLabel": "Secciones de instrumentación",
       "releaseLabel": "Versión",
+      "versionsLoadError": "No se pudieron cargar otras versiones.",
       "latestOption": "{{version}} (última)",
       "latestBadge": "Última",
       "sourceAction": "Código en GitHub",
