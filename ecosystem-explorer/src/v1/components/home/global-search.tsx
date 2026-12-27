@@ -86,6 +86,12 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const { t } = useTranslation("home");
   // Display names for ecosystem ids; ids without a translation fall back to the raw id.
   const ecosystemLabel = (id: string) => t(`homeV1.ecosystemNames.${id}`, { defaultValue: id });
+  // A result with no description of its own gets its ecosystem's translated fallback, if any.
+  const resultDescription = (result: SearchResult) =>
+    result.description ||
+    (result.ecosystem
+      ? t(`homeV1.search.fallbackDescriptions.${result.ecosystem}`, { defaultValue: "" })
+      : "");
   const resolvedPlaceholder =
     placeholder ?? t("homeV1.search.placeholder", { total: INTEGRATIONS_STAT_VALUE });
   const [query, setQuery] = useState<string>(() => {
@@ -302,7 +308,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                       role="option"
                       aria-selected={isActive && !isSearchPending}
                       aria-disabled={isSearchPending}
-                      title={r.description}
+                      title={resultDescription(r)}
                       className={
                         "td-search__result-item" +
                         (isActive ? " td-search__result-item--active" : "")
@@ -351,7 +357,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                       </div>
                       <div className="td-search__result-body">
                         <div className="td-search__result-title">{r.title}</div>
-                        <div className="td-search__result-description">{r.description}</div>
+                        <div className="td-search__result-description">{resultDescription(r)}</div>
                         <div className="td-search__result-meta">{metaLine(r, ecosystemLabel)}</div>
                       </div>
                       <div className="td-search__result-pill td-search__result-pill--trail">

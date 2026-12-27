@@ -31,7 +31,9 @@ export function toPythonResult(
   const displayName = entry.display_name?.trim() || entry.name;
   return {
     title: displayName,
-    description: entry.description?.trim() || "OpenTelemetry Python instrumentation",
+    // Empty when the package has none: the search box fills in a translated fallback, so the
+    // cached index stays independent of the interface language.
+    description: entry.description?.trim() ?? "",
     path: `/python/instrumentation/${encodeURIComponent(entry.name)}`,
     type: resultType,
     // The ecosystem name is not in the title or description, so searching "python" needs it here.

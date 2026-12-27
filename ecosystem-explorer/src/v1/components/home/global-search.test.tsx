@@ -125,6 +125,36 @@ describe("GlobalSearch", () => {
     expect(within(option).getByText("Collector · receiver · v0.150.0")).toBeInTheDocument();
   });
 
+  it("fills in the ecosystem's translated fallback for a result with no description", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({
+        title: "click",
+        description: "",
+        path: "/python/instrumentation/opentelemetry-instrumentation-click",
+        ecosystem: "python",
+        facets: [],
+        stability: undefined,
+        version: "0.67b2",
+      }),
+    ]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "click" } });
+
+    const option = await screen.findByRole("option", { name: /click/i });
+    expect(within(option).getByText("OpenTelemetry Python instrumentation")).toBeInTheDocument();
+  });
+
+  it("renders no description line when the result has none and its ecosystem has no fallback", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({ title: "Bare Result", description: "", ecosystem: "collector" }),
+    ]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "bare" } });
+
+    const option = await screen.findByRole("option", { name: /Bare Result/i });
+    expect(option.querySelector(".td-search__result-description")).toHaveTextContent("");
+  });
+
   it("omits the stability pill when a result has no stability (Java Agent items)", async () => {
     mockedSearch.mockResolvedValueOnce([
       makeResult({

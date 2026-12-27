@@ -20,6 +20,10 @@ export type SearchResultEcosystem = "collector" | "java-agent" | "python" | "pag
 
 export interface SearchResult {
   title: string;
+  /**
+   * May be empty. Sources must not put English fallback copy here, because the search index is
+   * cached across language changes; the search box resolves a translated fallback instead.
+   */
   description: string;
   path: string;
   type: "page" | "section" | "item";

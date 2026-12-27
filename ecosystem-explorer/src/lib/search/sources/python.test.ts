@@ -62,10 +62,9 @@ describe("toPythonResult", () => {
     );
   });
 
-  it("uses a generic description when the package has none", () => {
-    expect(toPythonResult(makePackage({ description: null })).description).toBe(
-      "OpenTelemetry Python instrumentation"
-    );
+  it("leaves the description empty when the package has none, for the search box to translate", () => {
+    expect(toPythonResult(makePackage({ description: null })).description).toBe("");
+    expect(toPythonResult(makePackage({ description: "  " })).description).toBe("");
   });
 });
 
