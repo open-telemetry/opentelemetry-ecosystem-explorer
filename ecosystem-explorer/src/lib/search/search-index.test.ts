@@ -26,14 +26,37 @@ vi.mock("@/lib/api/collector-data", () => ({
   loadIndex: vi.fn(),
 }));
 
+vi.mock("@/lib/api/python-data", () => ({
+  loadIndex: vi.fn(),
+}));
+
 describe("search (orchestration)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules();
+    // Healthy and empty unless a test says otherwise, so the other sources stay the focus.
+    const pythonData = await import("@/lib/api/python-data");
+    vi.mocked(pythonData.loadIndex).mockResolvedValue({ ecosystem: "python", packages: [] });
   });
 
-  it("composes pages, instrumentations, and collector components into one ranked index", async () => {
+  it("composes pages, instrumentations, collector components, and Python packages into one ranked index", async () => {
     const javaagentData = await import("@/lib/api/javaagent-data");
     const collectorData = await import("@/lib/api/collector-data");
+    const pythonData = await import("@/lib/api/python-data");
+
+    vi.mocked(pythonData.loadIndex).mockResolvedValue({
+      ecosystem: "python",
+      packages: [
+        {
+          name: "opentelemetry-instrumentation-flask",
+          display_name: "Flask",
+          description: "Flask instrumentation for OpenTelemetry",
+          supports_metrics: true,
+          semantic_convention_status: "migration",
+          version: "0.66b2",
+          releases: [{ version: "0.66b2", hash: "aaaaaaaaaaaa" }],
+        },
+      ],
+    });
 
     vi.mocked(javaagentData.loadVersions).mockResolvedValue({
       versions: [{ version: "1.2.3", is_latest: true }],
@@ -132,6 +155,19 @@ describe("search (orchestration)", () => {
       stability: "stable",
       version: "2.0.0",
     });
+
+    // Python source flows through end-to-end, by display name, package name and ecosystem.
+    for (const query of ["flask", "instrumentation-flask", "python"]) {
+      expect(await search(query)).toContainEqual(
+        expect.objectContaining({
+          title: "Flask",
+          path: "/python/instrumentation/opentelemetry-instrumentation-flask",
+          type: "item",
+          ecosystem: "python",
+          version: "0.66b2",
+        })
+      );
+    }
 
     // The static page surface is always present.
     const pageResults = await search("collector");

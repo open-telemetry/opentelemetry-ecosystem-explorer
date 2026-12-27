@@ -39,6 +39,7 @@
       "collector": "Collector",
       "collector-contrib": "Collector Contrib",
       "java-agent": "Java Agent",
+      "python": "Python",
       "dotnet": ".NET",
       "page": "Page"
     },
@@ -144,7 +145,10 @@
       "error": "Couldn't reach the search index right now. Please try again.",
       "searching": "Searching…",
       "noMatches": "No matches for \"{{query}}\". Try one of the suggestions below.",
-      "overflowFooter": "Showing {{visible}} of {{total}} matches"
+      "overflowFooter": "Showing {{visible}} of {{total}} matches",
+      "fallbackDescriptions": {
+        "python": "OpenTelemetry Python instrumentation"
+      }
     }
   }
 }
