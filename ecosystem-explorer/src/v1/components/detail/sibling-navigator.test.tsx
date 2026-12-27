@@ -146,7 +146,7 @@ describe("OnPageAnchors", () => {
     window.location.hash = "#readme";
     render(
       <>
-        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} />
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} preserveHash />
         <section id="placement" />
       </>
     );
@@ -158,13 +158,31 @@ describe("OnPageAnchors", () => {
     expect(window.location.hash).toBe("#readme");
   });
 
+  it("keeps native fragment navigation unless preserveHash is set", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    scrollIntoView.mockClear();
+    window.location.hash = "";
+    render(
+      <>
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} />
+        <section id="placement" />
+      </>
+    );
+
+    await user.click(screen.getByRole("link", { name: "Where this fits" }));
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#placement");
+  });
+
   it("leaves modified clicks to the browser", async () => {
     const user = userEvent.setup();
     const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
     scrollIntoView.mockClear();
     render(
       <>
-        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} />
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} preserveHash />
         <section id="placement" />
       </>
     );

@@ -433,6 +433,36 @@ describe("CollectorDetailPageV1", () => {
     expect(document.getElementById("distributions")).toHaveFocus();
   });
 
+  it("hides the distributions section for a removed component", () => {
+    mockHooks({ componentVersionsState: { data: ["0.149.0"] } });
+    vi.mocked(useCollectorDeprecations).mockReturnValue({
+      data: {
+        ecosystem: "collector",
+        components: [
+          {
+            id: "core-otlpreceiver",
+            name: "otlpreceiver",
+            distribution: "core",
+            type: "receiver",
+            component_hash: "abc123def456",
+            last_version: "0.149.0",
+            deprecated_in_version: "0.150.0",
+          },
+        ],
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=deprecated");
+
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Distributions" })).not.toBeInTheDocument();
+  });
+
   it("lists only the releases the component actually appears in", () => {
     // Regression: the rail was fed the global versions index, so a component
     // introduced in the newest release still linked every older version. Those

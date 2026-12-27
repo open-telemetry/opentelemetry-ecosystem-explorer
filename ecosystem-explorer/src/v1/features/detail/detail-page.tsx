@@ -274,7 +274,8 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
-    { id: "distributions", label: t("anchors.distributions") },
+    // The latest image no longer ships a removed component, so no distributions section.
+    ...(deprecatedView ? [] : [{ id: "distributions", label: t("anchors.distributions") }]),
   ];
 
   // Right-rail data. Only the releases this component actually appears in: the
@@ -314,7 +315,12 @@ export function CollectorDetailPageV1() {
             items={siblings}
             activeId={component.id}
           />
-          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={selectTab} />
+          <OnPageAnchors
+            anchors={anchors}
+            activeId={activeTab}
+            onSelectTab={selectTab}
+            preserveHash
+          />
         </aside>
 
         <div className="td-detail__main">
@@ -366,7 +372,9 @@ export function CollectorDetailPageV1() {
             </DetailTabs>
           </section>
 
-          <DistributionAvailability distributions={component.status?.distributions} />
+          {!deprecatedView && (
+            <DistributionAvailability distributions={component.status?.distributions} />
+          )}
         </div>
 
         <aside className="td-detail__rail-right" aria-label={t("rightRailLabel")}>

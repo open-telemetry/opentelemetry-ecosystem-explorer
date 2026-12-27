@@ -35,13 +35,13 @@ export function DistributionAvailability({ distributions }: DistributionAvailabi
   const hasDistributions = Boolean(distributions && distributions.length > 0);
 
   return (
-    <section id="distributions" className="td-distros" aria-labelledby="distros-title">
-      <h2 id="distros-title" className="td-distros__title">
+    <section id="distributions" className="td-detail-section" aria-labelledby="distros-title">
+      <h2 id="distros-title" className="td-detail-section__title">
         {t("detail.sections.distributionAvailability")}
       </h2>
       {hasDistributions ? (
         <>
-          <p className="td-distros__lead">{t("detail.distributions.packaged")}</p>
+          <p className="td-detail-section__lead">{t("detail.distributions.packaged")}</p>
           {/* Explicit role: `list-style: none` drops list semantics in Safari/VoiceOver. */}
           <ul className="td-distros__list" role="list">
             {distributions?.map((distribution) => {
@@ -76,7 +76,7 @@ export function DistributionAvailability({ distributions }: DistributionAvailabi
           </ul>
         </>
       ) : (
-        <p className="td-distros__empty">{t("detail.distributions.noInfo")}</p>
+        <p className="td-detail-section__lead">{t("detail.distributions.noInfo")}</p>
       )}
     </section>
   );

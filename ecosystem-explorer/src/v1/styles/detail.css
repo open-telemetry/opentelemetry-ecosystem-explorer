@@ -694,25 +694,6 @@
 
 /* ---------- Distribution availability ---------- */
 
-.td-distros {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.td-distros__title {
-  margin: 0;
-  font-size: var(--td-fs-h2);
-  font-weight: 700;
-}
-
-.td-distros__lead,
-.td-distros__empty {
-  margin: 0;
-  font-size: var(--td-fs-sm);
-  color: hsl(var(--muted-foreground-hsl));
-}
-
 .td-distros__list {
   display: grid;
   grid-template-columns: 1fr;
