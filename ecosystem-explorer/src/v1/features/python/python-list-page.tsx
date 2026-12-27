@@ -185,7 +185,7 @@ export function PythonListPageV1() {
               }
             >
               <Filter className="h-4 w-4" aria-hidden focusable="false" />
-              <span>{tl("facetToggle.label")}</span>
+              <span>{tl("facetToggle.label")}</span>{" "}
               {activeCount > 0 && <span className="td-facet-toggle__badge">{activeCount}</span>}
             </button>
             <DensityToggle

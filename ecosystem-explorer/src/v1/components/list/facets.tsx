@@ -36,6 +36,8 @@ export interface FacetOption<T extends string = string> {
   count?: number;
   /** Optional swatch color shown next to the label (e.g. type-stripe color). */
   swatch?: string;
+  /** Optional explanation shown under the label. */
+  hint?: string;
 }
 
 export interface CheckboxFacetProps<T extends string = string> {
@@ -85,6 +87,7 @@ export function CheckboxFacet<T extends string = string>({
                 checked={set.has(opt.value)}
                 onChange={() => toggle(opt.value)}
                 className="td-facet__input"
+                aria-describedby={opt.hint && `${headingId}-${opt.value}`}
               />
               {opt.swatch && (
                 <span
@@ -98,6 +101,11 @@ export function CheckboxFacet<T extends string = string>({
                 <span className="td-facet__count">{opt.count}</span>
               )}
             </label>
+            {opt.hint && (
+              <p id={`${headingId}-${opt.value}`} className="td-facet__hint">
+                {opt.hint}
+              </p>
+            )}
           </li>
         ))}
       </ul>

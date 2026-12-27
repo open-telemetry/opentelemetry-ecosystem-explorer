@@ -27,12 +27,10 @@ import { LANGUAGES } from "@/i18n/languages";
  * active locale's endonym on the trigger (language code below `lg`), a
  * start-aligned menu, and a check on the active row. Rows list every entry in
  * LANGUAGES. Option labels are endonyms ("English", "Español"), so they read
- * the same in any locale and stay out of the translation files. The rest of
- * the v1 chrome (Docs link, theme labels) is still English-only — wiring it
- * through i18next is a separate pass.
+ * the same in any locale and stay out of the translation files.
  */
 export function LanguageToggle() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation("layout");
   const current = i18n.resolvedLanguage ?? "en";
   const activeLabel = LANGUAGES.find((language) => language.code === current)?.label ?? "English";
 
@@ -40,7 +38,7 @@ export function LanguageToggle() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         className="td-lang-menu__trigger"
-        aria-label={`Select language: ${activeLabel}, ${current.toUpperCase()}`}
+        aria-label={`${t("header.languageSwitcher")}: ${activeLabel}, ${current.toUpperCase()}`}
       >
         <FaGlobe className="td-lang-menu__globe" />
         <span className="td-lang-menu__label">{activeLabel}</span>

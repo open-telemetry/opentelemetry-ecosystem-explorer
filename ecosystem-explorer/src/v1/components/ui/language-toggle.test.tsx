@@ -18,13 +18,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
 import i18n from "i18next";
 import { LanguageToggle } from "./language-toggle";
-import commonEs from "../../../../public/locales/es/common.json";
+import layoutEs from "../../../../public/locales/es/layout.json";
 
 describe("LanguageToggle", () => {
   // The test i18n instance is a shared singleton; reset to English so each
   // case starts from a known active locale regardless of run order.
   beforeEach(async () => {
-    i18n.addResourceBundle("es", "common", commonEs);
+    i18n.addResourceBundle("es", "layout", layoutEs);
     await i18n.changeLanguage("en");
   });
 
@@ -65,8 +65,8 @@ describe("LanguageToggle", () => {
 
     expect(changeLanguage).toHaveBeenCalledWith("es");
     expect(i18n.language).toBe("es");
-    expect(screen.getByRole("button", { name: /select language/i })).toHaveAccessibleName(
-      "Select language: Español, ES"
+    expect(screen.getByRole("button", { name: /seleccionar idioma/i })).toHaveAccessibleName(
+      "Seleccionar idioma: Español, ES"
     );
 
     changeLanguage.mockRestore();

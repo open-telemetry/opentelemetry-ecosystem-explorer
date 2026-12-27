@@ -320,6 +320,41 @@ describe("Ecosystem landing i18n", () => {
       await i18n.changeLanguage("en");
     }
   });
+
+  it.each([
+    {
+      ns: "collector",
+      Landing: CollectorLandingV1,
+      name: "OpenTelemetry Collector",
+      loading: "Cargando Anatomía del pipeline",
+    },
+    {
+      ns: "java-agent",
+      Landing: JavaAgentLandingV1,
+      name: "OpenTelemetry Java Agent",
+      loading: "Cargando Categorías de instrumentación",
+    },
+  ])(
+    "renders the Spanish breadcrumbs and loading label on the $ns landing",
+    async ({ ns, Landing, name, loading }) => {
+      const landingEs = await import(`../../../../public/locales/es/${ns}.json`);
+      const ecosystemEs = await import("../../../../public/locales/es/ecosystem.json");
+      i18n.addResourceBundle("es", ns, landingEs.default, true, true);
+      i18n.addResourceBundle("es", "ecosystem", ecosystemEs.default, true, true);
+      await i18n.changeLanguage("es");
+
+      try {
+        useEcosystemLandingData.mockReturnValue(loadingState);
+        renderRouter(<Landing />);
+
+        const breadcrumb = screen.getByRole("navigation", { name: /breadcrumb/i });
+        expect(breadcrumb).toHaveTextContent(`ExploradorEcosistemas${name}`);
+        expect(screen.getByLabelText(loading)).toBeInTheDocument();
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    }
+  );
 });
 
 describe("Ecosystem landing hero CTAs", () => {
