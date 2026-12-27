@@ -336,6 +336,7 @@ describe("fetchWithCache", () => {
         expect(await fetchWithCache(key, "/url", STORES.METADATA)).toEqual({ test: "value" });
       }
 
+      await vi.waitFor(() => expect(consoleError).toHaveBeenCalled());
       expect(consoleError).toHaveBeenCalledTimes(1);
       expect(consoleError).toHaveBeenCalledWith(
         expect.stringContaining("quota exceeded"),
