@@ -23,7 +23,9 @@
       "subjectsAddedToExistingNamespaces": 3
     }
   },
-  "noMilestone": null,
+  "noMilestone": {
+    "reason": "Three development attributes and one enum value added to the existing browser namespace (#73, #81); no stability change, deprecation or new domain."
+  },
   "relevantCommits": [
     {
       "commit": "17bcc1b51fa3d43d5cb7e0c8dbdea1d653a66016",

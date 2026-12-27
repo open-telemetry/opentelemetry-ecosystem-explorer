@@ -75,7 +75,7 @@ describe("authored history", () => {
     expect(release("semantic-conventions@v1.42.0")?.baseline).toBe("semantic-conventions@v1.41.0");
   });
 
-  it("covers core through v1.46.0, GenAI through its first release and client-side through its import", () => {
+  it("covers core through v1.46.0, GenAI through its first release and client-side through its last reviewed commit", () => {
     const source = (id: string) => data.sources.find((s) => s.id === id);
     expect(source("semantic-conventions")).toMatchObject({
       mode: "release",
@@ -87,7 +87,7 @@ describe("authored history", () => {
     });
     expect(source("semantic-conventions-client-side")).toMatchObject({
       mode: "commit",
-      reviewedThrough: { commit: "83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339" },
+      reviewedThrough: { commit: "652971d26c9a1c01819117bffc673b0e4731e546" },
     });
     expect(source("opentelemetry-specification")?.mode).toBe("frozen");
   });
