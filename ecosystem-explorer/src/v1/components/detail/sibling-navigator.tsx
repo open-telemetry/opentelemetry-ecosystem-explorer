@@ -99,8 +99,8 @@ export interface OnPageAnchor {
   // When set, the anchor drives a tab switch via `onSelectTab` instead of a
   // hash jump. Tab panels are mounted one at a time, so a plain `#id` link
   // can't scroll to a hidden tab — and its hash write would collide with the
-  // tab deep-link hash. Section anchors (no `tab`) keep an `href` for open-in-
-  // new-tab but scroll in place so the hash (and so the tab) is left alone.
+  // tab deep-link hash. Section anchors (no `tab`) stay hash links, unless the
+  // list sets `preserveHash`.
   tab?: DetailTabId;
 }
 
@@ -108,13 +108,18 @@ export interface OnPageAnchorsProps {
   anchors: OnPageAnchor[];
   activeId?: string;
   onSelectTab?: (tab: DetailTabId) => void;
+  // Scroll and focus section anchors in place, leaving the URL fragment alone.
+  // For pages where the fragment holds state (the Collector detail page keeps
+  // the selected tab there). Elsewhere anchors are native fragment links, so
+  // the section is shareable and Back undoes the jump.
+  preserveHash?: boolean;
 }
 
 /*
  * Scroll to a section and move focus to it without touching the URL fragment.
- * The fragment doubles as the active-tab state (`#readme`, `#attributes`, ...),
- * so a plain `#id` jump would reset the selected tab. Modified clicks fall
- * through to the browser (open in a new tab, copy the link, ...).
+ * Used when the fragment doubles as state (`#readme`, `#attributes`, ... pick
+ * the active tab), where a plain `#id` jump would reset it. Modified clicks
+ * fall through to the browser (open in a new tab, copy the link, ...).
  */
 function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -129,7 +134,12 @@ function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
   target.focus({ preventScroll: true });
 }
 
-export function OnPageAnchors({ anchors, activeId, onSelectTab }: OnPageAnchorsProps) {
+export function OnPageAnchors({
+  anchors,
+  activeId,
+  onSelectTab,
+  preserveHash = false,
+}: OnPageAnchorsProps) {
   const { t } = useTranslation("detail");
   if (anchors.length === 0) return null;
   return (
@@ -151,7 +161,7 @@ export function OnPageAnchors({ anchors, activeId, onSelectTab }: OnPageAnchorsP
                 <a
                   href={`#${a.id}`}
                   className={className}
-                  onClick={(event) => scrollToSection(event, a.id)}
+                  onClick={preserveHash ? (event) => scrollToSection(event, a.id) : undefined}
                 >
                   {a.label}
                 </a>

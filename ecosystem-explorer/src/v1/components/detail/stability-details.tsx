@@ -56,12 +56,12 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
     t(`detail.stabilityLabels.${level.toLowerCase()}`, { defaultValue: level });
 
   return (
-    <section id="stability" className="td-stability" aria-labelledby="stability-title">
-      <h2 id="stability-title" className="td-stability__title">
+    <section id="stability" className="td-detail-section" aria-labelledby="stability-title">
+      <h2 id="stability-title" className="td-detail-section__title">
         {t("detail.sections.stabilityLevels")}
       </h2>
       {signals.length === 0 ? (
-        <p className="td-stability__empty">{t("detail.noStability")}</p>
+        <p className="td-detail-section__lead">{t("detail.noStability")}</p>
       ) : (
         <>
           {/* Focusable so keyboard users can scroll a wide table (Safari doesn't focus scrollers). */}
@@ -100,7 +100,7 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
             </table>
           </div>
 
-          <h3 className="td-stability__legend-title">{t("detail.sections.stabilityLegend")}</h3>
+          <h3 className="td-detail-section__subtitle">{t("detail.sections.stabilityLegend")}</h3>
           <ul className="td-stability__legend" role="list">
             {levels.map((level) => {
               const description = t(`detail.stabilityDescriptions.${level.toLowerCase()}`, {

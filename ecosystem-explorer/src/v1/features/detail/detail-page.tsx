@@ -314,7 +314,12 @@ export function CollectorDetailPageV1() {
             items={siblings}
             activeId={component.id}
           />
-          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={selectTab} />
+          <OnPageAnchors
+            anchors={anchors}
+            activeId={activeTab}
+            onSelectTab={selectTab}
+            preserveHash
+          />
         </aside>
 
         <div className="td-detail__main">
