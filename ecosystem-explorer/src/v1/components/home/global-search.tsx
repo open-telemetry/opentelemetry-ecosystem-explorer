@@ -86,7 +86,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const { t } = useTranslation("home");
   // Display names for ecosystem ids; ids without a translation fall back to the raw id.
   const ecosystemLabel = (id: string) => t(`homeV1.ecosystemNames.${id}`, { defaultValue: id });
-  // A result with no description of its own gets its ecosystem's translated fallback, if any.
+  // Results are cached across language changes, so the fallback is translated here, not stored on them.
   const resultDescription = (result: SearchResult) =>
     result.description ||
     (result.ecosystem
