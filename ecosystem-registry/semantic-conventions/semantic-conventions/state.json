@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sources": {
     "semantic-conventions": {
-      "cursor": null,
+      "cursor": "semantic-conventions@v1.46.0",
       "order": [
         "semantic-conventions@v1.45.0",
         "semantic-conventions@v1.46.0"
@@ -13,14 +13,14 @@
           "commit": "fb30ca17193b551473b1f43c315482918ab6987c",
           "kind": "release",
           "source": "semantic-conventions",
-          "status": "pending",
+          "status": "complete",
           "tag": "v1.45.0"
         },
         "semantic-conventions@v1.46.0": {
           "commit": "e89c49e8010fc5e370b25dbd0b0e038b0bab21e2",
           "kind": "release",
           "source": "semantic-conventions",
-          "status": "pending",
+          "status": "complete",
           "tag": "v1.46.0"
         }
       }
