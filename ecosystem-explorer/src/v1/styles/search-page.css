@@ -67,3 +67,10 @@
   opacity: 0.6;
   transition: opacity 0.15s ease;
 }
+
+/* Pagination for the previous query's results: dimmed like the rows, and `inert` in the
+   markup keeps it out of reach of the pointer, the keyboard and assistive tech. */
+.td-search-page__pagination--stale {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}

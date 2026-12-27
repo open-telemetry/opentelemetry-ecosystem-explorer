@@ -177,24 +177,45 @@ export function SearchPageV1() {
               >
                 {pageResults.map((result) => (
                   <li key={`${result.type}:${result.path}`}>
+                    {/* While loading, these rows belong to the previous query: dimming them is
+                        not enough, so block activation the way GlobalSearch does (#1587). Plain
+                        and modifier clicks (and Enter, which fires click) go through onClick;
+                        middle-click goes through onAuxClick. */}
                     <Link
                       to={result.path}
                       className="td-search__result-item"
                       title={searchResultDescription(result, t)}
+                      aria-disabled={loading}
+                      tabIndex={loading ? -1 : undefined}
+                      onClick={(e) => {
+                        if (loading) e.preventDefault();
+                      }}
+                      onAuxClick={(e) => {
+                        if (loading) e.preventDefault();
+                      }}
                     >
                       <SearchResultRow result={result} />
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onChange={(next) => {
-                  update({ page: next });
-                  window.scrollTo({ top: 0 });
-                }}
-              />
+              {/* `totalPages` still counts the previous query's matches while loading, and
+                  `Pagination` has no disabled state: guard `onChange` and make the control
+                  inert, so Next cannot skip the first page of the new query's results. */}
+              <div
+                className={`td-search-page__pagination${loading ? " td-search-page__pagination--stale" : ""}`}
+                inert={loading}
+              >
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onChange={(next) => {
+                    if (loading) return;
+                    update({ page: next });
+                    window.scrollTo({ top: 0 });
+                  }}
+                />
+              </div>
             </>
           )}
         </div>

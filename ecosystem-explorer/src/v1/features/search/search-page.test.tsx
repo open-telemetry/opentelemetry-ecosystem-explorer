@@ -133,6 +133,67 @@ describe("SearchPageV1", () => {
     expect(screen.queryByText("30 matches")).not.toBeInTheDocument();
   });
 
+  it("does not navigate to the previous query's rows while a new query is loading", async () => {
+    let resolveKafka!: (results: SearchResult[]) => void;
+    mockedSearch.mockResolvedValueOnce(MATCHES).mockReturnValueOnce(
+      new Promise<SearchResult[]>((resolve) => {
+        resolveKafka = resolve;
+      })
+    );
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "kafka" },
+    });
+    await waitFor(() => expect(location()).toBe("/search?q=kafka"));
+    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
+
+    const stale = rows()[0];
+    expect(stale).toHaveAttribute("href", "/java-agent/1");
+    expect(stale).toHaveAttribute("aria-disabled", "true");
+    expect(stale).toHaveAttribute("tabindex", "-1");
+
+    // A plain click (and Enter, which fires click) must not open the "http" match.
+    fireEvent.click(stale);
+    expect(location()).toBe("/search?q=kafka");
+    // Link has no auxclick handler of its own, so a prevented default means the guard ran.
+    const middleClick = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 });
+    expect(fireEvent(stale, middleClick)).toBe(false);
+
+    // Once the new results land, rows are links again.
+    resolveKafka(makeResults("collector", 3));
+    await screen.findByText("3 matches");
+    expect(rows()[0]).toHaveAttribute("href", "/collector/1");
+    expect(rows()[0]).toHaveAttribute("aria-disabled", "false");
+    expect(rows()[0]).not.toHaveAttribute("tabindex");
+  });
+
+  it("does not page through the previous query's results while a new query is loading", async () => {
+    mockedSearch.mockResolvedValueOnce(MATCHES).mockReturnValueOnce(new Promise(() => {}));
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "kafka" },
+    });
+    await waitFor(() => expect(location()).toBe("/search?q=kafka"));
+    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith("kafka"));
+
+    // Still the "http" page count: following Next would open page 2 of "kafka" once it lands.
+    expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Pagination" }).closest("[inert]")
+    ).not.toBeNull();
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(location()).toBe("/search?q=kafka");
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
   it("clamps an out-of-range page to the last page", async () => {
     mockedSearch.mockResolvedValue(MATCHES);
     renderPage("/search?q=http&page=9");
