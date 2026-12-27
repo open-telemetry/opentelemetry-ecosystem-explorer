@@ -1,65 +1,65 @@
 {
   "landing": {
     "page": {
-      "title": "Semantic Conventions",
-      "description": "The shared attribute and signal vocabulary that keeps telemetry consistent across languages, frameworks, and vendors."
+      "title": "Convenciones semánticas",
+      "description": "El vocabulario compartido de atributos y señales que mantiene la coherencia de la telemetría entre lenguajes, frameworks y proveedores."
     },
     "timelineCard": {
-      "title": "Semantic Convention Timeline",
-      "description": "Follow domains like HTTP, database, and messaging from their first introduction through stability milestones, deprecations, and migrations."
+      "title": "Cronología de las convenciones semánticas",
+      "description": "Sigue dominios como HTTP, bases de datos y mensajería desde su primera aparición hasta sus hitos de estabilidad, su obsolescencia y sus migraciones."
     },
     "resources": {
-      "heading": "Resources",
+      "heading": "Recursos",
       "items": {
-        "specSite": "OpenTelemetry Semantic Conventions Specification"
+        "specSite": "Especificación de las convenciones semánticas de OpenTelemetry"
       }
     }
   },
   "timeline": {
     "page": {
-      "eyebrow": "OpenTelemetry / Semantic Conventions",
-      "title": "Semantic Convention Timeline",
-      "description": "Follow major domains from early definitions through migrations and stability milestones. The space between events is elapsed time.",
-      "loadError": "Failed to load the timeline: {{message}}"
+      "eyebrow": "OpenTelemetry / Convenciones semánticas",
+      "title": "Cronología de las convenciones semánticas",
+      "description": "Sigue los principales dominios desde sus primeras definiciones hasta sus migraciones e hitos de estabilidad. El espacio entre eventos representa el tiempo transcurrido.",
+      "loadError": "No se pudo cargar la cronología: {{message}}"
     },
-    "chartAriaLabel": "Calendar timeline, horizontally scrollable",
-    "readingNote": "Each symbol marks a milestone’s date; nearby milestones use separate rows for readability. Select a milestone for its exact date and source. A milestone does not declare a whole domain stable.",
-    "empty": "No milestones match these filters.",
+    "chartAriaLabel": "Cronología con desplazamiento horizontal",
+    "readingNote": "Cada símbolo marca la fecha de un hito; los hitos cercanos aparecen en filas separadas para facilitar la lectura. Selecciona un hito para ver su fecha exacta y su fuente. Un hito no significa que todo el dominio se declare estable.",
+    "empty": "Ningún hito coincide con estos filtros.",
     "lane": {
-      "elapsed": "{{duration}} between shown milestones"
+      "elapsed": "{{duration}} entre los hitos mostrados"
     },
     "status": {
       "summary": "{{milestones}} · {{domains}}",
-      "milestoneCount_one": "{{count}} milestone",
-      "milestoneCount_other": "{{count}} milestones",
-      "domainCount_one": "{{count}} domain",
-      "domainCount_other": "{{count}} domains"
+      "milestoneCount_one": "{{count}} hito",
+      "milestoneCount_other": "{{count}} hitos",
+      "domainCount_one": "{{count}} dominio",
+      "domainCount_other": "{{count}} dominios"
     },
     "filters": {
       "scope": {
-        "label": "Milestones",
-        "major": "Major domain stories",
-        "all": "All curated milestones"
+        "label": "Hitos",
+        "major": "Hitos principales de cada dominio",
+        "all": "Todos los hitos recopilados"
       },
       "domain": {
-        "label": "Domain",
-        "all": "All domains"
+        "label": "Dominio",
+        "all": "Todos los dominios"
       },
       "type": {
-        "label": "Event type",
-        "all": "All event types",
-        "domain": "Introduced",
-        "stability": "Stability",
-        "change": "Changed",
-        "deprecation": "Deprecated",
-        "removed": "Removed",
-        "moved": "Moved",
+        "label": "Tipo de evento",
+        "all": "Todos los tipos de evento",
+        "domain": "Introducido",
+        "stability": "Estabilidad",
+        "change": "Modificado",
+        "deprecation": "Obsoleto",
+        "removed": "Eliminado",
+        "moved": "Trasladado",
         "baseline": "Base de facto"
       },
-      "reset": "Reset view"
+      "reset": "Restablecer vista"
     },
     "legend": {
-      "heading": "Legend",
+      "heading": "Leyenda",
       "descriptions": {
         "domain": "Un dominio o una convención aparece por primera vez en la especificación.",
         "baseline": "Una referencia de compatibilidad para la instrumentación existente: las directrices de OpenTelemetry citan esta versión al explicar qué valores predeterminados de telemetría conservar mientras evolucionan las convenciones. Esto ayuda a evitar cambios inesperados en paneles y alertas. No significa que las convenciones sean formalmente estables ni que todo el mundo utilice esta versión.",
@@ -71,13 +71,13 @@
       }
     },
     "detail": {
-      "empty": "Select a milestone to see its details.",
+      "empty": "Selecciona un hito para ver sus detalles.",
       "sourceLink": "Ver la fuente",
-      "lineageLink": "Earlier working draft · 13 May 2019",
-      "firstReleaseNote": "First specification tag containing this change: {{version}}.",
-      "specCommitDate": "Spec commit date (UTC)",
-      "commitDate": "Commit date (UTC)",
-      "releaseDate": "Release date (UTC)",
+      "lineageLink": "Borrador de trabajo anterior · 13 de mayo de 2019",
+      "firstReleaseNote": "Primera etiqueta de la especificación que incluye este cambio: {{version}}.",
+      "specCommitDate": "Fecha del commit de la especificación (UTC)",
+      "commitDate": "Fecha del commit (UTC)",
+      "releaseDate": "Fecha de publicación (UTC)",
       "baselineNote": "Aquí, «base de facto» significa una versión citada en las directrices de OpenTelemetry para mantener la compatibilidad de la instrumentación existente. Por ejemplo, cambiar los nombres de los atributos puede romper consultas, paneles y alertas, por lo que las directrices piden conservar los valores predeterminados existentes mientras evolucionan las nuevas convenciones. Esos valores pueden proceder de esta versión o de una anterior. Es una etiqueta de Explorer, no un estado oficial de estabilidad ni una afirmación de que todo el mundo utilice la misma versión. La fecha mostrada es la de publicación de la versión citada, no la de incorporación de las directrices ni la de su adopción generalizada.",
       "heading": "Detalles del hito"
     }

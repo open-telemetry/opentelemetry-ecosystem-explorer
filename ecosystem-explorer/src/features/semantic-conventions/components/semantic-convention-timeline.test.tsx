@@ -16,9 +16,11 @@
 
 import { StrictMode } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import i18n from "i18next";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { SemanticConventionTimeline } from "./semantic-convention-timeline";
 import type { TimelineData } from "../types";
+import semanticConventionsEs from "../../../../public/locales/es/semantic-conventions.json";
 
 function domainOptionLabels() {
   return within(screen.getByLabelText("Domain"))
@@ -104,6 +106,31 @@ const SAMPLE_DATA: TimelineData = {
 };
 
 describe("SemanticConventionTimeline", () => {
+  it("renders the Spanish filters, counts and details when the language is switched", async () => {
+    i18n.addResourceBundle("es", "semantic-conventions", semanticConventionsEs, true, true);
+    await i18n.changeLanguage("es");
+
+    try {
+      render(<SemanticConventionTimeline data={SAMPLE_DATA} />);
+
+      expect(screen.getByRole("status")).toHaveTextContent("3 hitos · 2 dominios");
+      expect(
+        screen.getByRole("region", { name: "Cronología con desplazamiento horizontal" })
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByLabelText("Tipo de evento"))
+          .getAllByRole("option")
+          .map((option) => option.textContent)
+      ).toEqual(["Todos los tipos de evento", "Introducido", "Estabilidad"]);
+
+      fireEvent.change(screen.getByLabelText("Dominio"), { target: { value: "db" } });
+      expect(screen.getByRole("status")).toHaveTextContent("1 hito · 1 dominio");
+      expect(screen.getByText("Fecha de publicación (UTC)")).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
   it("defaults to major-milestone scope and selects the earliest visible event", () => {
     render(<SemanticConventionTimeline data={SAMPLE_DATA} />);
 

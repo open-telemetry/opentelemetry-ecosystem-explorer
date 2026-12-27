@@ -94,6 +94,13 @@
   font-family: inherit;
 }
 
+/* Keeps the Spanish labels inside a 320px screen. */
+@media (max-width: 359px) {
+  .td-density__btn {
+    padding-inline: 0.375rem;
+  }
+}
+
 .td-density__btn + .td-density__btn {
   border-left: 1px solid hsl(var(--border-hsl));
 }

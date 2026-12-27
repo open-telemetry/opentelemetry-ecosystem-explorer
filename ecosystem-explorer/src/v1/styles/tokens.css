@@ -72,6 +72,9 @@
     --muted-foreground-hsl: 228 16% 72%; /* #adb1c5: 6.68:1 on --muted */
     --border-hsl: 229 15% 23%; /* #323543 */
     --color-error-hsl: 0 91% 82%; /* deprecated pill: 71% measured 4.33:1 on its tinted fill */
+    --color-success-hsl: 142 69% 58%;
+    --color-info-hsl: 212 96% 78%;
+    --color-warning-hsl: 27 96% 61%;
 
     /*
      * Syntax highlight tokens — tuned to clear WCAG AA (4.5:1+) on the
@@ -106,6 +109,9 @@
     --muted-foreground-hsl: 215 16% 40%;
     --border-hsl: 214 32% 85%;
     --color-error-hsl: 0 74% 42%;
+    --color-success-hsl: 143 64% 24%;
+    --color-info-hsl: 224 76% 44%; /* 48% measured 4.33:1 on a pill over muted */
+    --color-warning-hsl: 15 79% 34%;
 
     /* Syntax highlight tokens — deepened to clear WCAG AA (4.5:1+) on light code surfaces. */
     --syntax-comment-hsl: 215 16% 36%;
