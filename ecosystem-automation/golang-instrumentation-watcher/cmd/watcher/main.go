@@ -1,9 +1,9 @@
 // Command watcher scans upstream repositories and writes a versioned
 // instrumentation inventory into the ecosystem registry.
 //
-// For each target it inventories two versions: the latest bare release tag and
-// a snapshot of the main branch. The release is skipped when it has already
-// been inventoried. Tagless repositories get a snapshot only.
+// For each target it inventories the latest bare release tag. The release is
+// skipped when it has already been inventoried, and tagless repositories are
+// skipped until a release is published.
 //
 // Usage:
 //
@@ -30,8 +30,6 @@ import (
 	"github.com/open-telemetry/opentelemetry-ecosystem-explorer/golang-instrumentation-watcher/repo"
 )
 
-const mainBranch = "main"
-
 type ParserStrategy string
 
 const (
@@ -53,7 +51,6 @@ func (p *ParserStrategy) UnmarshalYAML(value *yaml.Node) error {
 type Target struct {
 	URL      string         `yaml:"url"`
 	Strategy ParserStrategy `yaml:"strategy"`
-	Branch   string         `yaml:"branch,omitempty"`
 }
 
 // ConfigurationCatalogTarget describes the central otelc checkout and catalog
@@ -184,39 +181,25 @@ func main() {
 }
 
 func syncRepo(log *conf.Log, target Target, baseDir, inventoryDir string, catalog *instrumentation.ConfigurationCatalog) error {
-	branch := target.Branch
-	if branch == "" {
-		branch = mainBranch
-	}
-
 	releaseTag, err := repo.LatestReleaseTag(target.URL)
-	if err != nil && !errors.Is(err, repo.ErrNoReleaseTag) {
+	if errors.Is(err, repo.ErrNoReleaseTag) {
+		log.Info("No release tag found, skipping ⏭️", "url", target.URL)
+		return nil
+	}
+	if err != nil {
 		return err
 	}
 
 	mgr := inventory.NewManager(inventoryDir)
-
-	if releaseTag != "" {
-		snapshotVersion, err := inventory.NextSnapshot(releaseTag)
-		if err != nil {
-			return err
-		}
-
-		if mgr.VersionExists(releaseTag) {
-			log.Info("Release already inventoried ⏭️", "version", releaseTag, "url", target.URL)
-		} else if err := syncVersion(log, target, baseDir, mgr, releaseTag, releaseTag, false, catalog); err != nil {
-			return err
-		}
-
-		return syncVersion(log, target, baseDir, mgr, branch, snapshotVersion, true, catalog)
+	if mgr.VersionExists(releaseTag) {
+		log.Info("Release already inventoried ⏭️", "version", releaseTag, "url", target.URL)
+		return nil
 	}
 
-	// No tags found, so just sync the branch as a snapshot
-	const snapshotVersion = "v0.0.1-SNAPSHOT"
-	return syncVersion(log, target, baseDir, mgr, branch, snapshotVersion, true, catalog)
+	return syncVersion(log, target, baseDir, mgr, releaseTag, releaseTag, catalog)
 }
 
-func syncVersion(log *conf.Log, target Target, baseDir string, mgr *inventory.Manager, ref, version string, snapshot bool, catalog *instrumentation.ConfigurationCatalog) error {
+func syncVersion(log *conf.Log, target Target, baseDir string, mgr *inventory.Manager, ref, version string, catalog *instrumentation.ConfigurationCatalog) error {
 	repoInfo, err := repo.CheckoutAt(target.URL, baseDir, ref)
 	if err != nil {
 		return err
@@ -251,11 +234,6 @@ func syncVersion(log *conf.Log, target Target, baseDir string, mgr *inventory.Ma
 	}
 	if err := mgr.Save(version, result.Libraries); err != nil {
 		return err
-	}
-	if snapshot {
-		if _, err := mgr.CleanupSnapshotsExcept(version); err != nil {
-			return err
-		}
 	}
 
 	log.Info("Inventory written 📦",
