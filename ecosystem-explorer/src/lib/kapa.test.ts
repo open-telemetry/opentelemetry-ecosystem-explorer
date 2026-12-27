@@ -14,7 +14,15 @@
  * limitations under the License.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { KAPA_SCRIPT_SRC, type KapaOptions, kapaScriptAttributes, loadKapa } from "@/lib/kapa";
+import { createInstance, type Resource } from "i18next";
+import {
+  KAPA_SCRIPT_SRC,
+  type KapaOptions,
+  kapaScriptAttributes,
+  kapaStrings,
+  loadKapa,
+} from "@/lib/kapa";
+import enLayout from "../../public/locales/en/layout.json";
 
 const options: KapaOptions = {
   websiteId: "site-id",
@@ -33,6 +41,31 @@ function cleanup() {
   delete window.Kapa;
   vi.unstubAllGlobals();
 }
+
+describe("kapaStrings", () => {
+  async function layoutT(resources: Resource) {
+    const i18n = createInstance();
+    await i18n.init({ lng: "en", ns: ["layout"], defaultNS: "layout", resources });
+    return i18n.getFixedT(null, "layout");
+  }
+
+  it("resolves the strings from the layout namespace", async () => {
+    const t = await layoutT({ en: { layout: enLayout } });
+    expect(kapaStrings(t)).toEqual(enLayout.askAi);
+  });
+
+  it("falls back to defaults when the locale file failed to load", async () => {
+    const strings = kapaStrings(await layoutT({}));
+    expect(strings).toEqual({
+      modalTitle: "OpenTelemetry AI",
+      disclaimer: "Answers can be wrong.",
+      exampleQuestions: [],
+    });
+    expect(kapaScriptAttributes({ ...options, strings })).not.toHaveProperty(
+      "data-example-questions"
+    );
+  });
+});
 
 describe("kapaScriptAttributes", () => {
   it("passes the website id, strings and theme selector", () => {

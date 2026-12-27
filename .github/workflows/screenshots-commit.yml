@@ -54,9 +54,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-          # Persisted credentials are required so the later `git push origin
-          # otelbot/screenshots` step can authenticate.
+          # Persisted credentials are required so the later `git push` to the
+          # otelbot/screenshots branch can authenticate.
           persist-credentials: true
 
       - name: Download screenshots artifact
@@ -92,63 +91,13 @@ jobs:
           DIFF_REPORT_PATH: /tmp/diff-artifact/diff-report.json
         run: python3 .github/scripts/build-screenshots-comment.py
 
-      - name: Commit screenshots to otelbot/screenshots branch
+      - name: Publish screenshots to otelbot/screenshots branch
         env:
           PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
         run: |
-          if git ls-remote --exit-code --heads origin otelbot/screenshots > /dev/null 2>&1; then
-            git fetch origin otelbot/screenshots
-            git checkout -B otelbot/screenshots FETCH_HEAD
-          else
-            git checkout --orphan otelbot/screenshots
-            git rm -rf . --quiet 2>/dev/null || true
-            git clean -fd --quiet
-            git commit --allow-empty -m "chore: initialize screenshots branch"
-            git push origin otelbot/screenshots
-          fi
-
-          rm -rf -- "${PR_NUMBER}"
-          mkdir -p -- "${PR_NUMBER}"
-          UNEXPECTED=$(find /tmp/screenshots -mindepth 1 -maxdepth 1 -type f ! -name "*.png")
-          if [ -n "$UNEXPECTED" ]; then
-            echo "::error::Unexpected file types in screenshots artifact:"
-            echo "$UNEXPECTED"
-            exit 1
-          fi
-
-          while IFS= read -r -d '' f; do
-            size=$(stat -c%s "$f")
-            if [ "$size" -gt $((5 * 1024 * 1024)) ]; then
-              echo "::error::File exceeds 5 MB limit: $f ($size bytes)"
-              exit 1
-            fi
-          done < <(find /tmp/screenshots -mindepth 1 -maxdepth 1 -type f -name "*.png" -print0)
-
-          find /tmp/screenshots -mindepth 1 -maxdepth 1 -type f -name "*.png" -exec cp -- {} "${PR_NUMBER}/" \;
-
-          # Replace any prior diffs subtree, then copy fresh diff PNGs (if the
-          # capture step produced any). Absent baseline -> no diff artifact ->
-          # nothing to copy here, and the diffs/ subdir simply stays empty.
-          rm -rf -- "${PR_NUMBER}/diffs"
-          if [ -d /tmp/diff-artifact/diffs ] && [ -n "$(find /tmp/diff-artifact/diffs -name '*.png' -print -quit)" ]; then
-            mkdir -p "${PR_NUMBER}/diffs/main"
-            while IFS= read -r -d '' f; do
-              size=$(stat -c%s "$f")
-              if [ "$size" -gt $((5 * 1024 * 1024)) ]; then
-                echo "::error::Diff file exceeds 5 MB limit: $f ($size bytes)"
-                exit 1
-              fi
-            done < <(find /tmp/diff-artifact/diffs -type f -name "*.png" -print0)
-            # Preserve relative subdirs: diff-screenshots.mjs writes diff PNGs
-            # at `<diffDir>/<rel>`, and the PR-comment link uses that same `<rel>`,
-            # so flattening here would 404 (or collide) for any nested diff path.
-            rsync -a --prune-empty-dirs --include='*/' --include='*.png' --exclude='*' \
-              /tmp/diff-artifact/diffs/ "${PR_NUMBER}/diffs/main/"
-          fi
-
-          git add -A -- "${PR_NUMBER}/"
-          git diff --quiet --exit-code --cached || git commit -m "docs: update screenshots for PR #${PR_NUMBER}"
-          git push origin otelbot/screenshots
+          .github/scripts/publish-screenshots.sh "docs: update screenshots for PR #${PR_NUMBER}" \
+            "$PWD/.github/scripts/update-pr-screenshots.sh" \
+            "$PR_NUMBER" /tmp/screenshots /tmp/diff-artifact/diffs
 
       - name: Get otelbot token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

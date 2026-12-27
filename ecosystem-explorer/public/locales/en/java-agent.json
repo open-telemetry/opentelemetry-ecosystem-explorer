@@ -108,6 +108,14 @@
     "description_other": "Explore {{count}} available instrumentations.",
     "invalidVersion": "Version \"{{version}}\" was not found. Showing the latest version ({{latest}}) instead.",
     "dismiss": "Dismiss",
+    "crumbs": {
+      "explorer": "Explorer",
+      "javaAgent": "Java Agent",
+      "instrumentations": "Instrumentations"
+    },
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Instrumentations",
+    "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
     "loading": "Loading instrumentations...",
     "error": {
       "title": "Error loading data",
@@ -239,7 +247,25 @@
   },
   "configList": {
     "title": "Configuration Options Explorer",
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Configuration",
     "description": "Explore all configuration options across instrumentations. Search by normal name, declarative representation, or description.",
+    "formatToggleAriaLabel": "Configuration format",
+    "crumbs": {
+      "explorer": "Explorer",
+      "javaAgent": "Java Agent",
+      "configuration": "Configuration"
+    },
+    "facets": {
+      "type": {
+        "title": "Type"
+      },
+      "stability": {
+        "title": "Stability",
+        "stable": "Stable",
+        "development": "Development"
+      }
+    },
     "search": {
       "ariaLabel": "Search configurations",
       "placeholder": "Search configurations, descriptions, or instrumentations..."
@@ -322,6 +348,7 @@
   },
   "configCard": {
     "default": "Default:",
+    "emptyDefault": "(empty)",
     "examples": "Examples:",
     "usageCount_one": "{{count}} Instrumentation using this configuration",
     "usageCount_other": "{{count}} Instrumentations using this configuration"
@@ -341,6 +368,7 @@
     "label": "Version"
   },
   "multiGroupCard": {
+    "label": "{{name}} group with {{count}} instrumentations",
     "versions_one": "{{count}} version",
     "versions_other": "{{count}} versions"
   },

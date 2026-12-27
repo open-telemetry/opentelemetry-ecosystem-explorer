@@ -17,6 +17,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vite-plus/test";
+import i18n from "i18next";
 import { V1App } from "@/v1/V1App";
 import { ThemeProvider } from "@/theme-context";
 import {
@@ -27,6 +28,7 @@ import {
   useComponentVersions,
 } from "@/hooks/use-collector-data";
 import type { CollectorComponent, DeprecatedIndexComponent } from "@/types/collector";
+import layoutEs from "../../public/locales/es/layout.json";
 
 vi.mock("@/hooks/use-collector-data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-collector-data")>()),
@@ -65,6 +67,22 @@ vi.mock("@/hooks/use-javascript-data", () => ({
         }
       : { data: null, loading: false, error: null },
 }));
+
+vi.mock("@/hooks/use-javaagent-data", async (importOriginal) => {
+  // The same objects on every call, as the real hooks return them.
+  const index = {
+    versions: [
+      { version: "2.0.0", is_latest: true },
+      { version: "1.9.0", is_latest: false },
+    ],
+  };
+  const list = [{ name: "jdbc", scope: { name: "jdbc" }, has_spans: true, has_metrics: false }];
+  return {
+    ...(await importOriginal<typeof import("@/hooks/use-javaagent-data")>()),
+    useVersions: () => ({ data: index, loading: false, error: null }),
+    useInstrumentations: () => ({ data: list, loading: false, error: null }),
+  };
+});
 
 const receiver: CollectorComponent = {
   id: "core-otlpreceiver",
@@ -160,6 +178,29 @@ describe("V1App", () => {
     expect(container.querySelector(".v1-app > main")).toHaveClass("min-h-screen");
   });
 
+  it("shows the route loading fallback in Spanish when the language is switched", async () => {
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+
+    try {
+      // No other test in this file visits this route, so its lazy page is still loading here.
+      render(
+        <ThemeProvider>
+          <MemoryRouter initialEntries={["/semantic-conventions"]}>
+            <V1App />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+
+      const fallback = screen.getByRole("status");
+      expect(fallback).toHaveTextContent("Cargando…");
+      expect(fallback).toHaveTextContent("Esto puede tardar un momento");
+      await waitForRoute();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
   it("serves /javascript/instrumentation", async () => {
     render(
       <ThemeProvider>
@@ -190,6 +231,26 @@ describe("V1App", () => {
       })
     ).toBeInTheDocument();
     // The app shell owns the only <main>; the detail page must not add another.
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+  });
+
+  it.each([
+    ["/java-agent/instrumentation", "/java-agent/instrumentation/jdbc"],
+    ["/java-agent/instrumentation/latest", "/java-agent/instrumentation/jdbc"],
+    ["/java-agent/instrumentation/1.9.0", "/java-agent/instrumentation/jdbc?version=1.9.0"],
+  ])("serves the Java Agent instrumentation list at %s", async (path, detailHref) => {
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Java Agent Instrumentations" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^JDBC/i })).toHaveAttribute("href", detailHref);
     expect(container.querySelectorAll("main")).toHaveLength(1);
   });
 });

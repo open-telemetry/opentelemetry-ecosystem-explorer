@@ -8,30 +8,25 @@ as an inline PR comment.
 The workflow spans four files. The capture/commit split supports fork PRs safely (see below); the
 baseline workflow maintains the main-branch reference images that each PR is diffed against:
 
-| File                       | Trigger                                                 | Token                                     | Responsibility                                                                                                                        |
-| -------------------------- | ------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `screenshots-baseline.yml` | `push` to `main` (explorer paths) + `workflow_dispatch` | `contents: write` (per-job)               | Builds `main`, captures baseline screenshots, commits them to `otelbot/screenshots/main/` — the reference each PR is diffed against   |
-| `screenshots-capture.yml`  | `pull_request`                                          | `contents: read`                          | Builds the app, captures screenshots, uploads artifacts                                                                               |
-| `screenshots-commit.yml`   | `workflow_run` (after capture)                          | `contents: write`, `pull-requests: write` | Downloads artifacts, commits to `otelbot/screenshots` branch, posts PR comment                                                        |
-| `screenshots-cleanup.yml`  | `pull_request_target` (on close)                        | `contents: write`                         | Currently disabled (`if: false`). Originally deleted the PR's subfolder on close; retained as a no-op so old PR comments keep working |
+| File                       | Trigger                                                 | Token                                     | Responsibility                                                                                                                      |
+| -------------------------- | ------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `screenshots-baseline.yml` | `push` to `main` (explorer paths) + `workflow_dispatch` | `contents: write` (per-job)               | Builds `main`, captures baseline screenshots, commits them to `otelbot/screenshots/main/` — the reference each PR is diffed against |
+| `screenshots-capture.yml`  | `pull_request`                                          | `contents: read`                          | Builds the app, captures screenshots, uploads artifacts                                                                             |
+| `screenshots-commit.yml`   | `workflow_run` (after capture)                          | `contents: write`, `pull-requests: write` | Downloads artifacts, commits to `otelbot/screenshots` branch, posts PR comment                                                      |
+| `screenshots-cleanup.yml`  | daily `schedule` + `workflow_dispatch`                  | `contents: write`, `pull-requests: read`  | Deletes folders for PRs closed more than 30 days ago                                                                                |
 
 **Why two workflows for capture + commit?** GitHub restricts fork PRs from running workflows with
 write access. Splitting into a read-only capture phase and a write-capable commit phase (triggered
 via `workflow_run`, not `pull_request`) means fork code never runs with elevated permissions — the
 classic defense against the "Pwn Requests" attack.
 
-**Why `pull_request_target` for cleanup?** The `pull_request` event from a fork gets a read-only
-token, which can't push to the `otelbot/screenshots` branch. `pull_request_target` always runs with
-write access even for fork PRs. The cleanup job only touches the `otelbot/screenshots` branch — it
-never checks out any PR code.
-
 ## The `otelbot/screenshots` branch
 
-Screenshots live on a dedicated orphan branch named `screenshots`, separate from the main history.
-The layout is flat:
+Screenshots live on a dedicated orphan branch named `otelbot/screenshots`, separate from the main
+history. The layout is flat:
 
 ```text
-screenshots (branch)
+otelbot/screenshots (branch)
 ├── main/                            # Baseline images from main (screenshots-baseline.yml)
 │   ├── desktop-light-home.png
 │   └── ...
@@ -49,10 +44,21 @@ screenshots (branch)
 └── ...
 ```
 
-The commit workflow creates the `otelbot/screenshots` branch automatically on first run. The cleanup
-workflow is currently disabled (gated by `if: false`) so PR subfolders are retained indefinitely,
-which keeps image links in older PR comments alive. Flip the gate to `true` if deletion-on-close
-needs to come back.
+The branch is created on first publish. Every publish goes through
+`.github/scripts/publish-screenshots.sh`, which force-pushes the branch as a single commit so that
+replaced and deleted images don't accumulate in history. Don't push to it any other way.
+
+PR folders are deleted 30 days after the PR closes, after which the images in its comment no longer
+load.
+
+To leave the images out of a clone, use `git clone --single-branch`, or exclude the branch in an
+existing clone:
+
+```bash
+git config --add remote.origin.fetch '^refs/heads/otelbot/screenshots'
+git update-ref -d refs/remotes/origin/otelbot/screenshots
+git gc --prune=now
+```
 
 Raw content URLs follow the pattern:
 
@@ -84,6 +90,8 @@ const VIEWPORTS = [
 Add, remove, or resize entries there. The `name` field becomes the filename prefix and the column
 header in the PR comment table. Each viewport is captured twice (light + dark), yielding filenames
 like `desktop-light-home.png` and `desktop-dark-home.png`.
+
+The list pages are cropped to `LIST_MAX_HEIGHT` pixels; other pages are captured in full.
 
 ## Adding or removing pages
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import i18n from "@/i18n/config";
-import { loadKapa } from "@/lib/kapa";
+import { kapaStrings, loadKapa } from "@/lib/kapa";
 import { isLikelyBot, trackEvent } from "@/lib/telemetry";
 import { shouldRenderV1 } from "@/lib/v1-preview";
 
@@ -36,11 +36,7 @@ if (websiteId && !isLikelyBot()) {
       loadKapa({
         websiteId,
         openOnCommandK: !shouldRenderV1(),
-        strings: {
-          modalTitle: t("askAi.modalTitle"),
-          disclaimer: t("askAi.disclaimer"),
-          exampleQuestions: t("askAi.exampleQuestions", { returnObjects: true }) as string[],
-        },
+        strings: kapaStrings(t),
         onModalOpen: () => trackEvent("ask_ai_open", { path: window.location.pathname }),
       });
     });

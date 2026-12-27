@@ -96,7 +96,7 @@ export const DISTRIBUTIONS: readonly Distribution[] = [
   "ebpf-profiler",
 ];
 const SORTS: readonly SortMode[] = ["name", "updated", "stability"];
-const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
+export const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
 
 // Accepts the raw `getAll()` list so a facet survives both encodings: a single
 // CSV param (`?type=receiver,processor`) and repeated params

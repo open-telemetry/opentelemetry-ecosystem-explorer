@@ -53,7 +53,7 @@ export function VersionSelector({
           {versions.map((v) => (
             <option key={v.version} value={v.version}>
               {v.version}
-              {v.is_latest ? " (latest)" : ""}
+              {v.is_latest ? ` ${t("releaseComparison.latest")}` : ""}
             </option>
           ))}
         </select>

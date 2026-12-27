@@ -13,12 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { useTranslation } from "react-i18next";
+
 export function OtelLogo({ className }: { className?: string }) {
+  const { t } = useTranslation("common");
   return (
     <svg
       viewBox="0 0 128 128"
       className={className}
-      aria-label="OpenTelemetry Logo"
+      aria-label={t("icons.otelLogo")}
       role="img"
       fill="none"
     >

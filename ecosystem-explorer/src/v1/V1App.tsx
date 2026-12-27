@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { isEnabled } from "@/lib/feature-flags";
@@ -87,8 +88,8 @@ const NotFoundPage = lazy(() =>
   }))
 );
 const JavaInstrumentationListPage = lazy(() =>
-  import("@/features/java-agent/java-instrumentation-list-page").then((m) => ({
-    default: m.JavaInstrumentationListPage,
+  import("@/v1/features/java-agent/java-instrumentation-list-page").then((m) => ({
+    default: m.JavaInstrumentationListPageV1,
   }))
 );
 const JavaInstrumentationDetailPage = lazy(() =>
@@ -97,13 +98,13 @@ const JavaInstrumentationDetailPage = lazy(() =>
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
-  import("@/features/java-agent/java-configuration-list-page").then((m) => ({
-    default: m.JavaConfigurationListPage,
+  import("@/v1/features/java-agent/java-configuration-list-page").then((m) => ({
+    default: m.JavaConfigurationListPageV1,
   }))
 );
 const JavaReleaseComparisonPage = lazy(() =>
-  import("@/features/java-agent/java-release-comparison-page").then((m) => ({
-    default: m.JavaReleaseComparisonPage,
+  import("@/v1/features/java-agent/java-release-comparison-page").then((m) => ({
+    default: m.JavaReleaseComparisonPageV1,
   }))
 );
 
@@ -124,7 +125,7 @@ const AboutPage = lazy(() =>
   import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
 );
 // Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage/JavaReleaseComparisonPage above.
+// same as AboutPage above.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,
@@ -153,12 +154,13 @@ function CollectorVersionRedirect() {
 }
 
 export function V1App() {
+  const { t } = useTranslation("layout");
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
       <main className="min-h-screen flex-1 pt-[var(--td-navbar-height)]">
         <ErrorBoundary>
-          <Suspense fallback={<Loader label="Loading…" />}>
+          <Suspense fallback={<Loader label={t("loader.label")} />}>
             <TrackedRoutes>
               <Route path="/" element={<HomePage />} />
               <Route path="/java-agent" element={<JavaAgentPage />} />
