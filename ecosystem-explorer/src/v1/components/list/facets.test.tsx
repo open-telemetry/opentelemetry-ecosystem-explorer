@@ -209,6 +209,24 @@ describe("SearchFacet", () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the typed text when the value comes back trimmed", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />
+    );
+    const input = screen.getByRole("searchbox", { name: "Search" });
+
+    fireEvent.change(input, { target: { value: "spr " } });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    fireEvent.change(input, { target: { value: "spr b" } });
+    rerender(<SearchFacet title="Search" value="spr" onChange={onChange} debounceMs={250} />);
+
+    expect(input).toHaveValue("spr b");
+  });
+
   it("still resets the input on an external change after an emit came back", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();

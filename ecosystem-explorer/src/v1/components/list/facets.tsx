@@ -147,8 +147,9 @@ export function SearchFacet({
     setLastProp(value);
     setPendingEcho(null);
     // Our own emit coming back is not an external change: resetting the input
-    // to it would drop any key typed since the debounce fired.
-    if (value !== pendingEcho) setLocal(value);
+    // to it would drop any key typed since the debounce fired. Compared trimmed
+    // because some consumers trim the query on its way through the URL.
+    if (value.trim() !== pendingEcho?.trim()) setLocal(value);
   }
 
   // Mirrors the emit condition in the effect below.
