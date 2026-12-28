@@ -226,3 +226,66 @@ export function useInstrumentation(name: string, version: string): DataState<Ins
   if (state.requestKey === requestKey) return state;
   return enabled ? INSTRUMENTATION_LOADING : INSTRUMENTATION_IDLE;
 }
+
+const INSTRUMENTATION_VERSIONS_LOADING: DataState<string[]> = {
+  data: null,
+  loading: true,
+  error: null,
+};
+const INSTRUMENTATION_VERSIONS_IDLE: DataState<string[]> = {
+  data: null,
+  loading: false,
+  error: null,
+};
+
+/**
+ * The Java Agent releases a single instrumentation appears in, newest first.
+ */
+export function useInstrumentationVersions(name: string): DataState<string[]> {
+  const requestKey = name;
+  const enabled = Boolean(name);
+  const [state, setState] = useState<DataState<string[]> & { requestKey: string }>({
+    requestKey,
+    data: null,
+    loading: enabled,
+    error: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      if (!name) {
+        setState({ requestKey, data: null, loading: false, error: null });
+        return;
+      }
+
+      setState({ requestKey, data: null, loading: true, error: null });
+
+      try {
+        const data = await javaagentData.loadInstrumentationVersions(name);
+        if (!cancelled) {
+          setState({ requestKey, data, loading: false, error: null });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setState({
+            requestKey,
+            data: null,
+            loading: false,
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
+        }
+      }
+    }
+
+    void loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, name]);
+
+  if (state.requestKey === requestKey) return state;
+  return enabled ? INSTRUMENTATION_VERSIONS_LOADING : INSTRUMENTATION_VERSIONS_IDLE;
+}
