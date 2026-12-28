@@ -23,7 +23,9 @@
       "subjectsAddedToExistingNamespaces": 3
     }
   },
-  "noMilestone": null,
+  "noMilestone": {
+    "reason": "Three development attributes added to the existing browser namespace: two in #73, which also adds the soft-navigation value to the existing browser.web_vital.navigation_type enum, and the new two-member enum browser.resource_timing.delivery_type in #81; no stability change, deprecation or new domain."
+  },
   "relevantCommits": [
     {
       "commit": "17bcc1b51fa3d43d5cb7e0c8dbdea1d653a66016",
