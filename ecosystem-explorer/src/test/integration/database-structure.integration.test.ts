@@ -111,10 +111,7 @@ describe("database structure", () => {
   });
 
   describe("version list bundle", () => {
-    // Bundles are produced by the Build Explorer Database workflow, not committed
-    // alongside the frontend code. When the committed data predates that run (no
-    // bundle_hash yet), these tests skip rather than fail; they validate the
-    // artifact once it is present.
+    // When the data has no bundle_hash yet, these tests skip rather than fail.
     it("every version entry advertises a non-empty bundle hash", async (ctx) => {
       const { versions } = await loadVersions();
       if (!versions.some((v) => v.bundle_hash)) ctx.skip();
@@ -160,7 +157,7 @@ describe("database structure", () => {
   });
 
   describe("instrumentation index (global search source)", () => {
-    // index.json is the sole input to the search source; tested against committed
+    // index.json is the sole input to the search source; tested against real
     // data so a future field drop is caught here, not in prod.
     it("loads a non-empty index whose entries have a string name", async () => {
       const index = await loadIndex();

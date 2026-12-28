@@ -56,18 +56,18 @@ and never re-stored, and the history-to-tree ratio has fallen from 2.7x to 2.3x.
 
 ## What lives here
 
-| Phase | File                                             | Purpose                                                              | Status   |
-| ----- | ------------------------------------------------ | -------------------------------------------------------------------- | -------- |
-| meta  | [`_index.md`](./_index.md)                       | This file. Stable folder landing page.                               | —        |
-| meta  | [`NEXT-STEPS.md`](./NEXT-STEPS.md)               | Rolling roadmap: sequence, gates, known defects, decision log.       | —        |
-| meta  | [`design-decisions.md`](./design-decisions.md)   | The six design decisions, alternatives considered, and the evidence. | —        |
-| 1     | [`01-test-suite.md`](./01-test-suite.md)         | Make the test suite independent of the generated database.           | complete |
-| 2     | [`02-producer.md`](./02-producer.md)             | Emit reproducible archives and the manifest; publish the releases.   | complete |
-| split | [`02-cache-split.md`](./02-cache-split.md)       | Make `DB_VERSION` schema-only; stamp entries with the content id.    | complete |
-| 3a    | [`03a-fetch.md`](./03a-fetch.md)                 | Fetch and verify the pinned releases; the equivalence workflow.      | complete |
-| 3c    | [`03c-change-report.md`](./03c-change-report.md) | The change report in the nightly pull request body.                  | complete |
-| 3b    | [`03b-consumers.md`](./03b-consumers.md)         | Fetch the releases in `serve`, the builds and the integration tests. | complete |
-| 4     | [`04-flip.md`](./04-flip.md)                     | Untrack the database; the nightly commits only the manifest.         | planning |
+| Phase | File                                             | Purpose                                                              | Status      |
+| ----- | ------------------------------------------------ | -------------------------------------------------------------------- | ----------- |
+| meta  | [`_index.md`](./_index.md)                       | This file. Stable folder landing page.                               | —           |
+| meta  | [`NEXT-STEPS.md`](./NEXT-STEPS.md)               | Rolling roadmap: sequence, gates, known defects, decision log.       | —           |
+| meta  | [`design-decisions.md`](./design-decisions.md)   | The six design decisions, alternatives considered, and the evidence. | —           |
+| 1     | [`01-test-suite.md`](./01-test-suite.md)         | Make the test suite independent of the generated database.           | complete    |
+| 2     | [`02-producer.md`](./02-producer.md)             | Emit reproducible archives and the manifest; publish the releases.   | complete    |
+| split | [`02-cache-split.md`](./02-cache-split.md)       | Make `DB_VERSION` schema-only; stamp entries with the content id.    | complete    |
+| 3a    | [`03a-fetch.md`](./03a-fetch.md)                 | Fetch and verify the pinned releases; the equivalence workflow.      | complete    |
+| 3c    | [`03c-change-report.md`](./03c-change-report.md) | The change report in the nightly pull request body.                  | complete    |
+| 3b    | [`03b-consumers.md`](./03b-consumers.md)         | Fetch the releases in `serve`, the builds and the integration tests. | complete    |
+| 4     | [`04-flip.md`](./04-flip.md)                     | Untrack the database; the nightly commits only the manifest.         | in-progress |
 
 `status` reflects the work the document describes, not the document itself. The `split` pull request
 between phases 2 and 3 has its own document.

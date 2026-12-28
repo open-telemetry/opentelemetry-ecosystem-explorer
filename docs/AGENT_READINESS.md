@@ -33,9 +33,8 @@ Each component directory therefore also carries a `latest.json` copy of its curr
 - **Java Agent Instrumentations**: `/data/javaagent/instrumentations/{id}/latest.json`
 
 An agent that knows only the component id reads it in one request. The alias is written into `dist`
-by `generate-agent-docs.mjs` — not into `public/data`, which is the committed content-addressed
-store owned by `explorer-db-builder`. Use the hashed URL when a response must be pinned to a
-specific build.
+by `generate-agent-docs.mjs` — not into `public/data`, which is the content-addressed store owned by
+`explorer-db-builder`. Use the hashed URL when a response must be pinned to a specific build.
 
 ### JSON Schemas
 

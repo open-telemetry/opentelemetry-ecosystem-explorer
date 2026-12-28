@@ -106,8 +106,9 @@ were editing.
   and produces false-positive deprecations on the next sync. Use the watcher's helpers instead.
 - The `explorer-db-builder` output directories
   (`public/data/{javaagent,configuration,collector,javascript,python}/`) are builder-owned:
-  `--clean` `rmtree`s them, so a curated file committed inside one disappears on the next clean run
-  (#882). Put hand-maintained frontend data in a sibling directory instead; the builder README's
+  `--clean` `rmtree`s them, so a curated file placed inside one disappears on the next clean run
+  (#882). Git ignores everything under `public/data/` except the hand-maintained directories listed
+  in `.gitignore`. Put hand-maintained frontend data in one of those; the builder README's
   Methodology section lists them. A new pipeline's output directory is builder-owned and belongs in
   the list above.
 

@@ -50,7 +50,7 @@ git add -f .claude/skills/<name>
 ## Current skills
 
 - `skills/database-build-review/` — review the PR produced by the Build Explorer Database workflow
-  (`.github/workflows/build-explorer-database.yml`): verify the generated diff is correct, triage
+  (`.github/workflows/build-explorer-database.yml`): verify the data change is correct, triage
   content-hash churn, and decide whether a change needs a corrections overlay. Bundles
   `diff_build_pr.py`, which diffs two downloaded copies of the content-addressed database.
 - `skills/v1-page-review/` — review a page of the V1 redesign (#84) before go-live: readiness mode

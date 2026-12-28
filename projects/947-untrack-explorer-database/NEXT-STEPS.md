@@ -36,23 +36,23 @@ that a change report in the nightly pull request body replaces the file diff for
 pull requests changing builder output and the frontend together split into a builder pull request,
 the nightly, and a frontend pull request. The phase documents are [`03a-fetch.md`](./03a-fetch.md),
 [`03c-change-report.md`](./03c-change-report.md) and [`03b-consumers.md`](./03b-consumers.md). Phase
-4 is planned in [`04-flip.md`](./04-flip.md).
+4 is in progress and described in [`04-flip.md`](./04-flip.md).
 
 ## Sequence
 
 Seven pull requests on the critical path. Only the last is irreversible; everything before it
 reverts with a plain `git revert`.
 
-| #     | What ships                                                                                                                                        | Reversible | Status |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
-| micro | Add the missing `blocking` handler to `openDB` (see known defects)                                                                                | yes        | merged |
-| 1     | Test suite runs without the generated database, plus these initiative documents                                                                   | yes        | merged |
-| 2     | Producer: builder emits reproducible per-ecosystem archives and the manifest; the nightly publishes releases and detects change by content digest | yes        | merged |
-| split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | merged |
-| 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | merged |
-| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | merged |
-| 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | merged |
-| 4     | **The flip** — `git rm -r --cached` plus `.gitignore`                                                                                             | **no**     | next   |
+| #     | What ships                                                                                                                                        | Reversible | Status      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
+| micro | Add the missing `blocking` handler to `openDB` (see known defects)                                                                                | yes        | merged      |
+| 1     | Test suite runs without the generated database, plus these initiative documents                                                                   | yes        | merged      |
+| 2     | Producer: builder emits reproducible per-ecosystem archives and the manifest; the nightly publishes releases and detects change by content digest | yes        | merged      |
+| split | `DB_VERSION` becomes schema-only, each cache entry carries the content id, and the `sed` bump step is deleted in the same change                  | yes        | merged      |
+| 3a    | `fetch-database` script verifying `archive_sha256` and the unpacked `content_digest`, plus the equivalence job. CI only, no consumer              | yes        | merged      |
+| 3c    | Change report in the nightly pull request body, shadow-run against the file diff while the data is still committed                                | yes        | merged      |
+| 3b    | Wire every consumer (`serve`, `build`, `test:integration`, the Netlify builds, the CI workflows), so production data comes from releases          | yes        | merged      |
+| 4     | **The flip** — `git rm -r --cached` plus `.gitignore`                                                                                             | **no**     | in-progress |
 
 3c used to sit outside the sequence. It is now a gate for phase 4: maintainers review the nightly
 pull requests through the file diff, which stops showing the data at the flip. The report has to

@@ -258,6 +258,10 @@ bun run serve                        # keeps your build and prints a warning
 bun run fetch-database --force       # goes back to the pinned releases
 ```
 
+The generated files are not in git. Branches created before they were removed still have them, so
+after switching to or from one, run `bun run fetch-database --force`. Switching to such a branch
+also overwrites a local build.
+
 Netlify always builds from the pinned releases. A change that touches both the builder output and
 the frontend lands in this order:
 

@@ -56,8 +56,7 @@ def emit_archives(
 
     Args:
         output_dir: Directory to write the archives and archive-plan.json into.
-        previous_digests: Each ecosystem's digest before the build, from snapshot_digests. Recorded
-            in the plan so the workflow can check the digest against what git saw change.
+        previous_digests: Each ecosystem's digest before the build, from snapshot_digests.
         data_root: Directory holding the generated ecosystem directories.
         manifest_path: Committed manifest, read to decide which ecosystems changed.
 

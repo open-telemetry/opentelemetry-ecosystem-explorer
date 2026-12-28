@@ -435,10 +435,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Remove the generated database
-        run:
-          rm -rf public/data/javaagent public/data/collector public/data/configuration
-          public/data/javascript public/data/python
+      - name: Check that the generated database is not tracked
+        run: |
+          tracked=$(git ls-files -ci --exclude-standard -- ':(top)ecosystem-explorer/public/data')
+          if [ -n "$tracked" ]; then
+            echo "::error::Generated database files must not be committed. Remove them with git rm --cached."
+            echo "$tracked"
+            exit 1
+          fi
 
       - name: Typecheck
         run: bun run typecheck

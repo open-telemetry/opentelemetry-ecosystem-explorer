@@ -3,7 +3,7 @@ title: "Phase 4: The flip"
 issue: 947
 type: plan
 phase: 4
-status: planning
+status: in-progress
 last_updated: "2026-12-22"
 ---
 
@@ -128,15 +128,13 @@ other. It is enough to merge while no run is in progress and no nightly pull req
   `test:integration`, `build` and `test:edge` pass, and `git status` is clean.
 - The check from decision 2 fails when a generated file is force-added, in a known directory and in
   a new one.
-- The nightly workflow runs twice on a fork whose `main` holds the flip. With a manifest that
-  matches the build it opens no pull request. With the `javascript` pin set back to the previous
-  release it opens one that changes only `data-manifest.json`. The release, tag, branch and pull
-  request it leaves on the fork are then deleted.
 
 ## Merging
 
 1. The gates are met, no nightly run is in progress and no nightly pull request is open.
 2. The pull request has two commits, the changes and the removal, so that the first can be read on
-   its own. Its description says that the flip is not to be reverted, and why.
+   its own. Its description says that the flip is not to be reverted, and why. The removal is redone
+   on top of `main` right before the merge, because each nightly pull request merged in the meantime
+   changes the removed files.
 3. After the merge, the production deploy succeeds, one nightly run started by hand passes, and the
    first nightly pull request changes only the manifest.
