@@ -31,7 +31,7 @@
     "hero": {
       "titlePrefix": "OpenTelemetry",
       "titleAccent": "Ecosystem Explorer",
-      "lead": "Navigate every receiver, processor, exporter, and instrumentation across the OpenTelemetry project — searchable, comparable, version-aware.",
+      "lead": "Find the component or instrumentation you need, see the telemetry it emits, and check what changed before you upgrade.",
       "ctaBrowse": "Browse components",
       "ctaOverview": "Read the overview"
     },
@@ -43,15 +43,6 @@
       "dotnet": ".NET",
       "page": "Page"
     },
-    "stats": {
-      "title": "The OpenTelemetry Ecosystem",
-      "items": {
-        "languages": "Languages",
-        "collector-components": "Collector Components",
-        "integrations": "Integrations",
-        "vendors": "Vendors"
-      }
-    },
     "ecosystems": {
       "title": "Ecosystems",
       "lead": "Browse the projects that make up OpenTelemetry.",
@@ -60,62 +51,27 @@
         "collector": {
           "name": "OpenTelemetry Collector",
           "tagline": "Vendor-agnostic agent",
-          "description": "Receive, process, and export telemetry data. 200+ receivers, processors, exporters, connectors and extensions.",
-          "unit": "components"
+          "description": "Receive, process, and export telemetry data with receivers, processors, exporters, connectors, and extensions."
         },
         "java-agent": {
           "name": "OpenTelemetry Java Agent",
           "tagline": "Auto-instrumentation",
-          "description": "Discover supported libraries, configuration options, and emitted telemetry for the Java auto-instrumentation agent.",
-          "unit": "instrumentations"
+          "description": "Discover supported libraries, configuration options, and emitted telemetry for the Java auto-instrumentation agent."
         },
         "python": {
           "name": "OpenTelemetry Python Instrumentation",
           "tagline": "Auto-instrumentation",
-          "description": "Browse the Python contrib instrumentation packages, the libraries they support, and their metrics and semantic convention status.",
-          "unit": "packages"
+          "description": "Browse the Python contrib instrumentation packages, the libraries they support, and their metrics and semantic convention status."
         },
         "javascript": {
           "name": "OpenTelemetry JavaScript Instrumentation",
           "tagline": "Auto-instrumentation",
-          "description": "Browse the JavaScript and browser instrumentation packages, bundled browser modules, and Node auto-instrumentation coverage.",
-          "unit": "packages"
-        }
-      },
-      "metricLabels": {
-        "latest": "latest",
-        "updatedThisWeek": "updated this week"
-      },
-      "comingSoon": {
-        "label": "Coming soon",
-        "items": {
-          "python": "Python SDK",
-          "go": "Go SDK",
-          "js": "JavaScript SDK",
-          "dotnet": ".NET"
-        }
-      }
-    },
-    "signals": {
-      "title": "Browse by signal",
-      "lead": "Cuts across ecosystems, matching opentelemetry.io's canonical signal taxonomy.",
-      "cardAriaLabel": "{{name}} — {{description}}",
-      "items": {
-        "traces": {
-          "name": "Traces",
-          "description": "Distributed traces · {{count}} components"
+          "description": "Browse the JavaScript and browser instrumentation packages, bundled browser modules, and Node auto-instrumentation coverage."
         },
-        "metrics": {
-          "name": "Metrics",
-          "description": "Measurements over time · {{count}} components"
-        },
-        "logs": {
-          "name": "Logs",
-          "description": "Timestamped records · {{count}} components"
-        },
-        "baggage": {
-          "name": "Baggage",
-          "description": "Contextual metadata"
+        "semantic-conventions": {
+          "name": "Semantic conventions",
+          "tagline": "Shared telemetry vocabulary",
+          "description": "See how HTTP, database, messaging, and other conventions evolved."
         }
       }
     },
@@ -138,7 +94,7 @@
       }
     },
     "search": {
-      "placeholder": "Search {{total}} components, instrumentations, vendors…",
+      "placeholder": "Search components, instrumentations, packages, metrics…",
       "ariaLabel": "Search the ecosystem",
       "resultsAriaLabel": "Search results",
       "tryLabel": "Try:",

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect } from "vite-plus/test";
 
@@ -39,61 +39,30 @@ describe("EcosystemsGrid", () => {
     );
   });
 
-  it("renders the Collector card linking to /collector with stability + counts", () => {
+  it.each([
+    ["OpenTelemetry Collector", "/collector"],
+    ["OpenTelemetry Java Agent", "/java-agent"],
+    ["OpenTelemetry Python Instrumentation", "/python/instrumentation"],
+    ["OpenTelemetry JavaScript Instrumentation", "/javascript/instrumentation"],
+    ["Semantic conventions", "/semantic-conventions"],
+  ])("links the %s card to %s", (name, href) => {
     renderGrid();
-    const card = screen.getByRole("link", { name: /OpenTelemetry Collector/i });
-    expect(card).toHaveAttribute("href", "/collector");
-    expect(within(card).getByText(/Stable/i)).toBeInTheDocument();
-    expect(within(card).getByText("200+")).toBeInTheDocument();
-    expect(within(card).getByText("v0.150.0")).toBeInTheDocument();
+    const card = screen.getByRole("heading", { level: 3, name }).closest("a");
+    expect(card).toHaveAttribute("href", href);
   });
 
-  it("renders the Java Agent card linking to /java-agent with stability + counts", () => {
-    renderGrid();
-    const card = screen.getByRole("link", { name: /OpenTelemetry Java Agent/i });
-    expect(card).toHaveAttribute("href", "/java-agent");
-    expect(within(card).getByText("187")).toBeInTheDocument();
-    expect(within(card).getByText("v2.10.0")).toBeInTheDocument();
+  it("renders exactly five cards, all of them links", () => {
+    const { container } = renderGrid();
+    const cards = container.querySelector(".td-ecosystems-grid__cards")!;
+    expect(cards.children).toHaveLength(5);
+    expect(cards.querySelectorAll(":scope > a[href]")).toHaveLength(5);
   });
 
-  it("renders the Python instrumentation card linking to the catalogue, with no invented metrics", () => {
-    renderGrid();
-    const card = screen.getByRole("link", { name: /OpenTelemetry Python Instrumentation/i });
-    expect(card).toHaveAttribute("href", "/python/instrumentation");
-    // The card is static and the Python database is only known at runtime, so it shows no
-    // stability, count, version or weekly delta rather than a number that could go stale.
-    expect(within(card).queryByText(/Stable/i)).not.toBeInTheDocument();
-    expect(within(card).queryByText(/latest/i)).not.toBeInTheDocument();
-    expect(within(card).queryByText(/updated this week/i)).not.toBeInTheDocument();
-    expect(card.querySelector(".td-ecosystem-card__metrics")).toBeNull();
-  });
-
-  it("renders the JavaScript instrumentation card linking to the catalogue, with no invented metrics", () => {
-    renderGrid();
-    const card = screen.getByRole("link", { name: /OpenTelemetry JavaScript Instrumentation/i });
-    expect(card).toHaveAttribute("href", "/javascript/instrumentation");
-    expect(within(card).queryByText(/Stable/i)).not.toBeInTheDocument();
-    expect(within(card).queryByText(/latest/i)).not.toBeInTheDocument();
-    expect(within(card).queryByText(/updated this week/i)).not.toBeInTheDocument();
-    expect(card.querySelector(".td-ecosystem-card__metrics")).toBeNull();
-  });
-
-  it("keeps the Collector and Java Agent metrics when other cards omit theirs", () => {
-    renderGrid();
-    for (const name of [/OpenTelemetry Collector/i, /OpenTelemetry Java Agent/i]) {
-      const card = screen.getByRole("link", { name });
-      expect(card.querySelector(".td-ecosystem-card__metrics")).not.toBeNull();
-    }
-  });
-
-  it("renders four coming-soon placeholders that are not anchor links", () => {
-    renderGrid();
-    const placeholders = ["Python SDK", "Go SDK", "JavaScript SDK", ".NET"];
-    for (const name of placeholders) {
-      const node = screen.getByText(name);
-      expect(node).toBeInTheDocument();
-      expect(node.closest("a")).toBeNull();
-    }
+  it("shows no counts, versions or stability on any card", () => {
+    const { container } = renderGrid();
+    const cards = container.querySelector(".td-ecosystems-grid__cards")!;
+    expect(cards.textContent).not.toMatch(/\d/);
+    expect(cards.textContent).not.toMatch(/stable|updated this week/i);
   });
 
   it("links 'View all projects' to opentelemetry.io with target=_blank and rel=noopener noreferrer", () => {

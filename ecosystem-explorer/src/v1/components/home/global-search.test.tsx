@@ -22,7 +22,6 @@ vi.mock("@/lib/search", () => ({
 }));
 
 import { search, type SearchResult } from "@/lib/search";
-import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
 import { GlobalSearch } from "./global-search";
 
 const mockedSearch = vi.mocked(search);
@@ -63,24 +62,23 @@ describe("GlobalSearch", () => {
     renderSearch();
     const input = screen.getByRole("combobox", { name: /search the ecosystem/i });
     expect(input).toBeInTheDocument();
-    // Guard the source first: an empty value would degrade the placeholder to
-    // "Search  components" yet still satisfy the stringContaining check below,
-    // so assert independently that the stat actually carries a number.
-    expect(INTEGRATIONS_STAT_VALUE).toMatch(/^\d[\d,]*\+?$/);
-    // Then assert the placeholder is wired to that canonical value rather than a
-    // hardcoded number, so the test tracks home-stats.ts when the count moves.
     expect(input).toHaveAttribute(
       "placeholder",
-      expect.stringContaining(`Search ${INTEGRATIONS_STAT_VALUE} components`)
+      "Search components, instrumentations, packages, metrics…"
     );
   });
 
-  it("renders suggestion chips below the input", () => {
+  it("links each example query to its results page", () => {
     renderSearch();
-    expect(screen.getByRole("button", { name: /otlp exporter/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^redis$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /kafka receiver/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /trace sampling/i })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Try:" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["kafka", "/search?q=kafka"],
+      ["otlp", "/search?q=otlp"],
+      ["jdbc", "/search?q=jdbc"],
+      ["db.client", "/search?q=db.client"],
+      ["flask", "/search?q=flask"],
+    ]);
   });
 
   it("focuses the input when ⌘K / Ctrl+K is pressed", () => {
@@ -92,20 +90,6 @@ describe("GlobalSearch", () => {
       );
     });
     expect(document.activeElement).toBe(input);
-  });
-
-  it("populates the input when a suggestion chip is clicked", () => {
-    renderSearch();
-    fireEvent.click(screen.getByRole("button", { name: /otlp exporter/i }));
-    expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
-  });
-
-  it("calls search with the suggestion label", async () => {
-    renderSearch();
-
-    fireEvent.click(screen.getByRole("button", { name: /^redis$/i }));
-
-    await waitFor(() => expect(mockedSearch).toHaveBeenCalledWith("redis"));
   });
 
   it("renders engine results with ecosystem + stability pills, description, and meta line", async () => {

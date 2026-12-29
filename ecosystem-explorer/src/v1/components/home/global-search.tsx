@@ -17,8 +17,8 @@
 /*
  * GlobalSearch — top-of-home cross-ecosystem search input.
  *
- * Controlled input with ⌘K / Ctrl+K shortcut, suggestion chips, and a
- * keyboard-navigable results dropdown backed by `src/lib/search.ts`.
+ * Controlled input with ⌘K / Ctrl+K shortcut, example-query links to
+ * the results page, and a keyboard-navigable results dropdown backed by `src/lib/search`.
  * Persists the last query under `sessionStorage["explorer:lastSearch"]` so
  * a reload reproduces it. Per the v1 typescript-frontend rules the actual
  * fetch lives in `useSearch()`; this component is render + interaction
@@ -37,7 +37,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { trackEvent } from "@/lib/telemetry";
 import { SearchResultRow } from "@/v1/components/search/search-result-row";
 import { useSearch } from "@/v1/hooks/use-search";
-import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
 import { searchPageHref } from "@/v1/lib/search-page-params";
 import { searchResultDescription } from "@/v1/lib/search-result-description";
 
@@ -45,17 +44,10 @@ const STORAGE_KEY = "explorer:lastSearch";
 const SEARCH_DEBOUNCE_MS = 200;
 const MAX_VISIBLE_RESULTS = 10;
 
-// Search-term examples below (DEFAULT_SUGGESTIONS) are deliberately NOT
-// translated: they're literal query strings meant to match real,
-// English-named component/instrumentation content in the search index, not
-// UI copy. Translating them would make the suggestion chips populate the
-// box with text that returns zero results in a non-English locale.
-const DEFAULT_SUGGESTIONS = [
-  { label: "otlp exporter" },
-  { label: "redis" },
-  { label: "kafka receiver" },
-  { label: "trace sampling" },
-];
+// Deliberately NOT translated: these are literal query strings that match
+// English-named content in the search index, not UI copy. Translating them
+// would link to searches with zero results in a non-English locale.
+const EXAMPLE_QUERIES = ["kafka", "otlp", "jdbc", "db.client", "flask"];
 
 export interface GlobalSearchProps {
   placeholder?: string;
@@ -65,8 +57,7 @@ export interface GlobalSearchProps {
 
 export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const { t } = useTranslation("home");
-  const resolvedPlaceholder =
-    placeholder ?? t("homeV1.search.placeholder", { total: INTEGRATIONS_STAT_VALUE });
+  const resolvedPlaceholder = placeholder ?? t("homeV1.search.placeholder");
   const [query, setQuery] = useState<string>(() => {
     if (typeof window === "undefined") return "";
     try {
@@ -354,22 +345,18 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
       )}
 
       <div className="td-search__suggestions">
-        <span className="td-search__suggest-label">{t("homeV1.search.tryLabel")}</span>
-        {DEFAULT_SUGGESTIONS.map((s) => (
-          <button
-            key={s.label}
-            type="button"
-            className="td-search__suggest-chip"
-            onClick={() => {
-              setQuery(s.label);
-              setIsOpen(true);
-              setHighlightedIndex(0);
-              inputRef.current?.focus();
-            }}
-          >
-            {s.label}
-          </button>
-        ))}
+        <span id={`${idPrefix}-try`} className="td-search__suggest-label">
+          {t("homeV1.search.tryLabel")}
+        </span>
+        <ul className="td-search__suggest-list" aria-labelledby={`${idPrefix}-try`}>
+          {EXAMPLE_QUERIES.map((example) => (
+            <li key={example}>
+              <Link to={searchPageHref(example)} className="td-search__suggest-chip">
+                {example}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

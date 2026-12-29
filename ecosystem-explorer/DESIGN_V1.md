@@ -28,12 +28,12 @@ under the `V1_REDESIGN` feature flag in `src/v1/`.
 
 **Shipped (Phase 2 — Home page):**
 
-- `<HomeV1 />` serves the `/` route and composes the home page from `<CoverBlock>`, `<StatsBand>`,
-  `<EcosystemsGrid>`, `<SignalsRow>`, and `<RecentActivityRail>` (all in `src/v1/components/home/`).
+- `<HomeV1 />` serves the `/` route and composes the home page from `<CoverBlock>` (with
+  `<GlobalSearch>` inside) and `<EcosystemsGrid>` (all in `src/v1/components/home/`). It shows no
+  counts or versions. `<RecentActivityRail>` is built but not rendered until its data feed exists.
 
-**Coming next:** The `<GlobalSearch>` slot inside `<CoverBlock>` is still a skeleton
-(cross-ecosystem ⌘K search). After that, Phase 3+ work — ecosystem landing pages, the faceted list
-page, and the three-pane detail page. For the rolling roadmap, phase plans, and decision log, see
+**Coming next:** Phase 3+ work — ecosystem landing pages, the faceted list page, and the three-pane
+detail page. For the rolling roadmap, phase plans, and decision log, see
 [`projects/84-ui-ux-design/NEXT-STEPS.md`](../projects/84-ui-ux-design/NEXT-STEPS.md).
 
 ---
@@ -205,8 +205,8 @@ Rules for the dark scale:
   muted 18.5% → border 23%), never from a hue shift. The first V1 pass put legacy navy cards (hue
   232, 35% saturation) on a neutral `#212529` page: card-on-page contrast was 1.00, so cards read as
   blue boxes on gray.
-- **Saturation stays near 20%.** Enough to tie the page to the navbar, cover block and stats band;
-  the legacy navy's 35% reads as a colored surface.
+- **Saturation stays near 20%.** Enough to tie the page to the navbar and cover block; the legacy
+  navy's 35% reads as a colored surface.
 - **Text contrast is checked on `--muted`, the lightest fill text sits on.** Muted text is 6.68:1
   there; foreground on card is 12.9:1.
 - **Translucent fills compound.** Pills and active states drawn as `hsl(<color> / 0.1–0.18)` take
@@ -467,8 +467,9 @@ tokens, which now flip per theme. Hover patterns from `DESIGN.md` (`hover:bg-car
 A reusable hero shipping in Phase 2 PR 1: linear gradient base + two radial glows (orange +
 purple) + an inline-SVG grid-pattern overlay, all pure CSS. The block self-scopes dark via
 `--cover-block-*` tokens (not `--background-hsl`), and the light-theme override declares the same
-values — symmetric contract, no implicit fallthrough. See the 2026-05-19 decision rows in
-`NEXT-STEPS.md` for the locked treatment.
+values — symmetric contract, no implicit fallthrough. Inside the block
+`.td-cover-block__title-accent` is solid `--otel-orange-hsl`; `--otel-blue-hsl` is under 3:1 on this
+surface. See the 2026-05-19 decision rows in `NEXT-STEPS.md` for the locked treatment.
 
 ---
 
@@ -522,7 +523,6 @@ Bootstrap's RFS output.
 | `--td-fs-base`             | 1rem          | card titles, row names, sidebar titles, tabs, inputs, links |
 | `--td-fs-sm`               | 0.875rem      | descriptions, taglines, leads, meta copy, list controls     |
 | `--td-fs-xs`               | 0.75rem       | pills, chips, slugs, counts, overlines                      |
-| `--td-fs-stat-number`      | 3rem          | stats-band numbers                                          |
 
 `--td-fs-h1` / `--td-fs-h6` complete the scale for future use. Chrome partials (`navbar`, `sub-nav`,
 `footer`, `cncf-callout`, `language-toggle`, `theme-toggle`, `buttons`) are exempt: they carry
@@ -710,13 +710,12 @@ The next major components to land:
 
 | Component               | Phase | PR              | Notes                                                               |
 | ----------------------- | ----- | --------------- | ------------------------------------------------------------------- |
-| `<GlobalSearch>`        | 2     | PR 2            | Cross-ecosystem ⌘K search inside CoverBlock — still a skeleton.     |
 | Ecosystem landing pages | 3     | per-page PRs    | Pipeline-anatomy diagram, release card, quick-entry strip.          |
 | Faceted list page       | 4     | per-PR slices   | Hard dependency on StatusPill (PR 4) + TypeStripe (PR 5) — shipped. |
 | Three-pane detail page  | 5     | PR 04a + PR 04b | PR 04b depends on per-version data exposed by `ecosystem-registry`. |
 
-The Phase 2 home components — `<CoverBlock>`, `<HomeV1 />`, `<StatsBand>`, `<EcosystemsGrid>`,
-`<SignalsRow>`, `<RecentActivityRail>` — have shipped; see the Status section above.
+The Phase 2 home components — `<CoverBlock>`, `<HomeV1 />`, `<GlobalSearch>`, `<EcosystemsGrid>`,
+`<RecentActivityRail>` — have shipped; see the Status section above.
 
 This file is updated incrementally — each phase's components and patterns land in their relevant
 sections as they ship, mirroring how `DESIGN.md` grew over the legacy system's lifetime.

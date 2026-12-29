@@ -22,8 +22,6 @@ import { Seo } from "@/components/seo/seo";
 import { CoverBlock } from "@/v1/components/home/cover-block";
 import { EcosystemsGrid } from "@/v1/components/home/ecosystems-grid";
 import { GlobalSearch } from "@/v1/components/home/global-search";
-import { SignalsRow } from "@/v1/components/home/signals-row";
-import { StatsBand } from "@/v1/components/home/stats-band";
 
 /**
  * Home page (v1) — composes the v1 chrome with home-specific sections.
@@ -61,16 +59,12 @@ export function HomeV1() {
           </>
         }
         lead={t("homeV1.hero.lead")}
-        ctas={coverCtas}
       >
         <GlobalSearch />
+        <div className="td-cover-block__ctas">{coverCtas}</div>
       </CoverBlock>
 
-      <StatsBand />
-
       <EcosystemsGrid />
-
-      <SignalsRow />
     </div>
   );
 }

@@ -94,8 +94,11 @@
   .td-ecosystem-card {
     grid-column: span 6;
   }
-  .td-ecosystem-card--placeholder {
-    grid-column: span 3;
+}
+
+@media (min-width: 992px) {
+  .td-ecosystem-card {
+    grid-column: span 4;
   }
 }
 
@@ -104,23 +107,6 @@ a.td-ecosystem-card:focus-visible {
   border-color: hsl(var(--primary-hsl) / 0.5);
   box-shadow: 0 4px 12px hsl(var(--primary-hsl) / 0.12);
   transform: translateY(-1px);
-}
-
-.td-ecosystem-card--placeholder {
-  border-style: dashed;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  min-height: 120px;
-  cursor: default;
-}
-
-.td-ecosystem-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
 }
 
 .td-ecosystem-card__id {
@@ -166,14 +152,15 @@ a.td-ecosystem-card:focus-visible {
   color: hsl(var(--otel-orange-hsl));
 }
 
+.td-ecosystem-card__icon--semantic-conventions {
+  background-color: hsl(var(--otel-purple-hsl) / 0.15);
+  color: hsl(var(--otel-purple-hsl));
+}
+
 .td-ecosystem-card__name {
   font-size: var(--td-fs-h5);
   font-weight: 700;
   margin: 0;
-}
-
-.td-ecosystem-card__name--placeholder {
-  font-size: var(--td-fs-base);
 }
 
 .td-ecosystem-card__tagline {
@@ -185,29 +172,5 @@ a.td-ecosystem-card:focus-visible {
 .td-ecosystem-card__description {
   margin: 0.5rem 0 0;
   font-size: var(--td-fs-sm);
-  color: hsl(var(--muted-foreground-hsl));
-}
-
-.td-ecosystem-card__metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  font-size: var(--td-fs-sm);
-  margin-top: auto;
-  padding-top: 0.75rem;
-}
-
-.td-ecosystem-card__metric-value {
-  font-weight: 700;
-}
-
-.td-ecosystem-card__metric-label {
-  color: hsl(var(--muted-foreground-hsl));
-}
-
-.td-ecosystem-card__placeholder-icon {
-  width: 28px;
-  height: 28px;
-  margin: 0 auto 0.5rem;
   color: hsl(var(--muted-foreground-hsl));
 }
