@@ -261,7 +261,11 @@ export function PythonDetailPageV1() {
             </h2>
             <p className="td-detail-section__lead">{t("detail.install.description")}</p>
             <div className="flex items-center gap-2">
-              <pre className="td-example__code flex-1">
+              <pre
+                className="td-example__code flex-1"
+                tabIndex={0}
+                aria-label={t("detail.install.title")}
+              >
                 <code>{installCommand}</code>
               </pre>
               <CopyButton
@@ -287,7 +291,11 @@ export function PythonDetailPageV1() {
                       defaultValue: t("detail.instruments.groups.other"),
                     })}
                   </h3>
-                  <div className="td-table-wrap">
+                  <div
+                    className="td-table-wrap"
+                    tabIndex={0}
+                    aria-label={t("detail.instruments.title")}
+                  >
                     <table className="td-table">
                       <thead>
                         <tr>
@@ -327,7 +335,11 @@ export function PythonDetailPageV1() {
             ) : (
               <>
                 <p className="td-detail-section__lead">{t("detail.entryPoints.description")}</p>
-                <div className="td-table-wrap">
+                <div
+                  className="td-table-wrap"
+                  tabIndex={0}
+                  aria-label={t("detail.entryPoints.title")}
+                >
                   <table className="td-table">
                     <thead>
                       <tr>

@@ -302,7 +302,7 @@ export function SupportedVersionsSection({
           {t("detail.supported.empty")}
         </p>
       ) : (
-        <div className="td-table-wrap">
+        <div className="td-table-wrap" tabIndex={0} aria-label={t("detail.supported.title")}>
           <table className="td-table td-js-detail-table">
             <thead>
               <tr>
@@ -353,7 +353,7 @@ export function TestedVersionsSection({
           {t("detail.tested.empty")}
         </p>
       ) : (
-        <div className="td-table-wrap">
+        <div className="td-table-wrap" tabIndex={0} aria-label={t("detail.tested.title")}>
           <table className="td-table td-js-detail-table">
             <thead>
               <tr>
@@ -407,7 +407,7 @@ export function ModulesSection({
       title={t("detail.modules.title")}
       lead={t("detail.modules.lead", { count: modules.length })}
     >
-      <div className="td-table-wrap">
+      <div className="td-table-wrap" tabIndex={0} aria-label={t("detail.modules.title")}>
         <table className="td-table td-js-detail-table td-js-detail-table--modules">
           <thead>
             <tr>
@@ -626,7 +626,11 @@ function ConformanceBody({
       {rows.length > 0 && (
         <>
           <h3 className="td-detail-section__subtitle">{t("detail.conformance.coverageTitle")}</h3>
-          <div className="td-table-wrap">
+          <div
+            className="td-table-wrap"
+            tabIndex={0}
+            aria-label={t("detail.conformance.coverageTitle")}
+          >
             <table className="td-table td-js-detail-table">
               <thead>
                 <tr>
@@ -652,7 +656,11 @@ function ConformanceBody({
       {signals.length > 0 && (
         <>
           <h3 className="td-detail-section__subtitle">{t("detail.conformance.signalsTitle")}</h3>
-          <div className="td-table-wrap">
+          <div
+            className="td-table-wrap"
+            tabIndex={0}
+            aria-label={t("detail.conformance.signalsTitle")}
+          >
             <table className="td-table td-js-detail-table">
               <thead>
                 <tr>

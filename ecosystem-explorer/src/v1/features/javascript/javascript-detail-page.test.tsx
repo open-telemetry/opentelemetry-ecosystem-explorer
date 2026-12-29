@@ -645,4 +645,18 @@ describe("JavascriptDetailPageV1", () => {
         : [prefix];
     expect(keys(javascriptEs.detail).sort()).toEqual(keys(javascriptEn.detail).sort());
   });
+
+  it("makes scrollable tables keyboard-focusable", () => {
+    renderDetail("/javascript/instrumentation/browser-instrumentation");
+
+    expect(
+      screen.getByRole("heading", { name: "@opentelemetry/browser-instrumentation" })
+    ).toBeInTheDocument();
+
+    const wraps = document.querySelectorAll(".td-table-wrap");
+    expect(wraps.length).toBeGreaterThan(0);
+    for (const wrap of wraps) {
+      expect(wrap).toHaveAttribute("tabindex", "0");
+    }
+  });
 });

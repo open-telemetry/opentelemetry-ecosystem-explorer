@@ -357,4 +357,19 @@ describe("PythonDetailPageV1", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
     expect(screen.getByRole("alert")).toHaveTextContent("file missing");
   });
+
+  it("makes scrollable install code and tables keyboard-focusable", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    const installCode = screen.getByText(`pip install ${FLASK}==0.66b2`).closest("pre");
+    expect(installCode).toHaveAttribute("tabindex", "0");
+
+    const entryPointsSection = screen.getByRole("region", { name: "Entry points" });
+    const entryPointsWrap = entryPointsSection.querySelector(".td-table-wrap");
+    expect(entryPointsWrap).toHaveAttribute("tabindex", "0");
+
+    const instrumentsSection = screen.getByRole("region", { name: "Instrumented libraries" });
+    const instrumentsWrap = instrumentsSection.querySelector(".td-table-wrap");
+    expect(instrumentsWrap).toHaveAttribute("tabindex", "0");
+  });
 });
