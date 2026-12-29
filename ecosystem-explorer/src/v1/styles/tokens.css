@@ -57,7 +57,6 @@
     --td-fs-base: 1rem;
     --td-fs-sm: 0.875rem; /* `.small` — rem rather than em so nested text never compounds */
     --td-fs-xs: 0.75rem; /* `$badge-font-size`: pills, chips, meta, overlines */
-    --td-fs-stat-number: 3rem; /* mockup + upstream `.ecosystem-stat__number` */
 
     /*
      * Dark "brand slate": one low-saturation hue (the navbar's ~229) for every
@@ -85,7 +84,7 @@
     --syntax-punct-hsl: 215 20% 74%;
 
     /*
-     * Cover-block + stats-band stay dark across themes by design
+     * Cover-block stays dark across themes by design
      * (per the v1 mockup + opentelemetry.io hero treatment). The light-theme
      * override below redeclares these with the same values — symmetric
      * contract, no implicit fallthrough.
@@ -93,8 +92,6 @@
     --cover-block-bg-from-hsl: 232 31% 15%; /* #1a1d33 */
     --cover-block-bg-to-hsl: 222 25% 6%; /* #0b0d12 */
     --cover-block-fg-hsl: 0 0% 100%;
-    --stats-band-bg-hsl: var(--otel-purple-hsl);
-    --stats-band-fg-hsl: 0 0% 100%;
   }
 
   [data-theme="light"].v1-app,
@@ -118,12 +115,10 @@
     --syntax-key-hsl: 26 92% 30%;
     --syntax-punct-hsl: 215 20% 32%;
 
-    /* Cover-block + stats-band stay dark across themes (per mockup + opentelemetry.io). */
+    /* Cover-block stays dark across themes (per mockup + opentelemetry.io). */
     --cover-block-bg-from-hsl: 232 31% 15%; /* #1a1d33 */
     --cover-block-bg-to-hsl: 222 25% 6%; /* #0b0d12 */
     --cover-block-fg-hsl: 0 0% 100%;
-    --stats-band-bg-hsl: var(--otel-purple-hsl);
-    --stats-band-fg-hsl: 0 0% 100%;
   }
 
   @media (min-width: 1200px) {

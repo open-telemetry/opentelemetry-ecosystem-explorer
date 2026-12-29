@@ -72,8 +72,6 @@ import { CoverBlock } from "@/v1/components/home/cover-block";
 import { EcosystemsGrid } from "@/v1/components/home/ecosystems-grid";
 import { GlobalSearch } from "@/v1/components/home/global-search";
 import { RecentActivityRail } from "@/v1/components/home/recent-activity-rail";
-import { SignalsRow } from "@/v1/components/home/signals-row";
-import { StatsBand } from "@/v1/components/home/stats-band";
 
 const STABILITIES: Stability[] = [
   "development",
@@ -534,20 +532,12 @@ export function DevComponentsPage() {
         />
       </Section>
 
-      <Section id="stats-band" title="StatsBand (OTel-purple counter strip)" bare>
-        <StatsBand headingId="stats-band-showcase-title" />
-      </Section>
-
       <Section
         id="ecosystems-grid"
-        title="EcosystemsGrid (two active + four coming-soon cards)"
+        title="EcosystemsGrid (five active cards + one not-yet card)"
         bare
       >
         <EcosystemsGrid headingId="ecosystems-grid-showcase-title" />
-      </Section>
-
-      <Section id="signals-row" title="SignalsRow (Traces / Metrics / Logs / Baggage)" bare>
-        <SignalsRow headingId="signals-row-showcase-title" />
       </Section>
 
       <Section
