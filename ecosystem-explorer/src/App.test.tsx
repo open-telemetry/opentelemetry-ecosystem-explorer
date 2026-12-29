@@ -13,10 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vite-plus/test";
+import i18n from "i18next";
 import App from "./App";
 import { ThemeProvider } from "./theme-context";
+import layoutEs from "../public/locales/es/layout.json";
 
 describe("App", () => {
   afterEach(() => {
@@ -37,6 +39,31 @@ describe("App", () => {
     expect(container.querySelector(".v1-app")).toBeNull();
     // LegacyApp's Header renders "OTel Explorer" synchronously — no lazy load needed.
     expect(screen.getByText("OTel Explorer")).toBeInTheDocument();
+  });
+
+  it("shows the legacy route loading fallback in Spanish when the language is switched", async () => {
+    vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+    window.history.replaceState(null, "", "/no-such-page");
+
+    try {
+      render(
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
+      );
+
+      const fallback = screen.getByRole("status");
+      expect(fallback).toHaveTextContent("Cargando…");
+      expect(fallback).toHaveTextContent("Esto puede tardar un momento");
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+    } finally {
+      window.history.replaceState(null, "", "/");
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("renders the v1 app when V1_REDESIGN is enabled", async () => {

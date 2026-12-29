@@ -26,7 +26,7 @@ func TestVersionDir(t *testing.T) {
 		want    string
 	}{
 		{"v2.10.0", filepath.Join("/tmp/inv", "v2.10.0")},
-		{"v2.11.0-SNAPSHOT", filepath.Join("/tmp/inv", "v2.11.0-SNAPSHOT")},
+		{"v2.11.0", filepath.Join("/tmp/inv", "v2.11.0")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.version, func(t *testing.T) {
@@ -117,11 +117,11 @@ func TestSaveAndLoadDeclarativeConfiguration(t *testing.T) {
 			Configurations: want,
 		},
 	}
-	if err := m.Save("v0.1.0-SNAPSHOT", []instrumentation.Library{input}); err != nil {
+	if err := m.Save("v0.1.0", []instrumentation.Library{input}); err != nil {
 		t.Fatalf("Save() error = %v", err)
 	}
 
-	loaded, err := m.Load("v0.1.0-SNAPSHOT")
+	loaded, err := m.Load("v0.1.0")
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
@@ -287,8 +287,8 @@ func TestListVersions(t *testing.T) {
 	}{
 		{
 			name:     "sorted newest first",
-			versions: []string{"v1.0.0", "v2.10.0", "v2.9.0", "v2.10.1", "v2.11.0-SNAPSHOT"},
-			want:     []string{"v2.11.0-SNAPSHOT", "v2.10.1", "v2.10.0", "v2.9.0", "v1.0.0"},
+			versions: []string{"v1.0.0", "v2.10.0", "v2.9.0", "v2.10.1", "v2.11.0"},
+			want:     []string{"v2.11.0", "v2.10.1", "v2.10.0", "v2.9.0", "v1.0.0"},
 		},
 		{
 			name: "empty inventory",
@@ -325,39 +325,17 @@ func TestListVersions(t *testing.T) {
 	}
 }
 
-func TestListSnapshotVersions(t *testing.T) {
+func TestListReleaseVersions(t *testing.T) {
 	m := NewManager(t.TempDir())
-	saveVersions(t, m, "v2.9.0", "v2.10.0-SNAPSHOT", "v2.11.0-SNAPSHOT")
+	saveVersions(t, m, "v2.9.0", "v2.10.0", "v2.11.0-rc.1")
 
-	got, err := m.ListSnapshotVersions()
+	got, err := m.ListReleaseVersions()
 	if err != nil {
-		t.Fatalf("ListSnapshotVersions() error = %v", err)
+		t.Fatalf("ListReleaseVersions() error = %v", err)
 	}
-	if len(got) != 2 {
-		t.Fatalf("ListSnapshotVersions() = %v, want 2", got)
-	}
-	for _, v := range got {
-		if !IsSnapshot(v) {
-			t.Errorf("%q is not a snapshot", v)
-		}
-	}
-}
-
-func TestCleanupSnapshots(t *testing.T) {
-	m := NewManager(t.TempDir())
-	saveVersions(t, m, "v2.9.0", "v2.10.0-SNAPSHOT", "v2.11.0-SNAPSHOT")
-
-	removed, err := m.CleanupSnapshots()
-	if err != nil {
-		t.Fatalf("CleanupSnapshots() error = %v", err)
-	}
-	if removed != 2 {
-		t.Errorf("CleanupSnapshots() removed = %d, want 2", removed)
-	}
-
-	remaining, _ := m.ListVersions()
-	if len(remaining) != 1 || remaining[0] != "v2.9.0" {
-		t.Errorf("remaining = %v, want [v2.9.0]", remaining)
+	want := []string{"v2.10.0", "v2.9.0"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("ListReleaseVersions() = %v, want %v", got, want)
 	}
 }
 

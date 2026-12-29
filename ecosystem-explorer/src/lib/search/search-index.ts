@@ -48,7 +48,7 @@ async function getSearchIndex(): Promise<SearchResult[]> {
 }
 
 /**
- * Search across pages, Java Agent instrumentations, and Collector components.
+ * Search across pages, Java Agent instrumentations, Collector components, and Python packages.
  * Empty / whitespace queries return an empty array.
  */
 export async function search(query: string): Promise<SearchResult[]> {

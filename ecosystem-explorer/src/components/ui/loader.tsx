@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 type LoaderProps = {
   size?: "sm" | "lg";
@@ -22,6 +23,8 @@ type LoaderProps = {
 };
 
 export function Loader({ size = "lg", className = "", label }: LoaderProps) {
+  const { t } = useTranslation("layout");
+
   if (size === "sm") {
     return (
       <div
@@ -54,7 +57,7 @@ export function Loader({ size = "lg", className = "", label }: LoaderProps) {
       {label && (
         <div className="space-y-2">
           <p className="text-foreground text-lg font-semibold tracking-tight">{label}</p>
-          <p className="text-muted-foreground text-sm">This may take a moment</p>
+          <p className="text-muted-foreground text-sm">{t("loader.hint")}</p>
         </div>
       )}
     </div>

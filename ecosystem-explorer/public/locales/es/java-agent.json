@@ -108,6 +108,14 @@
     "description_other": "Explora {{count}} instrumentaciones disponibles.",
     "invalidVersion": "La versión \"{{version}}\" no fue encontrada. Mostrando la versión más reciente ({{latest}}) en su lugar.",
     "dismiss": "Cerrar",
+    "crumbs": {
+      "explorer": "Explorador",
+      "javaAgent": "Java Agent",
+      "instrumentations": "Instrumentaciones"
+    },
+    "titlePrefix": "Instrumentaciones del",
+    "titleSuffix": "Java Agent",
+    "count": "Mostrando {{shown}} de {{filtered}} ({{total}} en total)",
     "loading": "Cargando instrumentaciones...",
     "error": {
       "title": "Error al cargar datos",
@@ -132,9 +140,29 @@
       "versionsError": "Error al cargar versiones",
       "versionNotFound": "Versión no encontrada",
       "versionDoesNotExist": "La versión no existe.",
+      "versionDoesNotExistDetail": "La versión {{version}} no existe en el registro.",
       "viewLatest": "Ver {{name}} en la versión más reciente ({{latestVersion}})",
       "title": "Error al cargar instrumentación",
-      "notFound": "Instrumentación no encontrada"
+      "notFound": "Instrumentación no encontrada",
+      "backToList": "Explorar todas las instrumentaciones"
+    },
+    "v1": {
+      "crumbs": {
+        "explorer": "Explorador",
+        "javaAgent": "Java Agent",
+        "instrumentations": "Instrumentaciones"
+      },
+      "eyebrow": "Java Agent",
+      "railLabel": "Navegación de instrumentaciones",
+      "rightRailLabel": "Historial de versiones",
+      "siblingsTitle": "Instrumentaciones",
+      "tabsAriaLabel": "Secciones de instrumentación",
+      "releaseLabel": "Versión",
+      "versionsLoadError": "No se pudieron cargar otras versiones.",
+      "latestOption": "{{version}} (última)",
+      "latestBadge": "Última",
+      "sourceAction": "Código en GitHub",
+      "libraryAction": "Sitio de la biblioteca"
     },
     "badges": {
       "disabledByDefault": "Deshabilitado por defecto",
@@ -341,6 +369,7 @@
     "label": "Versión"
   },
   "multiGroupCard": {
+    "label": "Grupo {{name}} con {{count}} instrumentaciones",
     "versions_one": "{{count}} versión",
     "versions_other": "{{count}} versiones"
   },

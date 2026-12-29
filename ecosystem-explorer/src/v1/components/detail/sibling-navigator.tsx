@@ -93,23 +93,27 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
   );
 }
 
-export interface OnPageAnchor {
+export interface OnPageAnchor<TabId extends string = DetailTabId> {
   id: string;
   label: string;
   // When set, the anchor drives a tab switch via `onSelectTab` instead of a
   // hash jump. Tab panels are mounted one at a time, so a plain `#id` link
   // can't scroll to a hidden tab — and its hash write would collide with the
   // tab deep-link hash. Section anchors (no `tab`) stay hash links.
-  tab?: DetailTabId;
+  tab?: TabId;
 }
 
-export interface OnPageAnchorsProps {
-  anchors: OnPageAnchor[];
+export interface OnPageAnchorsProps<TabId extends string = DetailTabId> {
+  anchors: OnPageAnchor<TabId>[];
   activeId?: string;
-  onSelectTab?: (tab: DetailTabId) => void;
+  onSelectTab?: (tab: TabId) => void;
 }
 
-export function OnPageAnchors({ anchors, activeId, onSelectTab }: OnPageAnchorsProps) {
+export function OnPageAnchors<TabId extends string = DetailTabId>({
+  anchors,
+  activeId,
+  onSelectTab,
+}: OnPageAnchorsProps<TabId>) {
   const { t } = useTranslation("detail");
   if (anchors.length === 0) return null;
   return (

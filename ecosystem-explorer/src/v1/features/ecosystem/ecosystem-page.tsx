@@ -72,6 +72,8 @@ export function EcosystemPage({ config }: EcosystemPageProps) {
   // Per-ecosystem copy lives in the config's own namespace (`collector` /
   // `java-agent`); config fields hold i18n keys, resolved here via `t`.
   const { t } = useTranslation(config.id);
+  // Copy shared by every ecosystem landing.
+  const { t: te } = useTranslation("ecosystem");
 
   const searchTerms = useMemo(() => searchTermsByStageId(config), [config]);
   // `error` is intentionally not destructured: on fetch error `data` is null,
@@ -119,7 +121,11 @@ export function EcosystemPage({ config }: EcosystemPageProps) {
   return (
     <div className="td-ecosystem">
       <SubNav
-        crumbs={[{ label: "Explorer", href: "/" }, { label: "Ecosystems" }, { label: config.name }]}
+        crumbs={[
+          { label: te("crumbs.explorer"), href: "/" },
+          { label: te("crumbs.ecosystems") },
+          { label: config.name },
+        ]}
       />
 
       <CoverBlock
@@ -179,7 +185,9 @@ export function EcosystemPage({ config }: EcosystemPageProps) {
             <div
               className="td-home__skeleton"
               style={{ height: "8rem" }}
-              aria-label={`${resolvedPipelineTitle ?? "Pipeline anatomy"} loading`}
+              aria-label={te("pipelineAnatomy.loadingAriaLabel", {
+                title: resolvedPipelineTitle ?? te("pipelineAnatomy.defaultTitle"),
+              })}
             />
           ) : (
             <PipelineAnatomy

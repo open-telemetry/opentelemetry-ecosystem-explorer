@@ -168,8 +168,8 @@ describe("EmptyState", () => {
 describe("FacetDrawerToggle", () => {
   it("shows the active-filter count in the badge and accessible name", () => {
     renderFacetToggle();
-    const toggle = screen.getByRole("button", { name: "Open filters (4 active)" });
-    expect(toggle).toHaveTextContent("4");
+    const toggle = screen.getByRole("button", { name: "Open filters, 4 active" });
+    expect(toggle).toHaveTextContent("Filters 4");
   });
 
   it("omits the badge and count when filters are at their defaults", () => {

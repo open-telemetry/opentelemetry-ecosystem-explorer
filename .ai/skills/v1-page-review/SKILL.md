@@ -29,8 +29,8 @@ Both modes write the same report, using [`checklist.md`](checklist.md).
 ## Pages
 
 `ecosystem-explorer/src/v1/V1App.tsx` is the route table. Classify every route in scope from where
-its page component is imported (most are lazy imports; the Java Agent instrumentation detail route
-uses the static `InstrumentationHandler` import):
+its page component is imported. For the Java Agent instrumentation detail route, that is the
+`JavaInstrumentationDetailPage` nested in the route, not the `InstrumentationHandler` wrapper:
 
 - **Tier 1**: imports from `@/v1/features/`. The page was redesigned and gets every check in its
   mode.
@@ -45,13 +45,13 @@ uses the static `InstrumentationHandler` import):
 
 Each route belongs to one **area**, which maps it to a review sub-issue:
 
-| Area                  | Routes                                                              |
-| --------------------- | ------------------------------------------------------------------- |
-| Layout + Home         | `/` and the shared layout (navbar, footer, CNCF callout, search)    |
-| Collector             | `/collector` and everything under it                                |
-| Java Agent            | `/java-agent` and everything under it                               |
-| Python and JavaScript | `/python/*` and `/javascript/*`                                     |
-| Semconv / About / 404 | `/semantic-conventions/*`, `/about`, the catch-all 404               |
+| Area                  | Routes                                                                       |
+| --------------------- | ---------------------------------------------------------------------------- |
+| Layout + Home         | `/`, `/search`, and the shared layout (navbar, footer, CNCF callout, search) |
+| Collector             | `/collector` and everything under it                                         |
+| Java Agent            | `/java-agent` and everything under it                                        |
+| Python and JavaScript | `/python/*` and `/javascript/*`                                              |
+| Semconv / About / 404 | `/semantic-conventions/*`, `/about`, the catch-all 404                       |
 
 ## Steps
 

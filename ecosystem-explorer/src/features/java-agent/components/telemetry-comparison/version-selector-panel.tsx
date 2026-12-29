@@ -70,7 +70,8 @@ export function VersionSelectorPanel({
               >
                 {versions.map((v) => (
                   <option key={v.version} value={v.version}>
-                    {v.version} {v.is_latest ? "(latest)" : ""}
+                    {v.version}
+                    {v.is_latest ? ` ${t("releaseComparison.latest")}` : ""}
                   </option>
                 ))}
               </select>
@@ -98,7 +99,8 @@ export function VersionSelectorPanel({
               >
                 {versions.map((v) => (
                   <option key={v.version} value={v.version}>
-                    {v.version} {v.is_latest ? "(latest)" : ""}
+                    {v.version}
+                    {v.is_latest ? ` ${t("releaseComparison.latest")}` : ""}
                   </option>
                 ))}
               </select>

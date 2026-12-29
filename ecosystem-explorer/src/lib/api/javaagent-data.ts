@@ -21,7 +21,7 @@ import type {
   VersionsIndex,
   Configuration,
 } from "@/types/javaagent";
-import { STORES, pruneOldEntries } from "./idb-cache";
+import { STORES } from "./idb-cache";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
 import { mapWithConcurrency } from "@/lib/map-with-concurrency";
 
@@ -48,10 +48,6 @@ export async function loadVersions(): Promise<VersionsIndex> {
     { validate: (d) => Array.isArray(d.versions) && d.versions.length > 0 }
   );
   if (!data) throw new Error("Versions index returned null unexpectedly");
-
-  // Trigger background cache pruning. The guard inside pruneOldEntries ensures
-  // this runs at most once every 24 hours regardless of how often loadVersions is called.
-  pruneOldEntries().catch(() => {});
 
   return data;
 }
@@ -112,6 +108,23 @@ export async function loadInstrumentation(
   if (!data) throw new Error(`Instrumentation "${id}" returned null unexpectedly`);
 
   return { ...data, _is_custom: isCustom };
+}
+
+/**
+ * Returns the Java Agent releases that contain `id` (either as a standard or
+ * custom instrumentation), preserving the newest-first order of `versions-index.json`.
+ */
+export async function loadInstrumentationVersions(id: string): Promise<string[]> {
+  const index = await loadVersions();
+  const present = await mapWithConcurrency(
+    index.versions,
+    MAX_INSTRUMENTATION_FETCH_CONCURRENCY,
+    async (entry) => {
+      const manifest = await loadVersionManifest(entry.version);
+      return Boolean(manifest.instrumentations[id] || manifest.custom_instrumentations?.[id]);
+    }
+  );
+  return index.versions.filter((_, i) => present[i]).map((v) => v.version);
 }
 
 /**

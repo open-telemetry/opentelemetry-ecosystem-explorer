@@ -108,6 +108,14 @@
     "description_other": "Explore {{count}} available instrumentations.",
     "invalidVersion": "Version \"{{version}}\" was not found. Showing the latest version ({{latest}}) instead.",
     "dismiss": "Dismiss",
+    "crumbs": {
+      "explorer": "Explorer",
+      "javaAgent": "Java Agent",
+      "instrumentations": "Instrumentations"
+    },
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Instrumentations",
+    "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
     "loading": "Loading instrumentations...",
     "error": {
       "title": "Error loading data",
@@ -132,9 +140,29 @@
       "versionsError": "Error loading versions",
       "versionNotFound": "Version not found",
       "versionDoesNotExist": "Version does not exist.",
+      "versionDoesNotExistDetail": "Version {{version}} does not exist in the registry.",
       "viewLatest": "View {{name}} under the latest version ({{latestVersion}})",
       "title": "Error loading instrumentation",
-      "notFound": "Instrumentation not found"
+      "notFound": "Instrumentation not found",
+      "backToList": "Browse all instrumentations"
+    },
+    "v1": {
+      "crumbs": {
+        "explorer": "Explorer",
+        "javaAgent": "Java Agent",
+        "instrumentations": "Instrumentations"
+      },
+      "eyebrow": "Java Agent",
+      "railLabel": "Instrumentation navigation",
+      "rightRailLabel": "Version history",
+      "siblingsTitle": "Instrumentations",
+      "tabsAriaLabel": "Instrumentation sections",
+      "releaseLabel": "Release",
+      "versionsLoadError": "Could not load other releases.",
+      "latestOption": "{{version}} (latest)",
+      "latestBadge": "Latest",
+      "sourceAction": "Source on GitHub",
+      "libraryAction": "Library homepage"
     },
     "badges": {
       "disabledByDefault": "Disabled by Default",
@@ -341,6 +369,7 @@
     "label": "Version"
   },
   "multiGroupCard": {
+    "label": "{{name}} group with {{count}} instrumentations",
     "versions_one": "{{count}} version",
     "versions_other": "{{count}} versions"
   },

@@ -53,7 +53,7 @@ every capability of the legacy page: filters and their options, search, sort, da
 out, and URL query parameters. Then find each one on V1, and paste a legacy URL with its query
 string into the preview window to check that deep links still land on the equivalent state.
 
-JavaScript has no legacy pages, so parity is `n/a` for `/javascript/*`.
+JavaScript and `/search` have no legacy pages, so parity is `n/a` for `/javascript/*` and `/search`.
 
 Fails when a capability is missing, or a legacy URL lands on the wrong state or a 404. Before filing,
 search both decision logs, `projects/1189-v1-launch/NEXT-STEPS.md` and

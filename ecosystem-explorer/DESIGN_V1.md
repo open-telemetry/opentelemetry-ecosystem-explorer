@@ -181,6 +181,9 @@ V1 overrides the whole surface set under `.v1-app` in `src/v1/styles/tokens.css`
 --muted-foreground-hsl: 228 16% 72%; /* #adb1c5 */
 --border-hsl: 229 15% 23%; /* #323543 */
 --color-error-hsl: 0 91% 82%;
+--color-success-hsl: 142 69% 58%;
+--color-info-hsl: 212 96% 78%;
+--color-warning-hsl: 27 96% 61%;
 
 /* V1 light: white page, legacy slate cards and borders */
 --background-hsl: 0 0% 100%;
@@ -191,6 +194,9 @@ V1 overrides the whole surface set under `.v1-app` in `src/v1/styles/tokens.css`
 --muted-foreground-hsl: 215 16% 40%;
 --border-hsl: 214 32% 85%;
 --color-error-hsl: 0 74% 42%;
+--color-success-hsl: 143 64% 24%;
+--color-info-hsl: 224 76% 44%;
+--color-warning-hsl: 15 79% 34%;
 ```
 
 Rules for the dark scale:
@@ -677,6 +683,21 @@ import { TypeStripe } from "@/components/ui/type-stripe";
   wrapper without page-level overflow at 320px–390px.
 - Preserves URL-persisted state (`?from=`, `?to=`, `?status=`, `?telemetry=`, `?tab=`) and links
   removed instrumentations to their source release (`?version=${fromVersion}`).
+
+### Java Agent instrumentation list (`/java-agent/instrumentation`)
+
+`src/v1/features/java-agent/java-instrumentation-list-page.tsx` +
+`src/v1/components/java-agent/java-instrumentation-views.tsx` +
+`src/v1/styles/java-instrumentation-list.css`.
+
+- Uses the shell, facet rail, density toggle and pagination of the Python and JavaScript lists.
+- Adds an entry that opens. In Compact and Cards, instrumentations that share a display name fold
+  into a native `<details>` whose `<summary>` is a `.td-row` or `.td-card`, with a link for each one
+  inside. The table gives every instrumentation its own row.
+- Explains the two Type options with `hint`, an optional line `CheckboxFacet` shows under a label
+  and ties to its checkbox.
+- Keeps the legacy page's parameters (`?version=`, `?redirectedFrom=`, `?search=`, `?telemetry=`,
+  `?type=`, `?semantic=`, `?features=`) and adds `?density=` and `?page=`.
 
 ---
 

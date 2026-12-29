@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { isEnabled } from "@/lib/feature-flags";
@@ -87,8 +88,13 @@ const NotFoundPage = lazy(() =>
   }))
 );
 const JavaInstrumentationListPage = lazy(() =>
-  import("@/features/java-agent/java-instrumentation-list-page").then((m) => ({
-    default: m.JavaInstrumentationListPage,
+  import("@/v1/features/java-agent/java-instrumentation-list-page").then((m) => ({
+    default: m.JavaInstrumentationListPageV1,
+  }))
+);
+const JavaInstrumentationDetailPage = lazy(() =>
+  import("@/v1/features/java-agent/java-instrumentation-detail-page").then((m) => ({
+    default: m.JavaInstrumentationDetailPageV1,
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
@@ -135,6 +141,9 @@ const DevComponentsPage = lazy(() =>
     default: m.DevComponentsPage,
   }))
 );
+const SearchPage = lazy(() =>
+  import("@/v1/features/search/search-page").then((m) => ({ default: m.SearchPageV1 }))
+);
 
 function CollectorVersionRedirect() {
   const { version } = useParams<{ version: string }>();
@@ -148,12 +157,13 @@ function CollectorVersionRedirect() {
 }
 
 export function V1App() {
+  const { t } = useTranslation("layout");
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
       <main className="min-h-screen flex-1 pt-[var(--td-navbar-height)]">
         <ErrorBoundary>
-          <Suspense fallback={<Loader label="Loading…" />}>
+          <Suspense fallback={<Loader label={t("loader.label")} />}>
             <TrackedRoutes>
               <Route path="/" element={<HomePage />} />
               <Route path="/java-agent" element={<JavaAgentPage />} />
@@ -161,7 +171,11 @@ export function V1App() {
 
               <Route
                 path="/java-agent/instrumentation/:param"
-                element={<InstrumentationHandler />}
+                element={
+                  <InstrumentationHandler>
+                    <JavaInstrumentationDetailPage />
+                  </InstrumentationHandler>
+                }
               />
               <Route
                 path="/java-agent/instrumentation/:version/:name"
@@ -195,6 +209,9 @@ export function V1App() {
                 element={<SemanticConventionsTimelinePage />}
               />
               <Route path="/about" element={<AboutPage showJavascript />} />
+              {/* V1-only, unlike the rest of this table: its only entry point is the V1
+                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}

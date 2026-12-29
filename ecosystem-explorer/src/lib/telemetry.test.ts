@@ -21,6 +21,7 @@ const mockFaro = vi.hoisted(() => ({
     | {
         pushEvent: ReturnType<typeof vi.fn>;
         setView: ReturnType<typeof vi.fn>;
+        pushMeasurement?: ReturnType<typeof vi.fn>;
       },
 }));
 vi.mock("@grafana/faro-react", () => ({ faro: mockFaro }));
@@ -30,6 +31,7 @@ import {
   registerOutboundClickTracking,
   setTrackedView,
   trackEvent,
+  trackMeasurement,
 } from "./telemetry";
 
 describe("isLikelyBot", () => {
@@ -79,6 +81,18 @@ describe("trackEvent / setTrackedView", () => {
       href,
       path: "y".repeat(100),
     });
+  });
+
+  it("pushes a measurement", () => {
+    const pushMeasurement = vi.fn();
+    mockFaro.api = { pushEvent: vi.fn(), setView: vi.fn(), pushMeasurement };
+    trackMeasurement("idb_cache_size", { entries_metadata: 3 });
+    expect(pushMeasurement).toHaveBeenCalledWith({
+      type: "idb_cache_size",
+      values: { entries_metadata: 3 },
+    });
+    mockFaro.api = undefined;
+    expect(() => trackMeasurement("idb_cache_size", {})).not.toThrow();
   });
 
   it("sets the view by name", () => {

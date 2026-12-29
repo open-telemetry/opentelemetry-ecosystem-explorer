@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { pythonIndex } from "@/test/python-fixtures";
@@ -276,6 +276,32 @@ describe("PythonListPageV1", () => {
     expect(names()).toHaveLength(3);
   });
 
+  it.each([
+    ["Clear all", "metrics=supported"],
+    ["Clear all filters", "metrics=unsupported&semconv=migration"],
+  ])("cancels a pending search when clicking %s", (button, params) => {
+    vi.useFakeTimers();
+    try {
+      renderPage(`/python/instrumentation?${params}`);
+      const search = () => screen.getByRole("searchbox", { name: "Search" });
+      fireEvent.change(search(), { target: { value: "flask" } });
+      expect(search()).toHaveValue("flask");
+      expect(screen.getByTestId("location")).toHaveTextContent(`?${params}`);
+
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+      expect(search()).toHaveValue("");
+      expect(names()).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("searches name and description through the search facet", async () => {
     const user = userEvent.setup();
     renderPage();
@@ -359,7 +385,7 @@ describe("PythonListPageV1", () => {
   it("exposes the filter drawer toggle with the active filter count", () => {
     renderPage("/python/instrumentation?metrics=supported,unknown");
 
-    expect(screen.getByRole("button", { name: "Open filters (2 active)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open filters, 2 active" })).toBeInTheDocument();
   });
 
   it("opens the filters as a drawer on a narrow screen and closes it with Escape", async () => {

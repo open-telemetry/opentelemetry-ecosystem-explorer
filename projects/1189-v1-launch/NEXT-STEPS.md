@@ -4,7 +4,7 @@ issue: 1189
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-12-23"
+last_updated: "2026-12-29"
 ---
 
 # Roadmap — V1 launch
@@ -46,18 +46,18 @@ In order. #1189 tracks each one.
 ## Carried over from #84
 
 Open items from the archived [#84 roadmap](../84-ui-ux-design/NEXT-STEPS.md), checked against `main`
-on 2026-12-23:
+on 2026-12-29:
 
 | Item                                                                                                  | Status | Where it goes                                                                              |
 | ----------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | Recent-activity rail reads a hand-written stub                                                        | Done   | Rail hidden and stub removed (#1621, PR #1633); generating a real feed is post-launch work |
 | Go-live ("PR 8") scope                                                                                | Open   | #1601                                                                                      |
 | `DESIGN_V1.md` Status / Forward sections describe Phase 2                                             | Open   | #1287                                                                                      |
-| GlobalSearch "see all results" page                                                                   | Open   | #1544 (PR #1551), `Post-V1`                                                                |
+| GlobalSearch "see all results" page                                                                   | Done   | V1-only `/search` page (#1544, PR #1551)                                                   |
 | Release dates on `ReleaseCard` (watcher doesn't capture tag dates)                                    | Open   | `Post-V1`                                                                                  |
 | Per-version config schemas for the Configuration tab and diff (decision #9)                           | Open   | `Post-V1`, pipeline work                                                                   |
 | Per-version timeline summaries (`VersionTimeline` only labels the latest version)                     | Open   | `Post-V1`                                                                                  |
-| Java Agent landing links use `?search=` instead of the list-filter contract                           | Open   | #1616 (Java instrumentation list port)                                                     |
+| Java Agent landing links use `?search=` instead of the list-filter contract                           | Done   | The ported list keeps `?search=`, so the links still work (#1616, PR #1678)                |
 | `/simplify` follow-ups: shared focus ring, tests querying BEM classes, showcase `Section` `bare` flag | Open   | `Post-V1`, low priority                                                                    |
 | FacetPanel mobile drawer focus management                                                             | Done   | Dialog semantics, focus trap and scroll lock are in `facet-panel.tsx`                      |
 | Java Agent search fan-out                                                                             | Done   | Resolved by the consolidated bundle (#645)                                                 |

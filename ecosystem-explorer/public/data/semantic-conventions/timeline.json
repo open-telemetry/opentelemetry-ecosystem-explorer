@@ -28,7 +28,7 @@
       "mode": "commit",
       "paths": ["changelog.d", "docs", "model"],
       "reviewedThrough": {
-        "commit": "83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339"
+        "commit": "652971d26c9a1c01819117bffc673b0e4731e546"
       }
     },
     {

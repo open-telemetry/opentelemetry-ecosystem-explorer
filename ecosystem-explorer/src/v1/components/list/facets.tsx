@@ -36,6 +36,8 @@ export interface FacetOption<T extends string = string> {
   count?: number;
   /** Optional swatch color shown next to the label (e.g. type-stripe color). */
   swatch?: string;
+  /** Optional explanation shown under the label. */
+  hint?: string;
 }
 
 export interface CheckboxFacetProps<T extends string = string> {
@@ -85,6 +87,7 @@ export function CheckboxFacet<T extends string = string>({
                 checked={set.has(opt.value)}
                 onChange={() => toggle(opt.value)}
                 className="td-facet__input"
+                aria-describedby={opt.hint && `${headingId}-${opt.value}`}
               />
               {opt.swatch && (
                 <span
@@ -98,6 +101,11 @@ export function CheckboxFacet<T extends string = string>({
                 <span className="td-facet__count">{opt.count}</span>
               )}
             </label>
+            {opt.hint && (
+              <p id={`${headingId}-${opt.value}`} className="td-facet__hint">
+                {opt.hint}
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -126,6 +134,9 @@ export function SearchFacet({
   const [local, setLocal] = useState(value);
   const [lastProp, setLastProp] = useState(value);
   const debounced = useDebouncedValue(local, debounceMs);
+  const [lastDebounced, setLastDebounced] = useState(debounced);
+  // The value this facet last emitted and hasn't yet seen come back as `value`.
+  const [pendingEcho, setPendingEcho] = useState<string | null>(null);
 
   // Reflect external `value` changes (e.g. the panel's "Clear all") into the
   // input. Render-time sync per React's "storing information from previous
@@ -134,7 +145,17 @@ export function SearchFacet({
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   if (value !== lastProp) {
     setLastProp(value);
-    setLocal(value);
+    setPendingEcho(null);
+    // Our own emit coming back is not an external change: resetting the input
+    // to it would drop any key typed since the debounce fired. Compared trimmed
+    // because some consumers trim the query on its way through the URL.
+    if (value.trim() !== pendingEcho?.trim()) setLocal(value);
+  }
+
+  // Mirrors the emit condition in the effect below.
+  if (debounced !== lastDebounced) {
+    setLastDebounced(debounced);
+    if (debounced !== value) setPendingEcho(debounced);
   }
 
   // Emit only when the user's edits settle. Keyed on `debounced` alone: adding
