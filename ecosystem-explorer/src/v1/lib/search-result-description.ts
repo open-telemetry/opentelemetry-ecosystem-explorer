@@ -16,13 +16,15 @@
 import type { TFunction } from "i18next";
 import type { SearchResult } from "@/lib/search";
 
+const MARKDOWN_LINK = /\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g;
+
 /**
  * A result's description, or its ecosystem's translated fallback when it has none. Results are
  * cached across language changes, so the fallback is translated here, not stored on them.
  */
 export function searchResultDescription(result: SearchResult, t: TFunction<"home">): string {
   return (
-    result.description ||
+    result.description?.replace(MARKDOWN_LINK, "$1") ||
     (result.ecosystem
       ? t(`homeV1.search.fallbackDescriptions.${result.ecosystem}`, { defaultValue: "" })
       : "")
