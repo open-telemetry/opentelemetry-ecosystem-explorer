@@ -305,6 +305,7 @@
   border-radius: 0.25rem;
   text-decoration: none;
   color: hsl(var(--foreground-hsl));
+  overflow-wrap: anywhere;
 }
 
 .td-sibling-nav__link:hover {
