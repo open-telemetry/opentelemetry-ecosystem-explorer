@@ -46,6 +46,7 @@ let dbInitPromise: Promise<IDBPDatabase> | null = null;
 let dbInitFailed = false;
 let nextPruneAt = 0;
 let cacheSizeReported = false;
+let scheduledPrune: Promise<boolean> | null = null;
 let quotaPrune: Promise<void> | null = null;
 // Limits how often a full profile pays for a quota prune and retry. Writes in
 // between still get one attempt, since a smaller payload may fit.
@@ -103,11 +104,17 @@ function reportQuotaExceeded(error: unknown): void {
   console.error("Browser storage quota exceeded; some data will not be cached:", error);
 }
 
-/** Concurrent writers that hit the quota share one prune. */
+/**
+ * Concurrent writers that hit the quota share one prune, and reuse a scheduled
+ * prune that is already running unless it ends without a full sweep.
+ */
 function pruneForQuota(): Promise<void> {
   if (!quotaPrune) {
     nextQuotaPruneAt = Date.now() + QUOTA_PRUNE_INTERVAL_MS;
-    quotaPrune = pruneOldEntries(7, { force: true }).finally(() => {
+    quotaPrune = (async () => {
+      const swept = await scheduledPrune;
+      if (!swept) await pruneOldEntries(7, { force: true });
+    })().finally(() => {
       quotaPrune = null;
     });
   }
@@ -249,12 +256,14 @@ export async function clearAllCached(): Promise<void> {
 /**
  * Removes entries not accessed within `maxAgeDays` days.
  * A 24-hour frequency guard prevents excessive disk I/O on every navigation;
- * `force` skips the guard to free space after a quota error.
+ * `force` skips the guard to free space after a quota error. Resolves to whether
+ * every store was swept.
  */
 export async function pruneOldEntries(
   maxAgeDays = 7,
   options?: { force?: boolean }
-): Promise<void> {
+): Promise<boolean> {
+  let swept = false;
   try {
     const db = await initDB();
     const now = Date.now();
@@ -264,7 +273,7 @@ export async function pruneOldEntries(
       const lastPrunedAt = (lastPruneEntry as CacheEntry<number>).data;
       if (now - lastPrunedAt < PRUNE_INTERVAL_MS) {
         nextPruneAt = lastPrunedAt + PRUNE_INTERVAL_MS;
-        return;
+        return false;
       }
     }
 
@@ -275,7 +284,7 @@ export async function pruneOldEntries(
       // page unload or test teardown calling closeDB() during this background
       // task). closeDB() nulls/replaces dbInstance, so a mismatch means our
       // handle is stale — stop quietly rather than throwing InvalidStateError.
-      if (dbInstance !== db) return;
+      if (dbInstance !== db) return false;
       const tx = db.transaction(store, "readwrite");
       let cursor = await tx.store.openCursor();
 
@@ -296,6 +305,7 @@ export async function pruneOldEntries(
     }
 
     // Set before the marker write, which can itself fail on a full profile.
+    swept = true;
     nextPruneAt = now + PRUNE_INTERVAL_MS;
     await db.put(STORES.METADATA, {
       key: PRUNE_KEY,
@@ -306,13 +316,14 @@ export async function pruneOldEntries(
   } catch (error) {
     // A closed connection mid-prune is expected and harmless for this
     // best-effort background task; only surface genuine failures.
-    if (isConnectionClosedError(error)) return;
+    if (isConnectionClosedError(error)) return swept;
     if (isQuotaError(error)) {
       reportQuotaExceeded(error);
-      return;
+      return swept;
     }
     logCacheError("Failed to prune old cache entries:", error);
   }
+  return swept;
 }
 
 /**
@@ -324,7 +335,10 @@ export function schedulePrune(): void {
   // stays due and a later fetch gets here again.
   if (quotaPrune || Date.now() < nextPruneAt || !isIDBAvailable()) return;
   nextPruneAt = Date.now() + PRUNE_INTERVAL_MS;
-  void pruneOldEntries().then(reportCacheSize);
+  scheduledPrune = pruneOldEntries().finally(() => {
+    scheduledPrune = null;
+  });
+  void scheduledPrune.then(reportCacheSize);
 }
 
 /**
@@ -363,6 +377,7 @@ export function closeDB(): void {
   dbInitFailed = false;
   nextPruneAt = 0;
   cacheSizeReported = false;
+  scheduledPrune = null;
   quotaPrune = null;
   nextQuotaPruneAt = 0;
   quotaReported = false;

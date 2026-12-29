@@ -297,7 +297,7 @@ describe("idb-cache", () => {
         // mirroring page unload / test teardown. It must resolve quietly.
         const pruning = pruneOldEntries(7);
         closeDB();
-        await expect(pruning).resolves.toBeUndefined();
+        await expect(pruning).resolves.toBe(false);
 
         expect(consoleError).not.toHaveBeenCalled();
       } finally {
@@ -481,6 +481,42 @@ describe("idb-cache", () => {
 
         expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
         expect(trackMeasurement).toHaveBeenCalledTimes(1);
+      } finally {
+        put.mockRestore();
+        openCursor.mockRestore();
+      }
+    });
+
+    it("reuses a scheduled prune that is already running", async () => {
+      await initDB();
+      const openCursor = vi.spyOn(IDBObjectStore.prototype, "openCursor");
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        schedulePrune();
+        await setCached("fresh", 1, STORES.METADATA);
+
+        await vi.waitFor(async () => expect(await getCached("fresh", STORES.METADATA)).toBe(1));
+        expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
+      } finally {
+        put.mockRestore();
+        openCursor.mockRestore();
+      }
+    });
+
+    it("still prunes when the running scheduled prune skips its sweep", async () => {
+      await pruneOldEntries();
+      const openCursor = vi.spyOn(IDBObjectStore.prototype, "openCursor");
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        schedulePrune();
+        await setCached("fresh", 1, STORES.METADATA);
+
+        await vi.waitFor(async () => expect(await getCached("fresh", STORES.METADATA)).toBe(1));
+        expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
       } finally {
         put.mockRestore();
         openCursor.mockRestore();
