@@ -73,10 +73,6 @@
           "tagline": "Vocabulario común de telemetría",
           "description": "Descubre cómo evolucionaron las convenciones de HTTP, bases de datos, mensajería y otras áreas."
         }
-      },
-      "notYet": {
-        "title": "Aún no están en el explorador",
-        "description": "Go y .NET tendrán las mismas páginas cuando se publiquen sus datos."
       }
     },
     "activity": {

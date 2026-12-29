@@ -109,15 +109,6 @@ a.td-ecosystem-card:focus-visible {
   transform: translateY(-1px);
 }
 
-.td-ecosystem-card--placeholder {
-  border-style: dashed;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  min-height: 120px;
-  cursor: default;
-}
-
 .td-ecosystem-card__id {
   display: flex;
   align-items: center;
@@ -172,10 +163,6 @@ a.td-ecosystem-card:focus-visible {
   margin: 0;
 }
 
-.td-ecosystem-card__name--placeholder {
-  font-size: var(--td-fs-base);
-}
-
 .td-ecosystem-card__tagline {
   margin: 0;
   font-size: var(--td-fs-sm);
@@ -185,12 +172,5 @@ a.td-ecosystem-card:focus-visible {
 .td-ecosystem-card__description {
   margin: 0.5rem 0 0;
   font-size: var(--td-fs-sm);
-  color: hsl(var(--muted-foreground-hsl));
-}
-
-.td-ecosystem-card__placeholder-icon {
-  width: 28px;
-  height: 28px;
-  margin: 0 auto 0.5rem;
   color: hsl(var(--muted-foreground-hsl));
 }

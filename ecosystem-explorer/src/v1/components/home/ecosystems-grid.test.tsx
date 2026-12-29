@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect } from "vite-plus/test";
 
@@ -51,24 +51,18 @@ describe("EcosystemsGrid", () => {
     expect(card).toHaveAttribute("href", href);
   });
 
+  it("renders exactly five cards, all of them links", () => {
+    const { container } = renderGrid();
+    const cards = container.querySelector(".td-ecosystems-grid__cards")!;
+    expect(cards.children).toHaveLength(5);
+    expect(cards.querySelectorAll(":scope > a[href]")).toHaveLength(5);
+  });
+
   it("shows no counts, versions or stability on any card", () => {
     const { container } = renderGrid();
     const cards = container.querySelector(".td-ecosystems-grid__cards")!;
     expect(cards.textContent).not.toMatch(/\d/);
     expect(cards.textContent).not.toMatch(/stable|updated this week/i);
-  });
-
-  it("renders one unlinked card naming the ecosystems that have no pages yet", () => {
-    const { container } = renderGrid();
-    const cards = container.querySelectorAll(".td-ecosystem-card--placeholder");
-    expect(cards).toHaveLength(1);
-    const card = cards[0] as HTMLElement;
-    expect(
-      within(card).getByRole("heading", { level: 3, name: "Not in the explorer yet" })
-    ).toBeInTheDocument();
-    expect(card).toHaveTextContent("Go and .NET");
-    expect(card.closest("a")).toBeNull();
-    expect(within(card).queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("links 'View all projects' to opentelemetry.io with target=_blank and rel=noopener noreferrer", () => {

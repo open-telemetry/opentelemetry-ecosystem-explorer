@@ -16,13 +16,12 @@
 
 /*
  * EcosystemsGrid — five active cards (Collector, Java Agent, Python instrumentation,
- * JavaScript instrumentation, Semantic conventions) plus one dashed card naming the
- * ecosystems the explorer has no pages for yet. Cards deliberately show no counts or
+ * JavaScript instrumentation, Semantic conventions). Cards deliberately show no counts or
  * versions.
  */
 
 import type { ReactNode } from "react";
-import { Boxes, Network, Package, Tag } from "lucide-react";
+import { Network, Package, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -124,16 +123,6 @@ export function EcosystemsGrid({
               </Link>
             );
           })}
-
-          <div className="td-ecosystem-card td-ecosystem-card--placeholder">
-            <Boxes className="td-ecosystem-card__placeholder-icon" aria-hidden />
-            <h3 className="td-ecosystem-card__name td-ecosystem-card__name--placeholder">
-              {t("homeV1.ecosystems.notYet.title")}
-            </h3>
-            <p className="td-ecosystem-card__description">
-              {t("homeV1.ecosystems.notYet.description")}
-            </p>
-          </div>
         </div>
       </div>
     </section>

@@ -73,10 +73,6 @@
           "tagline": "Shared telemetry vocabulary",
           "description": "See how HTTP, database, messaging, and other conventions evolved."
         }
-      },
-      "notYet": {
-        "title": "Not in the explorer yet",
-        "description": "Go and .NET will get the same pages when their data is published."
       }
     },
     "activity": {

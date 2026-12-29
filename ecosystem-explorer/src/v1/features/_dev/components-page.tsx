@@ -532,11 +532,7 @@ export function DevComponentsPage() {
         />
       </Section>
 
-      <Section
-        id="ecosystems-grid"
-        title="EcosystemsGrid (five active cards + one not-yet card)"
-        bare
-      >
+      <Section id="ecosystems-grid" title="EcosystemsGrid (five active cards)" bare>
         <EcosystemsGrid headingId="ecosystems-grid-showcase-title" />
       </Section>
 
