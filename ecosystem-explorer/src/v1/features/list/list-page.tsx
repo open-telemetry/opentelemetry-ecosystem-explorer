@@ -68,6 +68,7 @@ import {
   serializeFilters,
 } from "@/v1/lib/list-filters";
 import { collectorReleaseContext, type CollectorReleaseContext } from "@/v1/lib/collector-release";
+import { stripMarkdownLinks } from "@/v1/lib/strip-markdown-links";
 
 const PAGE_SIZE = 50;
 const DENSITY_STORAGE_KEY = "explorer:listDensity";
@@ -100,7 +101,7 @@ function componentToRow(
     type: c.type as CollectorComponentType,
     distribution: toDistribution(c.distribution),
     distributions: toDistributions(c),
-    description: c.description ?? null,
+    description: c.description ? stripMarkdownLinks(c.description) : null,
     stability: deprecated ? "deprecated" : ((c.stability ?? "development") as StabilityFacet),
     signals,
     href: release.detailHref(c),

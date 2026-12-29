@@ -180,6 +180,23 @@ describe("CollectorListPageV1", () => {
     }
   );
 
+  it.each(["compact", "cards"])("shows Markdown links in %s descriptions as text", (density) => {
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: [
+        {
+          ...mockComponents[0],
+          description: "Uses [Apache Arrow](https://example.com/arrow) over gRPC.",
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    renderPage(`/collector/components?density=${density}`);
+
+    expect(screen.getByText("Uses Apache Arrow over gRPC.")).toBeInTheDocument();
+  });
+
   it("filters the distribution facet by membership, not source repository", () => {
     vi.mocked(useCollectorComponents).mockReturnValue({
       data: [

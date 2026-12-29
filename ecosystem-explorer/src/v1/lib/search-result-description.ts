@@ -15,8 +15,7 @@
  */
 import type { TFunction } from "i18next";
 import type { SearchResult } from "@/lib/search";
-
-const MARKDOWN_LINK = /\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g;
+import { stripMarkdownLinks } from "@/v1/lib/strip-markdown-links";
 
 /**
  * A result's description, or its ecosystem's translated fallback when it has none. Results are
@@ -24,7 +23,7 @@ const MARKDOWN_LINK = /\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g;
  */
 export function searchResultDescription(result: SearchResult, t: TFunction<"home">): string {
   return (
-    result.description?.replace(MARKDOWN_LINK, "$1") ||
+    (result.description && stripMarkdownLinks(result.description)) ||
     (result.ecosystem
       ? t(`homeV1.search.fallbackDescriptions.${result.ecosystem}`, { defaultValue: "" })
       : "")
