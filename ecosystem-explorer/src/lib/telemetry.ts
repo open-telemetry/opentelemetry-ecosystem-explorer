@@ -43,6 +43,11 @@ export function trackEvent(name: string, attributes?: Record<string, string>): v
   faro.api.pushEvent(name, capped);
 }
 
+/** Pushes a Faro measurement. Like `trackEvent`, a no-op until Faro is initialized. */
+export function trackMeasurement(type: string, values: Record<string, number>): void {
+  faro.api?.pushMeasurement({ type, values });
+}
+
 export function setTrackedView(name: string): void {
   faro.api?.setView({ name });
 }
