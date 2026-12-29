@@ -26,6 +26,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { BreakableText } from "./breakable-text";
 import type { DetailTabId } from "./tabs";
 
 export interface SiblingItem {
@@ -78,7 +79,9 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
               }`}
               aria-current={item.id === activeId ? "page" : undefined}
             >
-              <span className="td-sibling-nav__name">{item.displayName}</span>
+              <span className="td-sibling-nav__name">
+                <BreakableText value={item.displayName} />
+              </span>
               {item.name !== item.displayName && (
                 <code className="td-sibling-nav__slug">{item.name}</code>
               )}

@@ -56,6 +56,29 @@ describe("SiblingNavigator", () => {
     );
   });
 
+  it("lets a long scoped package name wrap after the scope", () => {
+    render(
+      <MemoryRouter>
+        <SiblingNavigator
+          title="Packages"
+          activeId="pkg"
+          items={[
+            {
+              id: "pkg",
+              name: "instrumentation-amqplib",
+              displayName: "@opentelemetry/instrumentation-amqplib",
+              href: "/pkg",
+            },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("@opentelemetry/instrumentation-amqplib").innerHTML).toBe(
+      "@opentelemetry/<wbr>instrumentation-amqplib"
+    );
+  });
+
   it("shows the slug under the display name, but not when they are the same", () => {
     render(
       <MemoryRouter>

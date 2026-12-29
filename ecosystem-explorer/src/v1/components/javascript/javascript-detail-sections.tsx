@@ -21,7 +21,7 @@
  */
 
 import { AlertCircle, ExternalLink, Info, Loader2 } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { renderWithInlineCode } from "@/lib/render-inline-code";
@@ -37,6 +37,7 @@ import type {
   JavascriptConformanceSummary,
   JavascriptPackageConformance,
 } from "@/types/javascript";
+import { BreakableText } from "@/v1/components/detail/breakable-text";
 import {
   githubPathUrl,
   githubRefUrl,
@@ -52,23 +53,6 @@ function ExternalAnchor({ href, children }: { href: string; children: ReactNode 
       <span>{children}</span>
       <ExternalLink className="td-js-detail__link-icon" aria-hidden focusable="false" />
     </a>
-  );
-}
-
-/**
- * Text with a line-break opportunity after every `/` and `.`, so long package
- * names, import paths and attribute keys wrap at a boundary instead of mid-word.
- */
-export function BreakableText({ value }: { value: string }) {
-  return (
-    <>
-      {value.split(/(?<=[/.])/).map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && <wbr />}
-          {part}
-        </Fragment>
-      ))}
-    </>
   );
 }
 
