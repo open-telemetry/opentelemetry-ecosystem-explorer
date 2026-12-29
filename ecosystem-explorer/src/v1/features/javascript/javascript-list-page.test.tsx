@@ -172,6 +172,27 @@ describe("JavascriptListPageV1", () => {
     expect(screen.getByText("Matched modules: web-vitals")).toBeInTheDocument();
   });
 
+  it.each(["compact", "cards", "table"])(
+    "renders backticks in %s descriptions as inline code",
+    (density) => {
+      useJavascriptIndexMock.mockReturnValue({
+        data: {
+          ecosystem: "javascript",
+          packages: [
+            { ...SAMPLE_PACKAGES[1], description: "Instrumentation for the `express` framework" },
+          ],
+        },
+        loading: false,
+        error: null,
+      });
+
+      renderPage(`/javascript/instrumentation?density=${density}`);
+
+      expect(screen.getByText("express", { selector: "code" })).toBeInTheDocument();
+      expect(screen.queryByText(/`/)).not.toBeInTheDocument();
+    }
+  );
+
   it("filters by Browser platform and auto-instrumentations-node facets via URL", async () => {
     const user = userEvent.setup();
     renderPage();
