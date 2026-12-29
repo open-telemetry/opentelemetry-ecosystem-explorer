@@ -626,7 +626,12 @@ function ConformanceBody({
       {rows.length > 0 && (
         <>
           <h3 className="td-detail-section__subtitle">{t("detail.conformance.coverageTitle")}</h3>
-          <div className="td-table-wrap">
+          <div
+            className="td-table-wrap"
+            role="region"
+            aria-label={t("detail.conformance.coverageTitle")}
+            tabIndex={0}
+          >
             <table className="td-table td-js-detail-table">
               <thead>
                 <tr>
@@ -652,7 +657,12 @@ function ConformanceBody({
       {signals.length > 0 && (
         <>
           <h3 className="td-detail-section__subtitle">{t("detail.conformance.signalsTitle")}</h3>
-          <div className="td-table-wrap">
+          <div
+            className="td-table-wrap"
+            role="region"
+            aria-label={t("detail.conformance.signalsTitle")}
+            tabIndex={0}
+          >
             <table className="td-table td-js-detail-table">
               <thead>
                 <tr>
