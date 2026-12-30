@@ -13,7 +13,7 @@ Set each result to `pass`, `fail`, or `n/a`. A `fail` needs evidence, and an `n/
 ### `<route>` readiness review
 
 - Tier: <1 | 2, decision: light review | keep>
-- Reviewed on: <staging | local>, `main` at <short SHA>, <YYYY-MM-DD>
+- Reviewed on: <production preview | local>, `main` at <short SHA>, <YYYY-MM-DD>
 - Reviewer: <@handle | agent first pass, reviewed by @handle>
 
 | Check                                              | Result | Evidence |
@@ -39,7 +39,7 @@ Set each result to `pass`, `fail`, or `n/a`. A `fail` needs evidence, and an `n/
 ### `<route>` audit
 
 - Level: <shell | ecosystem | component>
-- Reviewed on: <staging | local>, `main` at <short SHA>, <YYYY-MM-DD>
+- Reviewed on: <production preview | local>, `main` at <short SHA>, <YYYY-MM-DD>
 
 | Rule or node | Status | Where | Gap | Evidence | Data | Proposed |
 | ------------ | ------ | ----- | --- | -------- | ---- | -------- |
@@ -53,7 +53,7 @@ One problem per finding. Group failures that share a root cause into a single fi
 ```markdown
 Title: [V1] <Area>: <what is wrong, in user terms>
 Labels: v1:finding, Explorer Website[, v1:blocker][, Collector Ecosystem | Java Ecosystem]
-Milestone: V1 Launch
+Milestone: <V1 Launch if v1:blocker | Post-V1>
 Parent: <review sub-issue number>
 
 **Route:** `<route>` (tier <1 | 2>)
@@ -69,5 +69,5 @@ Parent: <review sub-issue number>
 
 **Evidence:** <screenshot, axe rule id and selector, or console error>
 
-**Environment:** <staging | local>, `main` at <short SHA>, <browser>, <theme>, <viewport>
+**Environment:** <production preview | local>, `main` at <short SHA>, <browser>, <theme>, <viewport>
 ```
