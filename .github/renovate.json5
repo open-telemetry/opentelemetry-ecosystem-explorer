@@ -64,7 +64,7 @@
       groupName: "faro",
     },
     // `vite` is aliased to @voidzero-dev/vite-plus-core, whose version encodes the
-    // bundled Vite (8.4.4000 = Vite 8.4.4) and no longer matches vite-plus.
+    // bundled Vite (8.4.5000 = Vite 8.4.5) and no longer matches vite-plus.
     // Before merging, check `npm view vite-plus@<v> dependencies.vite dependencies.vitest`.
     // Match all Vite aliases and both explorer Vitest pins to the bundled versions.
     {
