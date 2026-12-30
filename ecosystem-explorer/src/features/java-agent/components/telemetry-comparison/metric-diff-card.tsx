@@ -66,10 +66,12 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.descriptionChanged")}
             </span>
             <div className="border-border/30 space-y-1 rounded-lg border bg-white/[0.03] p-3">
-              <p className="text-sm text-red-400 line-through opacity-60">
+              <p className="text-sm text-red-700 line-through dark:text-red-400">
                 {changes.description.before}
               </p>
-              <p className="text-sm text-green-400">{changes.description.after}</p>
+              <p className="text-sm text-green-800 dark:text-green-400">
+                {changes.description.after}
+              </p>
             </div>
           </div>
         )}
@@ -81,11 +83,11 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.typeChanged")}
             </span>
             <div className="flex items-center gap-2">
-              <code className="rounded border border-red-400/30 bg-red-400/10 px-2 py-1 text-sm text-red-400 line-through">
+              <code className="rounded border border-red-400/30 bg-red-400/10 px-2 py-1 text-sm text-red-700 line-through dark:text-red-400">
                 {changes.data_type.before}
               </code>
               <span className="text-muted-foreground">→</span>
-              <code className="rounded border border-green-400/30 bg-green-400/10 px-2 py-1 text-sm text-green-400">
+              <code className="rounded border border-green-400/30 bg-green-400/10 px-2 py-1 text-sm text-green-800 dark:text-green-400">
                 {changes.data_type.after}
               </code>
             </div>
@@ -104,7 +106,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
             {status === "changed" && changes?.unit && (
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground text-xs">(was:</span>
-                <code className="rounded border border-red-400/30 bg-red-400/10 px-2 py-1 text-sm text-red-400 line-through">
+                <code className="rounded border border-red-400/30 bg-red-400/10 px-2 py-1 text-sm text-red-700 line-through dark:text-red-400">
                   {changes.unit.before}
                 </code>
                 <span className="text-muted-foreground text-xs">)</span>
@@ -116,8 +118,12 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
         {/* When-condition change indicator */}
         {status === "changed" && !changes && whenCondition && (
           <div className="space-y-1 rounded-lg border border-amber-400/30 bg-amber-400/10 p-4">
-            <p className="text-sm font-medium text-amber-400">{t("diffCard.whenChanged.label")}</p>
-            <code className="font-mono text-sm break-all text-amber-400">{whenCondition}</code>
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+              {t("diffCard.whenChanged.label")}
+            </p>
+            <code className="font-mono text-sm break-all text-amber-800 dark:text-amber-400">
+              {whenCondition}
+            </code>
           </div>
         )}
 
@@ -134,7 +140,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
         {/* Removed indicator */}
         {status === "removed" && (
           <div className="rounded-lg border border-red-400/30 bg-red-400/10 p-4">
-            <p className="text-sm text-red-400">{t("diffCard.metricRemoved")}</p>
+            <p className="text-sm text-red-700 dark:text-red-400">{t("diffCard.metricRemoved")}</p>
           </div>
         )}
       </div>

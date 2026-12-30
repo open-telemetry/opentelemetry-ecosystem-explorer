@@ -18,6 +18,7 @@ import { Filter, Search, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { javascriptDetailPath } from "@/lib/seo/derive";
 import type { JavascriptIndexPackage, JavascriptRelatedPackage } from "@/types/javascript";
 import { FacetPanelShell } from "@/v1/components/list/facet-panel";
@@ -389,7 +390,9 @@ export function JavascriptCompactList({ packages, query }: JavascriptListViewPro
                   {t("list.badges.version", { version: pkg.version })}
                 </code>
               </div>
-              {pkg.description && <p className="td-js-row__description">{pkg.description}</p>}
+              {pkg.description && (
+                <p className="td-js-row__description">{renderWithInlineCode(pkg.description)}</p>
+              )}
               {matched.length > 0 && (
                 <p className="td-js-row__matched">
                   {t("list.matchedModules", { modules: matched.join(", ") })}
@@ -426,7 +429,9 @@ export function JavascriptCardView({ packages, query }: JavascriptListViewProps)
                 {t("list.badges.version", { version: pkg.version })}
               </code>
             </div>
-            {pkg.description && <p className="td-js-row__description">{pkg.description}</p>}
+            {pkg.description && (
+              <p className="td-js-row__description">{renderWithInlineCode(pkg.description)}</p>
+            )}
             {matched.length > 0 && (
               <p className="td-js-row__matched">
                 {t("list.matchedModules", { modules: matched.join(", ") })}
@@ -464,7 +469,11 @@ export function JavascriptTableView({ packages, query }: JavascriptListViewProps
               <tr key={pkg.name} className="td-table__row">
                 <td className="td-js-table__pkg">
                   <PackageTitle pkg={pkg} />
-                  {pkg.description && <span className="td-js-table__sub">{pkg.description}</span>}
+                  {pkg.description && (
+                    <span className="td-js-table__sub">
+                      {renderWithInlineCode(pkg.description)}
+                    </span>
+                  )}
                   {matched.length > 0 && (
                     <span className="td-js-table__sub">
                       {t("list.matchedModules", { modules: matched.join(", ") })}

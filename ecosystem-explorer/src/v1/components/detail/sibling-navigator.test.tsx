@@ -56,6 +56,29 @@ describe("SiblingNavigator", () => {
     );
   });
 
+  it("lets a long scoped package name wrap after the scope", () => {
+    render(
+      <MemoryRouter>
+        <SiblingNavigator
+          title="Packages"
+          activeId="pkg"
+          items={[
+            {
+              id: "pkg",
+              name: "instrumentation-amqplib",
+              displayName: "@opentelemetry/instrumentation-amqplib",
+              href: "/pkg",
+            },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("@opentelemetry/instrumentation-amqplib").innerHTML).toBe(
+      "@opentelemetry/<wbr>instrumentation-amqplib"
+    );
+  });
+
   it("shows the slug under the display name, but not when they are the same", () => {
     render(
       <MemoryRouter>
@@ -139,7 +162,7 @@ describe("OnPageAnchors", () => {
     expect(onSelectTab).toHaveBeenCalledWith("attributes");
   });
 
-  it("scrolls to and focuses a section anchor without changing the URL fragment", async () => {
+  it("renders section anchors as buttons that scroll and focus without changing the URL fragment", async () => {
     const user = userEvent.setup();
     const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
     scrollIntoView.mockClear();
@@ -151,7 +174,7 @@ describe("OnPageAnchors", () => {
       </>
     );
 
-    await user.click(screen.getByRole("link", { name: "Where this fits" }));
+    await user.click(screen.getByRole("button", { name: "Where this fits" }));
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(document.getElementById("placement")).toHaveFocus();
@@ -174,24 +197,6 @@ describe("OnPageAnchors", () => {
 
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#placement");
-  });
-
-  it("leaves modified clicks to the browser", async () => {
-    const user = userEvent.setup();
-    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
-    scrollIntoView.mockClear();
-    render(
-      <>
-        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} preserveHash />
-        <section id="placement" />
-      </>
-    );
-
-    await user.keyboard("{Control>}");
-    await user.click(screen.getByRole("link", { name: "Where this fits" }));
-    await user.keyboard("{/Control}");
-
-    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("renders nothing when there are no anchors", () => {

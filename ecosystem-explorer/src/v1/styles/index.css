@@ -24,9 +24,7 @@
  * - sub-nav.css      — v1 breadcrumb sub-nav row beneath the navbar
  * - buttons.css      — v1 `.td-btn` primitive (primary, outline-light variants)
  * - cover-block.css  — v1 hero shell (`.td-cover-block`) — mirrors opentelemetry.io
- * - stats-band.css   — v1 home stats band (`.td-stats-band`) — OTel-purple counter strip
  * - ecosystems-grid.css — v1 home ecosystems grid (`.td-ecosystems-grid`)
- * - signals-row.css  — v1 home signals row (`.td-signals-row`) — Traces/Metrics/Logs/Baggage
  * - global-search.css — v1 home global search input + dropdown (`.td-search*`)
  * - recent-activity-rail.css — v1 home recent-activity rail (`.td-activity-*`, `.td-pill*`)
  * - release-card.css — v1 ecosystem-landing release card (`.td-release-card*`)
@@ -59,9 +57,7 @@
 @import "./sub-nav.css";
 @import "./buttons.css";
 @import "./cover-block.css";
-@import "./stats-band.css";
 @import "./ecosystems-grid.css";
-@import "./signals-row.css";
 @import "./global-search.css";
 @import "./recent-activity-rail.css";
 @import "./release-card.css";
@@ -77,7 +73,9 @@
 @import "./javascript-list.css";
 @import "./java-config-list.css";
 @import "./java-instrumentation-list.css";
+@import "./search-page.css";
 @import "./detail.css";
+@import "./java-detail.css";
 @import "./javascript-detail.css";
 @import "./java-release-comparison.css";
 @import "./cncf-callout.css";

@@ -31,7 +31,7 @@
     "hero": {
       "titlePrefix": "OpenTelemetry",
       "titleAccent": "Ecosystem Explorer",
-      "lead": "Navega cada receptor, procesador, exportador e instrumentación del proyecto OpenTelemetry, con búsqueda, comparación y control de versiones integrados.",
+      "lead": "Encuentra el componente o la instrumentación que necesitas, consulta la telemetría que emite y comprueba qué cambió antes de actualizar.",
       "ctaBrowse": "Explorar componentes",
       "ctaOverview": "Leer la introducción"
     },
@@ -39,17 +39,9 @@
       "collector": "Collector",
       "collector-contrib": "Collector Contrib",
       "java-agent": "Java Agent",
+      "python": "Python",
       "dotnet": ".NET",
       "page": "Página"
-    },
-    "stats": {
-      "title": "El ecosistema de OpenTelemetry",
-      "items": {
-        "languages": "Lenguajes",
-        "collector-components": "Componentes del Collector",
-        "integrations": "Integraciones",
-        "vendors": "Proveedores"
-      }
     },
     "ecosystems": {
       "title": "Ecosistemas",
@@ -59,62 +51,27 @@
         "collector": {
           "name": "OpenTelemetry Collector",
           "tagline": "Agente agnóstico al proveedor",
-          "description": "Recibe, procesa y exporta datos de telemetría. Más de 200 receptores, procesadores, exportadores, conectores y extensiones.",
-          "unit": "componentes"
+          "description": "Recibe, procesa y exporta datos de telemetría con receptores, procesadores, exportadores, conectores y extensiones."
         },
         "java-agent": {
           "name": "OpenTelemetry Java Agent",
           "tagline": "Auto-instrumentación",
-          "description": "Descubre las bibliotecas compatibles, las opciones de configuración y la telemetría emitida para el agente de auto-instrumentación de Java.",
-          "unit": "instrumentaciones"
+          "description": "Descubre las bibliotecas compatibles, las opciones de configuración y la telemetría emitida para el agente de auto-instrumentación de Java."
         },
         "python": {
           "name": "Instrumentación de OpenTelemetry Python",
           "tagline": "Auto-instrumentación",
-          "description": "Explora los paquetes de instrumentación de Python contrib, las bibliotecas compatibles y el estado de sus métricas y convenciones semánticas.",
-          "unit": "paquetes"
+          "description": "Explora los paquetes de instrumentación de Python contrib, las bibliotecas compatibles y el estado de sus métricas y convenciones semánticas."
         },
         "javascript": {
           "name": "Instrumentación de OpenTelemetry JavaScript",
           "tagline": "Auto-instrumentación",
-          "description": "Explora los paquetes de instrumentación de JavaScript y navegador, los módulos incluidos y la cobertura de auto-instrumentación de Node.",
-          "unit": "paquetes"
-        }
-      },
-      "metricLabels": {
-        "latest": "más reciente",
-        "updatedThisWeek": "actualizado esta semana"
-      },
-      "comingSoon": {
-        "label": "Próximamente",
-        "items": {
-          "python": "Python SDK",
-          "go": "Go SDK",
-          "js": "JavaScript SDK",
-          "dotnet": ".NET"
-        }
-      }
-    },
-    "signals": {
-      "title": "Explora por señal",
-      "lead": "Cruza todos los ecosistemas, siguiendo la taxonomía de señales de opentelemetry.io.",
-      "cardAriaLabel": "{{name}} — {{description}}",
-      "items": {
-        "traces": {
-          "name": "Trazas",
-          "description": "Trazas distribuidas · {{count}} componentes"
+          "description": "Explora los paquetes de instrumentación de JavaScript y navegador, los módulos incluidos y la cobertura de auto-instrumentación de Node."
         },
-        "metrics": {
-          "name": "Métricas",
-          "description": "Mediciones a lo largo del tiempo · {{count}} componentes"
-        },
-        "logs": {
-          "name": "Logs",
-          "description": "Registros con marca de tiempo · {{count}} componentes"
-        },
-        "baggage": {
-          "name": "Baggage",
-          "description": "Metadatos contextuales"
+        "semantic-conventions": {
+          "name": "Convenciones semánticas",
+          "tagline": "Vocabulario común de telemetría",
+          "description": "Descubre cómo evolucionaron las convenciones de HTTP, bases de datos, mensajería y otras áreas."
         }
       }
     },
@@ -137,14 +94,57 @@
       }
     },
     "search": {
-      "placeholder": "Buscar entre {{total}} componentes, instrumentaciones, proveedores…",
+      "placeholder": "Buscar componentes, instrumentaciones, paquetes, métricas…",
       "ariaLabel": "Buscar en el ecosistema",
       "resultsAriaLabel": "Resultados de búsqueda",
       "tryLabel": "Prueba:",
       "error": "No se pudo acceder al índice de búsqueda en este momento. Inténtalo de nuevo.",
       "searching": "Buscando…",
       "noMatches": "Sin resultados para \"{{query}}\". Prueba una de las sugerencias de abajo.",
-      "overflowFooter": "Mostrando {{visible}} de {{total}} resultados"
+      "overflowFooter": "Mostrando {{visible}} de {{total}} resultados",
+      "fallbackDescriptions": {
+        "python": "Instrumentación de OpenTelemetry para Python"
+      },
+      "seeAll": "Ver los {{total}} resultados"
+    }
+  },
+  "searchPage": {
+    "seo": {
+      "title": "Búsqueda — OpenTelemetry Ecosystem Explorer",
+      "description": "Busca entre los componentes del OpenTelemetry Collector, las instrumentaciones del agente Java y las páginas del explorador."
+    },
+    "breadcrumb": {
+      "explorer": "Explorador",
+      "search": "Búsqueda"
+    },
+    "title": "Búsqueda",
+    "titleWithQuery": "Resultados para \"{{query}}\"",
+    "inputLabel": "Buscar",
+    "placeholder": "Buscar componentes, instrumentaciones, páginas…",
+    "count_one": "{{count}} resultado",
+    "count_other": "{{count}} resultados",
+    "countFiltered_one": "{{count}} de {{total}} resultados",
+    "countFiltered_other": "{{count}} de {{total}} resultados",
+    "ecosystemFilterAriaLabel": "Filtrar resultados por ecosistema",
+    "ecosystems": {
+      "all": "Todos",
+      "java-agent": "Java Agent",
+      "collector": "Collector",
+      "python": "Python",
+      "page": "Páginas"
+    },
+    "prompt": {
+      "title": "Busca en el ecosistema",
+      "lead": "Escribe el nombre de un componente, una instrumentación o una página para ver todos los resultados."
+    },
+    "noMatches": {
+      "title": "Sin resultados para \"{{query}}\"",
+      "lead": "Prueba con un término de búsqueda más corto o diferente.",
+      "leadFiltered": "Nada en este ecosistema coincide. Muestra los resultados de todos los ecosistemas.",
+      "showAll": "Mostrar todos los ecosistemas"
+    },
+    "error": {
+      "title": "La búsqueda no está disponible"
     }
   }
 }

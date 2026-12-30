@@ -15,17 +15,16 @@
  */
 
 /*
- * RecentActivityRail (v1 home) — co-mounted with SignalsRow inside the
- * shared `.td-box--muted` / `.td-two-col` chrome declared in `home.css`.
+ * RecentActivityRail (v1 home) — sits inside the shared
+ * `.td-box--muted` / `.td-two-col` chrome declared in `home.css`.
  *
  * Pulled from `feat/84-tmp-full-layout` (commit 3390a9f) verbatim, then
  * extracted into its own partial to match the per-component partial
- * convention established by PRs 3 (stats-band), 4 (ecosystems-grid), and
- * 5 (signals-row). The reference kept all v1 home styles in a single
+ * convention of the other home sections. The reference kept all v1 home styles in a single
  * bundled `home.css`; current main splits them.
  */
 
-/* ---------- Subsection typography (shared between SignalsRow + future sub-blocks) ---------- */
+/* ---------- Subsection typography (shared with future sub-blocks) ---------- */
 
 .td-subsection-title {
   margin: 0 0 0.25rem;

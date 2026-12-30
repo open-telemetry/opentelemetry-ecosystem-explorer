@@ -66,7 +66,7 @@ export function DiffResultsSection({
           <p className="text-muted-foreground text-lg font-medium">
             {t("diffResults.empty.title")}
           </p>
-          <p className="text-muted-foreground/70 text-sm">
+          <p className="text-muted-foreground text-sm">
             {t("diffResults.empty.description", { condition: whenCondition })}
           </p>
         </div>

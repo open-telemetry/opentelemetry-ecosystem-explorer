@@ -90,7 +90,7 @@ describe("agent docs: semantic-convention history", () => {
         "| `semantic-conventions-genai` | https://github.com/open-telemetry/semantic-conventions-genai | release | Accepted history is reviewed through `v0.1.0` (`d0e74ba6c48bcc4ded473b1828a8212f06b23753`)"
       );
       expect(index).toContain(
-        "| `semantic-conventions-client-side` | https://github.com/open-telemetry/semantic-conventions-client-side | commit | Accepted history is reviewed through commit `83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339`"
+        "| `semantic-conventions-client-side` | https://github.com/open-telemetry/semantic-conventions-client-side | commit | Accepted history is reviewed through commit `652971d26c9a1c01819117bffc673b0e4731e546`"
       );
     } finally {
       rmSync(outDir, { recursive: true, force: true });

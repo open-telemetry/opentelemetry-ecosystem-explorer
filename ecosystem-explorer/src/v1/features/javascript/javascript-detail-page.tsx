@@ -50,6 +50,7 @@ import type {
   JavascriptPackage,
   JavascriptPackageConformance,
 } from "@/types/javascript";
+import { BreakableText } from "@/v1/components/detail/breakable-text";
 import {
   OnPageAnchors,
   SiblingNavigator,
@@ -58,7 +59,6 @@ import {
 } from "@/v1/components/detail/sibling-navigator";
 import { VersionTimeline } from "@/v1/components/detail/version-timeline";
 import {
-  BreakableText,
   ConformanceSection,
   ModulesSection,
   OverviewSection,

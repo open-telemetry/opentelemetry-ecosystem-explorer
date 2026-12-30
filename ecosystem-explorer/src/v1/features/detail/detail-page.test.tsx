@@ -423,7 +423,7 @@ describe("CollectorDetailPageV1", () => {
     mockHooks();
 
     renderAtRoute("/collector/components/core/otlpreceiver#attributes");
-    await user.click(screen.getByRole("link", { name: "Distributions" }));
+    await user.click(screen.getByRole("button", { name: "Distributions" }));
 
     expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
       "aria-selected",
@@ -431,6 +431,19 @@ describe("CollectorDetailPageV1", () => {
     );
     expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
     expect(document.getElementById("distributions")).toHaveFocus();
+  });
+
+  it("hides the distributions section when viewing an older release", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=0.149.0");
+
+    expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
   });
 
   it("hides the distributions section for a removed component", () => {
@@ -460,7 +473,7 @@ describe("CollectorDetailPageV1", () => {
       screen.queryByRole("heading", { name: "Distribution Availability" })
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Distributions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
   });
 
   it("lists only the releases the component actually appears in", () => {

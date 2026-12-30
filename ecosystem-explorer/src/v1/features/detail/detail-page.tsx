@@ -162,6 +162,9 @@ export function CollectorDetailPageV1() {
   );
   const latestVersion = release.latestVersion;
   const version = release.dataVersion(deprecatedEntry?.last_version);
+  // The docker commands pull `:latest`, so they only describe the latest
+  // release. Older releases and removed components don't get the section.
+  const showDistributions = Boolean(version) && version === latestVersion;
   const versionLoading = deprecatedView ? deprecationsQuery.loading : !version && !versionsQ.error;
 
   const componentQ = useCollectorComponent(distribution ?? "", name ?? "", version);
@@ -275,7 +278,7 @@ export function CollectorDetailPageV1() {
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
     // The latest image no longer ships a removed component, so no distributions section.
-    ...(deprecatedView ? [] : [{ id: "distributions", label: t("anchors.distributions") }]),
+    ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
   ];
 
   // Right-rail data. Only the releases this component actually appears in: the
@@ -372,7 +375,7 @@ export function CollectorDetailPageV1() {
             </DetailTabs>
           </section>
 
-          {!deprecatedView && (
+          {showDistributions && (
             <DistributionAvailability distributions={component.status?.distributions} />
           )}
         </div>

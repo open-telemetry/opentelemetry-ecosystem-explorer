@@ -92,6 +92,11 @@ const JavaInstrumentationListPage = lazy(() =>
     default: m.JavaInstrumentationListPageV1,
   }))
 );
+const JavaInstrumentationDetailPage = lazy(() =>
+  import("@/v1/features/java-agent/java-instrumentation-detail-page").then((m) => ({
+    default: m.JavaInstrumentationDetailPageV1,
+  }))
+);
 const JavaConfigurationListPage = lazy(() =>
   import("@/v1/features/java-agent/java-configuration-list-page").then((m) => ({
     default: m.JavaConfigurationListPageV1,
@@ -136,6 +141,9 @@ const DevComponentsPage = lazy(() =>
     default: m.DevComponentsPage,
   }))
 );
+const SearchPage = lazy(() =>
+  import("@/v1/features/search/search-page").then((m) => ({ default: m.SearchPageV1 }))
+);
 
 function CollectorVersionRedirect() {
   const { version } = useParams<{ version: string }>();
@@ -163,7 +171,11 @@ export function V1App() {
 
               <Route
                 path="/java-agent/instrumentation/:param"
-                element={<InstrumentationHandler />}
+                element={
+                  <InstrumentationHandler>
+                    <JavaInstrumentationDetailPage />
+                  </InstrumentationHandler>
+                }
               />
               <Route
                 path="/java-agent/instrumentation/:version/:name"
@@ -197,6 +209,9 @@ export function V1App() {
                 element={<SemanticConventionsTimelinePage />}
               />
               <Route path="/about" element={<AboutPage showJavascript />} />
+              {/* V1-only, unlike the rest of this table: its only entry point is the V1
+                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}

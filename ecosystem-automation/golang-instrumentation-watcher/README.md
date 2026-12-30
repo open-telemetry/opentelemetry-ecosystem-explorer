@@ -64,13 +64,10 @@ a follow-up branch; the schema reserves a `telemetry` field for it.
 
 ## Pipeline
 
-`cmd/watcher` runs two extractions per invocation:
-
-1. **Latest release.** `repo.LatestReleaseTag` lists the remote tags over `git` (no GitHub API, so
-   no token or rate limit) and picks the highest bare, non-prerelease semver. An already-inventoried
-   version is skipped; otherwise it is checked out and extracted.
-2. **`main` snapshot.** `main` is published as the next patch-bumped `-SNAPSHOT` (e.g. `v1.44.0` →
-   `v1.44.1-SNAPSHOT`), replacing the prior snapshot so only one exists.
+`cmd/watcher` extracts the **latest release** for each target: `repo.LatestReleaseTag` lists the
+remote tags over `git` (no GitHub API, so no token or rate limit) and picks the highest bare,
+non-prerelease semver. Tagless repositories and already-inventoried versions are skipped; otherwise
+the tag is checked out and extracted.
 
 Each extraction checks out the ref, runs the appropriate scanner (`instrumentation.ScanRepo` or
 `instrumentation.ScanMetadataRepo`), backfills per-module versions from the git tags at that commit,
@@ -130,11 +127,11 @@ UI/database-builder integration. Collection defaults are YAML-encoded strings su
 
 | Package           | Responsibility                                                                   |
 | ----------------- | -------------------------------------------------------------------------------- |
-| `cmd/watcher`     | Entry point; orchestrates the release + snapshot extractions                     |
+| `cmd/watcher`     | Entry point; orchestrates release extractions                                    |
 | `repo`            | Clone/checkout upstream repos at a ref, list tags                                |
 | `instrumentation` | Walk modules, parse `go.mod`, derive metadata, build `Library` records           |
 | `metadata`        | Shared `Metadata` struct and its enums (`InstrType`, `InstallType`, `Stability`) |
-| `inventory`       | Versioned inventory manager (save/load/list/cleanup), snapshot versioning        |
+| `inventory`       | Versioned inventory manager (save/load/list/delete) and semver helpers           |
 | `conf`            | Environment loading and structured logging                                       |
 
 ## Things to know

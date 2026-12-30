@@ -81,10 +81,12 @@ export function TelemetryComparisonSection({
         <div className="flex min-h-[200px] items-center justify-center">
           <div className="max-w-2xl rounded-lg border border-red-400/30 bg-red-400/10 p-6">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-400" />
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-700 dark:text-red-400" />
               <div className="space-y-1">
-                <p className="font-medium text-red-400">{t("telemetryComparison.error.title")}</p>
-                <p className="text-sm text-red-400/80">{error.message}</p>
+                <p className="font-medium text-red-700 dark:text-red-400">
+                  {t("telemetryComparison.error.title")}
+                </p>
+                <p className="text-sm text-red-700 dark:text-red-400/90">{error.message}</p>
               </div>
             </div>
           </div>
@@ -95,18 +97,18 @@ export function TelemetryComparisonSection({
       {!loading && !error && (fromNotFound || toNotFound) && (
         <div className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 p-6">
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-400" />
+            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-800 dark:text-yellow-400" />
             <div className="space-y-1">
-              <p className="font-medium text-yellow-400">
+              <p className="font-medium text-yellow-800 dark:text-yellow-400">
                 {t("telemetryComparison.warnings.availability.title")}
               </p>
               {fromNotFound && (
-                <p className="text-sm text-yellow-400/80">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   {t("telemetryComparison.warnings.availability.fromNotFound", { fromVersion })}
                 </p>
               )}
               {toNotFound && !fromNotFound && (
-                <p className="text-sm text-yellow-400/80">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   {t("telemetryComparison.warnings.availability.toNotFound", { toVersion })}
                 </p>
               )}
@@ -120,12 +122,12 @@ export function TelemetryComparisonSection({
         <div className="flex min-h-[200px] items-center justify-center">
           <div className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 p-6">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-400" />
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-800 dark:text-yellow-400" />
               <div className="space-y-1">
-                <p className="font-medium text-yellow-400">
+                <p className="font-medium text-yellow-800 dark:text-yellow-400">
                   {t("telemetryComparison.warnings.sameVersion.title")}
                 </p>
-                <p className="text-sm text-yellow-400/80">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   {t("telemetryComparison.warnings.sameVersion.message")}
                 </p>
               </div>
