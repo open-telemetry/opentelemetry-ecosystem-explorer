@@ -122,10 +122,9 @@ const PythonDetailPage = lazy(() =>
   }))
 );
 const AboutPage = lazy(() =>
-  import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
+  import("@/v1/features/about/about-page").then((m) => ({ default: m.AboutPageV1 }))
 );
-// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage above.
+// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,
@@ -208,7 +207,7 @@ export function V1App() {
                 path="/semantic-conventions/timeline"
                 element={<SemanticConventionsTimelinePage />}
               />
-              <Route path="/about" element={<AboutPage showJavascript />} />
+              <Route path="/about" element={<AboutPage />} />
               {/* V1-only, unlike the rest of this table: its only entry point is the V1
                   GlobalSearch, which LegacyApp does not render (#1544). */}
               <Route path="/search" element={<SearchPage />} />
