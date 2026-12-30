@@ -13,6 +13,14 @@
   --td-navbar-height: 64px;
 }
 
+/*
+ * Anchor jumps and `scrollIntoView` land below the fixed navbar. The base
+ * `scroll-padding-top` is a fixed 5rem, which is short of the 104px mobile bar.
+ */
+html.v1-app {
+  scroll-padding-top: calc(var(--td-navbar-height) + 1rem);
+}
+
 .td-navbar {
   position: fixed;
   top: 0;

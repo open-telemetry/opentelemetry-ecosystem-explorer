@@ -162,6 +162,43 @@ describe("OnPageAnchors", () => {
     expect(onSelectTab).toHaveBeenCalledWith("attributes");
   });
 
+  it("renders section anchors as buttons that scroll and focus without changing the URL fragment", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    scrollIntoView.mockClear();
+    window.location.hash = "#readme";
+    render(
+      <>
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} preserveHash />
+        <section id="placement" />
+      </>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Where this fits" }));
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(document.getElementById("placement")).toHaveFocus();
+    expect(window.location.hash).toBe("#readme");
+  });
+
+  it("keeps native fragment navigation unless preserveHash is set", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    scrollIntoView.mockClear();
+    window.location.hash = "";
+    render(
+      <>
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} />
+        <section id="placement" />
+      </>
+    );
+
+    await user.click(screen.getByRole("link", { name: "Where this fits" }));
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#placement");
+  });
+
   it("renders nothing when there are no anchors", () => {
     const { container } = render(<OnPageAnchors anchors={[]} />);
     expect(container).toBeEmptyDOMElement();

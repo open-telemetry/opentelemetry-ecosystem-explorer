@@ -56,6 +56,7 @@ import {
   DiffSelector,
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
+import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
   type OnPageAnchor,
@@ -161,6 +162,9 @@ export function CollectorDetailPageV1() {
   );
   const latestVersion = release.latestVersion;
   const version = release.dataVersion(deprecatedEntry?.last_version);
+  // The docker commands pull `:latest`, so they only describe the latest
+  // release. Older releases and removed components don't get the section.
+  const showDistributions = Boolean(version) && version === latestVersion;
   const versionLoading = deprecatedView ? deprecationsQuery.loading : !version && !versionsQ.error;
 
   const componentQ = useCollectorComponent(distribution ?? "", name ?? "", version);
@@ -273,6 +277,8 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    // The latest image no longer ships a removed component, so no distributions section.
+    ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
   ];
 
   // Right-rail data. Only the releases this component actually appears in: the
@@ -312,7 +318,12 @@ export function CollectorDetailPageV1() {
             items={siblings}
             activeId={component.id}
           />
-          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={selectTab} />
+          <OnPageAnchors
+            anchors={anchors}
+            activeId={activeTab}
+            onSelectTab={selectTab}
+            preserveHash
+          />
         </aside>
 
         <div className="td-detail__main">
@@ -363,6 +374,10 @@ export function CollectorDetailPageV1() {
               {activeTab === "examples" && <ExamplesTab snippets={[]} hrefExamples={href} />}
             </DetailTabs>
           </section>
+
+          {showDistributions && (
+            <DistributionAvailability distributions={component.status?.distributions} />
+          )}
         </div>
 
         <aside className="td-detail__rail-right" aria-label={t("rightRailLabel")}>
