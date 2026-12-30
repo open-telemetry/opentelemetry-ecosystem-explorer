@@ -114,6 +114,17 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Install Weaver
+        run: |
+          set -euo pipefail
+          . ecosystem-automation/explorer-db-builder/versions.env
+          url="https://github.com/open-telemetry/weaver/releases/download"
+          curl -fsSL \
+            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
+            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
+              --wildcards '*/weaver'
+          weaver --version
+
       # Always clean and always every ecosystem: the builder's incremental mode reads back its own
       # previous output, which carries silent corruption forward and never sweeps stale version
       # indexes.

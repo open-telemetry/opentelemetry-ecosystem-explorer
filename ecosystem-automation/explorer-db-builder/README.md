@@ -101,6 +101,9 @@ uv run explorer-db-builder --clean
 # Build a single ecosystem pipeline (default: all)
 uv run explorer-db-builder --ecosystem collector
 
+# Build without Weaver, leaving out semantic convention compliance
+uv run explorer-db-builder --skip-semconv
+
 # Also write one reproducible archive per ecosystem, plus archive-plan.json
 uv run explorer-db-builder --clean --emit-archives ./archives
 ```
@@ -108,6 +111,12 @@ uv run explorer-db-builder --clean --emit-archives ./archives
 `--ecosystem` accepts any name in `ECOSYSTEMS`, or `all` (the default). The nightly workflow always
 builds every ecosystem from clean, because incremental mode reads back its own previous output and
 cannot notice that a file it wrote earlier no longer hashes to its own name.
+
+The `javaagent` pipeline marks telemetry that complies with the semantic conventions, using
+`weaver registry resolve` to load each conventions version. This needs network access and
+[Weaver](https://github.com/open-telemetry/weaver) on `PATH`, at the version pinned in
+`versions.env`. If the conventions cannot be resolved, the build fails. `--skip-semconv` leaves the
+compliance data out, for local builds without Weaver.
 
 `--emit-archives DIR` requires `--ecosystem all`, because the plan it writes describes every
 ecosystem and a single-pipeline build would pin digests for trees it did not produce. It packs each
