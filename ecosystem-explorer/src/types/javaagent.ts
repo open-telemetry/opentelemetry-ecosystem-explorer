@@ -262,6 +262,8 @@ export interface TelemetryEvent {
   description?: string;
   /** Attributes associated with the event. */
   attributes?: Attribute[];
+  /** Semantic convention versions this event is compliant with. */
+  semconv_compliance?: string[];
 }
 
 /**

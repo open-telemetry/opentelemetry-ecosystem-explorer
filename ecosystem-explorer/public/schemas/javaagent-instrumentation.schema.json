@@ -372,9 +372,22 @@
                     "propertyOrder": ["name", "type", "semconv_compliance"],
                     "required": ["name", "type"]
                   }
+                },
+                "semconv_compliance": {
+                  "description": "Semantic convention versions this event is compliant with.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
-              "propertyOrder": ["name", "severity", "description", "attributes"],
+              "propertyOrder": [
+                "name",
+                "severity",
+                "description",
+                "attributes",
+                "semconv_compliance"
+              ],
               "required": ["name"]
             }
           }
