@@ -201,6 +201,23 @@ describe("V1App", () => {
     }
   });
 
+  it("serves the v1 About page at /about", async () => {
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/about"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "About the Ecosystem Explorer",
+      })
+    ).toBeInTheDocument();
+  });
+
   it("serves /javascript/instrumentation", async () => {
     render(
       <ThemeProvider>

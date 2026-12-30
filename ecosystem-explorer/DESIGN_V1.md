@@ -699,6 +699,17 @@ import { TypeStripe } from "@/components/ui/type-stripe";
 - Keeps the legacy page's parameters (`?version=`, `?redirectedFrom=`, `?search=`, `?telemetry=`,
   `?type=`, `?semantic=`, `?features=`) and adds `?density=` and `?page=`.
 
+### About (`/about`)
+
+`src/v1/features/about/about-page.tsx` + `src/v1/styles/about.css`.
+
+- A reference page: a compact header (`h1` and lead over a hairline rule) instead of `<CoverBlock>`,
+  then a non-sticky "On this page" nav beside a 46rem reading column. The nav wraps above the
+  content when the column would drop under 34rem.
+- Section `scroll-margin-top` is `--td-navbar-height` plus 1rem, less the 5rem of
+  `scroll-padding-top` already set on `html`.
+- Ecosystem card counts are live. While they load, or if they fail, the cards keep number-free copy.
+
 ---
 
 ## Forward — what's coming
