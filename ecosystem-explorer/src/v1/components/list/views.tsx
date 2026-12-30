@@ -35,7 +35,10 @@ export interface ListRow {
   name: string;
   displayName: string;
   type: CollectorComponentType;
+  /** The repository the component originates in. */
   distribution: Distribution;
+  /** Every distribution that ships the component; what the distribution facet filters on. */
+  distributions: Distribution[];
   description: string | null;
   stability: StabilityFacet;
   signals: Signal[];

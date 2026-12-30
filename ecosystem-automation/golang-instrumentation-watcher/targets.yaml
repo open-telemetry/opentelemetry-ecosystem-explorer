@@ -6,7 +6,8 @@ configuration_catalog:
   path: "tool/internal/configuration/catalog.yaml"
 
 targets:
-  - url: "https://github.com/open-telemetry/opentelemetry-go-contrib.git"
-    strategy: "gomod"
-  - url: "https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation.git"
+  # Disabled while go-contrib support is still in development (avoid emitting incomplete/empty metadata).
+  # - url: "https://github.com/open-telemetry/opentelemetry-go-contrib.git"
+  #   strategy: "gomod"
+  - url: "https://github.com/open-telemetry/opentelemetry-go-compile-contrib.git"
     strategy: "metadata"

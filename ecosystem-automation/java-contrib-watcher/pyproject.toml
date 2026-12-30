@@ -1,0 +1,30 @@
+[project]
+name = "java-contrib-watcher"
+version = "0.1.0"
+description = "Collects OpenTelemetry Java Contrib component metadata into the registry"
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML>=6.0.1",
+    "requests>=2.31.0",
+    "semantic-version>=2.10.0",
+    "watcher-common",
+]
+
+[project.scripts]
+java-contrib-watcher = "java_contrib_watcher.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+watcher-common = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/java_contrib_watcher"]

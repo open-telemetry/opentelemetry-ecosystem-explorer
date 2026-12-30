@@ -1,0 +1,100 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vite-plus/test";
+
+const STYLES_DIR = dirname(fileURLToPath(import.meta.url));
+const TOKENS = readFileSync(join(STYLES_DIR, "tokens.css"), "utf8");
+const V1_TOKENS = readFileSync(join(STYLES_DIR, "../v1/styles/tokens.css"), "utf8");
+
+// WCAG 2.1 AA minimum for normal-size text (1.4.3).
+const AA_TEXT = 4.5;
+
+/** Custom properties declared in the first rule whose selector ends with `selector`. */
+function declarations(css: string, selector: string): Map<string, string> {
+  const start = css.indexOf(`${selector} {`);
+  if (start === -1) throw new Error(`No rule for ${selector}`);
+  const body = css.slice(start, css.indexOf("}", start));
+  const tokens = new Map<string, string>();
+  for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
+    tokens.set(name, value.trim());
+  }
+  return tokens;
+}
+
+function resolve(tokens: Map<string, string>, name: string): string {
+  const value = tokens.get(name);
+  if (value === undefined) throw new Error(`${name} is not declared`);
+  const reference = /^var\((--[\w-]+)\)$/.exec(value);
+  return reference ? resolve(tokens, reference[1]) : value;
+}
+
+/** Relative luminance of an `H S% L%` triplet, per WCAG 2.1. */
+function luminance(triplet: string): number {
+  const [h, s, l] = triplet.split(/\s+/).map((part) => Number.parseFloat(part));
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const value = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+}
+
+function contrast(a: string, b: string): number {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+const SURFACES = ["--background-hsl", "--card-hsl", "--card-secondary-hsl", "--muted-hsl"] as const;
+
+const THEMES = [
+  {
+    theme: "dark",
+    tokens: declarations(TOKENS, '[data-theme="dark"]'),
+    v1Background: resolve(declarations(V1_TOKENS, ".v1-app"), "--background-hsl"),
+  },
+  {
+    theme: "light",
+    tokens: declarations(TOKENS, '[data-theme="light"]'),
+    v1Background: resolve(
+      declarations(V1_TOKENS, '[data-theme="light"] .v1-app'),
+      "--background-hsl"
+    ),
+  },
+];
+
+describe("primary color tokens", () => {
+  describe.each(THEMES)("$theme theme", ({ tokens, v1Background }) => {
+    const primary = resolve(tokens, "--primary-hsl");
+
+    it.each(SURFACES)("primary text clears WCAG AA on %s", (surface) => {
+      expect(contrast(primary, resolve(tokens, surface))).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+
+    it("primary text clears WCAG AA on the V1 page background", () => {
+      expect(contrast(primary, v1Background)).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+
+    it("primary-foreground text clears WCAG AA on a primary fill", () => {
+      expect(contrast(resolve(tokens, "--primary-foreground-hsl"), primary)).toBeGreaterThanOrEqual(
+        AA_TEXT
+      );
+    });
+  });
+});

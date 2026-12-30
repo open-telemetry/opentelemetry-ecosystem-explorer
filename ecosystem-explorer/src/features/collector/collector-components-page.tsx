@@ -128,7 +128,8 @@ function CollectorComponentsContent({ urlVersion }: { urlVersion?: string }) {
   const distributionQuery = searchParams.get("distribution");
   const stabilityQuery = searchParams.get("stability");
   const signalsParam = searchParams.getAll("signal").join(",");
-  const urlSearch = searchParams.get("search") ?? "";
+  // The redesigned list rewrites `search` to `q`, so read both when coming back from it.
+  const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
   const [searchQuery, setSearchQuery] = useState(urlSearch);
 
   const [syncedUrlSearch, setSyncedUrlSearch] = useState(urlSearch);
@@ -377,6 +378,7 @@ function CollectorComponentsContent({ urlVersion }: { urlVersion?: string }) {
                   setSearchParams(
                     (prev) => {
                       const next = new URLSearchParams(prev);
+                      next.delete("q");
                       if (value) {
                         next.set("search", value);
                       } else {

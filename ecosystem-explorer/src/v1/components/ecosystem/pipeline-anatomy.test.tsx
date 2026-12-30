@@ -42,7 +42,7 @@ describe("PipelineAnatomy", () => {
         <PipelineAnatomy title="Pipeline" stages={STAGES} />
       </MemoryRouter>
     );
-    const receiver = screen.getByRole("link", { name: /Receivers — 98 components/i });
+    const receiver = screen.getByRole("link", { name: "98 Receivers Ingest data" });
     expect(receiver).toHaveAttribute("href", "/collector/components?type=receiver");
     expect(screen.getByText("Transform data")).toBeInTheDocument();
   });

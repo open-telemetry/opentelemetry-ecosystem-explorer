@@ -15,16 +15,17 @@
 #
 """Analyze the diff produced by a Build Explorer Database run.
 
-Companion to the ``database-build-review`` skill. Diffs the content-addressed database between a
-base ref and a PR/head ref by reading the ``versions/<v>-index.json`` manifests, or ``index.json``
-for javascript (the source of truth for which blob each version uses), and reports:
+Companion to the ``database-build-review`` skill. Diffs two copies of the content-addressed
+database, each a directory that holds the ecosystem directories. It reads the
+``versions/<v>-index.json`` manifests, or ``index.json`` for javascript (the source of truth for
+which blob each version uses), and reports:
 
 * versions added / removed
 * per-component hash churn, split into NEW-VERSION blobs vs HISTORICAL REWRITES (a version that
   already existed on base now points at a different blob) -- the number to scrutinize
 * field-level diffs of the historical rewrites, GROUPED by identical change, so a normalization
   cascade shows up as one group covering N (component, version) pairs
-* orphaned blobs: content files present on the head tree but no longer referenced by any manifest
+* orphaned blobs: content files present on the head side but no longer referenced by any manifest
   (expected leftovers of incremental add-only writes, but a *referenced* blob going missing is a bug)
 
 Only the content-addressed ecosystems (``javaagent``, ``collector``, ``javascript``) are supported;
@@ -32,28 +33,20 @@ Only the content-addressed ecosystems (``javaagent``, ``collector``, ``javascrip
 javascript has no per-version manifests: ``index.json`` lists every release with its hash, so its
 "versions" are read from there as ``<package>-<version>``.
 
-Examples:
-    python diff_build_pr.py --repo-root . --ecosystem javaagent --pr 889
-    python diff_build_pr.py --repo-root . --ecosystem collector --head my-local-branch --base upstream/main
+SKILL.md shows how to download the two copies.
+
+Example:
+    python diff_build_pr.py --ecosystem javaagent --base-dir base/public/data --head-dir head/public/data
 """
 
 import argparse
 import difflib
 import json
 import re
-import shutil
-import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
-
-# Resolve git's absolute path once so the subprocess calls pass a full path (satisfies ruff S607,
-# "partial executable path"). If git isn't on PATH, which() returns None and we fall back to the
-# bare "git" — a PATH lookup that surfaces a clear error at run time rather than lint time.
-_GIT = shutil.which("git") or "git"
-
-DATA_ROOT = "ecosystem-explorer/public/data"
-UPSTREAM_SLUG = "open-telemetry/opentelemetry-ecosystem-explorer"
+from pathlib import Path
 
 # Per-ecosystem layout: which manifest keys hold the {component: hash} maps, and where blobs live.
 ECOSYSTEMS = {
@@ -66,52 +59,14 @@ ECOSYSTEMS = {
 }
 
 
-def git(root: str, *args: str) -> str:
-    """Run a git command in ``root`` and return stdout (stripped). Raises on failure."""
-    result = subprocess.run([_GIT, "-C", root, *args], capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
-    return result.stdout.strip()
-
-
-def git_show(root: str, ref: str, path: str) -> str | None:
-    """Return the contents of ``path`` at ``ref``, or None on any ``git show`` failure.
-
-    None means the object couldn't be read — the usual case is a missing path at that ref, but it
-    also covers an unknown ref, an ambiguous ref, or permission issues. Callers treat "unreadable"
-    the same regardless of cause, so the reason isn't distinguished here.
-    """
-    result = subprocess.run([_GIT, "-C", root, "show", f"{ref}:{path}"], capture_output=True, text=True)
-    if result.returncode != 0:
-        return None
-    return result.stdout
-
-
-def detect_upstream_remote(root: str) -> str | None:
-    """Find the remote whose URL points at the canonical open-telemetry repo."""
-    for line in git(root, "remote", "-v").splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and UPSTREAM_SLUG in parts[1]:
-            return parts[0]
-    return None
+def read_text(path: Path) -> str | None:
+    """Return the contents of ``path``, or None if there is no such file."""
+    return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
 def sanitize(name: str) -> str:
     """Mirror DatabaseWriter._sanitize_name so referenced-blob paths match on-disk filenames."""
     return re.sub(r"[^a-zA-Z0-9._\-]", "_", name)
-
-
-def list_manifest_paths(root: str, ref: str, ecosystem: str) -> list[str]:
-    """List versions/<v>-index.json manifest paths for the ecosystem at ``ref``."""
-    prefix = f"{DATA_ROOT}/{ecosystem}/versions/"
-    out = subprocess.run(
-        [_GIT, "-C", root, "ls-tree", "-r", "--name-only", ref, "--", prefix],
-        capture_output=True,
-        text=True,
-    )
-    if out.returncode != 0:
-        return []
-    return [p for p in out.stdout.splitlines() if p.endswith("-index.json")]
 
 
 # A manifest can spread component names across several sections (javaagent uses both
@@ -128,9 +83,9 @@ def _bare_component(component: str) -> str:
     return component.rsplit(_NS_SEP, 1)[-1]
 
 
-def load_index_releases(root: str, ref: str, ecosystem: str) -> dict[str, dict[str, str]]:
-    """Return {<package>-<version>: {namespaced package: hash}} from ``index.json`` at ``ref``."""
-    raw = git_show(root, ref, f"{DATA_ROOT}/{ecosystem}/index.json")
+def load_index_releases(data_dir: Path, ecosystem: str) -> dict[str, dict[str, str]]:
+    """Return {<package>-<version>: {namespaced package: hash}} from ``index.json``."""
+    raw = read_text(data_dir / ecosystem / "index.json")
     if raw is None:
         return {}
     section = ECOSYSTEMS[ecosystem]["map_keys"][0]
@@ -142,20 +97,16 @@ def load_index_releases(root: str, ref: str, ecosystem: str) -> dict[str, dict[s
     return manifests
 
 
-def load_manifests(root: str, ref: str, ecosystem: str) -> dict[str, dict[str, str]]:
-    """Return {version: {section-namespaced component: hash}} for every manifest at ``ref``."""
+def load_manifests(data_dir: Path, ecosystem: str) -> dict[str, dict[str, str]]:
+    """Return {version: {section-namespaced component: hash}} for every manifest in ``data_dir``."""
     if ECOSYSTEMS[ecosystem].get("releases_in_index"):
-        return load_index_releases(root, ref, ecosystem)
+        return load_index_releases(data_dir, ecosystem)
 
     map_keys = ECOSYSTEMS[ecosystem]["map_keys"]
     manifests: dict[str, dict[str, str]] = {}
-    for path in list_manifest_paths(root, ref, ecosystem):
-        raw = git_show(root, ref, path)
-        if raw is None:
-            continue
-        data = json.loads(raw)
-        stem = path.rsplit("/", 1)[-1].removesuffix("-index.json")
-        version = data.get("version") or stem
+    for path in sorted((data_dir / ecosystem / "versions").glob("*-index.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        version = data.get("version") or path.name.removesuffix("-index.json")
         combined: dict[str, str] = {}
         for key in map_keys:
             for name, digest in (data.get(key) or {}).items():
@@ -199,15 +150,16 @@ def compare(base: dict[str, dict[str, str]], head: dict[str, dict[str, str]]) ->
 
 
 def blob_path(ecosystem: str, component: str, digest: str) -> str:
+    """Path of a component's blob, relative to the data directory."""
     subdir = ECOSYSTEMS[ecosystem]["content_subdir"]
     safe = sanitize(_bare_component(component))
-    return f"{DATA_ROOT}/{ecosystem}/{subdir}/{safe}/{safe}-{digest}.json"
+    return f"{ecosystem}/{subdir}/{safe}/{safe}-{digest}.json"
 
 
-def field_diff(root: str, ecosystem: str, component: str, old_hash: str, new_hash: str, base: str, head: str) -> str:
+def field_diff(ecosystem: str, component: str, old_hash: str, new_hash: str, base_dir: Path, head_dir: Path) -> str:
     """Unified diff of a component's blob between the old and new hash. Empty string if unreadable."""
-    old = git_show(root, base, blob_path(ecosystem, component, old_hash))
-    new = git_show(root, head, blob_path(ecosystem, component, new_hash))
+    old = read_text(base_dir / blob_path(ecosystem, component, old_hash))
+    new = read_text(head_dir / blob_path(ecosystem, component, new_hash))
     if old is None or new is None:
         return ""
     diff_lines = [
@@ -227,63 +179,40 @@ def referenced_blobs(manifests: dict[str, dict[str, str]], ecosystem: str) -> se
     return refs
 
 
-def on_disk_blobs(root: str, ref: str, ecosystem: str) -> set[str]:
-    """All component blob files present in the tree at ``ref``."""
-    subdir = ECOSYSTEMS[ecosystem]["content_subdir"]
-    prefix = f"{DATA_ROOT}/{ecosystem}/{subdir}/"
-    out = subprocess.run(
-        [_GIT, "-C", root, "ls-tree", "-r", "--name-only", ref, "--", prefix],
-        capture_output=True,
-        text=True,
-    )
-    if out.returncode != 0:
-        return set()
-    return {p for p in out.stdout.splitlines() if p.endswith(".json")}
+def on_disk_blobs(data_dir: Path, ecosystem: str) -> set[str]:
+    """All component blob files present in ``data_dir``."""
+    content_dir = data_dir / ecosystem / ECOSYSTEMS[ecosystem]["content_subdir"]
+    return {path.relative_to(data_dir).as_posix() for path in content_dir.rglob("*.json")}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--repo-root", required=True, help="Path to the repository checkout")
     parser.add_argument("--ecosystem", choices=sorted(ECOSYSTEMS), default="javaagent")
-    parser.add_argument("--base", help="Base ref (default: <upstream-remote>/main)")
-    parser.add_argument("--head", help="Head ref to review (use this OR --pr)")
-    parser.add_argument("--pr", type=int, help="PR number to fetch from the upstream remote and review")
-    parser.add_argument("--remote", help="Remote for --pr / base auto-detect (default: auto-detect open-telemetry)")
+    parser.add_argument("--base-dir", required=True, type=Path, help="Data directory to compare against")
+    parser.add_argument("--head-dir", required=True, type=Path, help="Data directory to review")
     parser.add_argument("--max-groups", type=int, default=20, help="Max change-groups to print (default: 20)")
     parser.add_argument(
         "--samples", type=int, default=3, help="Sample (component, version) pairs per group (default: 3)"
     )
     args = parser.parse_args()
 
-    root = args.repo_root
-    remote = args.remote or detect_upstream_remote(root)
-
-    base = args.base
-    if not base:
-        if not remote:
-            print("Could not auto-detect the open-telemetry remote; pass --base explicitly.", file=sys.stderr)
+    base, head = args.base_dir, args.head_dir
+    for data_dir in (base, head):
+        if not data_dir.is_dir():
+            print(f"{data_dir} is not a directory.", file=sys.stderr)
             return 2
-        git(root, "fetch", remote, "main", "--quiet")
-        base = f"{remote}/main"
-
-    head = args.head
-    if args.pr:
-        if not remote:
-            print("Could not auto-detect a remote to fetch the PR from; pass --remote.", file=sys.stderr)
-            return 2
-        head = f"refs/build-review/pr{args.pr}"
-        git(root, "fetch", remote, f"pull/{args.pr}/head:{head}", "--quiet")
-    if not head:
-        print("Provide --head <ref> or --pr <number>.", file=sys.stderr)
+    # An ecosystem missing on one side was added or removed.
+    if not any((data_dir / args.ecosystem).is_dir() for data_dir in (base, head)):
+        print(f"No {args.ecosystem} data on either side.", file=sys.stderr)
         return 2
 
     print(f"Ecosystem : {args.ecosystem}")
     print(f"Base      : {base}")
-    print(f"Head      : {head}{f' (PR #{args.pr})' if args.pr else ''}")
+    print(f"Head      : {head}")
     print("=" * 78)
 
-    base_manifests = load_manifests(root, base, args.ecosystem)
-    head_manifests = load_manifests(root, head, args.ecosystem)
+    base_manifests = load_manifests(base, args.ecosystem)
+    head_manifests = load_manifests(head, args.ecosystem)
     report = compare(base_manifests, head_manifests)
 
     print("\n## Versions")
@@ -300,7 +229,7 @@ def main() -> int:
     # Group historical rewrites by identical field-level diff.
     groups: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for (component, version), (old_hash, new_hash) in report.historical_rewrites.items():
-        diff = field_diff(root, args.ecosystem, component, old_hash, new_hash, base, head)
+        diff = field_diff(args.ecosystem, component, old_hash, new_hash, base, head)
         groups[diff].append((component, version))
 
     print(f"\n## Field-level change groups ({len(groups)} distinct changes)")
@@ -317,12 +246,12 @@ def main() -> int:
             for line in diff.splitlines():
                 print("    " + line)
         else:
-            print("    (blob content unreadable at one of the refs; inspect manually)")
+            print("    (blob missing on one side; inspect manually)")
     if len(groups) > args.max_groups:
         print(f"\n  ... {len(groups) - args.max_groups} more groups (raise --max-groups to see them)")
 
     # Orphans: blobs on disk (head) not referenced by any head manifest.
-    disk = on_disk_blobs(root, head, args.ecosystem)
+    disk = on_disk_blobs(head, args.ecosystem)
     referenced = referenced_blobs(head_manifests, args.ecosystem)
     orphans = sorted(disk - referenced)
     missing = sorted(referenced - disk)

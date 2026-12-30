@@ -13,82 +13,61 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useState, useEffect } from "react";
-import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
+
+import { useEffect, useState } from "react";
+import type {
+  JavascriptIndex,
+  JavascriptPackage,
+  JavascriptPackageConformance,
+} from "@/types/javascript";
 import type { DataState } from "./data-state";
 import * as javascriptData from "@/lib/api/javascript-data";
+import { createPackageIndexHooks } from "./use-package-index-data";
 
-function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
-}
+const hooks = createPackageIndexHooks<JavascriptIndex, JavascriptPackage>({
+  loadIndex: () => javascriptData.loadIndex(),
+  loadPackage: (name, version) => javascriptData.loadPackage(name, version),
+});
 
-export function useJavascriptIndex(): DataState<JavascriptIndex> {
-  const [state, setState] = useState<DataState<JavascriptIndex>>({
-    data: null,
-    loading: true,
-    error: null,
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadData() {
-      try {
-        const data = await javascriptData.loadIndex();
-        if (!cancelled) setState({ data, loading: false, error: null });
-      } catch (error) {
-        if (!cancelled) setState({ data: null, loading: false, error: toError(error) });
-      }
-    }
-
-    void loadData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return state;
-}
-
-const PACKAGE_LOADING: DataState<JavascriptPackage> = { data: null, loading: true, error: null };
+export const useJavascriptIndex = hooks.useIndex;
 
 /** Loads one release of a package, or its latest release when `version` is omitted. */
-export function useJavascriptPackage(name: string, version?: string): DataState<JavascriptPackage> {
-  // Tag results with the request that produced them. The effect only resets state
-  // after render, so without this the first render after `name` or `version`
-  // changes would return the previous package (same approach as useInstrumentations).
-  const key = `${name}@${version ?? ""}`;
-  const [state, setState] = useState<DataState<JavascriptPackage> & { key: string }>({
-    key,
-    ...PACKAGE_LOADING,
-  });
+export const useJavascriptPackage = hooks.usePackage;
+
+/** The report belongs to the package in this index, independently of the release selector. */
+export function useJavascriptConformance(
+  name: string,
+  index: JavascriptIndex | null
+): DataState<JavascriptPackageConformance> {
+  const entry = index?.packages.find((pkg) => pkg.name === name);
+  const [result, setResult] = useState<{
+    entry: typeof entry;
+    data: JavascriptPackageConformance | null;
+    error: Error | null;
+  }>();
 
   useEffect(() => {
+    if (!index || !entry?.conformance) return;
     let cancelled = false;
-
-    async function loadData() {
-      if (!name) {
-        setState({ key, data: null, loading: false, error: null });
-        return;
+    javascriptData.loadConformance(entry.name, index).then(
+      (data) => {
+        if (!cancelled) setResult({ entry, data, error: null });
+      },
+      (error: unknown) => {
+        if (!cancelled)
+          setResult({
+            entry,
+            data: null,
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
       }
-
-      try {
-        const data = await javascriptData.loadPackage(name, version);
-        if (!cancelled) setState({ key, data, loading: false, error: null });
-      } catch (error) {
-        if (!cancelled) setState({ key, data: null, loading: false, error: toError(error) });
-      }
-    }
-
-    void loadData();
-
+    );
     return () => {
       cancelled = true;
     };
-  }, [key, name, version]);
+  }, [entry, index]);
 
-  if (state.key !== key) return PACKAGE_LOADING;
-  const { data, loading, error } = state;
-  return { data, loading, error };
+  if (!entry?.conformance) return { data: null, loading: false, error: null };
+  if (result?.entry !== entry) return { data: null, loading: true, error: null };
+  return { data: result.data, loading: false, error: result.error };
 }

@@ -17,7 +17,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test"
 import "fake-indexeddb/auto";
 import * as javascriptData from "./javascript-data";
 import * as idbCache from "./idb-cache";
-import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
+import type {
+  JavascriptIndex,
+  JavascriptPackage,
+  JavascriptPackageConformance,
+} from "@/types/javascript";
 
 declare const global: typeof globalThis;
 
@@ -89,6 +93,26 @@ describe("javascript-data", () => {
 
       await expect(javascriptData.loadIndex()).resolves.toEqual(mockIndex);
       expect(global.fetch).toHaveBeenCalledWith("/data/javascript/index.json");
+    });
+
+    it("keeps module names available without loading package files", async () => {
+      const index: JavascriptIndex = {
+        ...mockIndex,
+        packages: [
+          mockIndex.packages[0],
+          {
+            ...mockIndex.packages[0],
+            name: "browser-instrumentation",
+            module_names: ["fetch", "xhr"],
+          },
+        ],
+      };
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(respondWith(index));
+
+      const loaded = await javascriptData.loadIndex();
+      expect(loaded.packages[1].module_names).toEqual(["fetch", "xhr"]);
+      expect(loaded.packages[0].module_names).toBeUndefined();
+      expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
     it("rejects a response without a packages list", async () => {
@@ -193,6 +217,159 @@ describe("javascript-data", () => {
       ).resolves.toEqual(newExpress);
       expect(global.fetch).not.toHaveBeenCalled();
       vi.useRealTimers();
+    });
+  });
+
+  describe("loadConformance", () => {
+    const mockConformance: JavascriptPackageConformance = {
+      name: "browser-instrumentation",
+      npm_package: "@opentelemetry/browser-instrumentation",
+      package_version: null,
+      source: {
+        repository: "open-telemetry/semantic-conventions-conformance",
+        revision: "8ab2635b4dfbf3470016f2a4fcb85c35f7630565",
+        report_path: "docs/data/conformance.json",
+        digest: `sha256:${"a".repeat(64)}`,
+        schema_version: 1,
+      },
+      registry: {
+        repository: "open-telemetry/semantic-conventions",
+        ref: "v1.45.0",
+        dir: "model",
+      },
+      target: {
+        id: "browser/js/chrome/opentelemetry-browser-instrumentation",
+        path: "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation",
+        domain: "browser",
+        language: "js",
+        instrumented_library: "chrome",
+        runner: "http-conformance",
+        scenario_classes: ["console", "errors", "web_vitals"],
+        summary: {
+          findings: 3,
+          required: { declared: 4, emitted: 4 },
+          recommended: { declared: 4, emitted: 3 },
+        },
+        signals: [],
+        findings: [
+          { id: "missing_attribute", signal_type: "log", message: "Missing event.name" },
+          { id: "missing_attribute", signal_type: "resource", message: "Missing service.name" },
+          { id: "missing_attribute", message: "Attribute missing" },
+        ],
+      },
+    };
+
+    const indexWithConformance: JavascriptIndex = {
+      ecosystem: "javascript",
+      packages: [
+        ...mockIndex.packages,
+        {
+          name: "browser-instrumentation",
+          npm_package: "@opentelemetry/browser-instrumentation",
+          description: "Browser instrumentations",
+          in_auto_instrumentations_node: false,
+          platform: "browser",
+          version: "0.13.0",
+          releases: [{ version: "0.13.0", hash: "browserhash1" }],
+          conformance: {
+            hash: "c95c73b43940",
+            registry_ref: "v1.45.0",
+            scenario_classes: ["console", "errors", "web_vitals"],
+            summary: mockConformance.target.summary,
+          },
+        },
+      ],
+    };
+
+    it("returns null when a package has no conformance reference", async () => {
+      await expect(
+        javascriptData.loadConformance("instrumentation-express", indexWithConformance)
+      ).resolves.toBeNull();
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it("loads and caches the content-addressed conformance file", async () => {
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(respondWith(mockConformance));
+
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance)
+      ).resolves.toEqual(mockConformance);
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/data/javascript/conformance/browser-instrumentation/browser-instrumentation-c95c73b43940.json"
+      );
+
+      // Second read comes straight from immutable cache.
+      await javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("throws when the package is missing or path validation fails", async () => {
+      await expect(
+        javascriptData.loadConformance("does-not-exist", indexWithConformance)
+      ).rejects.toThrow('JavaScript package "does-not-exist" not found');
+
+      const unsafeIndex: JavascriptIndex = {
+        ecosystem: "javascript",
+        packages: [
+          {
+            ...indexWithConformance.packages[1],
+            conformance: {
+              ...indexWithConformance.packages[1].conformance!,
+              hash: "../escape",
+            },
+          },
+        ],
+      };
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", unsafeIndex)
+      ).rejects.toThrow("Invalid path segment");
+    });
+
+    it.each([
+      { target: { ...mockConformance.target, scenario_classes: undefined } },
+      { target: { ...mockConformance.target, domain: "gen-ai" } },
+      { target: { ...mockConformance.target, signals: [null] } },
+      { target: { ...mockConformance.target, findings: [null, null, null] } },
+      { target: { ...mockConformance.target, summary: { findings: 14 } } },
+      { source: { ...mockConformance.source, revision: "main" } },
+      { source: { ...mockConformance.source, schema_version: undefined } },
+      { registry: { ...mockConformance.registry, ref: "old" } },
+      { npm_package: "wrong" },
+    ])("rejects a partial or mismatched report before caching (%#)", async (change) => {
+      const fetch = vi.mocked(global.fetch);
+      fetch.mockResolvedValueOnce(respondWith({ ...mockConformance, ...change }) as Response);
+      fetch.mockResolvedValueOnce(respondWith(mockConformance) as Response);
+      const load = () =>
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      await expect(load()).rejects.toThrow();
+      await expect(load()).resolves.toEqual(mockConformance);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("rejects fresh and cached reports for a different npm package", async () => {
+      const tampered = { ...mockConformance, npm_package: "@other/package" };
+      const key = "javascript-conformance-browser-instrumentation-c95c73b43940";
+      await idbCache.setCached(key, tampered, idbCache.STORES.INSTRUMENTATIONS);
+      const fetch = vi.mocked(global.fetch);
+      fetch.mockResolvedValueOnce(respondWith(tampered) as Response);
+      fetch.mockResolvedValueOnce(respondWith(mockConformance) as Response);
+
+      const load = () =>
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance);
+      await expect(load()).rejects.toThrow("Failed to validate fresh response");
+      await expect(load()).resolves.toEqual(mockConformance);
+      await expect(load()).resolves.toEqual(mockConformance);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("rejects a conformance payload whose package name does not match", async () => {
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+        respondWith({ ...mockConformance, name: "other-package" })
+      );
+
+      await expect(
+        javascriptData.loadConformance("browser-instrumentation", indexWithConformance)
+      ).rejects.toThrow();
     });
   });
 });

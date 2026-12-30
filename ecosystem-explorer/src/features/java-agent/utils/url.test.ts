@@ -15,7 +15,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { isSafeUrl } from "./url";
+import { buildSourceUrl, isSafeUrl } from "./url";
 
 describe("isSafeUrl", () => {
   it("returns true for valid https URLs", () => {
@@ -37,5 +37,36 @@ describe("isSafeUrl", () => {
     expect(isSafeUrl("data:text/html,<script>alert(1)</script>")).toBe(false);
     expect(isSafeUrl("file:///etc/passwd")).toBe(false);
     expect(isSafeUrl("ftp://example.com")).toBe(false);
+  });
+});
+
+describe("buildSourceUrl", () => {
+  it("resolves relative source paths under the Java instrumentation repository", () => {
+    expect(buildSourceUrl("instrumentation/jdbc/JdbcInstrumentation.java")).toBe(
+      "https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jdbc/JdbcInstrumentation.java"
+    );
+  });
+
+  it("preserves valid absolute HTTP(S) source URLs", () => {
+    expect(buildSourceUrl("https://github.com/example/jdbc")).toBe(
+      "https://github.com/example/jdbc"
+    );
+    expect(buildSourceUrl("http://example.com/source")).toBe("http://example.com/source");
+  });
+
+  it("rejects protocol-relative, absolute-path, and traversal inputs", () => {
+    expect(buildSourceUrl("//example.com/source")).toBeNull();
+    expect(buildSourceUrl("/source")).toBeNull();
+    expect(buildSourceUrl("../source")).toBeNull();
+    expect(buildSourceUrl("instrumentation/%2e%2e/source")).toBeNull();
+    expect(buildSourceUrl("instrumentation/..?x")).toBeNull();
+    expect(buildSourceUrl("instrumentation/..\n/source")).toBeNull();
+    expect(buildSourceUrl("..?x")).toBeNull();
+    expect(buildSourceUrl(" //example.com/source")).toBeNull();
+  });
+
+  it("rejects unsafe schemes", () => {
+    expect(buildSourceUrl("javascript:alert(1)")).toBeNull();
+    expect(buildSourceUrl("file:///etc/passwd")).toBeNull();
   });
 });

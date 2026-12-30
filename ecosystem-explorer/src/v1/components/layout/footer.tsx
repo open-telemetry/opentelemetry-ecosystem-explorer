@@ -15,7 +15,7 @@
  */
 
 /*
- * FooterV1 — mirrors opentelemetry.io's `.td-footer` chrome verbatim.
+ * FooterV1 follows opentelemetry.io's `.td-footer` layout.
  *
  * Source rules (in the local opentelemetry.io clone):
  *   themes/docsy/layouts/_partials/footer.html        — three-column layout
@@ -23,19 +23,20 @@
  *   themes/docsy/assets/scss/td/_footer.scss          — dark surface + spacing
  *   config/_default/hugo.yaml                         — link inventory + copyright
  *
- * Link inventory is locked against the upstream YAML (7 user + 7 developer).
+ * Omit the upstream site's build information, which doesn't apply to Explorer.
  * Icons follow the locked decision (foundation-audit Q3, 2026-05-06): inline
  * SVG for brand marks Lucide doesn't ship; Lucide for everything else.
  */
 
 import { useTranslation } from "react-i18next";
-import { AreaChart, Book, Hammer, Image, LineChart, Mail, Megaphone, Video } from "lucide-react";
+import { AreaChart, Book, Image, LineChart, Mail, Megaphone, Video } from "lucide-react";
 import { BlueskyIcon } from "@/v1/components/icons/bluesky-icon";
 import { GitHubIcon } from "@/v1/components/icons/github-icon";
 import { MastodonIcon } from "@/v1/components/icons/mastodon-icon";
 import { SlackIcon } from "@/v1/components/icons/slack-icon";
 import { StackOverflowIcon } from "@/v1/components/icons/stack-overflow-icon";
 import { TrademarkIcon } from "@/v1/components/icons/trademark-icon";
+import { isV1PreviewAvailable, setV1Preview } from "@/lib/v1-preview";
 
 type FooterLink = {
   /** Stable id - also the translation key under v1.footer.{userLinks,developerLinks}.* */
@@ -112,13 +113,8 @@ const developerLinks: FooterLink[] = [
   },
   {
     id: "marketingGuidelines",
-    url: "/community/marketing-guidelines/",
+    url: "https://opentelemetry.io/community/marketing-guidelines/",
     icon: <Megaphone className="td-footer__icon" aria-hidden />,
-  },
-  {
-    id: "siteBuildInfo",
-    url: "/site/",
-    icon: <Hammer className="td-footer__icon" aria-hidden />,
   },
 ];
 
@@ -172,7 +168,7 @@ export function FooterV1() {
           </div>
           <div className="td-footer__center">
             <span className="td-footer__copyright">
-              &copy; 2019&ndash;present{" "}
+              &copy; 2019&ndash;{t("v1.footer.present")}{" "}
               <span className="td-footer__authors">
                 {t("v1.footer.authors")} | {t("v1.footer.docsLicense")}{" "}
                 <a
@@ -184,6 +180,20 @@ export function FooterV1() {
                 </a>
               </span>
             </span>
+            {/* Only production visitors who opted into the V1 preview (`lib/v1-preview.ts`) reach this. */}
+            {isV1PreviewAvailable() && (
+              <>
+                {" "}
+                <span aria-hidden="true">·</span>{" "}
+                <button
+                  type="button"
+                  className="td-footer__preview-exit"
+                  onClick={() => setV1Preview(false)}
+                >
+                  {t("v1.footer.exitPreview")}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

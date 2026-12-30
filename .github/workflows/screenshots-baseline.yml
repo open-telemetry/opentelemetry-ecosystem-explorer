@@ -18,6 +18,8 @@ on:
       - "ecosystem-explorer/scripts/take-screenshots.mjs"
       - "ecosystem-explorer/scripts/acceptance.mjs"
       - "ecosystem-explorer/package.json"
+      - ".github/scripts/publish-screenshots.sh"
+      - ".github/scripts/update-baseline-screenshots.sh"
       - ".github/workflows/screenshots-baseline.yml"
   workflow_dispatch:
 
@@ -31,6 +33,10 @@ permissions:
 jobs:
   baseline:
     name: Capture baseline screenshots
+    # Forks skip this on push, so their clones don't accumulate images.
+    if:
+      github.event_name == 'workflow_dispatch' || github.repository ==
+      'open-telemetry/opentelemetry-ecosystem-explorer'
     permissions:
       contents: write # Push baseline screenshots to the otelbot/screenshots branch
     runs-on: ubuntu-latest
@@ -38,7 +44,6 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           # Persisted credentials are required so the later `git push` to the
           # otelbot/screenshots branch can authenticate.
           persist-credentials: true
@@ -71,35 +76,14 @@ jobs:
           mkdir -p screenshots
           bun run screenshots:capture
 
-      - name: Stash baseline outside the working tree
-        run: |
-          mkdir -p /tmp/baseline
-          cp ecosystem-explorer/screenshots/*.png /tmp/baseline/
-
       - name: Use CLA approved github bot
         run: .github/scripts/use-cla-approved-bot.sh
 
-      - name: Commit baseline to otelbot/screenshots branch
+      - name: Publish baseline to otelbot/screenshots branch
         env:
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          git reset --hard HEAD
-          git clean -fd --quiet
-          if git ls-remote --exit-code --heads origin otelbot/screenshots > /dev/null 2>&1; then
-            git fetch origin otelbot/screenshots
-            git checkout -B otelbot/screenshots FETCH_HEAD
-          else
-            git checkout --orphan otelbot/screenshots
-            git rm -rf . --quiet 2>/dev/null || true
-            git clean -fd --quiet
-            git commit --allow-empty -m "chore: initialize screenshots branch"
-          fi
-
-          rm -rf -- main
-          mkdir -p -- main
-          cp /tmp/baseline/*.png main/
-          git add -A -- main/
-          short_sha="${COMMIT_SHA:0:7}"
-          git diff --quiet --exit-code --cached || \
-            git commit -m "chore: update main screenshot baseline (${short_sha})"
-          git push origin otelbot/screenshots
+          .github/scripts/publish-screenshots.sh \
+            "chore: update main screenshot baseline (${COMMIT_SHA:0:7})" \
+            "$PWD/.github/scripts/update-baseline-screenshots.sh" \
+            "$PWD/ecosystem-explorer/screenshots"

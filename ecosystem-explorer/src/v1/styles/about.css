@@ -1,0 +1,289 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * About page (v1): `.td-about*`. A compact header over a hairline rule, then an
+ * "On this page" nav beside one reading column.
+ */
+
+.td-about {
+  box-sizing: border-box;
+  max-width: 69rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  color: hsl(var(--foreground-hsl));
+  font-size: var(--td-fs-base);
+  line-height: 1.5;
+}
+
+.td-about p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---------- Header ---------- */
+
+.td-about__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid hsl(var(--border-hsl));
+}
+
+.td-about__title {
+  margin: 0;
+  font-size: var(--td-fs-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.td-about__lead {
+  max-width: 46rem;
+  font-size: var(--td-fs-lead);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+/* ---------- Layout ---------- */
+
+/* Wraps instead of using a breakpoint: the nav moves above the content once the
+   reading column would drop under 34rem. */
+.td-about__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem 4rem;
+  padding-top: 2rem;
+}
+
+.td-about__toc {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.td-about__content {
+  flex: 999 1 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  min-width: 0;
+  max-width: 46rem;
+}
+
+/* ---------- On this page ---------- */
+
+.td-about .td-about__toc-title {
+  margin-bottom: 0.25rem;
+  font-size: var(--td-fs-sm);
+  font-weight: 700;
+}
+
+.td-about__toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-about__toc-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.125rem;
+  font-size: var(--td-fs-sm);
+  line-height: 1.4;
+  color: hsl(var(--primary-hsl));
+  text-decoration: none;
+}
+
+.td-about__toc-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (width < 768px) {
+  .td-about__toc-link {
+    min-height: 2.75rem;
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.td-about__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* Clears the fixed navbar plus 1rem. `html` already has 5rem of scroll-padding, which
+     covers the desktop navbar but not the taller mobile one. */
+  scroll-margin-top: calc(var(--td-navbar-height) + 1rem - 5rem);
+}
+
+.td-about__heading {
+  margin: 0;
+  font-size: var(--td-fs-h3);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.td-about__link {
+  color: hsl(var(--primary-hsl));
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.td-about__link:hover {
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-about__link:focus-visible,
+.td-about__toc-link:focus-visible,
+.td-about__card:focus-visible,
+.td-about__preview-toggle:focus-visible {
+  outline: 2px solid hsl(var(--primary-hsl));
+  outline-offset: 2px;
+}
+
+/* ---------- Questions ---------- */
+
+.td-about__questions {
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.5rem;
+  background-color: hsl(var(--card-hsl));
+}
+
+/* Light cards are white like the page, so the box takes the tinted surface instead. */
+[data-theme="light"] .td-about__questions {
+  background-color: hsl(var(--card-secondary-hsl));
+}
+
+.td-about .td-about__questions-title {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.td-about__questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+/* ---------- Ecosystem cards ---------- */
+
+.td-about__cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.td-about__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.5rem;
+  background-color: hsl(var(--card-hsl));
+  color: inherit;
+  text-decoration: none;
+}
+
+.td-about__card:hover {
+  border-color: hsl(var(--primary-hsl));
+}
+
+/* Two wide cards, then three narrow ones. */
+@media (min-width: 640px) {
+  .td-about__cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .td-about__card {
+    grid-column: span 2;
+  }
+
+  .td-about__card:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+.td-about__card-title {
+  margin: 0;
+  font-size: var(--td-fs-base);
+  font-weight: 700;
+  line-height: 1.4;
+  color: hsl(var(--primary-hsl));
+}
+
+.td-about__card-description {
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-about .td-about__card-summary {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: var(--td-fs-sm);
+  font-weight: 600;
+}
+
+/* ---------- Ruled rows ---------- */
+
+.td-about__rows {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid hsl(var(--border-hsl));
+  list-style: none;
+}
+
+.td-about__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid hsl(var(--border-hsl));
+}
+
+.td-about__row-title {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.td-about__row-description {
+  flex: 2.4 1 18rem;
+  min-width: 0;
+  color: hsl(var(--muted-foreground-hsl));
+  text-wrap: pretty;
+}
+
+/* ---------- Preview toggle ---------- */
+
+.td-about__preview-toggle {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: transparent;
+  font-size: var(--td-fs-xs);
+  color: hsl(var(--muted-foreground-hsl));
+  cursor: pointer;
+}
+
+.td-about__preview-toggle:hover {
+  text-decoration: underline;
+}

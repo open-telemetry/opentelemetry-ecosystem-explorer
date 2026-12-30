@@ -18,22 +18,25 @@ import { describe, expect, it } from "vite-plus/test";
 import collectorEn from "../../../public/locales/en/collector.json";
 import homeEn from "../../../public/locales/en/home.json";
 import javaAgentEn from "../../../public/locales/en/java-agent.json";
-import { STATIC_ROUTE_META } from "./derive";
+import javascriptEn from "../../../public/locales/en/javascript.json";
+import { JAVASCRIPT_STATIC_ROUTE_META, STATIC_ROUTE_META } from "./derive";
 
 // The edge function and build scripts read STATIC_ROUTE_META; the SPA renders
 // the same metadata through the locale files. English must stay identical so
 // crawlers and the browser tab agree per URL.
+const ALL_STATIC_META = { ...STATIC_ROUTE_META, ...JAVASCRIPT_STATIC_ROUTE_META };
 const CASES: Array<[string, { title: string; description: string }]> = [
   ["/", homeEn.homeV1.seo],
   ["/collector", collectorEn.landingV1.seo],
   ["/java-agent", javaAgentEn.landingV1.seo],
+  ["/javascript/instrumentation", javascriptEn.list.seo],
 ];
 
 describe("localised SEO copy", () => {
   it.each(CASES)("en copy for %s matches STATIC_ROUTE_META", (path, seo) => {
     expect(seo).toEqual({
-      title: STATIC_ROUTE_META[path].title,
-      description: STATIC_ROUTE_META[path].description,
+      title: ALL_STATIC_META[path].title,
+      description: ALL_STATIC_META[path].description,
     });
   });
 });

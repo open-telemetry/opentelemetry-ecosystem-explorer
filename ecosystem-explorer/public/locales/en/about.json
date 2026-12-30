@@ -25,6 +25,22 @@
       "versions_other": "{{count}} Versions",
       "components_one": "{{count}} Component",
       "components_other": "{{count}} Components"
+    },
+    "packages_one": "{{count}} instrumentation package",
+    "packages_other": "{{count}} instrumentation packages",
+    "python": {
+      "title": "Python instrumentation",
+      "loading": "Loading Python package count…",
+      "error": "We couldn't load the Python package count right now."
+    },
+    "semanticConventions": {
+      "title": "Semantic Conventions",
+      "description": "Explore the OpenTelemetry conventions and their release timeline."
+    },
+    "javascript": {
+      "title": "JavaScript instrumentation",
+      "loading": "Loading JavaScript package count…",
+      "error": "We couldn't load the JavaScript package count right now."
     }
   },
   "getInvolved": {
@@ -50,5 +66,122 @@
     "heading": "Contributing",
     "body1": "Contributions of all sizes are welcome — from fixing a typo to adding new ecosystem coverage. To get started, read the <guideLink>contributing guide</guideLink>.",
     "body2": "The project is part of the <slackLink>#otel-ecosystem-explorer</slackLink> channel on CNCF Slack. Join us there for questions, discussions, and updates."
+  },
+  "v1Preview": "Preview the redesign",
+  "v1": {
+    "heading": "About the Ecosystem Explorer",
+    "lead": "A community-driven tool for finding out what exists in the OpenTelemetry ecosystem and what each component does.",
+    "tocLabel": "On this page",
+    "what": {
+      "heading": "What it is",
+      "body1": "OpenTelemetry has a lot of pieces: APIs, SDKs, a protocol, semantic conventions, instrumentation, and tools like the Collector. The Explorer catalogues the components among them and gives you a structured view of each one.",
+      "body2": "Answering a question about a component often means moving between documentation, repositories, and release notes. The Explorer brings much of that information together in one place, with version-specific detail where it is available."
+    },
+    "why": {
+      "heading": "Why it exists",
+      "body1": "Semantic conventions give instrumentation authors a shared way to describe what they observe. An HTTP request should look like an HTTP request, whichever library or language produced it.",
+      "body2": "Implementations do not all keep pace. Publishing a stable convention does not update the code that implements it, and reading the convention will not tell you which libraries have made the change. What a library emits can also depend on its configuration and on what the application does.",
+      "questions": {
+        "title": "Questions that are hard to answer today",
+        "adoption": "When a convention stabilizes, how quickly do implementations follow?",
+        "missing": "Where are we still missing an attribute or a metric?",
+        "gaps": "Which gaps keep appearing across libraries?"
+      }
+    },
+    "explore": {
+      "heading": "What you can explore",
+      "versions_one": "{{count}} version",
+      "versions_other": "{{count}} versions",
+      "packages_one": "{{count}} package",
+      "packages_other": "{{count}} packages",
+      "packagesNoCount": "Package catalogue",
+      "javaAgent": {
+        "title": "Java Agent",
+        "description": "Choose a version and see the telemetry each instrumentation describes alongside its configuration options. Compare releases.",
+        "libraries_one": "{{count}} instrumentation library",
+        "libraries_other": "{{count}} instrumentation libraries",
+        "summary": "{{versions}}, {{libraries}}",
+        "summaryNoCounts": "Versions and instrumentation libraries"
+      },
+      "collector": {
+        "title": "Collector",
+        "description": "Browse components with their details, and compare one release with another.",
+        "components_one": "{{count}} component",
+        "components_other": "{{count}} components",
+        "summary": "{{versions}}, {{components}}",
+        "summaryNoCounts": "Versions and components"
+      },
+      "python": {
+        "title": "Python",
+        "description": "Browse instrumentation packages."
+      },
+      "javascript": {
+        "title": "JavaScript",
+        "description": "Browse instrumentation packages."
+      },
+      "semanticConventions": {
+        "title": "Semantic Conventions",
+        "description": "See how the conventions changed.",
+        "summary": "Release timeline"
+      }
+    },
+    "sources": {
+      "heading": "Where the information comes from",
+      "body": "A website can only show what we know. Three kinds of source, taken together, describe a component better than any one of them alone.",
+      "code": {
+        "title": "Generated from code",
+        "description": "Details that can be read from the source, so they change when the code does."
+      },
+      "maintainers": {
+        "title": "Described by maintainers",
+        "description": "The intent behind a component and how to configure it, which code alone does not explain."
+      },
+      "runtime": {
+        "title": "Observed by runtime checks",
+        "description": "What a component really emits in a test scenario. Most of these results still live in the separate <conformanceLink>conformance project</conformanceLink>."
+      },
+      "weaver": "We encourage projects to define their telemetry with <weaverLink>OpenTelemetry Weaver</weaverLink>, which can give documentation, validation, and the Explorer the same structured definitions to work from, but it is not necessarily a prerequisite for taking part."
+    },
+    "ahead": {
+      "heading": "What's still ahead",
+      "body": "We want you to be able to look at a component and see how its coverage has evolved and how it compares with similar ones. That is not possible yet.",
+      "conformance": {
+        "title": "Conformance measurements",
+        "description": "The conformance project publishes reports from pinned runs. Browser instrumentation results already appear on that JavaScript package's page. Connecting the rest to the components and releases you see here is still to be done."
+      },
+      "thirdParty": {
+        "title": "Projects outside OpenTelemetry",
+        "description": "Onboarding and acceptance criteria for third-party projects still need to be worked out."
+      },
+      "registry": {
+        "title": "The ecosystem registry",
+        "description": "The registry discussion names the Explorer as its eventual successor. We are not ready to take that on yet."
+      },
+      "post": "The blog post covers the thinking behind this in more detail. <postLink>Read the full post</postLink>"
+    },
+    "involved": {
+      "heading": "Get involved",
+      "body": "Contributions of all sizes are welcome. If you maintain instrumentation, start with one component and bring it to the project as an example.",
+      "sourceCode": {
+        "title": "Source code",
+        "description": "Browse the repository, review open issues, and submit pull requests."
+      },
+      "reportBug": {
+        "title": "Report a bug",
+        "description": "Found something wrong? Open an issue and let us know."
+      },
+      "requestFeature": {
+        "title": "Request a feature",
+        "description": "Have an idea? Open an issue to discuss it with the maintainers."
+      },
+      "contributing": {
+        "title": "Contributing guide",
+        "description": "How to get started, from fixing a typo to adding new ecosystem coverage."
+      },
+      "slack": {
+        "title": "#otel-ecosystem-explorer",
+        "description": "Questions, discussion, and updates on CNCF Slack."
+      }
+    }
   }
 }

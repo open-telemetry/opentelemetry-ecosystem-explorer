@@ -1,0 +1,32 @@
+{
+  "description": null,
+  "display_name": "OTLP HTTP Exporter",
+  "distribution": "core",
+  "ecosystem": "collector",
+  "id": "core-otlphttpexporter",
+  "markdown_hash": "2149349399fc",
+  "name": "otlphttpexporter",
+  "repository": "opentelemetry-collector",
+  "status": {
+    "class": "exporter",
+    "distributions": [
+      "contrib",
+      "core",
+      "ebpf-profiler",
+      "k8s",
+      "otlp",
+      "prometheus"
+    ],
+    "stability": {
+      "alpha": [
+        "profiles"
+      ],
+      "stable": [
+        "logs",
+        "metrics",
+        "traces"
+      ]
+    }
+  },
+  "type": "exporter"
+}

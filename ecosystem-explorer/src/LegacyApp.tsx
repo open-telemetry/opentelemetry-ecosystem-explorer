@@ -14,12 +14,14 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Route } from "react-router-dom";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { isEnabled } from "@/lib/feature-flags";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { Loader } from "@/components/ui/loader";
+import { TrackedRoutes } from "@/lib/tracked-routes";
 import { InstrumentationHandler } from "@/features/java-agent/instrumentation-handler";
 import { LegacyNameVersionRedirect } from "@/features/java-agent/legacy-name-version-redirect";
 
@@ -27,10 +29,14 @@ const HomePage = lazy(() =>
   import("@/features/home/home-page").then((m) => ({ default: m.HomePage }))
 );
 const JavaAgentPage = lazy(() =>
-  import("@/features/java-agent/java-agent-page").then((m) => ({ default: m.JavaAgentPage }))
+  import("@/features/java-agent/java-agent-page").then((m) => ({
+    default: m.JavaAgentPage,
+  }))
 );
 const CollectorPage = lazy(() =>
-  import("@/features/collector/collector-page").then((m) => ({ default: m.CollectorPage }))
+  import("@/features/collector/collector-page").then((m) => ({
+    default: m.CollectorPage,
+  }))
 );
 const CollectorComponentsPage = lazy(() =>
   import("@/features/collector/collector-components-page").then((m) => ({
@@ -46,10 +52,14 @@ const CollectorDetailPage = lazy(() =>
 // import the v1 component (same pattern as /_dev/components below). Kept in
 // sync per the route-table mirror rule until this file is deleted.
 const CollectorDiffPage = lazy(() =>
-  import("@/v1/features/detail/diff-page").then((m) => ({ default: m.CollectorDiffPageV1 }))
+  import("@/v1/features/detail/diff-page").then((m) => ({
+    default: m.CollectorDiffPageV1,
+  }))
 );
 const NotFoundPage = lazy(() =>
-  import("@/features/not-found/not-found-page").then((m) => ({ default: m.NotFoundPage }))
+  import("@/features/not-found/not-found-page").then((m) => ({
+    default: m.NotFoundPage,
+  }))
 );
 const JavaInstrumentationListPage = lazy(() =>
   import("@/features/java-agent/java-instrumentation-list-page").then((m) => ({
@@ -72,6 +82,12 @@ const ConfigurationBuilderPage = lazy(() =>
     default: m.ConfigurationBuilderPage,
   }))
 );
+const PythonListPage = lazy(() =>
+  import("@/features/python/python-list-page").then((m) => ({ default: m.PythonListPage }))
+);
+const PythonDetailPage = lazy(() =>
+  import("@/features/python/python-detail-page").then((m) => ({ default: m.PythonDetailPage }))
+);
 const AboutPage = lazy(() =>
   import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
 );
@@ -86,7 +102,9 @@ const SemanticConventionsTimelinePage = lazy(() =>
   }))
 );
 const DevComponentsPage = lazy(() =>
-  import("@/v1/features/_dev/components-page").then((m) => ({ default: m.DevComponentsPage }))
+  import("@/v1/features/_dev/components-page").then((m) => ({
+    default: m.DevComponentsPage,
+  }))
 );
 
 /*
@@ -94,19 +112,21 @@ const DevComponentsPage = lazy(() =>
  * `src/App.tsx`. The route table below MUST stay in sync with the table in
  * `src/v1/V1App.tsx` until the cleanup deletes this file. Any new global
  * route added here must also be added there, otherwise it's reachable only in
- * legacy builds and 404s on `feat/84-*` preview deploys.
+ * legacy builds and 404s on `v1-migration-*` preview deploys.
  *
  * When the cleanup PR removes this file, the route-sync warning becomes moot:
  * v1's table becomes the only table.
  */
 export function LegacyApp() {
+  const { t } = useTranslation("layout");
+
   return (
     <div className="bg-background flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 pt-16">
         <ErrorBoundary>
-          <Suspense fallback={<Loader label="Loading…" />}>
-            <Routes>
+          <Suspense fallback={<Loader label={t("loader.label")} />}>
+            <TrackedRoutes>
               <Route path="/" element={<HomePage />} />
               <Route path="/java-agent" element={<JavaAgentPage />} />
               <Route path="/java-agent/instrumentation" element={<JavaInstrumentationListPage />} />
@@ -136,6 +156,8 @@ export function LegacyApp() {
                 path="/collector/components/:distribution/:name/diff"
                 element={<CollectorDiffPage />}
               />
+              <Route path="/python/instrumentation" element={<PythonListPage />} />
+              <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"
@@ -146,7 +168,7 @@ export function LegacyApp() {
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+            </TrackedRoutes>
           </Suspense>
         </ErrorBoundary>
       </main>

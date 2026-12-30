@@ -22,8 +22,12 @@ import {
   clearAllCached,
   closeDB,
   pruneOldEntries,
+  schedulePrune,
   STORES,
 } from "./idb-cache";
+import { trackEvent, trackMeasurement } from "@/lib/telemetry";
+
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn(), trackMeasurement: vi.fn() }));
 
 describe("idb-cache", () => {
   beforeEach(async () => {
@@ -63,6 +67,32 @@ describe("idb-cache", () => {
 
       expect(db1).not.toBe(db2);
       expect(db2.name).toBe("otel-explorer-cache");
+    });
+  });
+
+  describe("when the database cannot be opened", () => {
+    it("logs the failure once and falls back silently afterwards", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const open = vi.spyOn(indexedDB, "open").mockImplementation(() => {
+        throw new DOMException("Internal error opening backing store", "UnknownError");
+      });
+      try {
+        // Concurrent callers share the failing init, then later calls hit the sticky failure.
+        await Promise.all([getCached("a", STORES.METADATA), setCached("b", 1, STORES.METADATA)]);
+        expect(await getCached("c", STORES.METADATA)).toBeNull();
+        await setCached("d", 1, STORES.METADATA);
+        await clearAllCached();
+        await pruneOldEntries();
+
+        expect(consoleError).toHaveBeenCalledTimes(1);
+        expect(consoleError).toHaveBeenCalledWith(
+          "Failed to initialize IndexedDB:",
+          expect.any(DOMException)
+        );
+      } finally {
+        open.mockRestore();
+        consoleError.mockRestore();
+      }
     });
   });
 
@@ -267,7 +297,7 @@ describe("idb-cache", () => {
         // mirroring page unload / test teardown. It must resolve quietly.
         const pruning = pruneOldEntries(7);
         closeDB();
-        await expect(pruning).resolves.toBeUndefined();
+        await expect(pruning).resolves.toBe(false);
 
         expect(consoleError).not.toHaveBeenCalled();
       } finally {
@@ -352,6 +382,233 @@ describe("idb-cache", () => {
       ).toEqual({
         name: "x",
       });
+    });
+  });
+
+  describe("when storage quota is exceeded", () => {
+    beforeEach(() => {
+      vi.mocked(trackEvent).mockClear();
+      vi.mocked(trackMeasurement).mockClear();
+    });
+
+    function quotaError() {
+      return new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    }
+
+    it("prunes stale entries and retries the write", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const now = Date.now();
+      vi.setSystemTime(now - 10 * 24 * 60 * 60 * 1000);
+      await setCached("stale", { d: 1 }, STORES.METADATA);
+      vi.setSystemTime(now);
+      // A recent scheduled prune must not stop the quota prune from running.
+      await pruneOldEntries(30);
+
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        await setCached("fresh", { d: 2 }, STORES.METADATA);
+
+        await vi.waitFor(async () =>
+          expect(await getCached("fresh", STORES.METADATA)).toEqual({ d: 2 })
+        );
+        const db = await initDB();
+        expect(await db.get(STORES.METADATA, "stale")).toBeUndefined();
+        expect(consoleError).not.toHaveBeenCalled();
+      } finally {
+        put.mockRestore();
+        consoleError.mockRestore();
+      }
+    });
+
+    it("does not wait for the prune and retry", async () => {
+      await initDB();
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        await setCached("fresh", 1, STORES.METADATA);
+        expect(put).toHaveBeenCalledTimes(1);
+
+        await vi.waitFor(async () => expect(await getCached("fresh", STORES.METADATA)).toBe(1));
+      } finally {
+        put.mockRestore();
+      }
+    });
+
+    it("reports once, throttles recovery and still attempts later writes", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      await initDB();
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+        throw quotaError();
+      });
+      try {
+        await setCached("large", 1, STORES.METADATA);
+        await vi.waitFor(() => expect(trackMeasurement).toHaveBeenCalled());
+
+        put.mockClear();
+        await setCached("large", 1, STORES.METADATA);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        // Inside the throttle window: one attempt, no prune marker or retry.
+        expect(put).toHaveBeenCalledTimes(1);
+        expect(consoleError).toHaveBeenCalledTimes(1);
+        expect(trackEvent).toHaveBeenCalledTimes(1);
+        expect(trackEvent).toHaveBeenCalledWith("idb_cache_quota_exceeded");
+
+        put.mockRestore();
+        await setCached("small", 2, STORES.METADATA);
+        expect(await getCached("small", STORES.METADATA)).toBe(2);
+      } finally {
+        put.mockRestore();
+        consoleError.mockRestore();
+      }
+    });
+
+    it("reuses a completed quota prune for scheduled maintenance", async () => {
+      await initDB();
+      // Each store scan opens one cursor.
+      const openCursor = vi.spyOn(IDBObjectStore.prototype, "openCursor");
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        await setCached("fresh", 1, STORES.METADATA);
+        schedulePrune();
+        await vi.waitFor(() => expect(trackMeasurement).toHaveBeenCalled());
+        schedulePrune();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+
+        expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
+        expect(trackMeasurement).toHaveBeenCalledTimes(1);
+      } finally {
+        put.mockRestore();
+        openCursor.mockRestore();
+      }
+    });
+
+    it("reuses a scheduled prune that is already running", async () => {
+      await initDB();
+      const openCursor = vi.spyOn(IDBObjectStore.prototype, "openCursor");
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        schedulePrune();
+        await setCached("fresh", 1, STORES.METADATA);
+
+        await vi.waitFor(async () => expect(await getCached("fresh", STORES.METADATA)).toBe(1));
+        expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
+      } finally {
+        put.mockRestore();
+        openCursor.mockRestore();
+      }
+    });
+
+    it("still prunes when the running scheduled prune skips its sweep", async () => {
+      await pruneOldEntries();
+      const openCursor = vi.spyOn(IDBObjectStore.prototype, "openCursor");
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+        throw quotaError();
+      });
+      try {
+        schedulePrune();
+        await setCached("fresh", 1, STORES.METADATA);
+
+        await vi.waitFor(async () => expect(await getCached("fresh", STORES.METADATA)).toBe(1));
+        expect(openCursor).toHaveBeenCalledTimes(Object.values(STORES).length);
+      } finally {
+        put.mockRestore();
+        openCursor.mockRestore();
+      }
+    });
+  });
+
+  describe("schedulePrune", () => {
+    beforeEach(() => {
+      vi.mocked(trackMeasurement).mockClear();
+    });
+
+    it("prunes again in the same tab once the last prune is a day old", async () => {
+      const now = Date.now();
+      const hour = 60 * 60 * 1000;
+      try {
+        vi.setSystemTime(now - 8 * 24 * hour);
+        await setCached("stale", 1, STORES.INSTRUMENTATIONS);
+        // The marker is 23 hours old when this tab first checks it.
+        vi.setSystemTime(now - 23 * hour);
+        const db = await initDB();
+        await db.put(STORES.METADATA, {
+          key: "__internal_last_pruned_at",
+          data: now - 23 * hour,
+          cachedAt: now - 23 * hour,
+        });
+        vi.setSystemTime(now);
+        schedulePrune();
+        await vi.waitFor(() => expect(trackMeasurement).toHaveBeenCalled());
+        expect(await db.get(STORES.INSTRUMENTATIONS, "stale")).toBeDefined();
+
+        vi.setSystemTime(now + 2 * hour);
+        schedulePrune();
+        await vi.waitFor(async () =>
+          expect(await db.get(STORES.INSTRUMENTATIONS, "stale")).toBeUndefined()
+        );
+        expect(trackMeasurement).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("reports entry counts when the storage estimate rejects", async () => {
+      vi.stubGlobal("navigator", {
+        storage: { estimate: () => Promise.reject(new Error("denied")) },
+      });
+      try {
+        await setCached("a", 1, STORES.INSTRUMENTATIONS);
+        schedulePrune();
+        await vi.waitFor(() =>
+          expect(trackMeasurement).toHaveBeenCalledWith(
+            "idb_cache_size",
+            expect.objectContaining({ entries_instrumentations: 1 })
+          )
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it("reports entry counts and the storage estimate after pruning", async () => {
+      vi.stubGlobal("navigator", {
+        storage: {
+          estimate: async () => ({
+            usage: 5000,
+            quota: 100000,
+            usageDetails: { indexedDB: 4000 },
+          }),
+        },
+      });
+      try {
+        await setCached("a", 1, STORES.INSTRUMENTATIONS);
+        await setCached("b", 2, STORES.INSTRUMENTATIONS);
+
+        schedulePrune();
+        schedulePrune();
+
+        await vi.waitFor(() => expect(trackMeasurement).toHaveBeenCalled());
+        expect(trackMeasurement).toHaveBeenCalledTimes(1);
+        expect(trackMeasurement).toHaveBeenCalledWith(
+          "idb_cache_size",
+          expect.objectContaining({
+            entries_instrumentations: 2,
+            entries_global_configurations: 0,
+            origin_usage_bytes: 5000,
+            origin_quota_bytes: 100000,
+            indexeddb_usage_bytes: 4000,
+          })
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

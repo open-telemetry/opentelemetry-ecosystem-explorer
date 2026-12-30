@@ -13,9 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import i18n from "i18next";
+import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/hooks/use-collector-data";
 import type { DeprecatedIndexComponent, IndexComponent } from "@/types/collector";
 import { CollectorListPageV1 } from "@/v1/features/list/list-page";
+import collectorEs from "../../../../public/locales/es/collector.json";
 
 vi.mock("@/hooks/use-collector-data", () => ({
   useCollectorComponents: vi.fn(),
@@ -90,12 +92,17 @@ const deprecatedComponent: DeprecatedIndexComponent = {
 
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+  return (
+    <>
+      <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
+      <div data-testid="location-state">{JSON.stringify(location.state ?? null)}</div>
+    </>
+  );
 }
 
-function renderPage(initialPath = "/collector/components") {
+function renderPage(initialEntry: InitialEntry = "/collector/components") {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route
           path="/collector/components"
@@ -143,6 +150,14 @@ describe("CollectorListPageV1", () => {
     });
   });
 
+  it("replaces the previous page's title", () => {
+    document.title = "OpenTelemetry Collector";
+
+    renderPage();
+
+    expect(document.title).toBe("Collector Components — OpenTelemetry Ecosystem Explorer");
+  });
+
   it("renders all rows with no filters applied", () => {
     renderPage();
 
@@ -165,6 +180,50 @@ describe("CollectorListPageV1", () => {
     }
   );
 
+  it.each(["compact", "cards"])("shows Markdown links in %s descriptions as text", (density) => {
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: [
+        {
+          ...mockComponents[0],
+          description: "Uses [Apache Arrow](https://example.com/arrow) over gRPC.",
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    renderPage(`/collector/components?density=${density}`);
+
+    expect(screen.getByText("Uses Apache Arrow over gRPC.")).toBeInTheDocument();
+  });
+
+  it("filters the distribution facet by membership, not source repository", () => {
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: [
+        { ...mockComponents[0], distributions: ["core", "contrib", "otlp"] },
+        { ...mockComponents[1], distributions: ["contrib", "ebpf-profiler"] },
+        // Authoritative empty list: ships nowhere, so it must not fall back to its repository.
+        { ...mockComponents[2], distributions: [] },
+        // No membership recorded: falls back to the source repository.
+        mockComponents[3],
+      ],
+      loading: false,
+      error: null,
+    });
+
+    renderPage("/collector/components?distribution=otlp");
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+    expect(screen.queryByText("Count Connector")).not.toBeInTheDocument();
+    cleanup();
+
+    renderPage("/collector/components?distribution=core");
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.getByText("Count Connector")).toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+  });
+
   it("filters by type via the URL", () => {
     renderPage("/collector/components?type=receiver");
 
@@ -172,6 +231,68 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
     expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
     expect(screen.queryByText("Count Connector")).not.toBeInTheDocument();
+  });
+
+  it("accepts legacy ?search= URLs and rewrites them to ?q=", () => {
+    renderPage("/collector/components?search=otlp");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
+    expect(screen.queryByText("Batch Processor")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("otlp");
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=otlp");
+  });
+
+  it("prefers q over legacy search and strips search from the URL", () => {
+    renderPage("/collector/components?q=prometheus&search=otlp");
+
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.queryByText("OTLP Receiver")).not.toBeInTheDocument();
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=prometheus");
+  });
+
+  it("strips blank legacy ?search= from the URL", () => {
+    renderPage("/collector/components?search=%20%20");
+
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+    expect(screen.getByText("Prometheus Receiver")).toBeInTheDocument();
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components");
+  });
+
+  it("preserves hash and router state when rewriting legacy ?search=", () => {
+    renderPage({
+      pathname: "/collector/components",
+      search: "?search=otlp",
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?q=otlp#results");
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+  });
+
+  it.each([
+    ["?search=otlp&ref=docs", "?ref=docs&q=otlp&density=table"],
+    ["?q=otlp&ref=docs", "?q=otlp&ref=docs&density=table"],
+    ["?search=otlp&density=cards", "?density=cards&q=otlp"],
+  ])("applies the saved view to %s without dropping the rest of the URL", (search, expected) => {
+    window.localStorage.setItem("explorer:listDensity", "table");
+    renderPage({
+      pathname: "/collector/components",
+      search,
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe(
+      `/collector/components${expected}#results`
+    );
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+    expect(screen.queryByText("Prometheus Receiver")).not.toBeInTheDocument();
   });
 
   it.each([
@@ -306,5 +427,49 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("density=cards");
     expect(window.localStorage.getItem("explorer:listDensity")).toBe("cards");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  describe("in Spanish", () => {
+    beforeEach(async () => {
+      i18n.addResourceBundle("es", "collector", collectorEs, true, true);
+      await i18n.changeLanguage("es");
+    });
+
+    afterEach(async () => {
+      await i18n.changeLanguage("en");
+    });
+
+    it("renders the breadcrumbs, heading and result count", () => {
+      renderPage("/collector/components?type=receiver");
+
+      const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+      expect(
+        within(breadcrumb)
+          .getAllByRole("listitem")
+          .map((crumb) => crumb.textContent)
+      ).toEqual(["Explorador", "Collector", "Componentes"]);
+      const heading = screen.getByRole("heading", { level: 1, name: "Componentes del Collector" });
+      expect(within(heading).getByText("Collector")).toHaveClass("td-cover-block__title-accent");
+      expect(screen.getByText("Mostrando 2 de 2 (4 en total)")).toBeInTheDocument();
+    });
+
+    it("renders the loading state", () => {
+      vi.mocked(useCollectorComponents).mockReturnValue({ data: null, loading: true, error: null });
+      renderPage();
+
+      expect(screen.getAllByText("Cargando componentes…")).toHaveLength(2);
+      expect(screen.queryByText("Loading components…")).not.toBeInTheDocument();
+    });
+
+    it("renders the error title", () => {
+      vi.mocked(useCollectorComponents).mockReturnValue({
+        data: null,
+        loading: false,
+        error: new Error("network down"),
+      });
+      renderPage();
+
+      expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron cargar los componentes");
+    });
   });
 });

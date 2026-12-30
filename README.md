@@ -53,6 +53,8 @@ For more information about the maintainer role, see the
 
 ## Approvers
 
+- [Aditya Kr. Nayak](https://github.com/Adii-45)
+- [Aditya Reddy](https://github.com/adityareddy-dev), Independent
 - [Marylia Gutierrez](https://github.com/maryliag), Grafana Labs
 
 For more information about the approver role, see the
@@ -61,6 +63,7 @@ For more information about the approver role, see the
 ## Emeritus
 
 - [Pablo Baeyens](https://github.com/mx-psi), Maintainer
+- [Severin Neumann](https://github.com/svrnm), Maintainer
 
 [opentelemetry community calendar]:
   https://calendar.google.com/calendar/u/0/embed?src=c_2bf73e3b6b530da4babd444e72b76a6ad893a5c3f43cf40467abc7a9a897f977@group.calendar.google.com

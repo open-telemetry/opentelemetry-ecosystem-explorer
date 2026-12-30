@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339",
+  "candidates": [],
+  "changelogFragments": [
+    "Add `browser.web_vital.navigation_id`, `browser.web_vital.navigation_url`, and the `soft-navigation` value of `browser.web_vital.navigation_type` to the `browser.web_vital` event.",
+    "Add `browser.resource_timing.delivery_type` for `PerformanceResourceTiming.deliveryType`, recommended on the `browser.resource_timing` and `browser.navigation_timing` events."
+  ],
+  "commit": "652971d26c9a1c01819117bffc673b0e4731e546",
+  "compareUrl": "https://github.com/open-telemetry/semantic-conventions-client-side/compare/83fe01b4dcf0b1ff0d213b87b4b80e51bcb4a339...652971d26c9a1c01819117bffc673b0e4731e546",
+  "date": "2026-12-15",
+  "dateBasis": "commit-date",
+  "gaps": [],
+  "incomplete": false,
+  "kind": "range",
+  "method": {
+    "extractor": "model-stability-diff",
+    "filesParsed": 14,
+    "filesUnparsed": [],
+    "relevantCommitCount": 2,
+    "structure": {
+      "groupsAdded": 0,
+      "groupsRemoved": 0,
+      "subjectsAddedToExistingNamespaces": 3
+    }
+  },
+  "noMilestone": {
+    "reason": "Three development attributes added to the existing browser namespace: two in #73, which also adds the soft-navigation value to the existing browser.web_vital.navigation_type enum, and the new two-member enum browser.resource_timing.delivery_type in #81; no stability change, deprecation or new domain."
+  },
+  "relevantCommits": [
+    {
+      "commit": "17bcc1b51fa3d43d5cb7e0c8dbdea1d653a66016",
+      "subject": "semconv: add browser.resource_timing.delivery_type (#81)"
+    },
+    {
+      "commit": "cb33a31be277e9e7e2ea0bb23dcc67a01343d101",
+      "subject": "semconv: add web vital navigation attributes and soft-navigation (#73)"
+    }
+  ],
+  "reviewKey": "semantic-conventions-client-side@83fe01b4dcf0..",
+  "schemaVersion": 1,
+  "source": "semantic-conventions-client-side"
+}

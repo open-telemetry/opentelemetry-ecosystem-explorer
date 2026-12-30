@@ -289,12 +289,12 @@ export function JavaReleaseComparisonPage() {
         {isInvalidComparison && fromVersion !== toVersion && (
           <div className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 p-6">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-400" />
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-800 dark:text-yellow-400" />
               <div className="space-y-1">
-                <p className="font-medium text-yellow-400">
+                <p className="font-medium text-yellow-800 dark:text-yellow-400">
                   {t("releaseComparison.invalidComparison")}
                 </p>
-                <p className="text-sm text-yellow-400/80">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   {versions.findIndex((v) => v.version === fromVersion) === -1 ||
                   versions.findIndex((v) => v.version === toVersion) === -1
                     ? t("releaseComparison.invalidComparisonDescOne")
@@ -328,7 +328,7 @@ export function JavaReleaseComparisonPage() {
         )}
 
         {error && !isInvalidComparison && (
-          <div className="rounded-lg border border-red-400/30 bg-red-400/10 p-6 text-red-400">
+          <div className="rounded-lg border border-red-400/30 bg-red-400/10 p-6 text-red-700 dark:text-red-400">
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5" />
               <p className="font-medium">
@@ -361,19 +361,25 @@ export function JavaReleaseComparisonPage() {
 
               <div className="border-border/30 grid grid-cols-3 gap-6 border-t pt-8">
                 <div className="text-center">
-                  <p className="text-4xl font-black text-green-400">{diff.totals.added}</p>
+                  <p className="text-4xl font-black text-green-800 dark:text-green-400">
+                    {diff.totals.added}
+                  </p>
                   <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
                     {t("releaseComparison.instrumentationsAdded")}
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-blue-400">{diff.totals.changed}</p>
+                  <p className="text-4xl font-black text-blue-700 dark:text-blue-400">
+                    {diff.totals.changed}
+                  </p>
                   <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
                     {t("releaseComparison.instrumentationsChanged")}
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-red-400">{diff.totals.removed}</p>
+                  <p className="text-4xl font-black text-red-700 dark:text-red-400">
+                    {diff.totals.removed}
+                  </p>
                   <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
                     {t("releaseComparison.instrumentationsRemoved")}
                   </p>

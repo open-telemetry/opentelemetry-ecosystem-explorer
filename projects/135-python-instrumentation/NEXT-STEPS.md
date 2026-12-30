@@ -41,8 +41,14 @@ for the design this implements.
 
 ## Later Phases (Future)
 
-- [ ] Populate database builder with Python ecosystem data
-- [ ] Integrate Python instrumentation into the Explorer frontend
+- [x] Populate database builder with Python ecosystem data (`python` pipeline in
+      `explorer-db-builder`; the first data is published by the nightly Build Explorer Database run)
+- [x] Integrate Python instrumentation into the Explorer frontend (catalogue-first: a list and a
+      package page at `/python/instrumentation`, built only from the database's metadata; telemetry
+      and README content remain open)
+- [ ] Display names (#1535): the watcher reads each README title into `display_name` and the
+      database builder publishes it in `index.json`; the frontend, and re-extracting existing
+      registry versions, follow
 
 ## Open Questions
 

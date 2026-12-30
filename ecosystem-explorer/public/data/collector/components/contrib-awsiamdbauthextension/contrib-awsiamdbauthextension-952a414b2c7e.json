@@ -1,0 +1,27 @@
+{
+  "description": null,
+  "display_name": "AWS IAM Database Authentication Extension",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-awsiamdbauthextension",
+  "markdown_hash": "783de18a1c93",
+  "name": "awsiamdbauthextension",
+  "repository": "opentelemetry-collector-contrib",
+  "status": {
+    "class": "extension",
+    "codeowners": {
+      "active": [
+        "XSAM"
+      ]
+    },
+    "distributions": [
+      "contrib"
+    ],
+    "stability": {
+      "alpha": [
+        "extension"
+      ]
+    }
+  },
+  "type": "extension"
+}

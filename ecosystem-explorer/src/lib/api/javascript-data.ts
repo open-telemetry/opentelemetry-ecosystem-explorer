@@ -13,11 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { JavascriptIndex, JavascriptPackage } from "@/types/javascript";
-import { STORES } from "./idb-cache";
+
+import type {
+  JavascriptIndex,
+  JavascriptPackage,
+  JavascriptPackageConformance,
+} from "@/types/javascript";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
+import { matchesReportMetadata } from "./javascript-conformance";
+import { STORES } from "./idb-cache";
+import { createPackageIndexLoaders } from "./package-index-data";
 
 const BASE_DIR = "data/javascript";
+
+const loaders = createPackageIndexLoaders<JavascriptIndex, JavascriptPackage>(
+  "javascript",
+  "JavaScript"
+);
 
 /**
  * Loads `index.json`: every package, its latest metadata and its releases.
@@ -25,50 +37,49 @@ const BASE_DIR = "data/javascript";
  * It is the only manifest for this ecosystem (there is no versions index), so a
  * response without a packages list is rejected rather than cached.
  */
-export async function loadIndex(): Promise<JavascriptIndex> {
-  const data = await fetchWithCache<JavascriptIndex>(
-    "javascript-index",
-    resolveDataPath(BASE_DIR, "index.json"),
-    STORES.METADATA,
-    { validate: (d) => d !== null && typeof d === "object" && Array.isArray(d.packages) }
-  );
-  if (!data) throw new Error("JavaScript index returned null unexpectedly");
-  return data;
-}
+export const loadIndex = loaders.loadIndex;
 
 /**
  * Loads one release of a package, or its latest release when `version` is omitted.
  *
  * The release is resolved through `index.json` to its content-addressed package
- * file. Package files are immutable, so they are cached without expiry. `name` and
- * `version` usually come from the URL, so both go through path validation before
- * any fetch.
+ * file, which is cached without expiry. See `createPackageIndexLoaders`.
  *
  * @param index Optional pre-loaded index, so a page that already holds it does not
  *   look it up again.
  */
-export async function loadPackage(
+export const loadPackage = loaders.loadPackage;
+
+/**
+ * Loads the unversioned scenario-level conformance file for a JavaScript package,
+ * or returns `null` when the index entry has no conformance pointer.
+ *
+ * Conformance files are content-addressed under `conformance/{name}/{name}-{hash}.json`
+ * and cached immutably.
+ */
+export async function loadConformance(
   name: string,
-  version?: string,
   index?: JavascriptIndex
-): Promise<JavascriptPackage> {
+): Promise<JavascriptPackageConformance | null> {
   const resolvedIndex = index ?? (await loadIndex());
   const entry = resolvedIndex.packages.find((p) => p.name === name);
   if (!entry) {
     throw new Error(`JavaScript package "${name}" not found`);
   }
-
-  const release = version ? entry.releases.find((r) => r.version === version) : entry.releases[0];
-  if (!release) {
-    throw new Error(`JavaScript package "${name}" has no release ${version}`);
+  if (!entry.conformance) {
+    return null;
   }
 
-  const data = await fetchWithCache<JavascriptPackage>(
-    `javascript-package-${name}-${release.hash}`,
-    resolveDataPath(BASE_DIR, "packages", name, `${name}-${release.hash}.json`),
+  const hash = entry.conformance.hash;
+  const data = await fetchWithCache<JavascriptPackageConformance>(
+    `javascript-conformance-${name}-${hash}`,
+    resolveDataPath(BASE_DIR, "conformance", name, `${name}-${hash}.json`),
     STORES.INSTRUMENTATIONS,
-    { immutable: true, validate: (d) => d !== null && typeof d === "object" && d.name === name }
+    {
+      immutable: true,
+      validate: (data) => matchesReportMetadata(entry, data),
+    }
   );
-  if (!data) throw new Error(`JavaScript package "${name}" returned null unexpectedly`);
+  if (!data) throw new Error(`JavaScript conformance for "${name}" returned null unexpectedly`);
   return data;
 }

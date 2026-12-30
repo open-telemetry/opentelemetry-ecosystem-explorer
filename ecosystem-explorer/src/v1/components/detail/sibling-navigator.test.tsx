@@ -56,6 +56,47 @@ describe("SiblingNavigator", () => {
     );
   });
 
+  it("lets a long scoped package name wrap after the scope", () => {
+    render(
+      <MemoryRouter>
+        <SiblingNavigator
+          title="Packages"
+          activeId="pkg"
+          items={[
+            {
+              id: "pkg",
+              name: "instrumentation-amqplib",
+              displayName: "@opentelemetry/instrumentation-amqplib",
+              href: "/pkg",
+            },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("@opentelemetry/instrumentation-amqplib").innerHTML).toBe(
+      "@opentelemetry/<wbr>instrumentation-amqplib"
+    );
+  });
+
+  it("shows the slug under the display name, but not when they are the same", () => {
+    render(
+      <MemoryRouter>
+        <SiblingNavigator
+          title="Packages"
+          activeId="pkg"
+          items={[
+            { id: "pkg", name: "same-name", displayName: "same-name", href: "/pkg" },
+            { id: "other", name: "other-slug", displayName: "Other", href: "/other" },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText("same-name")).toHaveLength(1);
+    expect(screen.getByText("other-slug")).toBeInTheDocument();
+  });
+
   it("filters the list by name and shows the empty state when nothing matches", async () => {
     const user = userEvent.setup();
     renderNav();
@@ -119,6 +160,43 @@ describe("OnPageAnchors", () => {
 
     await user.click(tabButton);
     expect(onSelectTab).toHaveBeenCalledWith("attributes");
+  });
+
+  it("renders section anchors as buttons that scroll and focus without changing the URL fragment", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    scrollIntoView.mockClear();
+    window.location.hash = "#readme";
+    render(
+      <>
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} preserveHash />
+        <section id="placement" />
+      </>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Where this fits" }));
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(document.getElementById("placement")).toHaveFocus();
+    expect(window.location.hash).toBe("#readme");
+  });
+
+  it("keeps native fragment navigation unless preserveHash is set", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    scrollIntoView.mockClear();
+    window.location.hash = "";
+    render(
+      <>
+        <OnPageAnchors anchors={[{ id: "placement", label: "Where this fits" }]} />
+        <section id="placement" />
+      </>
+    );
+
+    await user.click(screen.getByRole("link", { name: "Where this fits" }));
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#placement");
   });
 
   it("renders nothing when there are no anchors", () => {

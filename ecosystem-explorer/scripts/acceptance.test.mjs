@@ -111,15 +111,17 @@ describe("acceptance mode and scenario compatibility", () => {
     }
   );
 
-  it.each(["collector-list-cards", "collector-list-table", "collector-list-drawer"])(
-    "classifies %s as v1-only",
-    (scenario) => {
-      expect(optionalScenario(acceptanceConfig("legacy", {}), scenario)).toBe(
-        "requires the v1 Collector list"
-      );
-      expect(optionalScenario(acceptanceConfig("v1", {}), scenario)).toBeNull();
-    }
-  );
+  it.each([
+    "collector-list-cards",
+    "collector-list-table",
+    "collector-list-deprecated",
+    "collector-list-drawer",
+  ])("classifies %s as v1-only", (scenario) => {
+    expect(optionalScenario(acceptanceConfig("legacy", {}), scenario)).toBe(
+      "requires the v1 Collector list"
+    );
+    expect(optionalScenario(acceptanceConfig("v1", {}), scenario)).toBeNull();
+  });
 
   it.each(["legacy", "v1"])(
     "requires enabled showcase in %s; skips only an explicit opt-out",

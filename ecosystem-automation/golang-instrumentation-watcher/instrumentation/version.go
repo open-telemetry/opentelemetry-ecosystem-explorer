@@ -1,6 +1,7 @@
 package instrumentation
 
 import (
+	"path"
 	"strings"
 
 	"golang.org/x/mod/semver"
@@ -20,7 +21,14 @@ func ModuleVersions(tags []string) map[string]string {
 		if idx == -1 {
 			continue
 		}
-		versions[tag[:idx]] = tag[idx+1:]
+		ver := tag[idx+1:]
+		if !semver.IsValid(ver) {
+			continue
+		}
+		prefix := tag[:idx]
+		if prev, ok := versions[prefix]; !ok || semver.Compare(ver, prev) > 0 {
+			versions[prefix] = ver
+		}
 	}
 	return versions
 }
@@ -32,40 +40,63 @@ func ModuleVersions(tags []string) map[string]string {
 // It also infers library stability if currently unspecified.
 func ApplyModuleVersions(libs []Library, versions map[string]string) {
 	for i := range libs {
-		for j := range libs[i].Modules {
-			modPath := libs[i].Modules[j].Path
-			// Derive the tag key by locating SourcePath inside the full module
-			// path. For go-contrib, SourcePath == tag key exactly. For
-			// multi-module libraries (e.g. go-compile-instrumentation),
-			// SourcePath is the parent directory and the module appends its own
-			// sub-path (e.g. SourcePath="instrumentation/net/http",
-			// modPath=".../instrumentation/net/http/client" ->
-			// tagKey="instrumentation/net/http/client").
-			// Note: strings.Index could mis-anchor if SourcePath appears as a
-			// substring of a path component, but SourcePath is always a
-			// multi-segment repo-relative directory so this is unlikely in practice.
-			tagKey := libs[i].SourcePath
-			if idx := strings.Index(modPath, libs[i].SourcePath); idx != -1 {
-				tagKey = modPath[idx:]
-			}
+		modPath := libs[i].Module.Path
+		if modPath != "" {
+			tagKey := moduleTagKey(modPath, libs[i].SourcePath)
 			if v, ok := versions[tagKey]; ok {
-				libs[i].Modules[j].Version = v
+				libs[i].Module.Version = v
 			}
 		}
 
 		if libs[i].Stability == metadata.StabilityUnknown {
-			stable := true
-			for _, m := range libs[i].Modules {
-				if m.Version == "" || semver.Compare(m.Version, "v1.0.0") < 0 {
-					stable = false
-					break
-				}
-			}
-			if stable && len(libs[i].Modules) > 0 {
+			v := libs[i].Module.Version
+			if v != "" && semver.Compare(v, "v1.0.0") >= 0 {
 				libs[i].Stability = metadata.StabilityStable
 			} else {
 				libs[i].Stability = metadata.StabilityExperimental
 			}
 		}
 	}
+}
+
+// moduleTagKey derives the git tag prefix for modPath from SourcePath.
+// When metadata.yaml lives in a subpackage of the Go module (e.g. SourcePath
+// is "instrumentation/net/http/otelchttp/client" while modPath ends with
+// "instrumentation/net/http/otelchttp"), it walks up SourcePath until it
+// matches modPath.
+func moduleTagKey(modPath, sourcePath string) string {
+	if sourcePath == "" {
+		return ""
+	}
+	dir := path.Clean(sourcePath)
+	if dir == "." || dir == "/" {
+		return ""
+	}
+	if key, ok := matchSegmentSubpath(modPath, dir); ok {
+		return key
+	}
+	for dir != "." && dir != "/" {
+		if modPath == dir || strings.HasSuffix(modPath, "/"+dir) {
+			return dir
+		}
+		parent := path.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return sourcePath
+}
+
+func matchSegmentSubpath(modPath, dir string) (string, bool) {
+	if modPath == dir || strings.HasPrefix(modPath, dir+"/") {
+		return modPath, true
+	}
+	if idx := strings.Index(modPath, "/"+dir+"/"); idx != -1 {
+		return modPath[idx+1:], true
+	}
+	if strings.HasSuffix(modPath, "/"+dir) {
+		return dir, true
+	}
+	return "", false
 }

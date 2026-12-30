@@ -76,13 +76,19 @@ function resolveLatestVersion(indexPath) {
   return latest.version;
 }
 
-// Resolve the two most recent Collector versions for the diff route. `to` is
+// Resolve the two most recent Collector versions that include `distribution` for the diff route. `to` is
 // the latest release; `from` is the next-newest so the comparison spans a real
 // version gap. Falls back to the single available version if only one exists.
-function resolveCollectorDiffPair(indexPath) {
+function resolveCollectorDiffPair(indexPath, distribution) {
   const index = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
-  const versions = index.versions.map((v) => v.version);
-  const to = index.versions.find((v) => v.is_latest)?.version ?? versions[0];
+  const matching = distribution
+    ? index.versions.filter(
+        (v) => !Array.isArray(v.distributions) || v.distributions.includes(distribution)
+      )
+    : index.versions;
+  const pool = matching.length > 0 ? matching : index.versions;
+  const versions = pool.map((v) => v.version);
+  const to = pool.find((v) => v.is_latest)?.version ?? versions[0];
   const from = versions.find((v) => v !== to) ?? to;
   return { from, to };
 }
@@ -94,7 +100,8 @@ const DETAIL_NAME = "spring-webmvc-6.0";
 const COLLECTOR_DISTRIBUTION = "core";
 const COLLECTOR_DETAIL_NAME = "otlpreceiver";
 const COLLECTOR_DIFF = resolveCollectorDiffPair(
-  path.resolve("public/data/collector/versions-index.json")
+  path.resolve("public/data/collector/versions-index.json"),
+  COLLECTOR_DISTRIBUTION
 );
 
 // Collector list densities (Phase 4). The bare URL renders the default
@@ -103,6 +110,7 @@ const COLLECTOR_LIST_CAPTURES = [
   { name: "collector-list", query: "", ready: ".td-list--compact a" },
   { name: "collector-list-cards", query: "?density=cards", ready: ".td-list--cards a" },
   { name: "collector-list-table", query: "?density=table", ready: ".td-table tbody a" },
+  { name: "collector-list-deprecated", query: "?version=deprecated", ready: ".td-row__removed" },
 ];
 
 // Viewport sizes captured for each page. Edit here to add, remove, or resize.
@@ -111,6 +119,17 @@ const VIEWPORTS = [
   { name: "tablet", width: 768, height: 1024 },
   { name: "mobile", width: 390, height: 844 },
 ];
+
+// List pages grow with the registry and repeat the same row layout, so only the
+// top is captured to keep the images on the screenshots branch small.
+const LIST_MAX_HEIGHT = 4000;
+
+const listShot = (page, filePath) =>
+  page.screenshot({
+    path: filePath,
+    fullPage: true,
+    clip: { x: 0, y: 0, width: page.viewportSize().width, height: LIST_MAX_HEIGHT },
+  });
 
 // Themes captured for each page/viewport. Dark first because it's the default.
 const THEMES = ["dark", "light"];
@@ -247,8 +266,17 @@ async function takeScreenshots() {
             `${BASE_URL}/java-agent/instrumentation`,
             'main a[href^="/java-agent/instrumentation/"]'
           );
-          await page.screenshot({ path: p("instrumentation-list"), fullPage: true });
+          await listShot(page, p("instrumentation-list"));
           if (isFirstViewport) await recordA11y(page, "instrumentation-list", theme);
+
+          await visit(
+            page,
+            "java-configuration-list",
+            `${BASE_URL}/java-agent/configuration`,
+            '[data-testid="config-name"]'
+          );
+          await page.screenshot({ path: p("java-configuration-list"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-configuration-list", theme);
 
           // Java detail tabs are required in both apps, which share this page.
           const detailUrl = `${BASE_URL}/java-agent/instrumentation/${DETAIL_VERSION}/${DETAIL_NAME}`;
@@ -265,6 +293,24 @@ async function takeScreenshots() {
           await page.screenshot({ path: p("detail-configuration"), fullPage: true });
           if (isFirstViewport) await recordA11y(page, "detail-configuration", theme);
 
+          await visit(
+            page,
+            "java-releases",
+            `${BASE_URL}/java-agent/releases`,
+            'main [role="tabpanel"]'
+          );
+          await page.screenshot({ path: p("java-releases"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-releases", theme);
+
+          await visit(
+            page,
+            "java-releases-metrics",
+            `${BASE_URL}/java-agent/releases?tab=metrics`,
+            "main table"
+          );
+          await page.screenshot({ path: p("java-releases-metrics"), fullPage: true });
+          if (isFirstViewport) await recordA11y(page, "java-releases-metrics", theme);
+
           for (const { name, query, ready } of COLLECTOR_LIST_CAPTURES) {
             if (name !== "collector-list" && !includeOptional(name)) continue;
             await visit(
@@ -273,7 +319,7 @@ async function takeScreenshots() {
               `${BASE_URL}/collector/components${query}`,
               config.appMode === "v1" ? ready : 'main a[href^="/collector/components/"]'
             );
-            await page.screenshot({ path: p(name), fullPage: true });
+            await listShot(page, p(name));
             if (isFirstViewport) await recordA11y(page, name, theme);
           }
 

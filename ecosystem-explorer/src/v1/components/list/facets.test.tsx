@@ -15,12 +15,29 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { trackEvent } from "@/lib/telemetry";
 import { CheckboxFacet, SearchFacet, SelectFacet } from "./facets";
 
+vi.mock("@/lib/telemetry", () => ({ trackEvent: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(trackEvent).mockClear();
+});
+
 const TYPE_OPTIONS = [
-  { value: "receiver", label: "Receiver", count: 98, swatch: "hsl(200 85% 45%)" },
-  { value: "processor", label: "Processor", count: 28, swatch: "hsl(265 70% 55%)" },
+  {
+    value: "receiver",
+    label: "Receiver",
+    count: 98,
+    swatch: "hsl(200 85% 45%)",
+  },
+  {
+    value: "processor",
+    label: "Processor",
+    count: 28,
+    swatch: "hsl(265 70% 55%)",
+  },
   { value: "exporter", label: "Exporter", count: 64 },
 ];
 
@@ -90,6 +107,21 @@ describe("CheckboxFacet", () => {
     await user.click(screen.getByRole("checkbox", { name: /receiver/i }));
     expect(onChange).toHaveBeenCalledWith([]);
   });
+
+  it("tracks filter changes under the telemetry key rather than the localized title", async () => {
+    const user = userEvent.setup();
+    renderCheckbox({
+      title: "Tipo",
+      telemetryKey: "type",
+      selected: ["receiver"],
+    });
+
+    await user.click(screen.getByRole("checkbox", { name: /processor/i }));
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("filter_change", {
+      facet: "type",
+      values: "processor,receiver",
+    });
+  });
 });
 
 describe("SearchFacet", () => {
@@ -148,6 +180,110 @@ describe("SearchFacet", () => {
     });
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
     expect(onChange).not.toHaveBeenCalled();
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it("keeps a key typed between the emit and the value coming back", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />
+    );
+    const input = screen.getByRole("searchbox", { name: "Search" });
+
+    fireEvent.change(input, { target: { value: "spr" } });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("spr");
+
+    // The next key lands before the parent re-renders with the emitted value.
+    fireEvent.change(input, { target: { value: "spri" } });
+    rerender(<SearchFacet title="Search" value="spr" onChange={onChange} debounceMs={250} />);
+    expect(input).toHaveValue("spri");
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenLastCalledWith("spri");
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the typed text when the value comes back trimmed", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />
+    );
+    const input = screen.getByRole("searchbox", { name: "Search" });
+
+    fireEvent.change(input, { target: { value: "spr " } });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    fireEvent.change(input, { target: { value: "spr b" } });
+    rerender(<SearchFacet title="Search" value="spr" onChange={onChange} debounceMs={250} />);
+
+    expect(input).toHaveValue("spr b");
+  });
+
+  it("still resets the input on an external change after an emit came back", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />
+    );
+    const input = screen.getByRole("searchbox", { name: "Search" });
+
+    fireEvent.change(input, { target: { value: "spr" } });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    rerender(<SearchFacet title="Search" value="spr" onChange={onChange} debounceMs={250} />);
+
+    // "Clear all", then Back to the emitted value: both are external.
+    rerender(<SearchFacet title="Search" value="" onChange={onChange} debounceMs={250} />);
+    expect(input).toHaveValue("");
+    rerender(<SearchFacet title="Search" value="spr" onChange={onChange} debounceMs={250} />);
+    expect(input).toHaveValue("spr");
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("spr");
+  });
+
+  it("tracks the trimmed query once the edit settles", () => {
+    vi.useFakeTimers();
+    renderSearch({ debounceMs: 250 });
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "  otlp " },
+    });
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("search", {
+      source: "list",
+      query: "otlp",
+    });
+  });
+
+  it("does not track whitespace-only queries", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    renderSearch({ onChange, debounceMs: 250 });
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "   " },
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("   ");
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 });
 

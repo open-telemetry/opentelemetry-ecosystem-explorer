@@ -15,6 +15,7 @@
  */
 import { type JSX } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useTranslation } from "react-i18next";
 import { BsCircleHalf } from "@/v1/components/icons/bs-icon-circle-half";
 import { BsSunFill } from "@/v1/components/icons/bs-icon-sun-fill";
 import { BsMoonStarsFill } from "@/v1/components/icons/bs-icon-moon-stars-fill";
@@ -32,17 +33,17 @@ import { type ThemeMode, useTheme } from "@/theme-context";
 
 type Option = {
   mode: ThemeMode;
-  label: string;
   Icon: (props: { className?: string }) => JSX.Element;
 };
 
 const OPTIONS: ReadonlyArray<Option> = [
-  { mode: "light", label: "Light", Icon: BsSunFill },
-  { mode: "dark", label: "Dark", Icon: BsMoonStarsFill },
-  { mode: "auto", label: "Auto", Icon: BsCircleHalf },
+  { mode: "light", Icon: BsSunFill },
+  { mode: "dark", Icon: BsMoonStarsFill },
+  { mode: "auto", Icon: BsCircleHalf },
 ];
 
 export function ThemeToggle() {
+  const { t } = useTranslation("layout");
   const { mode, setMode } = useTheme();
   const ActiveIcon = OPTIONS.find((o) => o.mode === mode)?.Icon ?? BsCircleHalf;
 
@@ -50,14 +51,14 @@ export function ThemeToggle() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         className="td-light-dark-menu__trigger"
-        aria-label={`Toggle theme (${mode})`}
+        aria-label={`${t("header.themeSwitcher")} (${t(`theme.${mode}`)})`}
       >
         <ActiveIcon />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         {/* Bootstrap dropdown popper offset: [0, 2] */}
         <DropdownMenu.Content align="end" sideOffset={2} className="td-light-dark-menu__menu">
-          {OPTIONS.map(({ mode: optMode, label, Icon }) => (
+          {OPTIONS.map(({ mode: optMode, Icon }) => (
             <DropdownMenu.Item
               key={optMode}
               className="td-light-dark-menu__item"
@@ -65,7 +66,7 @@ export function ThemeToggle() {
               onSelect={() => setMode(optMode)}
             >
               <Icon />
-              <span>{label}</span>
+              <span>{t(`theme.${optMode}`)}</span>
             </DropdownMenu.Item>
           ))}
         </DropdownMenu.Content>

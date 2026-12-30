@@ -16,11 +16,17 @@
 
 import { describe, it, expect } from "vite-plus/test";
 import {
+  activeStaticRouteMeta,
   clampDescription,
   collectorDetailPath,
   instrumentationDetailPath,
+  javascriptDetailPath,
+  pythonInstrumentationDetailPath,
+  deriveCollectorDiffMeta,
   deriveCollectorMeta,
   deriveInstrumentationMeta,
+  deriveJavascriptMeta,
+  derivePythonPackageMeta,
   STATIC_ROUTE_META,
 } from "./derive";
 
@@ -61,6 +67,15 @@ describe("canonical path builders", () => {
       "/java-agent/instrumentation/kafka-clients-0.11"
     );
   });
+
+  it("builds an encoded Python package detail path", () => {
+    expect(pythonInstrumentationDetailPath({ name: "opentelemetry-instrumentation-flask" })).toBe(
+      "/python/instrumentation/opentelemetry-instrumentation-flask"
+    );
+    expect(pythonInstrumentationDetailPath({ name: "package/name" })).toBe(
+      "/python/instrumentation/package%2Fname"
+    );
+  });
 });
 
 describe("deriveCollectorMeta", () => {
@@ -95,6 +110,17 @@ describe("deriveCollectorMeta", () => {
   });
 });
 
+describe("deriveCollectorDiffMeta", () => {
+  it("titles the comparison with the display name, falling back to the slug", () => {
+    expect(deriveCollectorDiffMeta({ name: "otlp", display_name: "OTLP Receiver" }).title).toBe(
+      "Compare OTLP Receiver versions — OpenTelemetry Collector"
+    );
+    expect(deriveCollectorDiffMeta({ name: "otlp", display_name: null }).title).toBe(
+      "Compare otlp versions — OpenTelemetry Collector"
+    );
+  });
+});
+
 describe("deriveInstrumentationMeta", () => {
   it("uses the display name and description when present", () => {
     const meta = deriveInstrumentationMeta({
@@ -106,11 +132,92 @@ describe("deriveInstrumentationMeta", () => {
     expect(meta.description).toBe("Enables HTTP server spans for ActiveJ.");
   });
 
+  describe("derivePythonPackageMeta", () => {
+    it("uses the package name and a cleaned description", () => {
+      expect(
+        derivePythonPackageMeta({
+          name: "opentelemetry-instrumentation-flask",
+          description: "Flask instrumentation for OpenTelemetry.",
+        })
+      ).toEqual({
+        title: "opentelemetry-instrumentation-flask — Python instrumentation",
+        description: "Flask instrumentation for OpenTelemetry.",
+      });
+    });
+
+    it("uses the display name in the title and the fallback description", () => {
+      expect(
+        derivePythonPackageMeta({
+          name: "opentelemetry-instrumentation-flask",
+          display_name: "Flask",
+        })
+      ).toEqual({
+        title: "Flask — Python instrumentation",
+        description: "Flask instrumentation package for OpenTelemetry Python.",
+      });
+    });
+
+    it("falls back to the package name for a null or empty display name", () => {
+      for (const display_name of [null, ""]) {
+        expect(
+          derivePythonPackageMeta({ name: "opentelemetry-instrumentation-flask", display_name })
+            .title
+        ).toBe("opentelemetry-instrumentation-flask — Python instrumentation");
+      }
+    });
+
+    it("provides a description when package metadata is missing", () => {
+      expect(derivePythonPackageMeta({ name: "opentelemetry-instrumentation-flask" })).toEqual({
+        title: "opentelemetry-instrumentation-flask — Python instrumentation",
+        description:
+          "opentelemetry-instrumentation-flask instrumentation package for OpenTelemetry Python.",
+      });
+    });
+  });
+
   it("falls back to a templated description and the name", () => {
     const meta = deriveInstrumentationMeta({ name: "some-lib-1.0" });
     expect(meta.title).toBe("some-lib-1.0 — OpenTelemetry Java Agent");
     expect(meta.description).toBe(
       "some-lib-1.0 auto-instrumentation for the OpenTelemetry Java agent."
+    );
+  });
+});
+
+describe("JavaScript package SEO", () => {
+  it("builds a one-segment, version-less path from the unscoped registry name", () => {
+    expect(javascriptDetailPath({ name: "instrumentation-express" })).toBe(
+      "/javascript/instrumentation/instrumentation-express"
+    );
+    expect(javascriptDetailPath({ name: "instrumentation-socket.io" })).toBe(
+      "/javascript/instrumentation/instrumentation-socket.io"
+    );
+    // A name can never add path segments.
+    expect(javascriptDetailPath({ name: "a/b" })).toBe("/javascript/instrumentation/a%2Fb");
+  });
+
+  it("titles the page with the npm package name and cleans the description", () => {
+    expect(
+      deriveJavascriptMeta({
+        name: "instrumentation-express",
+        npm_package: "@opentelemetry/instrumentation-express",
+        description: "OpenTelemetry instrumentation for `express` http web application framework",
+      })
+    ).toEqual({
+      title: "@opentelemetry/instrumentation-express — OpenTelemetry JavaScript",
+      description: "OpenTelemetry instrumentation for express http web application framework",
+    });
+  });
+
+  it("falls back to the slug and a platform-aware description", () => {
+    expect(
+      deriveJavascriptMeta({ name: "browser-thing", npm_package: null, platform: "browser" })
+    ).toEqual({
+      title: "browser-thing — OpenTelemetry JavaScript",
+      description: "browser-thing is an OpenTelemetry browser instrumentation package.",
+    });
+    expect(deriveJavascriptMeta({ name: "node-thing", description: "  " }).description).toBe(
+      "node-thing is an OpenTelemetry JavaScript instrumentation package."
     );
   });
 });
@@ -123,5 +230,17 @@ describe("STATIC_ROUTE_META", () => {
       expect(meta.description.length).toBeGreaterThan(0);
     }
     expect(STATIC_ROUTE_META["/"]).toBeDefined();
+    expect(activeStaticRouteMeta(false)["/javascript/instrumentation"]).toBeUndefined();
+    expect(activeStaticRouteMeta(true)["/javascript/instrumentation"]).toBeDefined();
+  });
+
+  it("describes the Python instrumentation catalogue route", () => {
+    const meta = STATIC_ROUTE_META["/python/instrumentation"];
+    expect(meta.title).toContain("Python");
+    expect(meta.description).toContain("Python");
+    // Package detail routes are generated from the Python package index.
+    expect(Object.keys(STATIC_ROUTE_META).filter((p) => p.startsWith("/python"))).toEqual([
+      "/python/instrumentation",
+    ]);
   });
 });

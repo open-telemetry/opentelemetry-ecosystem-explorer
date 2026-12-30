@@ -15,15 +15,16 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { renderHook, waitFor } from "@testing-library/react";
-import { useInstrumentations, useLibraryReadme } from "./use-javaagent-data";
+import { useInstrumentation, useInstrumentations, useLibraryReadme } from "./use-javaagent-data";
 
 vi.mock("@/lib/api/javaagent-data", () => ({
   loadLibraryReadme: vi.fn(),
+  loadInstrumentation: vi.fn(),
   loadAllInstrumentations: vi.fn(),
 }));
 
 import * as javaagentData from "@/lib/api/javaagent-data";
-import type { InstrumentationListEntry } from "@/types/javaagent";
+import type { InstrumentationData, InstrumentationListEntry } from "@/types/javaagent";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -55,6 +56,57 @@ describe("useLibraryReadme", () => {
 
     expect(result.current.data).toBe("# Readme content");
     expect(result.current.error).toBeNull();
+  });
+
+  it("should not return the previous readme on the first render after the request changes", async () => {
+    vi.mocked(javaagentData.loadLibraryReadme).mockImplementation((_name, hash) =>
+      hash === "abc123" ? Promise.resolve("# Readme A") : new Promise(() => {})
+    );
+
+    const renders: Array<{ hash: string; data: string | null }> = [];
+    const { result, rerender } = renderHook(
+      ({ hash }) => {
+        const state = useLibraryReadme("some-library", hash);
+        renders.push({ hash, data: state.data });
+        return state;
+      },
+      { initialProps: { hash: "abc123" } }
+    );
+
+    await waitFor(() => expect(result.current.data).toBe("# Readme A"));
+    rerender({ hash: "def456" });
+
+    const rendersForB = renders.filter((render) => render.hash === "def456");
+    expect(rendersForB.length).toBeGreaterThan(0);
+    expect(rendersForB.every((render) => render.data === null)).toBe(true);
+    expect(result.current.loading).toBe(true);
+  });
+});
+
+describe("useInstrumentation", () => {
+  it("should not return the previous instrumentation on the first render after the request changes", async () => {
+    const instrumentationA = { name: "a" } as InstrumentationData;
+    vi.mocked(javaagentData.loadInstrumentation).mockImplementation((_name, version) =>
+      version === "1.0.0" ? Promise.resolve(instrumentationA) : new Promise(() => {})
+    );
+
+    const renders: Array<{ version: string; data: InstrumentationData | null }> = [];
+    const { result, rerender } = renderHook(
+      ({ name, version }) => {
+        const state = useInstrumentation(name, version);
+        renders.push({ version, data: state.data });
+        return state;
+      },
+      { initialProps: { name: "a", version: "1.0.0" } }
+    );
+
+    await waitFor(() => expect(result.current.data).toBe(instrumentationA));
+    rerender({ name: "b", version: "2.0.0" });
+
+    const rendersForB = renders.filter((render) => render.version === "2.0.0");
+    expect(rendersForB.length).toBeGreaterThan(0);
+    expect(rendersForB.every((render) => render.data === null)).toBe(true);
+    expect(result.current.loading).toBe(true);
   });
 });
 

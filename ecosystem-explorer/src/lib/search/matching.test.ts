@@ -16,12 +16,76 @@
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchesSearch } from "./matching";
+import { isPathKeyword, matchesSearch, sortResults } from "./matching";
+
+describe("isPathKeyword", () => {
+  it("compares keyword paths case-insensitively", () => {
+    expect(
+      isPathKeyword("/Java-Agent/Instrumentation/Kafka", "/java-agent/instrumentation/kafka")
+    ).toBe(true);
+    expect(isPathKeyword("kafka", "/java-agent/instrumentation/kafka")).toBe(false);
+  });
+});
 
 describe("matchesSearch", () => {
   it("matches text across multiple fields case-insensitively", () => {
     expect(matchesSearch("Kafka", "Kafka Client", "Messaging instrumentation")).toBe(true);
     expect(matchesSearch("kafka-client", "Kafka Client", "Messaging instrumentation")).toBe(false);
     expect(matchesSearch("", "Anything", "Else")).toBe(true);
+  });
+
+  it("matches every term in a multiword query across searchable fields", () => {
+    expect(
+      matchesSearch("redis instrumentation", "Jedis", "Redis client", "Java instrumentation")
+    ).toBe(true);
+    expect(matchesSearch("redis instrumentation", "Jedis", "Redis client", "Java agent")).toBe(
+      false
+    );
+  });
+
+  it("preserves exact phrase and single-term matching", () => {
+    expect(matchesSearch("redis instrumentation", "Redis instrumentation for Java")).toBe(true);
+    expect(matchesSearch("redis", "Jedis", "Redis client")).toBe(true);
+    expect(matchesSearch("instrumentation", "Redis client", "Java instrumentation")).toBe(true);
+  });
+
+  it("sorts unmatched results after split-term matches and alphabetically among themselves", () => {
+    const results = [
+      { title: "Zebra", description: "No matching terms", path: "/zebra", type: "page" as const },
+      {
+        title: "Jedis",
+        description: "Redis client",
+        path: "/jedis",
+        type: "item" as const,
+        keywords: ["Java instrumentation"],
+      },
+      { title: "Alpha", description: "No matching terms", path: "/alpha", type: "page" as const },
+    ];
+
+    expect(sortResults(results, "redis instrumentation").map((result) => result.title)).toEqual([
+      "Jedis",
+      "Alpha",
+      "Zebra",
+    ]);
+  });
+
+  it("does not use path-only terms to rank split-term matches", () => {
+    const pathOnly = {
+      title: "Jedis",
+      description: "Jedis database instrumentation",
+      path: "/java-agent/instrumentation/jedis?version=1.0.0",
+      type: "item" as const,
+      keywords: ["/java-agent/instrumentation/jedis?version=1.0.0"],
+    };
+    const contentMatch = {
+      title: "Java version compatibility",
+      description: "Supported Java versions",
+      path: "/docs/java-versions",
+      type: "page" as const,
+    };
+
+    expect(
+      sortResults([pathOnly, contentMatch], "java version").map((result) => result.title)
+    ).toEqual(["Java version compatibility", "Jedis"]);
   });
 });

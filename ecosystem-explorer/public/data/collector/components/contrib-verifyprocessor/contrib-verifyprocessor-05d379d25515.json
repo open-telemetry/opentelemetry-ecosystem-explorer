@@ -1,0 +1,28 @@
+{
+  "description": null,
+  "display_name": "Verify Processor",
+  "distribution": "contrib",
+  "ecosystem": "collector",
+  "id": "contrib-verifyprocessor",
+  "markdown_hash": "5a6b6f02d176",
+  "name": "verifyprocessor",
+  "repository": "opentelemetry-collector-contrib",
+  "status": {
+    "class": "processor",
+    "codeowners": {
+      "active": [
+        "hilmarf",
+        "jmacd",
+        "MJarmo"
+      ]
+    },
+    "distributions": [],
+    "stability": {
+      "development": [
+        "logs"
+      ]
+    },
+    "warnings": []
+  },
+  "type": "processor"
+}

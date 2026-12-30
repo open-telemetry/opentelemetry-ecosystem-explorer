@@ -33,6 +33,7 @@ export function SemanticConventionsLanding() {
             description={t("landing.timelineCard.description")}
             href="/semantic-conventions/timeline"
             icon={<SemanticConventionsIcon className="h-20 w-20" />}
+            headingLevel="h2"
           />
         </div>
 

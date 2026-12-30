@@ -244,6 +244,7 @@ python/
 
 ```yaml
 description: OpenTelemetry instrumentation for the Example framework
+display_name: Example
 entry_points:
   - name: example
     value: opentelemetry.instrumentation.example:ExampleInstrumentor
@@ -269,6 +270,10 @@ version: 0.48b0
   `requires_python`, `homepage`) and cross-checked against `package.py`;
   `semantic_convention_status` and `supports_metrics` come from `package.py` only, since
   `pyproject.toml` has no equivalent
+- `display_name` comes from the package README's title, without the leading `OpenTelemetry` and the
+  trailing `Instrumentation`, `Integration`, `Tracing` or `Middleware` (for example
+  `OpenTelemetry Flask Tracing` becomes `Flask`). It is `null` when the README has no usable title,
+  and registry versions extracted before the field existed do not have the key
 - `instruments[].source_key` preserves which `pyproject.toml` key (`instruments` or
   `instruments-any`) an entry came from, rather than collapsing the two
 - Disagreements between `pyproject.toml` and `package.py` are logged and reported, never fatal —

@@ -29,14 +29,16 @@
  *
  * Data: reuses `useCollectorComponent` + `useCollectorComponents` from the
  * existing hooks so the v1 view is a re-skin, not a reimplementation. The
- * configuration, README, and examples tabs are not yet backed by registry
- * data — they render their empty states with a link out to the source.
+ * configuration and examples tabs are not yet backed by registry data — they
+ * render their empty states with a link out to the source; the README tab
+ * renders `CollectorReadmeTab` whenever `markdown_hash` is present.
  */
 
 import { AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
+import { Seo } from "@/components/seo/seo";
 import { CollectorReadmeTab } from "@/features/collector/components/collector-readme-tab";
 import {
   useCollectorComponent,
@@ -45,6 +47,8 @@ import {
   useCollectorVersions,
   useComponentVersions,
 } from "@/hooks/use-collector-data";
+import { DEFAULT_TITLE } from "@/lib/seo/constants";
+import { deriveCollectorMeta } from "@/lib/seo/derive";
 import type { CollectorComponent } from "@/types/collector";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import {
@@ -52,6 +56,7 @@ import {
   DiffSelector,
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
+import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
   type OnPageAnchor,
@@ -157,6 +162,9 @@ export function CollectorDetailPageV1() {
   );
   const latestVersion = release.latestVersion;
   const version = release.dataVersion(deprecatedEntry?.last_version);
+  // The docker commands pull `:latest`, so they only describe the latest
+  // release. Older releases and removed components don't get the section.
+  const showDistributions = Boolean(version) && version === latestVersion;
   const versionLoading = deprecatedView ? deprecationsQuery.loading : !version && !versionsQ.error;
 
   const componentQ = useCollectorComponent(distribution ?? "", name ?? "", version);
@@ -179,6 +187,7 @@ export function CollectorDetailPageV1() {
   if (loading || versionLoading || (error && componentVersionsQ.loading)) {
     return (
       <div className="td-detail">
+        <Seo />
         <div className="td-detail__loading" role="status" aria-live="polite">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden focusable="false" />
           <span>{t("loading")}</span>
@@ -191,8 +200,17 @@ export function CollectorDetailPageV1() {
     // The registry simply has no entry here: name the release, and offer the
     // newest one that does carry the component so the user isn't dead-ended.
     const suggestion = notReleasedHere ? releasedVersions?.[0] : undefined;
+    // A component with no release at all is unknown, so it gets the title the edge serves.
+    const title = suggestion
+      ? deriveCollectorMeta({
+          id: `${distribution}-${name}`,
+          name: name ?? "",
+          distribution: distribution ?? "",
+        }).title
+      : `Page not found — ${DEFAULT_TITLE}`;
     return (
       <div className="td-detail">
+        <Seo title={title} />
         <SubNav
           crumbs={[
             { label: t("breadcrumbs.explorer"), href: "/" },
@@ -259,6 +277,8 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    // The latest image no longer ships a removed component, so no distributions section.
+    ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
   ];
 
   // Right-rail data. Only the releases this component actually appears in: the
@@ -277,9 +297,11 @@ export function CollectorDetailPageV1() {
     summary: v === latestVersion ? t("timeline.latest") : undefined,
   }));
   const detailBase = `/collector/components/${component.distribution}/${component.name}`;
+  const seo = deriveCollectorMeta(component);
 
   return (
     <div className="td-detail">
+      <Seo title={seo.title} description={seo.description} />
       <SubNav
         crumbs={[
           { label: t("breadcrumbs.explorer"), href: "/" },
@@ -296,10 +318,15 @@ export function CollectorDetailPageV1() {
             items={siblings}
             activeId={component.id}
           />
-          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={selectTab} />
+          <OnPageAnchors
+            anchors={anchors}
+            activeId={activeTab}
+            onSelectTab={selectTab}
+            preserveHash
+          />
         </aside>
 
-        <main className="td-detail__main">
+        <div className="td-detail__main">
           {deprecatedEntry && (
             <div className="td-detail-notice" role="note">
               <AlertTriangle className="td-detail-notice__icon" aria-hidden />
@@ -335,7 +362,7 @@ export function CollectorDetailPageV1() {
             <DetailTabs active={activeTab} onChange={selectTab}>
               {activeTab === "configuration" && <ConfigurationTab rows={null} hrefSource={href} />}
               {activeTab === "readme" &&
-                (deprecatedView && component.markdown_hash ? (
+                (component.markdown_hash ? (
                   <CollectorReadmeTab
                     name={component.name}
                     markdownHash={component.markdown_hash}
@@ -347,7 +374,11 @@ export function CollectorDetailPageV1() {
               {activeTab === "examples" && <ExamplesTab snippets={[]} hrefExamples={href} />}
             </DetailTabs>
           </section>
-        </main>
+
+          {showDistributions && (
+            <DistributionAvailability distributions={component.status?.distributions} />
+          )}
+        </div>
 
         <aside className="td-detail__rail-right" aria-label={t("rightRailLabel")}>
           <VersionTimeline

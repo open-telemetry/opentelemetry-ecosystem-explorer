@@ -250,6 +250,69 @@ describe("agent-negotiation edge function", () => {
   });
 });
 
+describe.each(["GET", "HEAD"])("agent-negotiation explicit Markdown routes on %s", (method) => {
+  it.each([
+    ["/index.md", "/index.md"],
+    ["/collector.md", "/collector.md"],
+    ["/java-agent.md", "/java-agent.md"],
+    ["/agent/collector/index.md", "/agent/collector/index.md"],
+    ["/agent/collector/versions.md", "/agent/collector/versions.md"],
+    ["/agent/collector", "/agent/collector/index.md"],
+    ["/agent/collector/", "/agent/collector/index.md"],
+    ["/agent/collector/versions", "/agent/collector/versions.md"],
+    ["/agent/collector/versions/", "/agent/collector/versions.md"],
+    ["/agent/javaagent/index.md", "/agent/javaagent/index.md"],
+    ["/agent/javaagent/versions.md", "/agent/javaagent/versions.md"],
+    ["/agent/javaagent", "/agent/javaagent/index.md"],
+    ["/agent/javaagent/", "/agent/javaagent/index.md"],
+    ["/agent/javaagent/versions", "/agent/javaagent/versions.md"],
+    ["/agent/javaagent/versions/", "/agent/javaagent/versions.md"],
+  ])("serves %s when the request prefers Markdown", async (path, artifact) => {
+    const markdown = `# Documentation at ${artifact}`;
+    const context = contextWith(async (rewritePath) => {
+      const exists = rewritePath === artifact;
+      return new Response(method === "HEAD" ? null : exists ? markdown : SHELL, {
+        status: 200,
+        headers: { "content-type": exists ? "text/plain" : "text/html" },
+      });
+    });
+    const request = new Request(`https://explorer.opentelemetry.io${path}`, {
+      method,
+      headers: { accept: "text/markdown" },
+    });
+    const res = await handler(request, context);
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toBe("text/markdown; charset=UTF-8");
+    expect(await res!.text()).toBe(method === "HEAD" ? "" : markdown);
+    expect(context.rewrite).toHaveBeenCalledExactlyOnceWith(artifact);
+    if (method === "HEAD") expect(res?.body).toBeNull();
+  });
+
+  it.each([
+    "/agent/collector/missing.md",
+    "/agent/javaagent/missing.md",
+    "/agent/collector/missing",
+    "/agent/javaagent/missing",
+    "/agent/unknown",
+    "/collector/missing.md",
+    "/java-agent/missing.md",
+  ])("returns 404 for %s when the request prefers Markdown", async (path) => {
+    const context = contextWith(async () =>
+      method === "HEAD"
+        ? new Response(null, { headers: { "content-type": "text/html" } })
+        : htmlShell()
+    );
+    const request = new Request(`https://explorer.opentelemetry.io${path}`, {
+      method,
+      headers: { accept: "text/markdown" },
+    });
+    const res = await handler(request, context);
+    expect(res?.status).toBe(404);
+    expect(await res!.text()).toBe(method === "HEAD" ? "" : "Not Found");
+    if (method === "HEAD") expect(res?.body).toBeNull();
+  });
+});
+
 describe("agent-negotiation HTML metadata injection", () => {
   it("injects per-route title/description/OG/canonical for a known route", async () => {
     const handler = await freshHandler();
@@ -288,6 +351,122 @@ describe("agent-negotiation HTML metadata injection", () => {
       htmlContext({ "/": { title: "Home", description: "d" } })
     );
     expect(res?.status).toBe(200);
+  });
+
+  it("treats a Collector component diff path as known (200)", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/collector/components/core/otlpreceiver/diff?from=0.165.0&to=0.166.0"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("treats a historical/removed Java instrumentation path with ?version= as known (200)", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/java-agent/instrumentation/akka-http-10.0?version=2.26.1"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("still returns 404 for an unknown Java instrumentation without a historical version param", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    const unversioned = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz"),
+      context
+    );
+    expect(unversioned?.status).toBe(404);
+    const latest = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz?version=latest"),
+      context
+    );
+    expect(latest?.status).toBe(404);
+    const invalidVersion = await handler(
+      get("/java-agent/instrumentation/does-not-exist-xyz?version=not-a-version"),
+      context
+    );
+    expect(invalidVersion?.status).toBe(404);
+  });
+
+  it("treats the search results page as known (200) without a manifest entry", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/search?q=http&ecosystem=collector&page=2"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
+  });
+
+  it("still 404s paths under /search", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/search/http"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+
+  it("injects generated metadata and Markdown for a known Python package", async () => {
+    const handler = await freshHandler();
+    const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+    const res = await handler(
+      get(packagePath),
+      htmlContextWithMd(
+        {
+          [packagePath]: {
+            title: "opentelemetry-instrumentation-flask — Python instrumentation",
+            description: "Flask instrumentation for OpenTelemetry.",
+          },
+        },
+        { [`${packagePath}.md`]: "# Flask instrumentation" }
+      )
+    );
+    expect(res?.status).toBe(200);
+    const html = await res!.text();
+    expect(html).toContain(
+      "<title>opentelemetry-instrumentation-flask — Python instrumentation</title>"
+    );
+    expect(html).toContain("Flask instrumentation for OpenTelemetry.");
+    expect(html).toContain(
+      `type="text/markdown" href="https://explorer.opentelemetry.io${packagePath}.md"`
+    );
+    expect(html).toContain("<h1>Flask instrumentation</h1>");
+  });
+
+  it("returns a real 404 for an unknown Python package", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/python/instrumentation/opentelemetry-instrumentation-does-not-exist"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+
+  it("serves the Python list page its own metadata from the manifest", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/python/instrumentation"),
+      htmlContext({
+        "/python/instrumentation": { title: "Python Instrumentation — X", description: "d" },
+      })
+    );
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).toContain("<title>Python Instrumentation — X</title>");
+  });
+
+  it("still returns a real 404 for paths under /python that are not Python routes", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    const bare = await handler(get("/python"), context);
+    expect(bare?.status).toBe(404);
+    const deep = await handler(get("/python/instrumentation/flask/extra"), context);
+    expect(deep?.status).toBe(404);
   });
 
   it("normalizes /index.html and trailing slashes to the canonical route", async () => {
@@ -584,6 +763,53 @@ describe("agent-negotiation section-index fallback is gated on real routes", () 
     );
     expect(res?.status).toBe(404);
     expect(await res!.text()).not.toContain(COLLECTOR_INDEX);
+  });
+
+  describe("agent-negotiation Python package Markdown", () => {
+    it("serves a known package's own Markdown when requested", async () => {
+      const handler = await freshHandler();
+      const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+      const md = "# Flask instrumentation";
+      const res = await handler(
+        get(packagePath, { accept: "text/markdown" }),
+        htmlContextWithMd(
+          { [packagePath]: { title: "Flask", description: "d" } },
+          { [`${packagePath}.md`]: md }
+        )
+      );
+
+      expect(res?.status).toBe(200);
+      expect(res?.headers.get("content-type")).toBe("text/markdown; charset=UTF-8");
+      expect(await res!.text()).toBe(md);
+    });
+
+    it("returns 404 for Markdown requests for unknown Python packages", async () => {
+      const handler = await freshHandler();
+      const res = await handler(
+        get("/python/instrumentation/opentelemetry-instrumentation-does-not-exist", {
+          accept: "text/markdown",
+        }),
+        htmlContext({ "/": { title: "Home", description: "d" } })
+      );
+
+      expect(res?.status).toBe(404);
+    });
+
+    it("advertises a known package's Markdown alternate on HEAD", async () => {
+      const handler = await freshHandler();
+      const packagePath = "/python/instrumentation/opentelemetry-instrumentation-flask";
+      const routes = { [packagePath]: { title: "Flask", description: "d" } };
+      const res = await handler(
+        head(packagePath),
+        headContextWithMd(routes, [`${packagePath}.md`])
+      );
+
+      expect(res?.status).toBe(200);
+      expect(res?.body).toBeNull();
+      expect(res?.headers.get("link")).toBe(
+        `<https://explorer.opentelemetry.io${packagePath}.md>; rel="alternate"; type="text/markdown"`
+      );
+    });
   });
 
   it("still serves the section index for a known route with no Markdown page", async () => {

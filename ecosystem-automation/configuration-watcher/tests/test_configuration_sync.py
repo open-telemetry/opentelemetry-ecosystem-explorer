@@ -51,7 +51,10 @@ def temp_git_repo(tmp_path):
     run_git(repo_path, "tag", "v0.4.0")
 
     (schema_dir / "logger_provider.yaml").write_text("logger: true")
-    run_git(repo_path, "add", "schema/logger_provider.yaml")
+    examples_dir = repo_path / "examples"
+    examples_dir.mkdir()
+    (examples_dir / "otel-getting-started.yaml").write_text('file_format: "1.0"')
+    run_git(repo_path, "add", "schema/logger_provider.yaml", "examples/otel-getting-started.yaml")
     run_git(repo_path, "commit", "-m", "Add logger provider")
     run_git(repo_path, "tag", "v1.0.0")
 
@@ -95,6 +98,15 @@ class TestConfigurationSync:
         assert (version_dir / "tracer_provider.yaml").exists()
         assert (version_dir / "meter_provider.yaml").exists()
         assert (version_dir / "logger_provider.yaml").exists()
+        assert (version_dir / "examples" / "otel-getting-started.yaml").exists()
+
+    def test_backfill_version_without_examples(self, config_sync):
+        result = config_sync.backfill([Version("0.4.0")])
+
+        assert result["versions_processed"] == ["0.4.0"]
+        version_dir = config_sync.inventory_manager.get_version_dir(Version("0.4.0"))
+        assert (version_dir / "meter_provider.yaml").exists()
+        assert not (version_dir / "examples").exists()
 
     def test_complete_sync_workflow(self, config_sync):
         result = config_sync.sync()

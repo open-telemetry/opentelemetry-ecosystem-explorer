@@ -21,6 +21,7 @@ import { useConfigurationBuilder } from "@/hooks/use-configuration-builder";
 import { useInstrumentations } from "@/hooks/use-javaagent-data";
 import { collectVersionedDeclarativeNames } from "@/lib/configurations-aggregate";
 import { groupByModule } from "@/lib/normalize-instrumentation";
+import { supportsV3Preview, V3_PREVIEW_DECLARATIVE_NAME } from "@/lib/v3-preview";
 import {
   generateYamlSections,
   structuredToString,
@@ -73,6 +74,7 @@ function PreviewActions({ yaml, filename, onValidate, hasErrors }: PreviewAction
     <>
       <CopyButton
         text={yaml}
+        trackingId="config-builder-preview"
         onClick={onValidate}
         className="border-border/60 bg-card text-foreground hover:bg-muted/50 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       />
@@ -115,11 +117,14 @@ export function PreviewCard({
   const versionFilters = useMemo(() => {
     if (!instrumentations) return undefined;
     const modules = groupByModule(instrumentations);
+    const validJavaDevNames = new Set(collectVersionedDeclarativeNames(modules));
+    // Not referenced by any module, so the inventory-derived allowlist never has it.
+    if (supportsV3Preview(javaAgentVersion)) validJavaDevNames.add(V3_PREVIEW_DECLARATIVE_NAME);
     return {
-      validJavaDevNames: new Set(collectVersionedDeclarativeNames(modules)),
+      validJavaDevNames,
       validJavaagentModules: new Set(modules.map((m) => m.name)),
     };
-  }, [instrumentations]);
+  }, [instrumentations, javaAgentVersion]);
   const structured = useMemo(
     () =>
       generateYamlSections(state, schema, {

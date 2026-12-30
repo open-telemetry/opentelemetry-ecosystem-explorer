@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:explorer.opentelemetry.io:otel-ecosystem-explorer",
+      "displayName": "OpenTelemetry Ecosystem Explorer",
+      "description": "Find OpenTelemetry Collector components and Java agent instrumentations, including configuration and version details.",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://explorer.opentelemetry.io/agent/otel-ecosystem-explorer/SKILL.md",
+      "representativeQueries": [
+        "Which OpenTelemetry Collector components can receive OTLP traces?",
+        "Does the OpenTelemetry Java agent instrument my library version?",
+        "Where can I find release information for an OpenTelemetry Collector component?"
+      ]
+    }
+  ]
+}

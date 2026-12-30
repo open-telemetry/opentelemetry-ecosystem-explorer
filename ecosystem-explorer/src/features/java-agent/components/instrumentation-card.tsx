@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import type { InstrumentationListEntry } from "@/types/javaagent";
 import type { FilterState } from "./instrumentation-filter-bar";
@@ -38,6 +39,7 @@ export function InstrumentationCard({
   activeFilters,
   version,
 }: InstrumentationCardProps) {
+  const { t } = useTranslation("java-agent");
   const displayName = getInstrumentationDisplayName(instrumentation);
   const badgeInfo = getBadgeInfo(instrumentation);
 
@@ -50,7 +52,7 @@ export function InstrumentationCard({
     <Link
       to={detailUrl}
       className="group border-border bg-surface-card shadow-surface hover:border-secondary/40 hover:bg-card-secondary relative flex h-full flex-col overflow-hidden rounded-lg border p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_30px_hsl(var(--secondary-hsl)/0.12)]"
-      aria-label={`View details for ${displayName}`}
+      aria-label={t("subItem.viewDetails", { name: displayName })}
     >
       {/* Grid pattern background */}
       <div className="absolute inset-0 opacity-[0.15]">

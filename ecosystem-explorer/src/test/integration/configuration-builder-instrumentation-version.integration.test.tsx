@@ -21,6 +21,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { normalizeRegistryName } from "@/lib/normalize-instrumentation";
 import type { InstrumentationListEntry, VersionsIndex } from "@/types/javaagent";
+import type { ConfigVersionsIndex } from "@/types/configuration";
 import { installFetchInterceptor, uninstallFetchInterceptor } from "./helpers/fetch-interceptor";
 import { renderBuilderPage as renderPage } from "./helpers/render-builder-page";
 import { openInstrumentationTab } from "./helpers/open-instrumentation-tab";
@@ -34,7 +35,11 @@ const javaAgentVersionsIndex = JSON.parse(
   fs.readFileSync(path.join(MANIFESTS_DIR, "..", "versions-index.json"), "utf-8")
 ) as VersionsIndex;
 
-const latestSchemaVersion = "1.0.0";
+const schemaVersionsIndex = JSON.parse(
+  fs.readFileSync(path.join(MANIFESTS_DIR, "../../configuration/versions-index.json"), "utf-8")
+) as ConfigVersionsIndex;
+
+const latestSchemaVersion = schemaVersionsIndex.versions.find((v) => v.is_latest)!.version;
 const latestAgentVersion = javaAgentVersionsIndex.versions.find((v) => v.is_latest)!.version;
 const otherAgentVersion = javaAgentVersionsIndex.versions.find((v) => !v.is_latest)?.version;
 

@@ -21,7 +21,7 @@ import type {
   VersionsIndex,
   Configuration,
 } from "@/types/javaagent";
-import { STORES, pruneOldEntries } from "./idb-cache";
+import { STORES } from "./idb-cache";
 import { fetchWithCache, resolveDataPath } from "./fetch-with-cache";
 import { mapWithConcurrency } from "@/lib/map-with-concurrency";
 
@@ -48,10 +48,6 @@ export async function loadVersions(): Promise<VersionsIndex> {
     { validate: (d) => Array.isArray(d.versions) && d.versions.length > 0 }
   );
   if (!data) throw new Error("Versions index returned null unexpectedly");
-
-  // Trigger background cache pruning. The guard inside pruneOldEntries ensures
-  // this runs at most once every 24 hours regardless of how often loadVersions is called.
-  pruneOldEntries().catch(() => {});
 
   return data;
 }
@@ -115,9 +111,26 @@ export async function loadInstrumentation(
 }
 
 /**
+ * Returns the Java Agent releases that contain `id` (either as a standard or
+ * custom instrumentation), preserving the newest-first order of `versions-index.json`.
+ */
+export async function loadInstrumentationVersions(id: string): Promise<string[]> {
+  const index = await loadVersions();
+  const present = await mapWithConcurrency(
+    index.versions,
+    MAX_INSTRUMENTATION_FETCH_CONCURRENCY,
+    async (entry) => {
+      const manifest = await loadVersionManifest(entry.version);
+      return Boolean(manifest.instrumentations[id] || manifest.custom_instrumentations?.[id]);
+    }
+  );
+  return index.versions.filter((_, i) => present[i]).map((v) => v.version);
+}
+
+/**
  * Loads the consolidated per-version list bundle in a single request. The bundle
  * is the slim shape the list page reads (telemetry collapsed to
- * has_spans/has_metrics flags); detail pages still load full per-instrumentation
+ * has_spans/has_metrics/has_events flags); detail pages still load full per-instrumentation
  * files on demand. The bundle is content-addressed (hash in the URL and cache
  * key), so it is immutable — a rebuilt bundle is a fresh cache key.
  */
@@ -153,6 +166,7 @@ function toListEntry(instr: InstrumentationData): InstrumentationListEntry {
     disabled_by_default: instr.disabled_by_default,
     has_spans: instr.telemetry?.some((t) => (t.spans?.length ?? 0) > 0) ?? false,
     has_metrics: instr.telemetry?.some((t) => (t.metrics?.length ?? 0) > 0) ?? false,
+    has_events: instr.telemetry?.some((t) => (t.events?.length ?? 0) > 0) ?? false,
     _is_custom: instr._is_custom ?? false,
   };
 }

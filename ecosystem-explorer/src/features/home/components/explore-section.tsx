@@ -16,6 +16,7 @@
 import { useTranslation } from "react-i18next";
 import { JavaIcon } from "@/components/icons/java-icon";
 import { PipelineIcon } from "@/components/icons/pipeline-icon";
+import { PythonIcon } from "@/components/icons/python-icon";
 import { SemanticConventionsIcon } from "@/components/icons/semantic-conventions-icon";
 import { NavigationCard } from "@/components/ui/navigation-card";
 
@@ -41,21 +42,26 @@ export function ExploreSection() {
         </div>
 
         {/* Navigation cards */}
-        <div className="grid gap-6 lg:grid-cols-3 lg:grid-rows-2">
-          <div className="lg:col-span-2 lg:row-span-2">
-            <NavigationCard
-              title={t("explore.javaAgent.title")}
-              description={t("explore.javaAgent.description")}
-              href="/java-agent"
-              icon={<JavaIcon className="h-14 w-14" />}
-              variant="featured"
-            />
-          </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <NavigationCard
+            title={t("explore.javaAgent.title")}
+            description={t("explore.javaAgent.description")}
+            href="/java-agent"
+            icon={<JavaIcon className="h-8 w-8" />}
+            variant="compact"
+          />
           <NavigationCard
             title={t("explore.collector.title")}
             description={t("explore.collector.description")}
             href="/collector"
             icon={<PipelineIcon className="h-8 w-8" />}
+            variant="compact"
+          />
+          <NavigationCard
+            title={t("explore.python.title")}
+            description={t("explore.python.description")}
+            href="/python/instrumentation"
+            icon={<PythonIcon className="h-8 w-8" />}
             variant="compact"
           />
           <NavigationCard

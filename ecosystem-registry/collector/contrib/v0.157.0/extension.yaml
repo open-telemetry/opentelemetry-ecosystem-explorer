@@ -866,3 +866,23 @@ components:
         alpha:
         - extension
     type: sumologic
+- name: pebbletailstorageextension
+  subtype: tailstorage
+  metadata:
+    description: Stores pending trace data for tail sampling in a local Pebble database.
+    display_name: Pebble Tail Storage Extension
+    status:
+      class: extension
+      codeowners:
+        active:
+        - carsonip
+        - jmacd
+        - lahsivjar
+        emeritus:
+        - axw
+      distributions:
+      - contrib
+      stability:
+        alpha:
+        - extension
+    type: pebble_tail_storage

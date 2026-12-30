@@ -43,6 +43,8 @@ export interface VersionTimelineProps {
   /** Builds the navigation href for a version entry. */
   buildHref: (version: string) => string;
   maxVisible?: number;
+  /** Router state passed along with each version link (e.g. where the list was left). */
+  linkState?: unknown;
 }
 
 export function VersionTimeline({
@@ -50,6 +52,7 @@ export function VersionTimeline({
   currentVersion,
   buildHref,
   maxVisible = 6,
+  linkState,
 }: VersionTimelineProps) {
   const { t } = useTranslation("detail");
   const [expanded, setExpanded] = useState(false);
@@ -71,6 +74,7 @@ export function VersionTimeline({
             <div className="td-timeline__body">
               <Link
                 to={buildHref(v.version)}
+                state={linkState}
                 className={`td-timeline__version ${
                   v.version === currentVersion ? "td-timeline__version--current" : ""
                 }`}

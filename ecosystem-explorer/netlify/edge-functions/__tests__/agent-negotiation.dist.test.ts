@@ -112,6 +112,51 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     return coldHandler(request, contextFor(request));
   };
 
+  it.each(["GET", "HEAD"])(
+    "serves direct JavaScript package links only when enabled (%s)",
+    async (method) => {
+      const routes = JSON.parse(readFileSync(join(distDir, "seo/routes.json"), "utf-8"));
+      const enabled = "/javascript/instrumentation" in routes;
+      const path = "/javascript/instrumentation/browser-instrumentation";
+      const res = await runCold(`${path}?version=0.13.0`, { method });
+      expect(res?.status).toBe(enabled ? 200 : 404);
+      if (enabled) expect(res?.headers.get("link")).toContain(`${path}/0.13.0.md`);
+      if (method === "HEAD") expect(await res?.text()).toBe("");
+      const markdown = { method, headers: { accept: "text/markdown" } };
+      const older = await run(`${path}?version=0.11.0`, markdown);
+      expect(older?.status).toBe(enabled ? 200 : 404);
+      if (enabled && method === "GET")
+        expect(await older?.text()).toContain("**Selected version**: `0.11.0`");
+      for (const [query, document] of [
+        ["latest", `${path}.md`],
+        ["%20latest%20", `${path}.md`],
+        ["%20", `${path}.md`],
+        ["%200.2.0%20", `${path}/0.2.0.md`],
+      ]) {
+        const url = `${path}?version=${query}`;
+        const page = await run(url, { method });
+        const doc = await run(url, markdown);
+        expect(page?.status).toBe(enabled ? 200 : 404);
+        expect(doc?.status).toBe(enabled ? 200 : 404);
+        if (enabled) {
+          expect(page?.headers.get("link")).toContain(document);
+          if (method === "GET")
+            expect(await doc?.text()).toBe(readFileSync(join(distDir, document), "utf-8"));
+        }
+      }
+      const missing = await run(`${path}?version=999.999.999`, markdown);
+      expect(missing?.status).toBe(404);
+      for (const version of ["9.9.9", "unpublished", "%2F"]) {
+        const html = await run(`${path}?version=${version}`, { method });
+        expect(html?.status).toBe(404);
+        expect(html?.headers.get("link") ?? "").not.toContain(".md");
+        if (method === "GET") expect(await html?.text()).toContain("Page not found");
+      }
+      const unknown = await run("/javascript/instrumentation/does-not-exist", { method });
+      expect(unknown?.status).toBe(404);
+    }
+  );
+
   it("injects the route's real Markdown and advertises the alternate on GET", async () => {
     const res = await run("/collector");
     expect(res?.status).toBe(200);
@@ -139,10 +184,54 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     expect(await res!.text()).toBe(readFileSync(join(distDir, "collector.md"), "utf-8"));
   });
 
+  describe.each([
+    ["GET", "text/markdown"],
+    ["HEAD", "text/markdown"],
+    ["GET", "*/*"],
+    ["HEAD", "*/*"],
+  ])("explicit Markdown routes on %s with Accept: %s", (method, accept) => {
+    it.each([
+      ["/agent/collector/index.md", "agent/collector/index.md"],
+      ["/agent/collector/versions.md", "agent/collector/versions.md"],
+      ["/agent/collector", "agent/collector/index.md"],
+      ["/agent/collector/versions", "agent/collector/versions.md"],
+      ["/agent/javaagent/index.md", "agent/javaagent/index.md"],
+      ["/agent/javaagent/versions.md", "agent/javaagent/versions.md"],
+      ["/agent/javaagent", "agent/javaagent/index.md"],
+      ["/agent/javaagent/versions", "agent/javaagent/versions.md"],
+    ])("serves %s from the built artifact", async (path, artifact) => {
+      const res = await run(path, { method, headers: { accept } });
+      expect(res?.status).toBe(200);
+      expect(res?.headers.get("content-type")).toBe("text/markdown; charset=UTF-8");
+      expect(await res!.text()).toBe(
+        method === "HEAD" ? "" : readFileSync(join(distDir, artifact), "utf-8")
+      );
+      if (method === "HEAD") expect(res?.body).toBeNull();
+    });
+
+    it.each([
+      "/agent/collector/nope-xyz-does-not-exist.md",
+      "/agent/javaagent/nope-xyz-does-not-exist.md",
+      "/agent/collector/nope-xyz-does-not-exist",
+      "/agent/javaagent/nope-xyz-does-not-exist",
+    ])("404s the missing path %s", async (path) => {
+      const res = await run(path, { method, headers: { accept } });
+      expect(res?.status).toBe(404);
+      expect(await res!.text()).toBe(method === "HEAD" ? "" : "Not Found");
+      if (method === "HEAD") expect(res?.body).toBeNull();
+    });
+  });
+
   it("404s a fabricated route that the SPA catch-all would answer 200 for", async () => {
     const res = await run("/collector/components/contrib/nope-xyz-does-not-exist");
     expect(res?.status).toBe(404);
     expect(res?.headers.get("link")).toBeNull();
+  });
+
+  it("serves the search results page with 200 on a cold load, though routes.json omits it", async () => {
+    const res = await runCold("/search?q=http");
+    expect(res?.status).toBe(200);
+    expect(await res!.text()).not.toContain("Page not found");
   });
 
   it("404s a fabricated route on a cold HEAD, when nothing has parsed the manifest yet", async () => {
@@ -163,6 +252,35 @@ describe.skipIf(!hasDist)("agent-negotiation against the built dist/", () => {
     const res = await run("/llms.txt");
     expect(res?.status).toBe(200);
     expect(res?.headers.get("content-type")).toBe("text/plain; charset=UTF-8");
+  });
+
+  it("serves the ARD manifest and its linked skill from the build", async () => {
+    const manifest = await run("/.well-known/ard.json", { headers: { accept: "text/markdown" } });
+    expect(manifest?.status).toBe(200);
+    expect(manifest?.headers.get("content-type")).toBe("application/json");
+
+    const skillPath = "/agent/otel-ecosystem-explorer/SKILL.md";
+    const { entries } = await manifest!.json();
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        type: 'text/markdown; profile="urn:air:agent-skills"',
+        url: `https://explorer.opentelemetry.io${skillPath}`,
+      })
+    );
+
+    const skill = await run(skillPath);
+    expect(skill?.status).toBe(200);
+    expect(skill?.headers.get("content-type")).toBe(
+      'text/markdown; profile="urn:air:agent-skills"'
+    );
+    expect(await skill!.text()).toMatch(/^---\nname: otel-ecosystem-explorer\n/);
+  });
+
+  it("answers HEAD for the ARD manifest with headers only", async () => {
+    const manifest = await run("/.well-known/ard.json", { method: "HEAD" });
+    expect(manifest?.status).toBe(200);
+    expect(manifest?.headers.get("content-type")).toBe("application/json");
+    expect(manifest?.body).toBeNull();
   });
 
   it("emits a Markdown page for every route in the SEO manifest", async () => {

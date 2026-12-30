@@ -39,7 +39,7 @@ import { normalizeCollectorRelease } from "@/v1/lib/collector-release";
 export type Signal = "traces" | "metrics" | "logs" | "baggage";
 /** Stability facet vocabulary — the canonical six OTel levels from the registry types. */
 export type StabilityFacet = Stability;
-export type Distribution = "core" | "contrib";
+export type Distribution = "core" | "contrib" | "otlp" | "k8s" | "prometheus" | "ebpf-profiler";
 export type SortMode = "name" | "updated" | "stability";
 export type DensityMode = "cards" | "compact" | "table";
 
@@ -87,9 +87,16 @@ export const STABILITIES: readonly StabilityFacet[] = [
   "deprecated",
   "unmaintained",
 ];
-export const DISTRIBUTIONS: readonly Distribution[] = ["core", "contrib"];
+export const DISTRIBUTIONS: readonly Distribution[] = [
+  "core",
+  "contrib",
+  "otlp",
+  "k8s",
+  "prometheus",
+  "ebpf-profiler",
+];
 const SORTS: readonly SortMode[] = ["name", "updated", "stability"];
-const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
+export const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
 
 // Accepts the raw `getAll()` list so a facet survives both encodings: a single
 // CSV param (`?type=receiver,processor`) and repeated params
@@ -115,11 +122,12 @@ function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], 
   return (allowed as readonly string[]).includes(lower) ? (lower as T) : fallback;
 }
 
-function parsePage(raw: string | null): number {
+export function parsePage(raw: string | null): number {
   if (!raw) return 1;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n < 1) return 1;
-  return n;
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return 1;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : 1;
 }
 
 export function parseFilters(input: string | URLSearchParams): ListFilters {
@@ -133,7 +141,8 @@ export function parseFilters(input: string | URLSearchParams): ListFilters {
     stabilities: parseCsv(params.getAll("stability"), STABILITIES),
     distributions: parseCsv(params.getAll("distribution"), DISTRIBUTIONS),
     version: normalizeCollectorRelease(params.get("version")),
-    q: params.get("q")?.trim() ?? "",
+    // Legacy collector URLs used `?search=`; accept it as an alias for `?q=`.
+    q: params.get("q")?.trim() || params.get("search")?.trim() || "",
     sort: parseEnum(params.get("sort"), SORTS, "name"),
     density: parseEnum(params.get("density"), DENSITIES, "compact"),
     page: parsePage(params.get("page")),

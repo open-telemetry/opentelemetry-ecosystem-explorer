@@ -157,6 +157,15 @@ beforeEach(() => {
 });
 
 describe("CollectorDetailPageV1", () => {
+  it("replaces the previous page's title with the component's", () => {
+    document.title = "Previous page";
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(document.title).toBe("OTLP Receiver — OpenTelemetry Collector");
+  });
+
   it("resolves the latest version and renders when the URL carries no ?version=", () => {
     // Regression guard: the list page links to a bare
     // /collector/components/:distribution/:name (no ?version=). Without the
@@ -168,6 +177,15 @@ describe("CollectorDetailPageV1", () => {
 
     expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
     expect(screen.queryByText("Component not found")).not.toBeInTheDocument();
+  });
+
+  it("leaves the main landmark to V1App", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
   });
 
   it("shows the loading state while versions are in flight and no ?version= is present", () => {
@@ -192,6 +210,18 @@ describe("CollectorDetailPageV1", () => {
     // The raw exception text is a stack-trace-grade string; users get the copy.
     expect(screen.queryByText("boom")).not.toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(/The registry has no entry/);
+    expect(document.title).toBe("Page not found — OpenTelemetry Ecosystem Explorer");
+  });
+
+  it("titles a component that no release contains as not found", () => {
+    mockHooks({
+      componentVersionsState: { data: [] },
+      componentState: { data: null, loading: false, error: new Error("boom") },
+    });
+
+    renderAtRoute("/collector/components/core/madeupreceiver");
+
+    expect(document.title).toBe("Page not found — OpenTelemetry Ecosystem Explorer");
   });
 
   it("names the release a component is missing from and links one that has it", () => {
@@ -208,6 +238,7 @@ describe("CollectorDetailPageV1", () => {
     expect(alert).toHaveTextContent("Not in this release");
     expect(alert).toHaveTextContent(/0\.149\.0/);
     expect(alert).not.toHaveTextContent("not found in 0.149.0");
+    expect(document.title).toBe("otlpreceiver — OpenTelemetry Collector");
     expect(screen.getByRole("link", { name: "View 0.150.0 instead" })).toHaveAttribute(
       "href",
       "/collector/components/core/otlpreceiver?version=0.150.0"
@@ -282,6 +313,38 @@ describe("CollectorDetailPageV1", () => {
     expect(notice).toHaveTextContent(/0\.149\.0.*0\.150\.0/);
   });
 
+  it("renders the README for an active component with markdown_hash", async () => {
+    const user = userEvent.setup();
+    mockHooks({
+      componentState: { data: { ...component, markdown_hash: "activereadme123" } },
+    });
+    vi.mocked(useComponentReadme).mockReturnValue({
+      data: "# Active README",
+      loading: false,
+      error: null,
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+    await user.click(screen.getByRole("tab", { name: "README" }));
+
+    expect(screen.getByRole("heading", { name: "Active README" })).toBeInTheDocument();
+    expect(useComponentReadme).toHaveBeenCalledWith("otlpreceiver", "activereadme123");
+  });
+
+  it("renders the fallback README tab when markdown_hash is absent", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+    await user.click(screen.getByRole("tab", { name: "README" }));
+
+    expect(useComponentReadme).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: /README/i })).toHaveAttribute(
+      "href",
+      "https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver"
+    );
+  });
+
   it("renders the preserved README from the deprecated component's last version", async () => {
     const user = userEvent.setup();
     mockHooks({
@@ -344,6 +407,73 @@ describe("CollectorDetailPageV1", () => {
 
     // Compatibility card renders (it returns null unless distributions exist).
     expect(screen.getByRole("heading", { name: "Compatibility" })).toBeInTheDocument();
+  });
+
+  it("shows where the component ships, with the docker pull command", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "Distribution Availability" })).toBeInTheDocument();
+    expect(screen.getByText("docker pull otel/opentelemetry-collector:latest")).toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when the Distributions anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+    await user.click(screen.getByRole("button", { name: "Distributions" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("distributions")).toHaveFocus();
+  });
+
+  it("hides the distributions section when viewing an older release", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=0.149.0");
+
+    expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
+  });
+
+  it("hides the distributions section for a removed component", () => {
+    mockHooks({ componentVersionsState: { data: ["0.149.0"] } });
+    vi.mocked(useCollectorDeprecations).mockReturnValue({
+      data: {
+        ecosystem: "collector",
+        components: [
+          {
+            id: "core-otlpreceiver",
+            name: "otlpreceiver",
+            distribution: "core",
+            type: "receiver",
+            component_hash: "abc123def456",
+            last_version: "0.149.0",
+            deprecated_in_version: "0.150.0",
+          },
+        ],
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=deprecated");
+
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
   });
 
   it("lists only the releases the component actually appears in", () => {

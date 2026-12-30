@@ -22,6 +22,10 @@ CLAUDE.local.md
 # Local Netlify folder
 .netlify
 
+# Staging directories and install records of scripts/fetch-database.ts
+ecosystem-explorer/.fetch-*
+ecosystem-explorer/.data-installed/
+
 # dotenv
 .envrc
 

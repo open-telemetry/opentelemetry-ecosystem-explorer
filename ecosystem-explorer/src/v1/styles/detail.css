@@ -84,6 +84,52 @@
   min-width: 0;
 }
 
+/* ---------- Detail sections (Python package page) ---------- */
+
+.td-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.td-detail-section__title {
+  margin: 0;
+  font-size: var(--td-fs-h5);
+  font-weight: 700;
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-detail-section__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: var(--td-fs-base);
+  font-weight: 600;
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-detail-section__lead {
+  margin: 0;
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-detail-facts {
+  display: grid;
+  grid-template-columns: fit-content(50%) 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  font-size: var(--td-fs-sm);
+}
+
+.td-detail-facts dt {
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-detail-facts dd {
+  margin: 0;
+  font-weight: 500;
+  color: hsl(var(--foreground-hsl));
+}
+
 /* ---------- Removed-component notice ---------- */
 
 .td-detail-notice {
@@ -259,6 +305,7 @@
   border-radius: 0.25rem;
   text-decoration: none;
   color: hsl(var(--foreground-hsl));
+  overflow-wrap: anywhere;
 }
 
 .td-sibling-nav__link:hover {
@@ -282,7 +329,7 @@
 }
 
 .td-sibling-nav__link--active .td-sibling-nav__slug {
-  color: hsl(var(--secondary-hsl) / 0.8);
+  color: hsl(var(--secondary-hsl));
 }
 
 .td-sibling-nav__empty {
@@ -644,6 +691,72 @@
 .td-compat__value {
   margin: 0;
   font-weight: 600;
+}
+
+/* ---------- Distribution availability ---------- */
+
+.td-distros__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .td-distros__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.td-distros__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem;
+  background-color: hsl(var(--card-hsl));
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.5rem;
+}
+
+.td-distros__name {
+  margin: 0;
+  font-size: var(--td-fs-base);
+  font-weight: 700;
+}
+
+.td-distros__desc {
+  margin: 0;
+  font-size: var(--td-fs-sm);
+  color: hsl(var(--muted-foreground-hsl));
+}
+
+.td-distros__code {
+  /* Pin the command and link to the bottom so cards in a row line up. */
+  margin: auto 0 0;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: hsl(var(--background-hsl));
+  border: 1px solid hsl(var(--border-hsl));
+  border-radius: 0.375rem;
+  font-size: var(--td-fs-sm);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+.td-distros__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--td-fs-sm);
+  font-weight: 600;
+}
+
+.td-distros__link-icon {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 /* ---------- Diff page ---------- */

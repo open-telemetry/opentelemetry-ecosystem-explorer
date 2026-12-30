@@ -92,7 +92,7 @@ export function InstrumentationRow({
             ) : null}
           </div>
           {versionsCovered ? (
-            <p className="text-muted-foreground/70 mt-1.5 truncate text-[11px]">
+            <p className="text-muted-foreground mt-1.5 truncate text-[11px]">
               {t("builder.row.covers", { versions: versionsCovered })}
             </p>
           ) : null}
@@ -106,12 +106,12 @@ export function InstrumentationRow({
           )}
           <div className="flex flex-col items-end text-right">
             <span
-              className={`text-sm font-bold ${isEnabled ? "text-emerald-500" : "text-muted-foreground"}`}
+              className={`text-sm font-bold ${isEnabled ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}
             >
               {isEnabled ? t("builder.row.enabled") : t("builder.row.disabled")}
             </span>
             {isEnabled !== enabledByDefault && (
-              <span className="text-muted-foreground/70 text-[10px] font-medium">
+              <span className="text-muted-foreground text-[10px] font-medium">
                 {enabledByDefault
                   ? t("builder.row.enabledByDefault")
                   : t("builder.row.disabledByDefault")}
@@ -188,8 +188,8 @@ function CustomizationToggle({
   onChange: (next: boolean) => void;
 }) {
   const { t } = useTranslation("java-agent");
-  const onClass = "bg-emerald-500/20 text-emerald-300";
-  const offClass = "bg-red-500/20 text-red-300";
+  const onClass = "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300";
+  const offClass = "bg-red-500/20 text-red-800 dark:text-red-300";
   const baseClass = "px-2 py-1 text-[11px] leading-none";
   return (
     <div

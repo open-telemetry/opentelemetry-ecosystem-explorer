@@ -60,6 +60,7 @@
   },
   "page": {
     "title": "OpenTelemetry Java Agent",
+    "loading": "Cargando Java agent...",
     "description": "Explora la auto-instrumentación para aplicaciones Java. Descubre bibliotecas compatibles, opciones de configuración y telemetría emitida."
   },
   "landing": {
@@ -107,6 +108,14 @@
     "description_other": "Explora {{count}} instrumentaciones disponibles.",
     "invalidVersion": "La versión \"{{version}}\" no fue encontrada. Mostrando la versión más reciente ({{latest}}) en su lugar.",
     "dismiss": "Cerrar",
+    "crumbs": {
+      "explorer": "Explorador",
+      "javaAgent": "Java Agent",
+      "instrumentations": "Instrumentaciones"
+    },
+    "titlePrefix": "Instrumentaciones del",
+    "titleSuffix": "Java Agent",
+    "count": "Mostrando {{shown}} de {{filtered}} ({{total}} en total)",
     "loading": "Cargando instrumentaciones...",
     "error": {
       "title": "Error al cargar datos",
@@ -131,9 +140,29 @@
       "versionsError": "Error al cargar versiones",
       "versionNotFound": "Versión no encontrada",
       "versionDoesNotExist": "La versión no existe.",
+      "versionDoesNotExistDetail": "La versión {{version}} no existe en el registro.",
       "viewLatest": "Ver {{name}} en la versión más reciente ({{latestVersion}})",
       "title": "Error al cargar instrumentación",
-      "notFound": "Instrumentación no encontrada"
+      "notFound": "Instrumentación no encontrada",
+      "backToList": "Explorar todas las instrumentaciones"
+    },
+    "v1": {
+      "crumbs": {
+        "explorer": "Explorador",
+        "javaAgent": "Java Agent",
+        "instrumentations": "Instrumentaciones"
+      },
+      "eyebrow": "Java Agent",
+      "railLabel": "Navegación de instrumentaciones",
+      "rightRailLabel": "Historial de versiones",
+      "siblingsTitle": "Instrumentaciones",
+      "tabsAriaLabel": "Secciones de instrumentación",
+      "releaseLabel": "Versión",
+      "versionsLoadError": "No se pudieron cargar otras versiones.",
+      "latestOption": "{{version}} (última)",
+      "latestBadge": "Última",
+      "sourceAction": "Código en GitHub",
+      "libraryAction": "Sitio de la biblioteca"
     },
     "badges": {
       "disabledByDefault": "Deshabilitado por defecto",
@@ -219,7 +248,25 @@
   },
   "configList": {
     "title": "Explorador de opciones de configuración",
+    "titlePrefix": "Java Agent",
+    "titleSuffix": "Configuración",
     "description": "Explora todas las opciones de configuración entre instrumentaciones. Busca por nombre normal, representación declarativa o descripción.",
+    "formatToggleAriaLabel": "Formato de configuración",
+    "crumbs": {
+      "explorer": "Explorador",
+      "javaAgent": "Java Agent",
+      "configuration": "Configuración"
+    },
+    "facets": {
+      "type": {
+        "title": "Tipo"
+      },
+      "stability": {
+        "title": "Estabilidad",
+        "stable": "Estable",
+        "development": "En desarrollo"
+      }
+    },
     "search": {
       "ariaLabel": "Buscar configuraciones",
       "placeholder": "Buscar configuraciones, descripciones o instrumentaciones..."
@@ -255,6 +302,7 @@
     },
     "spans": "Spans",
     "metrics": "Métricas",
+    "events": "Eventos",
     "javaAgent": "Java Agent",
     "standalone": "Independiente",
     "status": {
@@ -285,6 +333,11 @@
       "label": "Métricas",
       "tooltip": "Produce telemetría de métricas para monitoreo.",
       "ariaLabel": "Tiene telemetría de métricas"
+    },
+    "events": {
+      "label": "Eventos",
+      "tooltip": "Produce eventos con nombre, emitidos como registros de log.",
+      "ariaLabel": "Tiene telemetría de eventos"
     }
   },
   "attributeTable": {
@@ -296,6 +349,7 @@
   },
   "configCard": {
     "default": "Predeterminado:",
+    "emptyDefault": "(vacío)",
     "examples": "Ejemplos:",
     "usageCount_one": "{{count}} instrumentación usando esta configuración",
     "usageCount_other": "{{count}} instrumentaciones usando esta configuración"
@@ -315,6 +369,7 @@
     "label": "Versión"
   },
   "multiGroupCard": {
+    "label": "Grupo {{name}} con {{count}} instrumentaciones",
     "versions_one": "{{count}} versión",
     "versions_other": "{{count}} versiones"
   },
@@ -326,10 +381,11 @@
     "collapseAll": "Contraer todo",
     "metrics": "Métricas",
     "spans": "Spans",
+    "events": "Eventos",
     "unit": "Unidad",
     "attributes": "Atributos",
     "spanTitle": "Span {{kind}}",
-    "empty": "No hay métricas ni spans definidos para esta configuración."
+    "empty": "No hay telemetría definida para esta configuración."
   },
   "versionSelectorPanel": {
     "banner": "Compara telemetría entre dos versiones",
@@ -429,7 +485,10 @@
     },
     "general": {
       "label": "General",
-      "empty": "El esquema de esta versión no expone configuraciones generales de instrumentación."
+      "empty": "El esquema de esta versión no expone configuraciones generales de instrumentación.",
+      "v3Preview": {
+        "description": "Habilita una vista previa del comportamiento previsto para la versión 3.0 del agente, como emitir por defecto las convenciones semánticas estables de base de datos y de código y las nuevas convenciones semánticas de mensajería, e ignorar las configuraciones obsoletas. El conjunto de cambios que habilita puede crecer en cualquier versión."
+      }
     },
     "preview": {
       "title": "Vista previa de salida",

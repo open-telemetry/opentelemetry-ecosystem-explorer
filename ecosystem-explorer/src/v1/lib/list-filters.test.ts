@@ -23,6 +23,11 @@ import {
 } from "./list-filters";
 
 describe("listFilters", () => {
+  it("parseFilters accepts every published distribution and drops unknown ones", () => {
+    const parsed = parseFilters("?distribution=otlp,k8s,prometheus,ebpf-profiler,bogus");
+    expect(parsed.distributions).toEqual(["ebpf-profiler", "k8s", "otlp", "prometheus"]);
+  });
+
   it("parseFilters falls back to defaults when given an empty string", () => {
     expect(parseFilters("")).toEqual(DEFAULT_FILTERS);
   });
@@ -63,10 +68,33 @@ describe("listFilters", () => {
     expect(parsed.page).toBe(3);
   });
 
-  it("parseFilters clamps invalid page numbers to 1", () => {
+  it("parseFilters accepts legacy ?search= as an alias for q", () => {
+    expect(parseFilters("?search=otlp").q).toBe("otlp");
+    expect(parseFilters("?search=%20otlp%20").q).toBe("otlp");
+    expect(parseFilters("?search=%20%20").q).toBe("");
+    expect(parseFilters("?q=kafka&search=otlp").q).toBe("kafka");
+    expect(parseFilters("?q=%20%20&search=otlp").q).toBe("otlp");
+    expect(serializeFilters(parseFilters("?search=otlp")).toString()).toBe("q=otlp");
+  });
+
+  it("parseFilters accepts valid positive integer page strings", () => {
+    expect(parseFilters("?page=2").page).toBe(2);
+    expect(parseFilters("?page=%202%20").page).toBe(2);
+    expect(parseFilters("?page=001").page).toBe(1);
+    expect(parseFilters("?page=9007199254740991").page).toBe(9007199254740991);
+  });
+
+  it("parseFilters clamps empty, invalid, negative, zero, or unsafe page numbers to 1", () => {
+    expect(parseFilters("?page=").page).toBe(1);
+    expect(parseFilters("?page=%20%20").page).toBe(1);
+    expect(parseFilters("?page=abc").page).toBe(1);
     expect(parseFilters("?page=0").page).toBe(1);
     expect(parseFilters("?page=-5").page).toBe(1);
-    expect(parseFilters("?page=abc").page).toBe(1);
+    expect(parseFilters("?page=2abc").page).toBe(1);
+    expect(parseFilters("?page=2.5").page).toBe(1);
+    expect(parseFilters("?page=1e2").page).toBe(1);
+    expect(parseFilters("?page=9007199254740992").page).toBe(1);
+    expect(parseFilters("?page=999999999999999999999").page).toBe(1);
   });
 
   it("serializeFilters omits default values from the URL", () => {

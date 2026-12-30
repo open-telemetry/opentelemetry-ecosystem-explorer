@@ -112,13 +112,19 @@ export function useInstrumentations(version: string): DataState<InstrumentationL
   return state.version === version ? state : INSTRUMENTATIONS_LOADING;
 }
 
+const LIBRARY_README_LOADING: DataState<string> = { data: null, loading: true, error: null };
+const LIBRARY_README_IDLE: DataState<string> = { data: null, loading: false, error: null };
+
 export function useLibraryReadme(
   name: string,
   markdownHash: string | null | undefined
 ): DataState<string> {
-  const [state, setState] = useState<DataState<string>>({
+  const requestKey = JSON.stringify([name, markdownHash ?? null]);
+  const enabled = Boolean(name && markdownHash);
+  const [state, setState] = useState<DataState<string> & { requestKey: string }>({
+    requestKey,
     data: null,
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
@@ -127,20 +133,21 @@ export function useLibraryReadme(
 
     async function loadData() {
       if (!name || !markdownHash) {
-        setState({ data: null, loading: false, error: null });
+        setState({ requestKey, data: null, loading: false, error: null });
         return;
       }
 
-      setState({ data: null, loading: true, error: null });
+      setState({ requestKey, data: null, loading: true, error: null });
 
       try {
         const data = await javaagentData.loadLibraryReadme(name, markdownHash);
         if (!cancelled) {
-          setState({ data, loading: false, error: null });
+          setState({ requestKey, data, loading: false, error: null });
         }
       } catch (error) {
         if (!cancelled) {
           setState({
+            requestKey,
             data: null,
             loading: false,
             error: error instanceof Error ? error : new Error(String(error)),
@@ -154,15 +161,30 @@ export function useLibraryReadme(
     return () => {
       cancelled = true;
     };
-  }, [name, markdownHash]);
+  }, [requestKey, name, markdownHash]);
 
-  return state;
+  if (state.requestKey === requestKey) return state;
+  return enabled ? LIBRARY_README_LOADING : LIBRARY_README_IDLE;
 }
 
+const INSTRUMENTATION_LOADING: DataState<InstrumentationData> = {
+  data: null,
+  loading: true,
+  error: null,
+};
+const INSTRUMENTATION_IDLE: DataState<InstrumentationData> = {
+  data: null,
+  loading: false,
+  error: null,
+};
+
 export function useInstrumentation(name: string, version: string): DataState<InstrumentationData> {
-  const [state, setState] = useState<DataState<InstrumentationData>>({
+  const requestKey = JSON.stringify([name, version]);
+  const enabled = Boolean(name && version);
+  const [state, setState] = useState<DataState<InstrumentationData> & { requestKey: string }>({
+    requestKey,
     data: null,
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
@@ -171,20 +193,21 @@ export function useInstrumentation(name: string, version: string): DataState<Ins
 
     async function loadData() {
       if (!name || !version) {
-        setState({ data: null, loading: false, error: null });
+        setState({ requestKey, data: null, loading: false, error: null });
         return;
       }
 
-      setState({ data: null, loading: true, error: null });
+      setState({ requestKey, data: null, loading: true, error: null });
 
       try {
         const data = await javaagentData.loadInstrumentation(name, version);
         if (!cancelled) {
-          setState({ data, loading: false, error: null });
+          setState({ requestKey, data, loading: false, error: null });
         }
       } catch (error) {
         if (!cancelled) {
           setState({
+            requestKey,
             data: null,
             loading: false,
             error: error instanceof Error ? error : new Error(String(error)),
@@ -198,7 +221,71 @@ export function useInstrumentation(name: string, version: string): DataState<Ins
     return () => {
       cancelled = true;
     };
-  }, [name, version]);
+  }, [requestKey, name, version]);
 
-  return state;
+  if (state.requestKey === requestKey) return state;
+  return enabled ? INSTRUMENTATION_LOADING : INSTRUMENTATION_IDLE;
+}
+
+const INSTRUMENTATION_VERSIONS_LOADING: DataState<string[]> = {
+  data: null,
+  loading: true,
+  error: null,
+};
+const INSTRUMENTATION_VERSIONS_IDLE: DataState<string[]> = {
+  data: null,
+  loading: false,
+  error: null,
+};
+
+/**
+ * The Java Agent releases a single instrumentation appears in, newest first.
+ */
+export function useInstrumentationVersions(name: string): DataState<string[]> {
+  const requestKey = name;
+  const enabled = Boolean(name);
+  const [state, setState] = useState<DataState<string[]> & { requestKey: string }>({
+    requestKey,
+    data: null,
+    loading: enabled,
+    error: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      if (!name) {
+        setState({ requestKey, data: null, loading: false, error: null });
+        return;
+      }
+
+      setState({ requestKey, data: null, loading: true, error: null });
+
+      try {
+        const data = await javaagentData.loadInstrumentationVersions(name);
+        if (!cancelled) {
+          setState({ requestKey, data, loading: false, error: null });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setState({
+            requestKey,
+            data: null,
+            loading: false,
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
+        }
+      }
+    }
+
+    void loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, name]);
+
+  if (state.requestKey === requestKey) return state;
+  return enabled ? INSTRUMENTATION_VERSIONS_LOADING : INSTRUMENTATION_VERSIONS_IDLE;
 }

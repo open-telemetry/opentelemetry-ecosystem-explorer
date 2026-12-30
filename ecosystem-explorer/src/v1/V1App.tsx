@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 import { lazy, Suspense } from "react";
-import { Navigate, Routes, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Navigate, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { isEnabled } from "@/lib/feature-flags";
 import { CncfCallout } from "@/v1/components/layout/cncf-callout";
@@ -22,6 +23,7 @@ import { FooterV1 } from "@/v1/components/layout/footer";
 import { NavBar } from "@/v1/components/layout/nav-bar";
 import { collectorReleaseContext } from "@/v1/lib/collector-release";
 import { Loader } from "@/components/ui/loader";
+import { TrackedRoutes } from "@/lib/tracked-routes";
 import "@/v1/styles/index.css";
 import { InstrumentationHandler } from "@/features/java-agent/instrumentation-handler";
 import { LegacyNameVersionRedirect } from "@/features/java-agent/legacy-name-version-redirect";
@@ -56,30 +58,53 @@ const CollectorPage = lazy(() =>
   }))
 );
 const CollectorListPage = lazy(() =>
-  import("@/v1/features/list/list-page").then((m) => ({ default: m.CollectorListPageV1 }))
+  import("@/v1/features/list/list-page").then((m) => ({
+    default: m.CollectorListPageV1,
+  }))
 );
 const CollectorDetailPage = lazy(() =>
-  import("@/v1/features/detail/detail-page").then((m) => ({ default: m.CollectorDetailPageV1 }))
+  import("@/v1/features/detail/detail-page").then((m) => ({
+    default: m.CollectorDetailPageV1,
+  }))
 );
 const CollectorDiffPage = lazy(() =>
-  import("@/v1/features/detail/diff-page").then((m) => ({ default: m.CollectorDiffPageV1 }))
+  import("@/v1/features/detail/diff-page").then((m) => ({
+    default: m.CollectorDiffPageV1,
+  }))
+);
+const JavascriptListPage = lazy(() =>
+  import("@/v1/features/javascript/javascript-list-page").then((m) => ({
+    default: m.JavascriptListPageV1,
+  }))
+);
+const JavascriptDetailPage = lazy(() =>
+  import("@/v1/features/javascript/javascript-detail-page").then((m) => ({
+    default: m.JavascriptDetailPageV1,
+  }))
 );
 const NotFoundPage = lazy(() =>
-  import("@/features/not-found/not-found-page").then((m) => ({ default: m.NotFoundPage }))
+  import("@/features/not-found/not-found-page").then((m) => ({
+    default: m.NotFoundPage,
+  }))
 );
 const JavaInstrumentationListPage = lazy(() =>
-  import("@/features/java-agent/java-instrumentation-list-page").then((m) => ({
-    default: m.JavaInstrumentationListPage,
+  import("@/v1/features/java-agent/java-instrumentation-list-page").then((m) => ({
+    default: m.JavaInstrumentationListPageV1,
+  }))
+);
+const JavaInstrumentationDetailPage = lazy(() =>
+  import("@/v1/features/java-agent/java-instrumentation-detail-page").then((m) => ({
+    default: m.JavaInstrumentationDetailPageV1,
   }))
 );
 const JavaConfigurationListPage = lazy(() =>
-  import("@/features/java-agent/java-configuration-list-page").then((m) => ({
-    default: m.JavaConfigurationListPage,
+  import("@/v1/features/java-agent/java-configuration-list-page").then((m) => ({
+    default: m.JavaConfigurationListPageV1,
   }))
 );
 const JavaReleaseComparisonPage = lazy(() =>
-  import("@/features/java-agent/java-release-comparison-page").then((m) => ({
-    default: m.JavaReleaseComparisonPage,
+  import("@/v1/features/java-agent/java-release-comparison-page").then((m) => ({
+    default: m.JavaReleaseComparisonPageV1,
   }))
 );
 
@@ -88,11 +113,18 @@ const ConfigurationBuilderPage = lazy(() =>
     default: m.ConfigurationBuilderPage,
   }))
 );
-const AboutPage = lazy(() =>
-  import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
+const PythonListPage = lazy(() =>
+  import("@/v1/features/python/python-list-page").then((m) => ({ default: m.PythonListPageV1 }))
 );
-// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage/JavaReleaseComparisonPage above.
+const PythonDetailPage = lazy(() =>
+  import("@/v1/features/python/python-detail-page").then((m) => ({
+    default: m.PythonDetailPageV1,
+  }))
+);
+const AboutPage = lazy(() =>
+  import("@/v1/features/about/about-page").then((m) => ({ default: m.AboutPageV1 }))
+);
+// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,
@@ -104,32 +136,45 @@ const SemanticConventionsTimelinePage = lazy(() =>
   }))
 );
 const DevComponentsPage = lazy(() =>
-  import("@/v1/features/_dev/components-page").then((m) => ({ default: m.DevComponentsPage }))
+  import("@/v1/features/_dev/components-page").then((m) => ({
+    default: m.DevComponentsPage,
+  }))
+);
+const SearchPage = lazy(() =>
+  import("@/v1/features/search/search-page").then((m) => ({ default: m.SearchPageV1 }))
 );
 
 function CollectorVersionRedirect() {
   const { version } = useParams<{ version: string }>();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const release = collectorReleaseContext({ searchParams, pathVersion: version });
+  const release = collectorReleaseContext({
+    searchParams,
+    pathVersion: version,
+  });
   return <Navigate to={`${release.listHref}${location.hash}`} replace state={location.state} />;
 }
 
 export function V1App() {
+  const { t } = useTranslation("layout");
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
-      <main className="flex-1 pt-16">
+      <main className="min-h-screen flex-1 pt-[var(--td-navbar-height)]">
         <ErrorBoundary>
-          <Suspense fallback={<Loader label="Loading…" />}>
-            <Routes>
+          <Suspense fallback={<Loader label={t("loader.label")} />}>
+            <TrackedRoutes>
               <Route path="/" element={<HomePage />} />
               <Route path="/java-agent" element={<JavaAgentPage />} />
               <Route path="/java-agent/instrumentation" element={<JavaInstrumentationListPage />} />
 
               <Route
                 path="/java-agent/instrumentation/:param"
-                element={<InstrumentationHandler />}
+                element={
+                  <InstrumentationHandler>
+                    <JavaInstrumentationDetailPage />
+                  </InstrumentationHandler>
+                }
               />
               <Route
                 path="/java-agent/instrumentation/:version/:name"
@@ -153,17 +198,24 @@ export function V1App() {
                 path="/collector/components/:distribution/:name/diff"
                 element={<CollectorDiffPage />}
               />
+              <Route path="/python/instrumentation" element={<PythonListPage />} />
+              <Route path="/python/instrumentation/:name" element={<PythonDetailPage />} />
+              <Route path="/javascript/instrumentation" element={<JavascriptListPage />} />
+              <Route path="/javascript/instrumentation/:name" element={<JavascriptDetailPage />} />
               <Route path="/semantic-conventions" element={<SemanticConventionsPage />} />
               <Route
                 path="/semantic-conventions/timeline"
                 element={<SemanticConventionsTimelinePage />}
               />
               <Route path="/about" element={<AboutPage />} />
+              {/* V1-only, unlike the rest of this table: its only entry point is the V1
+                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />
               )}
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+            </TrackedRoutes>
           </Suspense>
         </ErrorBoundary>
       </main>

@@ -72,8 +72,6 @@ import { CoverBlock } from "@/v1/components/home/cover-block";
 import { EcosystemsGrid } from "@/v1/components/home/ecosystems-grid";
 import { GlobalSearch } from "@/v1/components/home/global-search";
 import { RecentActivityRail } from "@/v1/components/home/recent-activity-rail";
-import { SignalsRow } from "@/v1/components/home/signals-row";
-import { StatsBand } from "@/v1/components/home/stats-band";
 
 const STABILITIES: Stability[] = [
   "development",
@@ -173,6 +171,7 @@ const LIST_ROWS: ListRow[] = [
     displayName: "OTLP Receiver",
     type: "receiver",
     distribution: "core",
+    distributions: ["core"],
     description: "Receives telemetry via gRPC or HTTP in OTLP format.",
     stability: "stable",
     signals: ["traces", "metrics", "logs"],
@@ -184,6 +183,7 @@ const LIST_ROWS: ListRow[] = [
     displayName: "Batch Processor",
     type: "processor",
     distribution: "core",
+    distributions: ["core"],
     description: "Batches telemetry before export to reduce outgoing connections.",
     stability: "beta",
     signals: ["traces", "metrics", "logs"],
@@ -195,6 +195,7 @@ const LIST_ROWS: ListRow[] = [
     displayName: "Kafka Exporter",
     type: "exporter",
     distribution: "contrib",
+    distributions: ["contrib"],
     description: "Exports telemetry to Apache Kafka topics.",
     stability: "alpha",
     signals: ["traces", "metrics"],
@@ -206,6 +207,7 @@ const LIST_ROWS: ListRow[] = [
     displayName: "Count Connector",
     type: "connector",
     distribution: "contrib",
+    distributions: ["contrib"],
     description: "Counts spans, data points, and log records into metrics.",
     stability: "development",
     signals: ["metrics"],
@@ -217,6 +219,7 @@ const LIST_ROWS: ListRow[] = [
     displayName: "Health Check",
     type: "extension",
     distribution: "core",
+    distributions: ["core"],
     description: null,
     stability: "deprecated",
     signals: [],
@@ -529,20 +532,8 @@ export function DevComponentsPage() {
         />
       </Section>
 
-      <Section id="stats-band" title="StatsBand (OTel-purple counter strip)" bare>
-        <StatsBand headingId="stats-band-showcase-title" />
-      </Section>
-
-      <Section
-        id="ecosystems-grid"
-        title="EcosystemsGrid (two active + four coming-soon cards)"
-        bare
-      >
+      <Section id="ecosystems-grid" title="EcosystemsGrid (five active cards)" bare>
         <EcosystemsGrid headingId="ecosystems-grid-showcase-title" />
-      </Section>
-
-      <Section id="signals-row" title="SignalsRow (Traces / Metrics / Logs / Baggage)" bare>
-        <SignalsRow headingId="signals-row-showcase-title" />
       </Section>
 
       <Section

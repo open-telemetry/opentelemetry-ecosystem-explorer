@@ -35,6 +35,7 @@ export function optionalScenario(config, name) {
   switch (name) {
     case "collector-list-cards":
     case "collector-list-table":
+    case "collector-list-deprecated":
     case "collector-list-drawer":
       return config.appMode === "v1" ? null : "requires the v1 Collector list";
     case "dev-components":

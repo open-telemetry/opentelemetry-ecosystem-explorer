@@ -15,12 +15,20 @@
 """Orchestrates the JavaScript instrumentation database build pipeline."""
 
 import logging
+from pathlib import Path
 from typing import Any, Optional
 
 from js_instrumentation_watcher.inventory_manager import InventoryManager
 from semantic_version import Version
 
+from explorer_db_builder.browser_conformance import (
+    CONFORMANCE_DIR,
+    build_browser_conformance,
+    load_conformance_snapshot,
+    make_conformance_index_ref,
+)
 from explorer_db_builder.javascript_database_writer import JavascriptDatabaseWriter
+from explorer_db_builder.package_index_builder import build_package_index
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +49,7 @@ PACKAGE_FIELDS = (
     "description",
     "source_path",
     "repository",
+    "platform",
     "modules",
     "node_engine",
     "in_auto_instrumentations_node",
@@ -66,92 +75,88 @@ def make_index_package(package: dict[str, Any], releases: list[dict[str, str]]) 
     Returns:
         The fields the list page needs, plus where to find each release.
     """
-    return {
+    platform = package.get("platform")
+    entry = {
         "name": package["name"],
         "npm_package": package.get("npm_package"),
         "description": package.get("description"),
         "in_auto_instrumentations_node": bool(package.get("in_auto_instrumentations_node")),
         "version": releases[0]["version"],
         "releases": releases,
+        **({"platform": platform} if platform else {}),
     }
+    module_names = sorted({module["name"] for module in package.get("modules", [])})
+    if module_names:
+        entry["module_names"] = module_names
+    # The upstream migration is tracked in opentelemetry-browser#238.
+    if (
+        package["name"] == "instrumentation-browser-navigation"
+        and package.get("npm_package") == "@opentelemetry/instrumentation-browser-navigation"
+        and package.get("repository") == "open-telemetry/opentelemetry-js-contrib"
+    ):
+        entry["related"] = [
+            {
+                "npm_package": "@opentelemetry/browser-instrumentation",
+                "import_path": "@opentelemetry/browser-instrumentation/experimental/navigation",
+                "source_url": "https://github.com/open-telemetry/opentelemetry-browser/tree/main/"
+                "packages/instrumentation/src/navigation",
+                "reference_url": "https://github.com/open-telemetry/opentelemetry-browser/issues/238",
+                "note": "Successor for browser navigation instrumentation. The event API is not a drop-in replacement.",
+            }
+        ]
+    return entry
+
+
+def sort_versions(package_name: str, versions: list[str]) -> list[str]:
+    """Order registry version strings newest first as semver.
+
+    Sorted as text, 0.9.0 would land above 0.10.0.
+
+    Raises:
+        ValueError: If a version is not valid semver.
+    """
+    return [str(v) for v in sorted((Version(v) for v in versions), reverse=True)]
 
 
 def run_javascript_builder(
     inventory_manager: Optional[InventoryManager] = None,
     db_writer: Optional[JavascriptDatabaseWriter] = None,
     clean: bool = False,
+    conformance_dir: str | Path = CONFORMANCE_DIR,
 ) -> int:
     """Run the JavaScript instrumentation database build.
-
-    Every stored release of every package is listed in index.json, not just the
-    latest, so the detail page can offer a version picker later without a schema
-    change. Releases with identical metadata share one package file.
 
     Args:
         inventory_manager: Optional inventory manager (for testing).
         db_writer: Optional database writer (for testing).
         clean: If True, wipe the output directory before building.
+        conformance_dir: Directory containing pinned conformance ``report.json``
+            and ``source.yaml`` (omitted cleanly when absent).
 
     Returns:
         Exit code (0 for success, 1 for failure).
     """
+    writer = db_writer or JavascriptDatabaseWriter()
     try:
-        inventory_manager = inventory_manager or InventoryManager(registry_dir=REGISTRY_DIR)
-        db_writer = db_writer or JavascriptDatabaseWriter()
-
-        if clean:
-            db_writer.clean()
-
-        packages = inventory_manager.list_packages()
-        if not packages:
-            raise ValueError("No packages found in the javascript registry")
-
-        logger.info(f"Processing {len(packages)} javascript packages")
-
-        index_entries: list[dict[str, Any]] = []
-        release_count = 0
-        for package_name in packages:
-            # Sorted as semver: sorted as text, 0.9.0 would land above 0.10.0.
-            versions = sorted((Version(v) for v in inventory_manager.list_versions(package_name)), reverse=True)
-
-            latest: dict[str, Any] = {}
-            releases: list[dict[str, str]] = []
-            for version in versions:
-                release = inventory_manager.load(package_name, str(version))
-                if release.get("name") != package_name:
-                    raise ValueError(f"Registry file for {package_name} v{version} has name {release.get('name')!r}")
-
-                package = make_package(release)
-                package_hash = db_writer.write_package(package)
-                releases.append({"version": str(version), "hash": package_hash})
-                release_count += 1
-                if not latest:
-                    latest = package
-
-            index_entries.append(make_index_package(latest, releases))
-
-        db_writer.write_index(index_entries)
-
-        # index.json (the reachability source) is on disk now. Skipped after
-        # --clean, which already wiped everything.
-        if not clean:
-            db_writer.remove_orphans()
-
-        stats = db_writer.get_stats()
-        total_mb = stats["total_bytes"] / (1024 * 1024)
-        logger.info("")
-        logger.info("JavaScript Database Statistics:")
-        logger.info(f"  Packages: {len(index_entries)} ({release_count} releases)")
-        logger.info(f"  Files written: {stats['files_written']}")
-        logger.info(f"  Total size: {stats['total_bytes']:,} bytes ({total_mb:.2f} MB)")
-        return 0
-
-    except ValueError as e:
-        logger.error(f"❌ Validation error: {e}")
+        conformance_snapshot = load_conformance_snapshot(conformance_dir)
+    except (ValueError, OSError) as e:
+        logger.error(f"❌ Conformance snapshot error: {e}")
         return 1
-    except OSError as e:
-        logger.error(f"❌ File system error: {e}")
-        return 1
-    except Exception as e:
-        logger.error(f"❌ Unexpected error: {e}", exc_info=True)
-        return 1
+
+    def make_index_with_conformance(package: dict[str, Any], releases: list[dict[str, str]]) -> dict[str, Any]:
+        entry = make_index_package(package, releases)
+        conformance = build_browser_conformance(package, conformance_snapshot)
+        if conformance is not None:
+            conformance_hash = writer.write_conformance(package["name"], conformance)
+            entry["conformance"] = make_conformance_index_ref(conformance, conformance_hash)
+        return entry
+
+    return build_package_index(
+        "javascript",
+        inventory_manager or InventoryManager(registry_dir=REGISTRY_DIR),
+        writer,
+        make_package=make_package,
+        make_index_package=make_index_with_conformance,
+        sort_versions=sort_versions,
+        clean=clean,
+    )

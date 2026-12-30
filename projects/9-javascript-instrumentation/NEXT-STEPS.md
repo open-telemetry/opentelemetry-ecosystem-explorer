@@ -4,7 +4,7 @@ issue: 9
 type: roadmap
 phase: meta
 status: in-progress
-last_updated: "2026-10-01"
+last_updated: "2026-12-15"
 ---
 
 ## Done
@@ -19,12 +19,12 @@ last_updated: "2026-10-01"
 - [x] JS instrumentation watcher running nightly into `ecosystem-registry/javascript/` (#577)
 - [x] Watcher orchestration test coverage (#1049, #1066)
 - [x] `explorer-db-builder` `javascript` pipeline, wired into the nightly build (#1202)
+- [x] Frontend list and detail pages for JS packages (#1489, #1588)
 
 ## In progress
 
 Tracked in [#990](https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/990):
 
-- [ ] Frontend list and detail pages for JS packages
 - [ ] Package README extraction into content-addressed storage, rendered on the detail page
 
 ## Open questions

@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 CORE = "semantic-conventions"
 GENAI = "semantic-conventions-genai"
+CLIENT_SIDE = "semantic-conventions-client-side"
 
 
 def empty_source_state() -> dict:
@@ -134,12 +135,13 @@ def _process_spec(
     return "updated" if previous else "created"
 
 
-def process_core(
-    store: Store, accepted: AcceptedHistory, repo: GitRepo, client, state_src: dict, opts: dict
+def process_releases(
+    store: Store, accepted: AcceptedHistory, repo: GitRepo, client, state_src: dict, opts: dict, source: str
 ) -> tuple[dict, dict]:
+    """A ``release``-mode source: every published release not yet accepted, against its nearest ancestor release."""
     src = refresh_statuses(store, accepted, copy.deepcopy(state_src))  # pick up maintainers' edits first
-    repository, slug = _repository(accepted, CORE), _slug(accepted, CORE)
-    paths = accepted.sources[CORE]["paths"]
+    repository, slug = _repository(accepted, source), _slug(accepted, source)
+    paths = accepted.sources[source]["paths"]
     releases = discovery.published_releases(client, slug)
     commits, errors = discovery.resolve_tags(repo, [r["tag"] for r in releases])
     by_tag = {r["tag"]: r for r in releases}
@@ -150,7 +152,7 @@ def process_core(
         (
             {"key": key, "expected": rel["commit"], "actual": commits[rel["key"].split("@", 1)[1]]}
             for key, rel in accepted.releases.items()
-            if key.startswith(f"{CORE}@")
+            if key.startswith(f"{source}@")
             and rel.get("commit")
             and commits.get(rel["key"].split("@", 1)[1], rel["commit"]) != rel["commit"]
         ),
@@ -161,11 +163,11 @@ def process_core(
         targets = [("range", None)]
     elif opts.get("tag"):
         if opts["tag"] not in by_tag:
-            raise ValueError(f"{opts['tag']} is not a published release of {CORE}")
+            raise ValueError(f"{opts['tag']} is not a published release of {source}")
         targets = [("release", opts["tag"])]
     else:
-        accepted_keys = accepted.accepted_release_keys(CORE)
-        targets = [("release", t) for t in by_tag if f"{CORE}@{t}" not in accepted_keys]
+        accepted_keys = accepted.accepted_release_keys(source)
+        targets = [("release", t) for t in by_tag if f"{source}@{t}" not in accepted_keys]
     force = bool(opts.get("force") or opts.get("tag") or opts.get("from_ref"))
 
     for kind, tag in targets:
@@ -174,7 +176,7 @@ def process_core(
             if not repo.is_ancestor(base, head):
                 raise GitError(f"{opts['from_ref']} is not an ancestor of {opts['to_ref']}; a range must run forwards")
             spec = revisions.range_spec(
-                source=CORE,
+                source=source,
                 repository=repository,
                 base=base,
                 commit=head,
@@ -183,14 +185,14 @@ def process_core(
             )
         else:
             if tag in errors:
-                key = f"{CORE}@{tag}"
+                key = f"{source}@{tag}"
                 if key in src["revisions"]:
                     # Keep the known commit: blanking it would read as a moved tag once the tag resolves again.
                     src["revisions"][key]["error"] = errors[tag]
                 else:
                     src["revisions"][key] = {
                         "kind": "release",
-                        "source": CORE,
+                        "source": source,
                         "commit": "",
                         "error": errors[tag],
                         "tag": tag,
@@ -198,8 +200,10 @@ def process_core(
                 report["actions"][key] = "failed"
                 continue
             base_tag, base_commit = discovery.nearest_ancestor_release(repo, commits[tag], commits, tag)
+            if base_commit is None:
+                base_tag, base_commit = _coverage_baseline(repo, accepted, source, commits[tag])
             spec = revisions.release_spec(
-                source=CORE,
+                source=source,
                 repository=repository,
                 tag=tag,
                 commit=commits[tag],
@@ -211,12 +215,27 @@ def process_core(
     return refresh_statuses(store, accepted, src), report
 
 
-def process_genai(
-    store: Store, accepted: AcceptedHistory, repo: GitRepo, state_src: dict, opts: dict, head_ref: str
+def _coverage_baseline(
+    repo: GitRepo, accepted: AcceptedHistory, source: str, commit: str
+) -> tuple[str, str] | tuple[None, None]:
+    """The accepted coverage mark, when no release is an ancestor of *commit*.
+
+    The first release of a source that was monitored by commit before (GenAI, and client-side once it
+    publishes a release) has no ancestor release, but ``reviewedThrough`` marks how far it was reviewed.
+    """
+    through = accepted.reviewed_through(source)
+    if not through or through["commit"] == commit or not repo.is_ancestor(through["commit"], commit):
+        return None, None
+    return through.get("tag"), through["commit"]
+
+
+def process_commits(
+    store: Store, accepted: AcceptedHistory, repo: GitRepo, state_src: dict, opts: dict, head_ref: str, source: str
 ) -> tuple[dict, dict]:
+    """A ``commit``-mode source without releases: one open-ended range from the reviewed boundary to the head."""
     src = refresh_statuses(store, accepted, copy.deepcopy(state_src))  # pick up maintainers' edits first
-    repository = _repository(accepted, GENAI)
-    paths = accepted.sources[GENAI]["paths"]
+    repository = _repository(accepted, source)
+    paths = accepted.sources[source]["paths"]
     report = {"actions": {}}
     head = repo.resolve(opts.get("to_ref") or head_ref)  # a mutable branch becomes an immutable SHA here
 
@@ -224,7 +243,7 @@ def process_genai(
         base, open_ended, force = repo.resolve(opts["from_ref"]), False, True
     else:
         # Start after whichever is later: the end of the completed run or the accepted coverage mark.
-        base = accepted.reviewed_through(GENAI)["commit"]
+        base = accepted.reviewed_through(source)["commit"]
         cursor_commit = src["revisions"][src["cursor"]]["commit"] if src["cursor"] else None
         if cursor_commit and cursor_commit != base and repo.is_ancestor(base, cursor_commit):
             base = cursor_commit
@@ -235,7 +254,7 @@ def process_genai(
         report["actions"]["no-relevant-changes"] = f"nothing under {', '.join(paths)} since {base[:12]}"
         return refresh_statuses(store, accepted, src), report
     spec = revisions.range_spec(
-        source=GENAI, repository=repository, base=base, commit=head, date=repo.commit_date(head), open_ended=open_ended
+        source=source, repository=repository, base=base, commit=head, date=repo.commit_date(head), open_ended=open_ended
     )
     prior = src["revisions"].get(spec["reviewKey"])
     if prior and prior["commit"] != head and not force:

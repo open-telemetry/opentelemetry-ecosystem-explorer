@@ -116,9 +116,6 @@ async function generateConfig() {
       20000
     );
 
-    // Select schema version 1.0.0 (default 1.1.0 is ahead of released agents)
-    await page.locator("#schema-version-select").selectOption("1.0.0");
-
     await requireState(page, "configuration-builder", "OTLP HTTP exporter selection", async () => {
       await page
         .getByRole("button", { name: /Expand Exporter/i })

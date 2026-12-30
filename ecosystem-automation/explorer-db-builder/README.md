@@ -6,15 +6,15 @@ Automation tool for converting registry data into a content addressed database.
 
 On a nightly basis, the tool regenerates data based on the latest registry entries. It runs one
 pipeline per ecosystem listed in `ECOSYSTEMS` (`src/explorer_db_builder/ecosystems.py`):
-`collector`, `configuration`, `javaagent`, and `javascript`. Each writes into its own directory
-under `ecosystem-explorer/public/data/`.
+`collector`, `configuration`, `javaagent`, `javascript`, and `python`. Each writes into its own
+directory under `ecosystem-explorer/public/data/`.
 
 Those directories are owned **entirely** by this tool. A `--clean` build `rmtree`s each one before
 rebuilding, so any hand-maintained file placed inside them is deleted without warning — this is what
 silently removed the curated `javaagent/announcements.json` in #882. Curated content that the
 frontend fetches must live in a sibling directory the builder never writes to. Today those are
-`public/data/announcements/`, `public/data/defaults/` and `public/data/activity/` (a v1 stub that a
-generated feed is expected to replace).
+`public/data/announcements/` and `public/data/activity/` (a v1 stub that a generated feed is
+expected to replace).
 
 The output file structure looks like:
 
@@ -40,6 +40,8 @@ ecosystem-explorer/
       configuration/
         versions-index.json         # List of available configuration schema versions
         versions/                    # Per-version schema manifests
+        starters/                    # Per-version builder starter templates, from upstream's
+                                     # examples/otel-getting-started.yaml
       collector/
         index.json                  # Lightweight index for collector components
         deprecations-index.json     # Removed components pointing to their last-version data
@@ -55,6 +57,12 @@ ecosystem-explorer/
           instrumentation-express/
             instrumentation-express-<hash>.json
           ...
+      python/
+        index.json                  # Every package, its releases, and the hash each release uses
+        packages/                    # Content-addressed package metadata, shared across releases
+          opentelemetry-instrumentation-flask/
+            opentelemetry-instrumentation-flask-<hash>.json
+          ...
 ```
 
 js-contrib packages version independently, so `javascript/` has no `versions-index.json` or
@@ -62,6 +70,22 @@ per-version manifests. Package files leave out the version, and most releases on
 releases with identical metadata hash to the same file. `index.json` maps each release to its hash
 and is the only manifest. The published fields are listed in `PACKAGE_FIELDS` in
 `javascript_builder.py`.
+
+`python/` has the same shape, built from `ecosystem-registry/python/`. Both ecosystems share one
+writer (`package_index_database_writer.py`) and one build loop (`package_index_builder.py`). Each
+ecosystem's builder only supplies its published fields, its index entry shape and how its versions
+sort. python-contrib releases use PEP 440 versions such as `0.66b2`, which `semantic_version` cannot
+parse, so releases are ordered with `packaging.version` and the registry's own version strings are
+kept in `index.json`. Every release is listed, prereleases included, because every published
+python-contrib version so far is a beta. `supports_metrics` and `semantic_convention_status` are
+published exactly as the registry has them: `null` means upstream does not say, and is never turned
+into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
+release that has none, such as one extracted before the field existed. It also lists
+`instrumented_libraries`, the names of the libraries a package instruments (from both `instruments`
+and `instruments-any`, sorted, without duplicates), so the list page can search and filter on them
+without fetching every package file. It is `[]` for a package that instruments no library. Version
+ranges stay in the package file. The published fields are listed in `PACKAGE_FIELDS` in
+`python_builder.py`.
 
 ## Usage
 

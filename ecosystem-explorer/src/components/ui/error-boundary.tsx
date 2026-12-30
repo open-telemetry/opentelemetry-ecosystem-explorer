@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { reloadForChunkError } from "@/lib/chunk-reload";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -36,6 +37,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // A stale chunk after a deploy is recovered by reloading, not reported.
+    if (reloadForChunkError(error)) return;
     console.error("ErrorBoundary caught an error:", error, info);
   }
 

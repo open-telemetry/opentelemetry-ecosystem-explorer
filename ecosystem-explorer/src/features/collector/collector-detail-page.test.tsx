@@ -542,7 +542,7 @@ describe("CollectorDetailPage", () => {
         status: {
           class: "receiver",
           stability: { stable: ["traces", "metrics", "logs"] },
-          distributions: ["core", "contrib", "k8s"],
+          distributions: ["core", "contrib", "k8s", "otlp", "prometheus", "ebpf-profiler"],
         },
       },
       loading: false,
@@ -555,7 +555,10 @@ describe("CollectorDetailPage", () => {
     // already be visible without switching tabs.
     expect(screen.getByText("Distribution Availability")).toBeInTheDocument();
     expect(screen.getByText("OpenTelemetry Collector Contrib")).toBeInTheDocument();
-    expect(screen.getByText("OpenTelemetry Operator for Kubernetes")).toBeInTheDocument();
+    expect(screen.getByText("OpenTelemetry Collector K8s")).toBeInTheDocument();
+    expect(screen.getByText("OpenTelemetry Collector OTLP")).toBeInTheDocument();
+    expect(screen.getByText("OpenTelemetry Collector Prometheus")).toBeInTheDocument();
+    expect(screen.getByText("OpenTelemetry Collector eBPF Profiler")).toBeInTheDocument();
 
     // The renamed source-repo field replaces the old ambiguous "Distribution" label.
     expect(screen.getByText("Source Repository")).toBeInTheDocument();

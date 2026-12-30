@@ -294,4 +294,16 @@ describe("ConfigurationBuilderPage card click behavior", () => {
       "instrumentation/development.general.http"
     );
   });
+
+  it("v3_preview toggle maps to the instrumentation/development section", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await openInstrumentationTab(user);
+
+    const field = await screen.findByTestId("config-field-java.common.v3_preview");
+
+    expect(field.closest("[data-yaml-section-key]")?.getAttribute("data-yaml-section-key")).toBe(
+      "instrumentation/development"
+    );
+  });
 });

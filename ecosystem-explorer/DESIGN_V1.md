@@ -28,12 +28,12 @@ under the `V1_REDESIGN` feature flag in `src/v1/`.
 
 **Shipped (Phase 2 — Home page):**
 
-- `<HomeV1 />` serves the `/` route and composes the home page from `<CoverBlock>`, `<StatsBand>`,
-  `<EcosystemsGrid>`, `<SignalsRow>`, and `<RecentActivityRail>` (all in `src/v1/components/home/`).
+- `<HomeV1 />` serves the `/` route and composes the home page from `<CoverBlock>` (with
+  `<GlobalSearch>` inside) and `<EcosystemsGrid>` (all in `src/v1/components/home/`). It shows no
+  counts or versions. `<RecentActivityRail>` is built but not rendered until its data feed exists.
 
-**Coming next:** The `<GlobalSearch>` slot inside `<CoverBlock>` is still a skeleton
-(cross-ecosystem ⌘K search). After that, Phase 3+ work — ecosystem landing pages, the faceted list
-page, and the three-pane detail page. For the rolling roadmap, phase plans, and decision log, see
+**Coming next:** Phase 3+ work — ecosystem landing pages, the faceted list page, and the three-pane
+detail page. For the rolling roadmap, phase plans, and decision log, see
 [`projects/84-ui-ux-design/NEXT-STEPS.md`](../projects/84-ui-ux-design/NEXT-STEPS.md).
 
 ---
@@ -77,8 +77,8 @@ Metrics, hover behaviors, and surface colors come from a local clone of the
 in `CLAUDE.local.md`). The explorer's `.td-navbar`, `.td-footer`, `.td-light-dark-menu__*` selectors
 mirror their upstream SCSS counterparts.
 
-The chrome's **styles** track upstream; the chrome's **link list** is explorer-specific (today the
-navbar has a single `Docs` link; new explorer-scoped links land here, not on opentelemetry.io).
+The chrome's **styles** track upstream. The **link list** is explorer-specific. New explorer links
+belong in the navbar.
 
 ### 3. Explorer-specific content
 
@@ -167,20 +167,55 @@ mode runs orange-dominant, light mode runs blue-dominant.
 
 ### Surface tokens — theme-dependent
 
+`src/styles/tokens.css` holds the legacy surfaces (a saturated navy scale in dark, slate in light).
+V1 overrides the whole surface set under `.v1-app` in `src/v1/styles/tokens.css` (see
+[Scoping](#scoping-v1-app-and-data-theme)), so inside V1 these are the values in effect:
+
 ```css
-/* Dark (default) */
---background-hsl: 232 38% 15%;
---foreground-hsl: 210 17% 98%;
---card-hsl: 232 35% 19%;
---card-secondary-hsl: 232 32% 23%;
---muted-hsl: 232 28% 22%;
---muted-foreground-hsl: 220 14% 65%;
---border-hsl: 232 22% 28%;
+/* V1 dark: "brand slate" — one hue (229, the navbar's), stepped by lightness only */
+--background-hsl: 229 22% 11%; /* #161822 */
+--foreground-hsl: 225 20% 91%; /* #e3e6ee */
+--card-hsl: 229 20% 14.5%; /* #1e202c */
+--card-secondary-hsl: 229 18% 18.5%; /* #272a38 */
+--muted-hsl: 229 18% 18.5%; /* #272a38 */
+--muted-foreground-hsl: 228 16% 72%; /* #adb1c5 */
+--border-hsl: 229 15% 23%; /* #323543 */
+--color-error-hsl: 0 91% 82%;
+--color-success-hsl: 142 69% 58%;
+--color-info-hsl: 212 96% 78%;
+--color-warning-hsl: 27 96% 61%;
+
+/* V1 light: white page, legacy slate cards and borders */
+--background-hsl: 0 0% 100%;
+--foreground-hsl: 210 11% 15%; /* #212529 */
+--card-hsl: 0 0% 100%;
+--card-secondary-hsl: 216 20% 98%;
+--muted-hsl: 214 32% 91%;
+--muted-foreground-hsl: 215 16% 40%;
+--border-hsl: 214 32% 85%;
+--color-error-hsl: 0 74% 42%;
+--color-success-hsl: 143 64% 24%;
+--color-info-hsl: 224 76% 44%;
+--color-warning-hsl: 15 79% 34%;
 ```
 
-The `[data-theme="light"]` block in `src/styles/tokens.css` redeclares the surface block with a
-light palette (`--background-hsl: 0 0% 100%`, `--foreground-hsl: 220 13% 15%`, etc.). Brand
-primitives stay constant in both blocks.
+Rules for the dark scale:
+
+- **Every surface shares one hue.** Separation comes from lightness steps (page 11% → card 14.5% →
+  muted 18.5% → border 23%), never from a hue shift. The first V1 pass put legacy navy cards (hue
+  232, 35% saturation) on a neutral `#212529` page: card-on-page contrast was 1.00, so cards read as
+  blue boxes on gray.
+- **Saturation stays near 20%.** Enough to tie the page to the navbar and cover block; the legacy
+  navy's 35% reads as a colored surface.
+- **Text contrast is checked on `--muted`, the lightest fill text sits on.** Muted text is 6.68:1
+  there; foreground on card is 12.9:1.
+- **Translucent fills compound.** Pills and active states drawn as `hsl(<color> / 0.1–0.18)` take
+  their background from the surface under them, so a lighter surface lowers their contrast. Re-run
+  axe in dark after any surface change (`bun run screenshots:capture` writes `a11y/*-dark.json`).
+
+The dark page deliberately diverges from opentelemetry.io's `#212529` (decided 2026-12-18): the
+neutral Bootstrap gray made V1 read as flat gray next to the blue navbar and hero. Light mode still
+matches opentelemetry.io. Brand primitives stay constant in both themes.
 
 ### Theme-invariant chrome tokens
 
@@ -221,25 +256,32 @@ The v1 surface-token override in `src/v1/styles/tokens.css` needs both selectors
 
 ```css
 .v1-app {
-  --background-hsl: 210 11% 15%; /* #212529 — Bootstrap $dark */
-  --foreground-hsl: 210 11% 88%; /* #dee2e6 */
+  /* dark surfaces: the full brand-slate set from "Surface tokens" */
+  --background-hsl: 229 22% 11%;
+  --card-hsl: 229 20% 14.5%;
+  /* ... */
 }
 
 [data-theme="light"].v1-app,        /* matches <html> when both attrs sit on the same element */
 [data-theme="light"] .v1-app {
   /* matches the wrapper <div> as a descendant of light-themed html */
   --background-hsl: 0 0% 100%;
-  --foreground-hsl: 210 11% 15%;
+  --card-hsl: 0 0% 100%;
+  /* ... */
 }
 ```
+
+The light block restates **every** token the dark block sets, including ones whose light value
+equals the legacy one (`--card-hsl`, `--border-hsl`, ...). `.v1-app` is unscoped by theme, so a
+token the light block omits keeps its dark value inside the wrapper `<div>`.
 
 The pair pattern is load-bearing because the body element lives **outside** `<V1App />`'s wrapper
 subtree, so the cascade only reaches body when `.v1-app` is on `<html>`. The wrapper-div copy exists
 for components rendered inside the React tree (Radix portals back to `<body>`, but their ancestor
 chain still includes `<html>`).
 
-Other surface tokens (`--card-hsl`, `--muted-hsl`, `--border-hsl`) stay on the explorer's legacy
-palette for now and move per-page as Phase 2-5 redesigns each route.
+Legacy pages rendered inside V1 (tier 2 routes) pick up the V1 surfaces too, since they read the
+same tokens.
 
 PR 8 cleanup removes both the `main.tsx` carve-out and the App.tsx boundary read.
 
@@ -261,8 +303,7 @@ is inert in the legacy bundle.
 - Logo lockup uses `<OpenTelemetryWordmark />` (the upstream SVG with mark + wordmark in one piece),
   white via `currentColor`, 48px tall.
 - Right-aligned nav-scroll via `margin-left: auto` on `.td-navbar-collapse` at md+.
-- Single `Docs` link → `https://opentelemetry.io/docs/`. The link list is **explorer-specific** and
-  will grow with the explorer's needs — it does not track upstream's full nav.
+- `About` links to `/about` and `Docs` links to `https://opentelemetry.io/docs/`.
 - Theme-toggle dropdown sits inside the nav-scroll, picking up the shared hover underline.
 - Hover renders a 3px orange underline at `0.5em` offset; active links sit at `0.375em`.
 - Mobile (< 768px) collapses behind a hamburger toggle into an overlay panel with a 0.5-opacity
@@ -402,7 +443,7 @@ StatusPill and reused freely for other categorical indicators.
 ### Page background
 
 `<body>` reads `hsl(var(--background-hsl))` via `src/styles/base.css`. Inside `<V1App />`, the
-`.v1-app` override redirects this to the Bootstrap-aligned `#212529` / `#fff` pair. Pages don't set
+`.v1-app` override redirects this to `#161822` (dark, brand slate) / `#fff` (light). Pages don't set
 their own background — they inherit from the wrapper.
 
 ### Layering
@@ -426,8 +467,9 @@ tokens, which now flip per theme. Hover patterns from `DESIGN.md` (`hover:bg-car
 A reusable hero shipping in Phase 2 PR 1: linear gradient base + two radial glows (orange +
 purple) + an inline-SVG grid-pattern overlay, all pure CSS. The block self-scopes dark via
 `--cover-block-*` tokens (not `--background-hsl`), and the light-theme override declares the same
-values — symmetric contract, no implicit fallthrough. See the 2026-05-19 decision rows in
-`NEXT-STEPS.md` for the locked treatment.
+values — symmetric contract, no implicit fallthrough. Inside the block
+`.td-cover-block__title-accent` is solid `--otel-orange-hsl`; `--otel-blue-hsl` is under 3:1 on this
+surface. See the 2026-05-19 decision rows in `NEXT-STEPS.md` for the locked treatment.
 
 ---
 
@@ -481,7 +523,6 @@ Bootstrap's RFS output.
 | `--td-fs-base`             | 1rem          | card titles, row names, sidebar titles, tabs, inputs, links |
 | `--td-fs-sm`               | 0.875rem      | descriptions, taglines, leads, meta copy, list controls     |
 | `--td-fs-xs`               | 0.75rem       | pills, chips, slugs, counts, overlines                      |
-| `--td-fs-stat-number`      | 3rem          | stats-band numbers                                          |
 
 `--td-fs-h1` / `--td-fs-h6` complete the scale for future use. Chrome partials (`navbar`, `sub-nav`,
 `footer`, `cncf-callout`, `language-toggle`, `theme-toggle`, `buttons`) are exempt: they carry
@@ -626,6 +667,49 @@ import { TypeStripe } from "@/components/ui/type-stripe";
 </li>;
 ```
 
+### Java Agent release comparison (`/java-agent/releases`)
+
+`src/v1/features/java-agent/java-release-comparison-page.tsx` +
+`src/v1/styles/java-release-comparison.css`.
+
+- Composed inside `<SubNav>` + `.td-box` + `.td-box__container` using `.td-jrc*` layout classes.
+- Scopes theme-aware diff status tokens (`--td-jrc-added-hsl`, `--td-jrc-changed-hsl`,
+  `--td-jrc-removed-hsl`, `--td-jrc-warning-hsl`) on `.td-jrc` with `[data-theme="light"]` overrides
+  so summary totals, status icons, pills, and invalid-comparison banners clear WCAG AA in both
+  themes.
+- Reuses `.td-tabs*` with roving-tabindex keyboard support (`ArrowLeft`/`ArrowRight`/`Home`/`End`)
+  for switching between **Changes Summary** and **All Metrics**, and wraps the aggregate metrics
+  table in `.td-table-wrap` (`overflow-x: auto`) so wide metric names scroll inside the table
+  wrapper without page-level overflow at 320px–390px.
+- Preserves URL-persisted state (`?from=`, `?to=`, `?status=`, `?telemetry=`, `?tab=`) and links
+  removed instrumentations to their source release (`?version=${fromVersion}`).
+
+### Java Agent instrumentation list (`/java-agent/instrumentation`)
+
+`src/v1/features/java-agent/java-instrumentation-list-page.tsx` +
+`src/v1/components/java-agent/java-instrumentation-views.tsx` +
+`src/v1/styles/java-instrumentation-list.css`.
+
+- Uses the shell, facet rail, density toggle and pagination of the Python and JavaScript lists.
+- Adds an entry that opens. In Compact and Cards, instrumentations that share a display name fold
+  into a native `<details>` whose `<summary>` is a `.td-row` or `.td-card`, with a link for each one
+  inside. The table gives every instrumentation its own row.
+- Explains the two Type options with `hint`, an optional line `CheckboxFacet` shows under a label
+  and ties to its checkbox.
+- Keeps the legacy page's parameters (`?version=`, `?redirectedFrom=`, `?search=`, `?telemetry=`,
+  `?type=`, `?semantic=`, `?features=`) and adds `?density=` and `?page=`.
+
+### About (`/about`)
+
+`src/v1/features/about/about-page.tsx` + `src/v1/styles/about.css`.
+
+- A reference page: a compact header (`h1` and lead over a hairline rule) instead of `<CoverBlock>`,
+  then a non-sticky "On this page" nav beside a 46rem reading column. The nav wraps above the
+  content when the column would drop under 34rem.
+- Section `scroll-margin-top` is `--td-navbar-height` plus 1rem, less the 5rem of
+  `scroll-padding-top` already set on `html`.
+- Ecosystem card counts are live. While they load, or if they fail, the cards keep number-free copy.
+
 ---
 
 ## Forward — what's coming
@@ -637,13 +721,12 @@ The next major components to land:
 
 | Component               | Phase | PR              | Notes                                                               |
 | ----------------------- | ----- | --------------- | ------------------------------------------------------------------- |
-| `<GlobalSearch>`        | 2     | PR 2            | Cross-ecosystem ⌘K search inside CoverBlock — still a skeleton.     |
 | Ecosystem landing pages | 3     | per-page PRs    | Pipeline-anatomy diagram, release card, quick-entry strip.          |
 | Faceted list page       | 4     | per-PR slices   | Hard dependency on StatusPill (PR 4) + TypeStripe (PR 5) — shipped. |
 | Three-pane detail page  | 5     | PR 04a + PR 04b | PR 04b depends on per-version data exposed by `ecosystem-registry`. |
 
-The Phase 2 home components — `<CoverBlock>`, `<HomeV1 />`, `<StatsBand>`, `<EcosystemsGrid>`,
-`<SignalsRow>`, `<RecentActivityRail>` — have shipped; see the Status section above.
+The Phase 2 home components — `<CoverBlock>`, `<HomeV1 />`, `<GlobalSearch>`, `<EcosystemsGrid>`,
+`<RecentActivityRail>` — have shipped; see the Status section above.
 
 This file is updated incrementally — each phase's components and patterns land in their relevant
 sections as they ship, mirroring how `DESIGN.md` grew over the legacy system's lifetime.

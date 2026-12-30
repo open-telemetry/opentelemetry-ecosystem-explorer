@@ -3,8 +3,8 @@ title: "Split — Schema-only DB_VERSION"
 issue: 947
 type: plan
 phase: 2
-status: in-progress
-last_updated: "2026-10-06"
+status: complete
+last_updated: "2026-12-03"
 ---
 
 > [!NOTE]

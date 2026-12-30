@@ -167,6 +167,7 @@ otelarrowreceiver: otelarrowreceiver-047ae5449620.md
 otlpencodingextension: otlpencodingextension-c06127b96cca.md
 otlpjsonconnector: otlpjsonconnector-981c27fe5515.md
 otlpjsonfilereceiver: otlpjsonfilereceiver-dd45637b669f.md
+pebbletailstorageextension: pebbletailstorageextension-79697c0931d8.md
 podmanreceiver: podmanreceiver-88fe9c256d04.md
 postgresqlreceiver: postgresqlreceiver-2d373a5e1a1c.md
 pprofextension: pprofextension-9fa7804ade7e.md

@@ -55,8 +55,12 @@ export function SpanDiffCard({ diff }: SpanDiffCardProps) {
         {/* When-condition change indicator */}
         {status === "changed" && !changes && whenCondition && (
           <div className="space-y-1 rounded-lg border border-amber-400/30 bg-amber-400/10 p-4">
-            <p className="text-sm font-medium text-amber-400">{t("diffCard.whenChanged.label")}</p>
-            <code className="font-mono text-sm break-all text-amber-400">{whenCondition}</code>
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+              {t("diffCard.whenChanged.label")}
+            </p>
+            <code className="font-mono text-sm break-all text-amber-800 dark:text-amber-400">
+              {whenCondition}
+            </code>
           </div>
         )}
 
@@ -73,14 +77,14 @@ export function SpanDiffCard({ diff }: SpanDiffCardProps) {
         {/* Removed indicator */}
         {status === "removed" && (
           <div className="rounded-lg border border-red-400/30 bg-red-400/10 p-4">
-            <p className="text-sm text-red-400">{t("diffCard.spanRemoved")}</p>
+            <p className="text-sm text-red-700 dark:text-red-400">{t("diffCard.spanRemoved")}</p>
           </div>
         )}
 
         {/* Added indicator */}
         {status === "added" && (
           <div className="rounded-lg border border-green-400/30 bg-green-400/10 p-4">
-            <p className="text-sm text-green-400">{t("diffCard.spanAdded")}</p>
+            <p className="text-sm text-green-800 dark:text-green-400">{t("diffCard.spanAdded")}</p>
           </div>
         )}
       </div>

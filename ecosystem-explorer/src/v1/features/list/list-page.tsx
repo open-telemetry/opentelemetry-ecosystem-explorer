@@ -35,7 +35,8 @@
 
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
 import {
   useCollectorComponents,
@@ -43,6 +44,7 @@ import {
   useCollectorVersions,
 } from "@/hooks/use-collector-data";
 import type { DeprecatedIndexComponent, IndexComponent } from "@/types/collector";
+import { Seo } from "@/components/seo/seo";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import {
   ActiveFilterChips,
@@ -66,6 +68,7 @@ import {
   serializeFilters,
 } from "@/v1/lib/list-filters";
 import { collectorReleaseContext, type CollectorReleaseContext } from "@/v1/lib/collector-release";
+import { stripMarkdownLinks } from "@/v1/lib/strip-markdown-links";
 
 const PAGE_SIZE = 50;
 const DENSITY_STORAGE_KEY = "explorer:listDensity";
@@ -74,6 +77,13 @@ const KNOWN_DISTRIBUTIONS = new Set<string>(DISTRIBUTIONS);
 
 function toDistribution(raw: string): Distribution {
   return KNOWN_DISTRIBUTIONS.has(raw) ? (raw as Distribution) : "core";
+}
+
+function toDistributions(c: IndexComponent | DeprecatedIndexComponent): Distribution[] {
+  // Absent means membership is unknown (e.g. a patch release without manifests), so fall back to
+  // the source repository. An empty list is authoritative: the component ships nowhere.
+  const raw = c.distributions ?? [c.distribution];
+  return raw.filter((d): d is Distribution => KNOWN_DISTRIBUTIONS.has(d));
 }
 
 function componentToRow(
@@ -90,7 +100,8 @@ function componentToRow(
     displayName: c.display_name?.trim() || c.name,
     type: c.type as CollectorComponentType,
     distribution: toDistribution(c.distribution),
-    description: c.description ?? null,
+    distributions: toDistributions(c),
+    description: c.description ? stripMarkdownLinks(c.description) : null,
     stability: deprecated ? "deprecated" : ((c.stability ?? "development") as StabilityFacet),
     signals,
     href: release.detailHref(c),
@@ -115,7 +126,10 @@ function applyFilters(rows: ListRow[], filters: ListFilters): ListRow[] {
     if (filters.types.length > 0 && !filters.types.includes(row.type)) return false;
     if (filters.stabilities.length > 0 && !filters.stabilities.includes(row.stability))
       return false;
-    if (filters.distributions.length > 0 && !filters.distributions.includes(row.distribution))
+    if (
+      filters.distributions.length > 0 &&
+      !filters.distributions.some((d) => row.distributions.includes(d))
+    )
       return false;
     if (filters.signals.length > 0) {
       const rowSignals = new Set(row.signals);
@@ -158,7 +172,9 @@ function computeCounts(rows: ListRow[]): FacetCounts {
   for (const row of rows) {
     counts.types![row.type] = (counts.types![row.type] ?? 0) + 1;
     counts.stabilities![row.stability] = (counts.stabilities![row.stability] ?? 0) + 1;
-    counts.distributions![row.distribution] = (counts.distributions![row.distribution] ?? 0) + 1;
+    for (const dist of row.distributions) {
+      counts.distributions![dist] = (counts.distributions![dist] ?? 0) + 1;
+    }
     for (const sig of row.signals) {
       counts.signals![sig] = (counts.signals![sig] ?? 0) + 1;
     }
@@ -166,32 +182,64 @@ function computeCounts(rows: ListRow[]): FacetCounts {
   return counts;
 }
 
+/** Adds the saved list view to `params` unless they already set one. Returns true if it did. */
+function applySavedDensity(params: URLSearchParams): boolean {
+  if (params.has("density")) return false;
+  try {
+    const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
+    if (saved !== "cards" && saved !== "compact" && saved !== "table") return false;
+    if (saved === DEFAULT_FILTERS.density) return false;
+    params.set("density", saved);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function CollectorListPageV1() {
+  const { t } = useTranslation("collector");
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter while
+  // preserving any URL hash and router state. The saved density goes into the
+  // same navigation, because a second one would start from the old URL.
+  useEffect(() => {
+    if (!searchParams.has("search")) return;
+    const next = new URLSearchParams(searchParams);
+    const legacy = next.get("search")?.trim() ?? "";
+    next.delete("search");
+    if (!next.get("q")?.trim()) {
+      if (legacy) next.set("q", legacy);
+      else next.delete("q");
+    }
+    applySavedDensity(next);
+    const qs = next.toString();
+    void navigate(
+      { pathname: location.pathname, search: qs ? `?${qs}` : "", hash: location.hash },
+      { replace: true, state: location.state }
+    );
+  }, [location.hash, location.pathname, location.state, navigate, searchParams]);
+
   // Hydrate density from localStorage on first mount if URL doesn't override
   useEffect(() => {
-    if (searchParams.has("density")) return;
-    try {
-      const saved = window.localStorage.getItem(DENSITY_STORAGE_KEY);
-      if (saved === "cards" || saved === "compact" || saved === "table") {
-        if (saved !== DEFAULT_FILTERS.density) {
-          updateFilters({ density: saved }, /* replace= */ true);
-        }
-      }
-    } catch {
-      /* ignore */
-    }
+    if (searchParams.has("search")) return;
+    const next = new URLSearchParams(searchParams);
+    if (!applySavedDensity(next)) return;
+    void navigate(
+      { pathname: location.pathname, search: `?${next.toString()}`, hash: location.hash },
+      { replace: true, state: location.state }
+    );
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function updateFilters(patch: Partial<ListFilters>, replace = false) {
+  function updateFilters(patch: Partial<ListFilters>) {
     const next: ListFilters = { ...filters, ...patch };
     const qs = serializeFilters(next).toString();
-    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" }, { replace });
+    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" });
     if (patch.density) {
       try {
         window.localStorage.setItem(DENSITY_STORAGE_KEY, patch.density);
@@ -248,11 +296,12 @@ export function CollectorListPageV1() {
 
   return (
     <div className="td-list-page">
+      <Seo pathname="/collector/components" />
       <SubNav
         crumbs={[
-          { label: "Explorer", href: "/" },
-          { label: "Collector", href: "/collector" },
-          { label: "Components" },
+          { label: t("listV1.crumbs.explorer"), href: "/" },
+          { label: t("listV1.crumbs.collector"), href: "/collector" },
+          { label: t("listV1.crumbs.components") },
         ]}
       />
 
@@ -260,12 +309,20 @@ export function CollectorListPageV1() {
         <div className="td-box__container">
           <div className="td-list-page__heading">
             <h1 className="td-list-page__title">
-              <span className="td-cover-block__title-accent">Collector</span> components
+              <Trans
+                i18nKey="listV1.heading"
+                ns="collector"
+                components={{ accent: <span className="td-cover-block__title-accent" /> }}
+              />
             </h1>
             <p className="td-list-page__count" aria-live="polite">
               {loading
-                ? "Loading components…"
-                : `Showing ${pagedRows.length} of ${filteredRows.length} (${allRows.length} total)`}
+                ? t("listV1.loading")
+                : t("listV1.count", {
+                    shown: pagedRows.length,
+                    filtered: filteredRows.length,
+                    total: allRows.length,
+                  })}
             </p>
           </div>
           <div className="td-list-page__controls">
@@ -300,7 +357,7 @@ export function CollectorListPageV1() {
 
             {error && (
               <div role="alert" className="td-empty">
-                <p className="td-empty__title">Couldn't load components</p>
+                <p className="td-empty__title">{t("listV1.errorTitle")}</p>
                 <p className="td-empty__lead">{String(error)}</p>
               </div>
             )}
@@ -308,7 +365,7 @@ export function CollectorListPageV1() {
             {!error && loading && (
               <div className="td-list-loading" role="status" aria-live="polite">
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-                <span>Loading components…</span>
+                <span>{t("listV1.loading")}</span>
               </div>
             )}
 

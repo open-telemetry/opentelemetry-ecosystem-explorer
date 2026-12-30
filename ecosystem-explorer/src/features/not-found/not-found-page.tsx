@@ -17,12 +17,18 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Compass } from "@/components/icons/compass";
 import { PageContainer } from "@/components/layout/page-container";
+import { Seo } from "@/components/seo/seo";
+import { SITE_NAME } from "@/lib/seo/constants";
 
 export function NotFoundPage() {
   const { t } = useTranslation("common");
 
   return (
     <PageContainer className="flex min-h-[60vh] flex-col items-center justify-center">
+      <Seo
+        title={`${t("notFound.title")} — ${SITE_NAME}`}
+        description={t("notFound.description")}
+      />
       <Compass className="mb-8 h-32 w-32 opacity-50" />
 
       <h1 className="text-foreground mb-4 text-4xl font-bold">{t("notFound.title")}</h1>

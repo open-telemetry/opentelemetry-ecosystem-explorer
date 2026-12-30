@@ -17,14 +17,18 @@ import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { renderHook, waitFor } from "@testing-library/react";
 import {
   useCollectorComponents,
+  useCollectorComponent,
   useCollectorDeprecations,
+  useComponentVersions,
   useComponentReadme,
 } from "./use-collector-data";
-import type { IndexComponent } from "@/types/collector";
+import type { CollectorComponent, IndexComponent } from "@/types/collector";
 
 vi.mock("@/lib/api/collector-data", () => ({
   loadDeprecationsIndex: vi.fn(),
   loadComponentReadme: vi.fn(),
+  loadComponent: vi.fn(),
+  loadComponentVersions: vi.fn(),
   loadAllComponents: vi.fn(),
 }));
 
@@ -87,6 +91,84 @@ describe("useComponentReadme", () => {
 
     expect(result.current.data).toBeNull();
     expect(result.current.error).toBeInstanceOf(Error);
+  });
+
+  it("should not return the previous readme on the first render after the request changes", async () => {
+    vi.mocked(collectorData.loadComponentReadme).mockImplementation((_name, hash) =>
+      hash === "abc123" ? Promise.resolve("# Readme A") : new Promise(() => {})
+    );
+
+    const renders: Array<{ hash: string; data: string | null }> = [];
+    const { result, rerender } = renderHook(
+      ({ hash }) => {
+        const state = useComponentReadme("component", hash);
+        renders.push({ hash, data: state.data });
+        return state;
+      },
+      { initialProps: { hash: "abc123" } }
+    );
+
+    await waitFor(() => expect(result.current.data).toBe("# Readme A"));
+    rerender({ hash: "def456" });
+
+    const rendersForB = renders.filter((render) => render.hash === "def456");
+    expect(rendersForB.length).toBeGreaterThan(0);
+    expect(rendersForB.every((render) => render.data === null)).toBe(true);
+    expect(result.current.loading).toBe(true);
+  });
+});
+
+describe("useComponentVersions", () => {
+  it("should not return the previous component's versions on the first render after the request changes", async () => {
+    const versionsA = ["0.1.0"];
+    vi.mocked(collectorData.loadComponentVersions).mockImplementation((_distribution, name) =>
+      name === "component-a" ? Promise.resolve(versionsA) : new Promise(() => {})
+    );
+
+    const renders: Array<{ name: string; data: string[] | null }> = [];
+    const { result, rerender } = renderHook(
+      ({ name }) => {
+        const state = useComponentVersions("contrib", name);
+        renders.push({ name, data: state.data });
+        return state;
+      },
+      { initialProps: { name: "component-a" } }
+    );
+
+    await waitFor(() => expect(result.current.data).toBe(versionsA));
+    rerender({ name: "component-b" });
+
+    const rendersForB = renders.filter((render) => render.name === "component-b");
+    expect(rendersForB.length).toBeGreaterThan(0);
+    expect(rendersForB.every((render) => render.data === null)).toBe(true);
+    expect(result.current.loading).toBe(true);
+  });
+});
+
+describe("useCollectorComponent", () => {
+  it("should not return the previous component on the first render after the request changes", async () => {
+    const componentA = { name: "component-a" } as CollectorComponent;
+    vi.mocked(collectorData.loadComponent).mockImplementation((_distribution, name) =>
+      name === "component-a" ? Promise.resolve(componentA) : new Promise(() => {})
+    );
+
+    const renders: Array<{ name: string; data: CollectorComponent | null }> = [];
+    const { result, rerender } = renderHook(
+      ({ name }) => {
+        const state = useCollectorComponent("contrib", name, "0.1.0");
+        renders.push({ name, data: state.data });
+        return state;
+      },
+      { initialProps: { name: "component-a" } }
+    );
+
+    await waitFor(() => expect(result.current.data).toBe(componentA));
+    rerender({ name: "component-b" });
+
+    const rendersForB = renders.filter((render) => render.name === "component-b");
+    expect(rendersForB.length).toBeGreaterThan(0);
+    expect(rendersForB.every((render) => render.data === null)).toBe(true);
+    expect(result.current.loading).toBe(true);
   });
 });
 

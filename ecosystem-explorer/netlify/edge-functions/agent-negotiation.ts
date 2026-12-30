@@ -58,6 +58,11 @@ const DEFAULT_DESCRIPTION =
   "Search and explore the OpenTelemetry ecosystem: Collector components and Java agent " +
   "instrumentations, with telemetry, configuration, and version details.";
 
+const ARD_ASSET_TYPES = new Map([
+  ["/.well-known/ard.json", "application/json"],
+  ["/agent/otel-ecosystem-explorer/SKILL.md", 'text/markdown; profile="urn:air:agent-skills"'],
+]);
+
 // Static asset extensions that must pass through untouched (never rewritten to
 // the HTML shell). App routes have no such extension — note instrumentation
 // slugs like "kafka-clients-0.11" end in a version, not a file extension.
@@ -67,6 +72,7 @@ const ASSET_EXT =
 interface RouteMeta {
   title: string;
   description: string;
+  versions?: string[];
 }
 
 // Per-route SEO metadata generated at build time (dist/seo/routes.json), cached
@@ -121,12 +127,28 @@ async function fetchMarkdown(context: Context, mdPath: string): Promise<string |
 }
 
 // Parameterized routes that are valid but not enumerated in routes.json (they
-// resolve client-side): versioned Collector lists and the Java instrumentation
-// version list. Anything else not in the manifest is a real 404.
-function isDynamicKnownRoute(pathname: string): boolean {
+// resolve client-side): versioned Collector lists, Collector component diffs,
+// the Java instrumentation version list, and historical Java instrumentation
+// detail pages (?version=<version>, e.g. instrumentations removed before the
+// latest release). Python package pages are enumerated from the package index.
+const JAVA_VERSION_PARAM = /^\d[\w.+-]*$/;
+
+function isDynamicKnownRoute(pathname: string, searchParams?: URLSearchParams): boolean {
   if (/^\/collector\/components\/[^/]+$/.test(pathname)) return true;
+  if (/^\/collector\/components\/[^/]+\/[^/]+\/diff$/.test(pathname)) return true;
   if (/^\/java-agent\/instrumentation\/(latest|\d[\w.+-]*)$/.test(pathname)) return true;
+  if (
+    /^\/java-agent\/instrumentation\/[^/]+$/.test(pathname) &&
+    JAVA_VERSION_PARAM.test(searchParams?.get("version")?.trim() ?? "")
+  ) {
+    return true;
+  }
   if (pathname === "/_dev/components") return true;
+  // V1 search results (#1544). Like /_dev/components it exists only in some builds,
+  // and the edge cannot tell which build it is serving: a Legacy deploy answers 200
+  // and the SPA renders its not-found page. It stays out of routes.json so it is
+  // not listed in the sitemap or llms.txt; the page sets its own title client-side.
+  if (pathname === "/search") return true;
   return false;
 }
 
@@ -146,7 +168,11 @@ async function routeStatus(
   const routes = await loadRoutes(request, context);
   const manifestLoaded = Object.keys(routes).length > 0;
   const meta = routes[lookupPath];
-  return { meta, known: !manifestLoaded || Boolean(meta) || isDynamicKnownRoute(lookupPath) };
+  const { searchParams } = new URL(request.url);
+  return {
+    meta,
+    known: !manifestLoaded || Boolean(meta) || isDynamicKnownRoute(lookupPath, searchParams),
+  };
 }
 
 // Normalizes /index.html and trailing slashes to the canonical route key so those
@@ -484,6 +510,18 @@ export default async (request: Request, context: Context) => {
   const acceptHeader = request.headers.get("accept") || "";
   const isMarkdownRequested = acceptHeader.includes("text/markdown");
   const lookupPath = normalizeLookupPath(pathname);
+  // Keep the HTML fallback and negotiated Markdown on the selected release.
+  const jsVersion = /^\/javascript\/instrumentation\/[^/]+$/.test(lookupPath)
+    ? url.searchParams.get("version")?.trim()
+    : null;
+  const mdPath =
+    jsVersion && jsVersion !== "latest"
+      ? /^[0-9][a-zA-Z0-9._+-]*$/.test(jsVersion)
+        ? `${lookupPath}/${jsVersion}.md`
+        : null
+      : lookupPath === "/"
+        ? "/index.md"
+        : `${lookupPath}.md`;
 
   const legacyJavaRoute = LEGACY_JAVA_VERSION_ROUTE.exec(lookupPath);
   if (legacyJavaRoute) {
@@ -496,6 +534,12 @@ export default async (request: Request, context: Context) => {
     });
   }
 
+  // Serve ARD artifacts before Markdown negotiation and reject the SPA fallback.
+  const ardContentType = ARD_ASSET_TYPES.get(pathname);
+  if (ardContentType) {
+    return (await serveAsset(context, pathname, ardContentType)) ?? notFound(request);
+  }
+
   // Documentation root files
   if (pathname === "/llms.txt" || pathname === "/llms-full.txt") {
     return (
@@ -504,11 +548,34 @@ export default async (request: Request, context: Context) => {
     );
   }
 
+  // Explicit Markdown paths and agent aliases take precedence over negotiation.
+  const agentPathMap: Record<string, string> = {
+    "/agent/collector": "/agent/collector/index.md",
+    "/agent/collector/": "/agent/collector/index.md",
+    "/agent/collector/versions": "/agent/collector/versions.md",
+    "/agent/collector/versions/": "/agent/collector/versions.md",
+    "/agent/javaagent": "/agent/javaagent/index.md",
+    "/agent/javaagent/": "/agent/javaagent/index.md",
+    "/agent/javaagent/versions": "/agent/javaagent/versions.md",
+    "/agent/javaagent/versions/": "/agent/javaagent/versions.md",
+  };
+
+  const resolvedPath = agentPathMap[pathname] || pathname;
+  if (resolvedPath.endsWith(".md") || resolvedPath.startsWith("/agent/")) {
+    if (resolvedPath.endsWith(".md")) {
+      const response = await serveAsset(context, resolvedPath, "text/markdown; charset=UTF-8");
+      if (response) {
+        return response;
+      }
+    }
+    return notFound(request);
+  }
+
   // Content negotiation for AI agents: prefer the page's own Markdown (generated
   // at the app-route path), falling back to the section index, then the docs root.
   if (isMarkdownRequested && !NO_MARKDOWN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const ownMd = lookupPath === "/" ? "/index.md" : `${lookupPath}.md`;
-    const own = await serveAsset(context, ownMd, "text/markdown; charset=UTF-8", {
+    if (!mdPath) return notFound(request);
+    const own = await serveAsset(context, mdPath, "text/markdown; charset=UTF-8", {
       Vary: "Accept",
     });
     if (own) {
@@ -539,29 +606,6 @@ export default async (request: Request, context: Context) => {
       }
     }
     // Strict 404 for unrecognized Markdown requests (Copilot feedback)
-    return notFound(request);
-  }
-
-  // Explicit agent documentation routes
-  const agentPathMap: Record<string, string> = {
-    "/agent/collector": "/agent/collector/index.md",
-    "/agent/collector/": "/agent/collector/index.md",
-    "/agent/collector/versions": "/agent/collector/versions.md",
-    "/agent/collector/versions/": "/agent/collector/versions.md",
-    "/agent/javaagent": "/agent/javaagent/index.md",
-    "/agent/javaagent/": "/agent/javaagent/index.md",
-    "/agent/javaagent/versions": "/agent/javaagent/versions.md",
-    "/agent/javaagent/versions/": "/agent/javaagent/versions.md",
-  };
-
-  const resolvedPath = agentPathMap[pathname] || pathname;
-  if (resolvedPath.endsWith(".md") || resolvedPath.startsWith("/agent/")) {
-    if (resolvedPath.endsWith(".md")) {
-      const response = await serveAsset(context, resolvedPath, "text/markdown; charset=UTF-8");
-      if (response) {
-        return response;
-      }
-    }
     return notFound(request);
   }
 
@@ -599,7 +643,15 @@ export default async (request: Request, context: Context) => {
     return shell.status === 200 ? undefined : shell;
   }
 
-  const { meta, known } = await routeStatus(request, context, lookupPath);
+  const route = await routeStatus(request, context, lookupPath);
+  // Resolve historical releases from the index, even during a Markdown fetch outage.
+  const unknownRelease =
+    jsVersion &&
+    jsVersion !== "latest" &&
+    route.meta?.versions &&
+    !route.meta.versions.includes(jsVersion);
+  const known = route.known && !unknownRelease;
+  const meta = known ? route.meta : undefined;
 
   const title = meta?.title ?? (known ? DEFAULT_TITLE : `Page not found — ${DEFAULT_TITLE}`);
   const description = meta?.description ?? DEFAULT_DESCRIPTION;
@@ -607,7 +659,6 @@ export default async (request: Request, context: Context) => {
   // The homepage's Markdown is /index.md (the route's own generated page), not
   // /llms.txt. Keep mdPath (fetched + injected), mdUrl (advertised alternate +
   // directive), and the Accept negotiation above all pointing at the same file.
-  const mdPath = lookupPath === "/" ? "/index.md" : `${lookupPath}.md`;
 
   // Body injected into #root so HTTP-only agents get real content instead of an
   // empty shell. Prefer the route's pre-generated Markdown; fall back to a
@@ -617,7 +668,7 @@ export default async (request: Request, context: Context) => {
   // context.rewrite() carries the request method through, so on HEAD this probe
   // resolves with an empty body: existence is "the rewrite resolved" (non-null),
   // not "it returned text".
-  const md = known ? await fetchMarkdown(context, mdPath) : null;
+  const md = known && mdPath ? await fetchMarkdown(context, mdPath) : null;
   const mdUrl = (isHead ? md !== null : Boolean(md)) ? `${SITE_ORIGIN}${mdPath}` : null;
 
   // HEAD gets headers only — same status and Link alternate as the GET, no body.

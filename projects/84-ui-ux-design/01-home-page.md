@@ -4,7 +4,7 @@ issue: 84
 type: plan
 phase: 2
 status: complete
-last_updated: "2026-09-29"
+last_updated: "2026-12-16"
 ---
 
 > [!NOTE]
@@ -225,8 +225,10 @@ None of these block closing the Phase 2 issue.
   5-entry stub. The generated version should be derived from registry diffs (component added /
   promoted / deprecated / changed) in `ecosystem-automation`, with the same JSON shape the rail
   already consumes. Scope: watcher work; no client-side changes once the file is generated.
-- **"See all results" page for GlobalSearch overflow.** PR 2 caps the dropdown to 10 results with a
-  `Showing N of M matches` footer that's currently informational only. A future surface (likely
+- ~~**"See all results" page for GlobalSearch overflow.** PR 2 caps the dropdown to 10 results with
+  a `Showing N of M matches` footer that's currently informational only. A future surface (likely
   under `/search?q=...` or folded into Phase 4's list page, which already has faceted filters)
   should let users browse beyond the cap. Scope: new route in `V1App`, reuses the engine in
-  `src/lib/search.ts` unchanged.
+  `src/lib/search.ts` unchanged.~~ **Done (#1544, #1551):** the footer now links to a V1-only
+  `/search?q=...` page that lists every match from the same engine, with ecosystem filters and
+  25-per-page pagination.

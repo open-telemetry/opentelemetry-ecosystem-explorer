@@ -17,62 +17,37 @@
 /*
  * GlobalSearch — top-of-home cross-ecosystem search input.
  *
- * Controlled input with ⌘K / Ctrl+K shortcut, suggestion chips, and a
- * keyboard-navigable results dropdown backed by `src/lib/search.ts`.
+ * Controlled input with ⌘K / Ctrl+K shortcut, example-query links to
+ * the results page, and a keyboard-navigable results dropdown backed by `src/lib/search`.
  * Persists the last query under `sessionStorage["explorer:lastSearch"]` so
  * a reload reproduces it. Per the v1 typescript-frontend rules the actual
  * fetch lives in `useSearch()`; this component is render + interaction
  * only.
  *
- * Row template (locked 2026-05-25): `[ecosystem pill] title [stability pill]`
- * on row 1; 2-line-clamped description on row 2; `ecosystem · type · version`
- * meta on row 3. Cap of 10 visible results with a "Showing 10 of N" footer.
+ * Rows render through the shared `<SearchResultRow>`. Cap of 10 visible
+ * results with a "Showing 10 of N" footer that links to the full results
+ * page at `/search?q=…`.
  */
 
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GlowBadge } from "@/components/ui/glow-badge";
-import { StatusPill } from "@/components/ui/status-pill";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import type { SearchResult, SearchResultEcosystem } from "@/lib/search";
+import { trackEvent } from "@/lib/telemetry";
+import { SearchResultRow } from "@/v1/components/search/search-result-row";
 import { useSearch } from "@/v1/hooks/use-search";
-import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
+import { searchPageHref } from "@/v1/lib/search-page-params";
+import { searchResultDescription } from "@/v1/lib/search-result-description";
 
 const STORAGE_KEY = "explorer:lastSearch";
 const SEARCH_DEBOUNCE_MS = 200;
 const MAX_VISIBLE_RESULTS = 10;
 
-// Search-term examples below (DEFAULT_SUGGESTIONS) are deliberately NOT
-// translated: they're literal query strings meant to match real,
-// English-named component/instrumentation content in the search index, not
-// UI copy. Translating them would make the suggestion chips populate the
-// box with text that returns zero results in a non-English locale.
-const DEFAULT_SUGGESTIONS = [
-  { label: "otlp exporter" },
-  { label: "redis instrumentation" },
-  { label: "kafka receiver" },
-  { label: "trace sampling" },
-];
-
-type GlowVariant = "accent" | "secondary" | "success" | "info" | "warning" | "error" | "muted";
-
-const ECOSYSTEM_VARIANT: Record<SearchResultEcosystem, GlowVariant> = {
-  collector: "info", // blue family — Collector is the technical-platform face
-  "java-agent": "accent", // OTel-secondary (orange) — Java Agent is brand-forward
-  page: "muted", // navigational chrome, low emphasis
-};
-
-function metaLine(result: SearchResult, ecosystemLabel: (id: string) => string): string {
-  return [
-    result.ecosystem && ecosystemLabel(result.ecosystem),
-    ...(result.facets ?? []),
-    result.version,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
+// Deliberately NOT translated: these are literal query strings that match
+// English-named content in the search index, not UI copy. Translating them
+// would link to searches with zero results in a non-English locale.
+const EXAMPLE_QUERIES = ["kafka", "otlp", "jdbc", "db.client", "flask"];
 
 export interface GlobalSearchProps {
   placeholder?: string;
@@ -82,10 +57,7 @@ export interface GlobalSearchProps {
 
 export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const { t } = useTranslation("home");
-  // Display names for ecosystem ids; ids without a translation fall back to the raw id.
-  const ecosystemLabel = (id: string) => t(`homeV1.ecosystemNames.${id}`, { defaultValue: id });
-  const resolvedPlaceholder =
-    placeholder ?? t("homeV1.search.placeholder", { total: INTEGRATIONS_STAT_VALUE });
+  const resolvedPlaceholder = placeholder ?? t("homeV1.search.placeholder");
   const [query, setQuery] = useState<string>(() => {
     if (typeof window === "undefined") return "";
     try {
@@ -120,6 +92,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const overflowCount = totalMatches - visibleResults.length;
   const hasVisibleResults = visibleResults.length > 0;
   const showDropdown = isOpen && Boolean(query.trim());
+  const isSearchPending = query.trim() !== debouncedQuery.trim() || loading;
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -183,15 +156,20 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
 
   const selectResult = useCallback(
     (path: string) => {
+      trackEvent("search", {
+        source: "global",
+        query: query.trim(),
+        selected: path,
+      });
       if (onSelect) onSelect(path);
       else void navigate(path);
       setIsOpen(false);
     },
-    [navigate, onSelect]
+    [navigate, onSelect, query]
   );
 
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!hasVisibleResults) return;
+    if (!hasVisibleResults || isSearchPending) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       lastKeyboardNavAt.current = Date.now();
@@ -214,11 +192,12 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   // option/listbox ids that aren't rendered (dropdown closed, or open but
   // loading/empty/errored) breaks the combobox pattern for assistive tech.
   const listboxRendered = showDropdown && hasVisibleResults;
-  const activeOptionId = listboxRendered ? `${idPrefix}-option-${safeHighlightedIndex}` : undefined;
+  const activeOptionId =
+    listboxRendered && !isSearchPending ? `${idPrefix}-option-${safeHighlightedIndex}` : undefined;
   // Keep-stale-while-loading: when a new query is in flight but prior results
   // exist, dim them instead of blanking to "Searching…". Only blank on the
   // very first search.
-  const isStaleLoading = loading && hasVisibleResults;
+  const isStaleLoading = isSearchPending && hasVisibleResults;
 
   return (
     <div ref={containerRef} className="td-search">
@@ -233,7 +212,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
           aria-expanded={showDropdown}
           aria-controls={listboxRendered ? `${idPrefix}-results` : undefined}
           aria-activedescendant={activeOptionId}
-          aria-busy={loading}
+          aria-busy={isSearchPending}
           autoComplete="off"
           placeholder={resolvedPlaceholder}
           value={query}
@@ -259,7 +238,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
             <p className="td-search__result-empty" role="status">
               {t("homeV1.search.error")}
             </p>
-          ) : loading && !hasVisibleResults ? (
+          ) : isSearchPending && !hasVisibleResults ? (
             <p className="td-search__result-empty" role="status" aria-live="polite">
               {t("homeV1.search.searching")}
             </p>
@@ -291,8 +270,9 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                       }}
                       to={r.path}
                       role="option"
-                      aria-selected={isActive}
-                      title={r.description}
+                      aria-selected={isActive && !isSearchPending}
+                      aria-disabled={isSearchPending}
+                      title={searchResultDescription(r, t)}
                       className={
                         "td-search__result-item" +
                         (isActive ? " td-search__result-item--active" : "")
@@ -306,6 +286,10 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         setHighlightedIndex(index);
                       }}
                       onClick={(e) => {
+                        if (isSearchPending) {
+                          e.preventDefault();
+                          return;
+                        }
                         // Honor modifier-key intents (cmd/ctrl-click for new
                         // tab, shift-click for new window, middle-click) by
                         // letting the underlying <Link>'s native anchor
@@ -324,22 +308,11 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         e.preventDefault();
                         selectResult(r.path);
                       }}
+                      onAuxClick={(e) => {
+                        if (isSearchPending) e.preventDefault();
+                      }}
                     >
-                      <div className="td-search__result-pill td-search__result-pill--lead">
-                        {r.ecosystem ? (
-                          <GlowBadge variant={ECOSYSTEM_VARIANT[r.ecosystem]}>
-                            {ecosystemLabel(r.ecosystem)}
-                          </GlowBadge>
-                        ) : null}
-                      </div>
-                      <div className="td-search__result-body">
-                        <div className="td-search__result-title">{r.title}</div>
-                        <div className="td-search__result-description">{r.description}</div>
-                        <div className="td-search__result-meta">{metaLine(r, ecosystemLabel)}</div>
-                      </div>
-                      <div className="td-search__result-pill td-search__result-pill--trail">
-                        {r.stability ? <StatusPill stability={r.stability} /> : null}
-                      </div>
+                      <SearchResultRow result={r} />
                     </Link>
                   );
                 })}
@@ -350,6 +323,20 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                     visible: visibleResults.length,
                     total: totalMatches,
                   })}
+                  {/* `totalMatches` belongs to `debouncedQuery`, so the link targets that query
+                      and stays hidden while a newer one is pending. */}
+                  {!isSearchPending && (
+                    <>
+                      {" "}
+                      <Link
+                        to={searchPageHref(debouncedQuery)}
+                        className="td-search__result-footer-link"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        {t("homeV1.search.seeAll", { total: totalMatches })}
+                      </Link>
+                    </>
+                  )}
                 </p>
               )}
             </>
@@ -358,22 +345,18 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
       )}
 
       <div className="td-search__suggestions">
-        <span className="td-search__suggest-label">{t("homeV1.search.tryLabel")}</span>
-        {DEFAULT_SUGGESTIONS.map((s) => (
-          <button
-            key={s.label}
-            type="button"
-            className="td-search__suggest-chip"
-            onClick={() => {
-              setQuery(s.label);
-              setIsOpen(true);
-              setHighlightedIndex(0);
-              inputRef.current?.focus();
-            }}
-          >
-            {s.label}
-          </button>
-        ))}
+        <span id={`${idPrefix}-try`} className="td-search__suggest-label">
+          {t("homeV1.search.tryLabel")}
+        </span>
+        <ul className="td-search__suggest-list" aria-labelledby={`${idPrefix}-try`}>
+          {EXAMPLE_QUERIES.map((example) => (
+            <li key={example}>
+              <Link to={searchPageHref(example)} className="td-search__suggest-chip">
+                {example}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

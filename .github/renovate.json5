@@ -10,6 +10,9 @@
   labels: ["dependencies"],
   schedule: ["before 8am on Monday"],
   prHourlyLimit: 10,
+  // The custom regex managers below update .bun-version and netlify.toml together
+  // in one PR; the built-in manager would open a duplicate PR for .bun-version alone.
+  "bun-version": { enabled: false },
   lockFileMaintenance: {
     enabled: true,
     schedule: ["before 4am on Monday"],
@@ -18,9 +21,34 @@
     minimumReleaseAgeBehaviour: "timestamp-optional",
   },
   packageRules: [
+    // Later rules override earlier ones, so place broad groupings first and
+    // narrower overrides (faro, go) after.
     {
-      matchManagers: ["pre-commit"],
-      pinDigests: true,
+      groupName: "all patch versions",
+      groupSlug: "all-patch",
+      matchUpdateTypes: ["patch", "digest"],
+    },
+    {
+      groupName: "minor infra",
+      groupSlug: "minor-infra",
+      matchCategories: ["ci", "docker"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
+      groupName: "stable JavaScript dev dependencies",
+      groupSlug: "stable-js-dev-deps",
+      matchManagers: ["bun", "npm"],
+      matchDepTypes: ["devDependencies"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0\\./",
+    },
+    {
+      groupName: "stable JavaScript runtime dependencies",
+      groupSlug: "stable-js-runtime-deps",
+      matchManagers: ["bun", "npm"],
+      matchDepTypes: ["dependencies"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0\\./",
     },
     // package.json is managed by Renovate's "bun" manager here (bun.lock +
     // .bun-version), not "npm", so the pin rule must target "bun" or it is inert.
@@ -34,6 +62,27 @@
     {
       matchPackageNames: ["@grafana/faro-react", "@grafana/faro-web-tracing"],
       groupName: "faro",
+    },
+    // `vite` is aliased to @voidzero-dev/vite-plus-core, whose version encodes the
+    // bundled Vite (8.4.5000 = Vite 8.4.5) and no longer matches vite-plus.
+    // Before merging, check `npm view vite-plus@<v> dependencies.vite dependencies.vitest`.
+    // Match all Vite aliases and both explorer Vitest pins to the bundled versions.
+    {
+      matchPackageNames: ["vite-plus", "@voidzero-dev/vite-plus-core", "vitest"],
+      groupName: "vite-plus",
+      groupSlug: "vite-plus",
+      separateMajorMinor: false,
+    },
+    // The golang-instrumentation-watcher is the only Go module and gets few updates,
+    // so batch its module, `go` directive, `toolchain`, and setup-go bumps into one PR.
+    // Separate rules because matchers within a single rule are ANDed.
+    {
+      matchManagers: ["gomod"],
+      groupName: "go",
+    },
+    {
+      matchPackageNames: ["actions/setup-go"],
+      groupName: "go",
     },
     // The package manager resolves these, so they have no release age to wait on.
     // Gating `rollback` is actively harmful: it strands an unpublished version.

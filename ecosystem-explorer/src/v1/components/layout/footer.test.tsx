@@ -15,9 +15,13 @@
  */
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi, afterEach } from "vite-plus/test";
+import userEvent from "@testing-library/user-event";
+import i18n from "i18next";
+import * as v1Preview from "@/lib/v1-preview";
 import { FooterV1 } from "./footer";
 import { ThemeProvider } from "@/theme-context";
+import layoutEs from "../../../../public/locales/es/layout.json";
 
 function renderFooter() {
   return render(
@@ -54,8 +58,10 @@ const expectedRightLinks = [
   },
   { name: "Privacy Policy", url: "https://www.linuxfoundation.org/legal/privacy-policy" },
   { name: "Trademark Usage", url: "https://www.linuxfoundation.org/legal/trademark-usage" },
-  { name: "Marketing Guidelines", url: "/community/marketing-guidelines/" },
-  { name: "Site-build info", url: "/site/" },
+  {
+    name: "Marketing Guidelines",
+    url: "https://opentelemetry.io/community/marketing-guidelines/",
+  },
 ];
 
 describe("FooterV1", () => {
@@ -69,7 +75,7 @@ describe("FooterV1", () => {
     }
   });
 
-  it("renders all 7 developer (right-cluster) links with the correct hrefs and aria-labels", () => {
+  it("renders the developer links with the correct hrefs and aria-labels", () => {
     renderFooter();
 
     for (const link of expectedRightLinks) {
@@ -89,11 +95,18 @@ describe("FooterV1", () => {
     expect(rel).toMatch(/\bnoreferrer\b/);
   });
 
-  it("does not open internal links in a new tab", () => {
+  it("opens Marketing Guidelines in a new tab", () => {
     renderFooter();
 
-    const internal = screen.getByRole("link", { name: "Marketing Guidelines" });
-    expect(internal).not.toHaveAttribute("target");
+    const link = screen.getByRole("link", { name: "Marketing Guidelines" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("omits the build information for opentelemetry.io", () => {
+    renderFooter();
+
+    expect(screen.queryByRole("link", { name: "Site-build info" })).toBeNull();
   });
 
   it('preserves rel="me" on the Mastodon link alongside noopener noreferrer', () => {
@@ -120,5 +133,41 @@ describe("FooterV1", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByText(/2019.*present/)).toBeInTheDocument();
     expect(within(footer).getByText(/OpenTelemetry Authors/)).toBeInTheDocument();
+  });
+
+  it("renders the copyright year span in Spanish when the language is switched", async () => {
+    i18n.addResourceBundle("es", "layout", layoutEs);
+    await i18n.changeLanguage("es");
+
+    try {
+      renderFooter();
+      expect(screen.getByRole("contentinfo")).toHaveTextContent("© 2019–actualidad");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
+  describe("V1 preview exit", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    });
+
+    it("offers a way back on builds without the V1 flag", async () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "");
+      const setV1Preview = vi.spyOn(v1Preview, "setV1Preview").mockImplementation(() => {});
+      renderFooter();
+
+      await userEvent.click(screen.getByRole("button", { name: "Back to the current site" }));
+
+      expect(setV1Preview).toHaveBeenCalledWith(false);
+    });
+
+    it("hides the way back on V1 builds", () => {
+      vi.stubEnv("VITE_FEATURE_FLAG_V1_REDESIGN", "true");
+      renderFooter();
+
+      expect(screen.queryByRole("button", { name: "Back to the current site" })).toBeNull();
+    });
   });
 });

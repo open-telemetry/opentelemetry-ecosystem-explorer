@@ -42,7 +42,7 @@ import {
   getSemanticConventionInfo,
   getFeatureInfo,
 } from "./utils/format";
-import { isSafeUrl } from "./utils/url";
+import { buildSourceUrl, isSafeUrl } from "./utils/url";
 import { TelemetrySection } from "./components/telemetry-section";
 import { TelemetryComparisonSection } from "./components/telemetry-comparison/telemetry-comparison-section";
 import { VersionSelector } from "./components/version-selector";
@@ -62,17 +62,6 @@ function parseTabParam(value: string | null): DetailTab {
     return value as DetailTab;
   }
   return "details";
-}
-
-function buildSourceUrl(sourcePath: string): string {
-  try {
-    new URL(sourcePath);
-    return sourcePath;
-  } catch {
-    const baseUrl =
-      "https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/";
-    return new URL(sourcePath, baseUrl).toString();
-  }
 }
 
 export function InstrumentationDetailPage() {
@@ -181,21 +170,21 @@ export function InstrumentationDetailPage() {
           <DetailCard className="border-yellow-500/50 bg-yellow-500/5">
             <div className="flex gap-4">
               <AlertCircle
-                className="h-6 w-6 flex-shrink-0 text-yellow-600 dark:text-yellow-400"
+                className="h-6 w-6 flex-shrink-0 text-yellow-800 dark:text-yellow-400"
                 aria-hidden="true"
               />
               <div className="flex-1 space-y-3">
-                <h3 className="font-semibold text-yellow-600 dark:text-yellow-400">
+                <h3 className="font-semibold text-yellow-800 dark:text-yellow-400">
                   {t("detail.error.versionNotFound")}
                 </h3>
-                <p className="text-sm text-yellow-600/90 dark:text-yellow-400/90">
+                <p className="text-sm text-yellow-800 dark:text-yellow-400/90">
                   Version <code className="rounded bg-yellow-500/10 px-1 py-0.5">{version}</code>{" "}
                   {t("detail.error.versionDoesNotExist")}
                 </p>
                 {latestVersion && param && (
                   <Link
                     to={`/java-agent/instrumentation/${param}?version=${latestVersion}`}
-                    className="inline-flex items-center gap-1.5 text-sm text-yellow-600 underline hover:no-underline dark:text-yellow-400"
+                    className="inline-flex items-center gap-1.5 text-sm text-yellow-800 underline hover:no-underline dark:text-yellow-400"
                   >
                     {t("detail.error.viewLatest", { name: param, latestVersion })}
                   </Link>
@@ -234,6 +223,8 @@ export function InstrumentationDetailPage() {
     );
   }
 
+  const sourcePath = instrumentation.source_path;
+  const sourceUrl = sourcePath ? buildSourceUrl(sourcePath) : null;
   const displayName = getInstrumentationDisplayName(instrumentation);
   const showRawName =
     instrumentation.display_name && instrumentation.display_name !== instrumentation.name;
@@ -475,14 +466,15 @@ export function InstrumentationDetailPage() {
                               <h3 className="text-muted-foreground flex items-center gap-1.5 text-sm font-medium">
                                 {t("detail.fields.targetVersions")}
                                 <Tooltip content={t("detail.tooltips.targetVersions")}>
-                                  <HelpCircle
-                                    className="focus:ring-ring h-3.5 w-3.5 cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                                  <button
+                                    type="button"
                                     aria-label={t("detail.tooltips.moreInfoAriaLabel", {
                                       field: t("detail.fields.targetVersions"),
                                     })}
-                                    tabIndex={0}
-                                    role="button"
-                                  />
+                                    className="focus:ring-ring inline-flex cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                                  >
+                                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
                                 </Tooltip>
                               </h3>
                               <div className="flex flex-wrap gap-2">
@@ -505,14 +497,15 @@ export function InstrumentationDetailPage() {
                       <div className="flex items-center gap-2">
                         {t("detail.sections.scope")}
                         <Tooltip content={t("detail.tooltips.scope")}>
-                          <HelpCircle
-                            className="focus:ring-ring h-4 w-4 cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                          <button
+                            type="button"
                             aria-label={t("detail.tooltips.moreInfoAriaLabel", {
                               field: t("detail.sections.scope"),
                             })}
-                            tabIndex={0}
-                            role="button"
-                          />
+                            className="focus:ring-ring inline-flex cursor-help rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-1 focus:outline-none"
+                          >
+                            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </Tooltip>
                       </div>
                     </SectionHeader>
@@ -541,7 +534,7 @@ export function InstrumentationDetailPage() {
                   </div>
                 )}
 
-                {(instrumentation.library_link || instrumentation.source_path) && (
+                {(instrumentation.library_link || sourceUrl) && (
                   <div>
                     <SectionHeader>{t("detail.sections.links")}</SectionHeader>
                     <div className="grid gap-4 md:grid-cols-2">
@@ -569,30 +562,29 @@ export function InstrumentationDetailPage() {
                         </DetailCard>
                       )}
 
-                      {instrumentation.source_path &&
-                        isSafeUrl(buildSourceUrl(instrumentation.source_path)) && (
-                          <DetailCard withHoverEffect>
-                            <div className="flex items-start gap-3">
-                              <Code
-                                className="text-secondary mt-0.5 h-5 w-5 flex-shrink-0"
-                                aria-hidden="true"
-                              />
-                              <div className="flex-1 space-y-1">
-                                <h3 className="text-muted-foreground text-sm font-medium">
-                                  {t("detail.fields.sourcePath")}
-                                </h3>
-                                <a
-                                  href={buildSourceUrl(instrumentation.source_path)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-secondary text-sm break-all hover:underline"
-                                >
-                                  {instrumentation.source_path}
-                                </a>
-                              </div>
+                      {sourceUrl && sourcePath && (
+                        <DetailCard withHoverEffect>
+                          <div className="flex items-start gap-3">
+                            <Code
+                              className="text-secondary mt-0.5 h-5 w-5 flex-shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="flex-1 space-y-1">
+                              <h3 className="text-muted-foreground text-sm font-medium">
+                                {t("detail.fields.sourcePath")}
+                              </h3>
+                              <a
+                                href={sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-secondary text-sm break-all hover:underline"
+                              >
+                                {instrumentation.source_path}
+                              </a>
                             </div>
-                          </DetailCard>
-                        )}
+                          </div>
+                        </DetailCard>
+                      )}
                     </div>
                   </div>
                 )}

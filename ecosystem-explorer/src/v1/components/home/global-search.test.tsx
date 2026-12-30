@@ -22,7 +22,6 @@ vi.mock("@/lib/search", () => ({
 }));
 
 import { search, type SearchResult } from "@/lib/search";
-import { INTEGRATIONS_STAT_VALUE } from "@/v1/lib/home-stats";
 import { GlobalSearch } from "./global-search";
 
 const mockedSearch = vi.mocked(search);
@@ -63,24 +62,23 @@ describe("GlobalSearch", () => {
     renderSearch();
     const input = screen.getByRole("combobox", { name: /search the ecosystem/i });
     expect(input).toBeInTheDocument();
-    // Guard the source first: an empty value would degrade the placeholder to
-    // "Search  components" yet still satisfy the stringContaining check below,
-    // so assert independently that the stat actually carries a number.
-    expect(INTEGRATIONS_STAT_VALUE).toMatch(/^\d[\d,]*\+?$/);
-    // Then assert the placeholder is wired to that canonical value rather than a
-    // hardcoded number, so the test tracks home-stats.ts when the count moves.
     expect(input).toHaveAttribute(
       "placeholder",
-      expect.stringContaining(`Search ${INTEGRATIONS_STAT_VALUE} components`)
+      "Search components, instrumentations, packages, metrics…"
     );
   });
 
-  it("renders suggestion chips below the input", () => {
+  it("links each example query to its results page", () => {
     renderSearch();
-    expect(screen.getByRole("button", { name: /otlp exporter/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /redis instrumentation/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /kafka receiver/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /trace sampling/i })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Try:" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["kafka", "/search?q=kafka"],
+      ["otlp", "/search?q=otlp"],
+      ["jdbc", "/search?q=jdbc"],
+      ["db.client", "/search?q=db.client"],
+      ["flask", "/search?q=flask"],
+    ]);
   });
 
   it("focuses the input when ⌘K / Ctrl+K is pressed", () => {
@@ -92,12 +90,6 @@ describe("GlobalSearch", () => {
       );
     });
     expect(document.activeElement).toBe(input);
-  });
-
-  it("populates the input when a suggestion chip is clicked", () => {
-    renderSearch();
-    fireEvent.click(screen.getByRole("button", { name: /otlp exporter/i }));
-    expect(screen.getByRole("combobox")).toHaveValue("otlp exporter");
   });
 
   it("renders engine results with ecosystem + stability pills, description, and meta line", async () => {
@@ -115,6 +107,36 @@ describe("GlobalSearch", () => {
     expect(within(option).getByText("Beta")).toBeInTheDocument(); // StatusPill renders capitalized label
     expect(within(option).getByText("Receives messages from Apache Kafka")).toBeInTheDocument();
     expect(within(option).getByText("Collector · receiver · v0.150.0")).toBeInTheDocument();
+  });
+
+  it("fills in the ecosystem's translated fallback for a result with no description", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({
+        title: "click",
+        description: "",
+        path: "/python/instrumentation/opentelemetry-instrumentation-click",
+        ecosystem: "python",
+        facets: [],
+        stability: undefined,
+        version: "0.67b2",
+      }),
+    ]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "click" } });
+
+    const option = await screen.findByRole("option", { name: /click/i });
+    expect(within(option).getByText("OpenTelemetry Python instrumentation")).toBeInTheDocument();
+  });
+
+  it("renders no description line when the result has none and its ecosystem has no fallback", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({ title: "Bare Result", description: "", ecosystem: "collector" }),
+    ]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "bare" } });
+
+    const option = await screen.findByRole("option", { name: /Bare Result/i });
+    expect(option.querySelector(".td-search__result-description")).toHaveTextContent("");
   });
 
   it("omits the stability pill when a result has no stability (Java Agent items)", async () => {
@@ -175,6 +197,51 @@ describe("GlobalSearch", () => {
     expect(screen.getByText(/Showing 10 of 23 matches/i)).toBeInTheDocument();
   });
 
+  it("links the overflow footer to the results page for the typed query", async () => {
+    const many = Array.from({ length: 23 }, (_, i) =>
+      makeResult({ title: `Result ${i + 1}`, path: `/r/${i + 1}` })
+    );
+    mockedSearch.mockResolvedValueOnce(many);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: " http client " } });
+    await screen.findByRole("option", { name: /\bResult 1\b/i });
+
+    const seeAll = screen.getByRole("link", { name: "See all 23 results" });
+    expect(seeAll).toHaveAttribute("href", "/search?q=http+client");
+
+    fireEvent.click(seeAll);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("hides the results-page link while a newer query is pending", async () => {
+    const results = (count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        makeResult({ title: `Result ${i + 1}`, path: `/r/${i + 1}` })
+      );
+    mockedSearch.mockResolvedValueOnce(results(23)).mockResolvedValueOnce(results(12));
+    renderSearch();
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "http" } });
+    await screen.findByRole("link", { name: "See all 23 results" });
+
+    // The footer still counts the "http" matches until the new query settles, so a link here
+    // would pair "23" with the wrong query.
+    fireEvent.change(input, { target: { value: "http client" } });
+    expect(screen.queryByRole("link", { name: /See all/i })).not.toBeInTheDocument();
+
+    const seeAll = await screen.findByRole("link", { name: "See all 12 results" });
+    expect(seeAll).toHaveAttribute("href", "/search?q=http+client");
+  });
+
+  it("does not offer the results page when every match fits in the dropdown", async () => {
+    mockedSearch.mockResolvedValueOnce([makeResult()]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "kafka" } });
+    await screen.findByRole("option", { name: /Kafka Receiver/i });
+
+    expect(screen.queryByRole("link", { name: /See all/i })).not.toBeInTheDocument();
+  });
+
   it("steps through results with arrow keys and activates with Enter", async () => {
     const onSelect = vi.fn();
     mockedSearch.mockResolvedValueOnce([
@@ -194,6 +261,30 @@ describe("GlobalSearch", () => {
     fireEvent.keyDown(input, { key: "Enter" });
 
     expect(onSelect).toHaveBeenCalledWith("/r/3");
+  });
+
+  it("does not activate previous results while a new query is pending", async () => {
+    const onSelect = vi.fn();
+    const oldResult = makeResult({ title: "Old query result", path: "/old" });
+    mockedSearch.mockImplementation((query) =>
+      query === "old" ? Promise.resolve([oldResult]) : new Promise(() => {})
+    );
+
+    renderSearch({ onSelect });
+
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "old" } });
+    const staleOption = await screen.findByRole("option", { name: /Old query result/i });
+
+    fireEvent.change(input, { target: { value: "new" } });
+    expect(staleOption).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.click(staleOption);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(mockedSearch).toHaveBeenCalledWith("new"));
+    expect(staleOption).toHaveAttribute("aria-disabled", "true");
+    expect(input).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows an empty-state message when the engine returns no matches", async () => {

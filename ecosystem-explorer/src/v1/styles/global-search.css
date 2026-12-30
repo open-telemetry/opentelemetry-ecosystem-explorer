@@ -85,9 +85,20 @@
 .td-search__suggestions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+.td-search__suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .td-search__suggest-label {
@@ -98,7 +109,7 @@
 .td-search__suggest-chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem 0.5rem;
+  padding: 0.25rem 0.625rem;
   font-size: var(--td-fs-xs);
   font-weight: 600;
   border-radius: 999px;
@@ -106,7 +117,6 @@
   color: hsl(var(--cover-block-fg-hsl));
   text-decoration: none;
   border: 1px solid hsl(var(--cover-block-fg-hsl) / 0.15);
-  cursor: pointer;
 }
 
 .td-search__suggest-chip:hover,
@@ -114,6 +124,11 @@
   background-color: hsl(var(--otel-orange-hsl) / 0.25);
   border-color: hsl(var(--otel-orange-hsl) / 0.6);
   color: hsl(var(--cover-block-fg-hsl));
+}
+
+.td-search__suggest-chip:focus-visible {
+  outline: 2px solid hsl(var(--otel-orange-hsl));
+  outline-offset: 2px;
 }
 
 .td-search__results {
@@ -209,4 +224,17 @@
   text-align: center;
   font-size: var(--td-fs-xs);
   color: hsl(var(--muted-foreground-hsl));
+}
+
+/* Foreground rather than --primary-hsl: the brand blue is under 3:1 on the dark
+   theme's card surface, below WCAG AA for text this small. */
+.td-search__result-footer-link {
+  font-weight: 600;
+  color: hsl(var(--foreground-hsl));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.td-search__result-footer-link:hover,
+.td-search__result-footer-link:focus-visible {
+  text-decoration-color: hsl(var(--otel-orange-hsl));
 }

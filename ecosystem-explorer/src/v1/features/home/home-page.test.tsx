@@ -16,7 +16,7 @@
 import { render, screen } from "@testing-library/react";
 import i18n from "i18next";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { HomeV1 } from "./home-page";
 
 function renderHome() {
@@ -28,25 +28,11 @@ function renderHome() {
 }
 
 describe("HomeV1 (composition)", () => {
-  beforeEach(() => {
-    // Stub the feed fetch so RecentActivityRail renders the empty-list path
-    // deterministically (no network access from jsdom).
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ generatedAt: "2026-05-13T00:00:00Z", items: [] }),
-      })
-    );
-  });
-
   // GlobalSearch hydrates its initial query from sessionStorage. Cleared
   // between tests so a typed-in query from a future test doesn't leak into
   // the next renderHome() and trigger a real engine fetch.
   afterEach(() => {
     window.sessionStorage.clear();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
   });
 
   it("renders exactly one CoverBlock with title containing 'OpenTelemetry' and 'Ecosystem Explorer'", () => {
@@ -81,42 +67,30 @@ describe("HomeV1 (composition)", () => {
     expect(secondary).toHaveClass("td-btn--lg");
   });
 
-  it("co-mounts SignalsRow and RecentActivityRail inside a single labelled box", () => {
+  it("omits RecentActivityRail until a generated activity feed is available", () => {
     const { container } = renderHome();
 
-    const sections = Array.from(container.querySelectorAll("section[aria-label]")).map((el) =>
-      el.getAttribute("aria-label")
-    );
-
-    // Shipped section wrappers above used aria-labelledby; the muted box
-    // co-mounting SignalsRow + RecentActivityRail is the only aria-label one.
-    expect(sections).toEqual(["Signals and recent activity"]);
+    expect(screen.queryByRole("heading", { name: /Recent activity/i })).not.toBeInTheDocument();
+    expect(container.querySelector(".td-two-col")).toBeNull();
   });
 
-  it("renders the StatsBand below the CoverBlock", () => {
+  it("renders the EcosystemsGrid directly below the CoverBlock", () => {
     const { container } = renderHome();
-    const band = container.querySelector(".td-stats-band");
-    expect(band).not.toBeNull();
-    expect(band).toHaveAttribute("aria-labelledby", "stats-band-title");
-  });
-
-  it("renders the EcosystemsGrid below the StatsBand", () => {
-    const { container } = renderHome();
-    const grid = container.querySelector(".td-ecosystems-grid");
-    expect(grid).not.toBeNull();
+    const grid = container.querySelector(".td-cover-block + .td-ecosystems-grid");
     expect(grid).toHaveAttribute("aria-labelledby", "ecosystems-grid-title");
   });
 
-  it("renders the SignalsRow below the EcosystemsGrid", () => {
+  it("shows no counts or versions", () => {
     const { container } = renderHome();
-    const row = container.querySelector(".td-signals-row");
-    expect(row).not.toBeNull();
-    expect(row).toHaveAttribute("aria-labelledby", "signals-row-title");
+    expect(container.textContent).not.toMatch(/\d/);
   });
 
-  it("renders the RecentActivityRail next to the SignalsRow inside the muted box", () => {
+  it("puts the search before the CTAs", () => {
     renderHome();
-    expect(screen.getByRole("heading", { level: 3, name: /Recent activity/i })).toBeInTheDocument();
+    const cta = screen.getByRole("link", { name: "Browse components" });
+    expect(
+      screen.getByRole("combobox").compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("renders the GlobalSearch combobox inside the CoverBlock", () => {

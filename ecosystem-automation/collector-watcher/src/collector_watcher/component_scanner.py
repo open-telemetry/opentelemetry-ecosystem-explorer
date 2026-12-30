@@ -43,7 +43,7 @@ class ComponentScanner:
     ]
 
     # Directories that contain nested components (subtypes)
-    NESTED_COMPONENT_DIRS = {"encoding", "observer", "storage"}
+    NESTED_COMPONENT_DIRS = {"dbauth", "encoding", "observer", "storage", "tailstorage"}
 
     def __init__(self, repo_path: str):
         """
@@ -101,7 +101,7 @@ class ComponentScanner:
         Args:
             nested_dir: Path to the nested directory
             component_type: Type of component (e.g., extension)
-            subtype: Subtype name (e.g., encoding, observer, storage)
+            subtype: Subtype name (e.g., dbauth, encoding, observer, storage, tailstorage)
 
         Returns:
             List of component dictionaries with subtype field set
