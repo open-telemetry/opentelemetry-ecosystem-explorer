@@ -80,8 +80,12 @@ kept in `index.json`. Every release is listed, prereleases included, because eve
 python-contrib version so far is a beta. `supports_metrics` and `semantic_convention_status` are
 published exactly as the registry has them: `null` means upstream does not say, and is never turned
 into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
-release that has none, such as one extracted before the field existed. The published fields are
-listed in `PACKAGE_FIELDS` in `python_builder.py`.
+release that has none, such as one extracted before the field existed. It also lists
+`instrumented_libraries`, the names of the libraries a package instruments (from both `instruments`
+and `instruments-any`, sorted, without duplicates), so the list page can search and filter on them
+without fetching every package file. It is `[]` for a package that instruments no library. Version
+ranges stay in the package file. The published fields are listed in `PACKAGE_FIELDS` in
+`python_builder.py`.
 
 ## Usage
 
