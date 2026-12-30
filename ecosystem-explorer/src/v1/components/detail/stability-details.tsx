@@ -43,15 +43,29 @@ function pillClass(level: string): string {
 }
 
 export function StabilityDetails({ stability }: StabilityDetailsProps) {
-  const { t } = useTranslation("collector");
+  const { t, i18n } = useTranslation("collector");
   const levels = Object.keys(stability ?? {});
   const signals = Array.from(new Set(Object.values(stability ?? {}).flat()));
   const levelOf = (signal: string) =>
     levels.find((level) => stability?.[level]?.includes(signal)) ?? null;
-  // Known signals reuse the translated card badge labels; anything else falls
-  // back to the registry name.
-  const signalLabel = (signal: string) =>
-    t(`card.badges.${signal}.label`, { defaultValue: signal.replace(/_/g, " ") });
+  // Signals reuse the translated card badge labels. Connector pairs
+  // (`logs_to_metrics`) join the labels of both ends, and the `extension`
+  // pseudo-signal has its own label. Anything else falls back to the registry
+  // name.
+  const badgeLabel = (signal: string) => {
+    const key = `card.badges.${signal}.label`;
+    return i18n.exists(key, { ns: "collector" }) ? t(key) : null;
+  };
+  const signalLabel = (signal: string) => {
+    if (signal === "extension") return t("detail.signalLabels.extension");
+    const direct = badgeLabel(signal);
+    if (direct) return direct;
+    const [from, to, ...rest] = signal.split("_to_");
+    const fromLabel = from && badgeLabel(from);
+    const toLabel = to && badgeLabel(to);
+    if (rest.length === 0 && fromLabel && toLabel) return `${fromLabel} → ${toLabel}`;
+    return signal.replace(/_/g, " ");
+  };
   const label = (level: string) =>
     t(`detail.stabilityLabels.${level.toLowerCase()}`, { defaultValue: level });
 

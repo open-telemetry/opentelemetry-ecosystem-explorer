@@ -72,6 +72,35 @@ describe("StabilityDetails", () => {
     }
   });
 
+  it("translates connector pairs and the extension signal", async () => {
+    const collectorEs = await import("../../../../public/locales/es/collector.json");
+    i18n.addResourceBundle("es", "collector", collectorEs.default, true, true);
+    await i18n.changeLanguage("es");
+
+    try {
+      render(
+        <StabilityDetails
+          stability={{ alpha: ["logs_to_metrics", "traces_to_foo"], beta: ["extension"] }}
+        />
+      );
+
+      expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
+        "Registros → Métricas",
+        "traces to foo",
+        "Extensión",
+      ]);
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
+  it("labels connector pairs from the English badge labels", () => {
+    render(<StabilityDetails stability={{ alpha: ["logs_to_metrics"], beta: ["extension"] }} />);
+
+    expect(screen.getByRole("columnheader", { name: "Logs → Metrics" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Extension" })).toBeInTheDocument();
+  });
+
   it("replaces underscores in signal names", () => {
     render(<StabilityDetails stability={{ development: ["entity_events"] }} />);
 
