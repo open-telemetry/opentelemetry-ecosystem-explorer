@@ -3,7 +3,7 @@
   "packages": [
     {
       "conformance": {
-        "hash": "f9d66cd3d239",
+        "hash": "8b73dd9c1381",
         "registry_ref": "v1.46.0",
         "scenario_classes": [
           "console",

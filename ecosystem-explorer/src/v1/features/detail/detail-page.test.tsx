@@ -425,7 +425,7 @@ describe("CollectorDetailPageV1", () => {
     mockHooks();
 
     renderAtRoute("/collector/components/core/otlpreceiver#attributes");
-    await user.click(screen.getByRole("link", { name: "Stability" }));
+    await user.click(screen.getByRole("button", { name: "Stability" }));
 
     expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
       "aria-selected",

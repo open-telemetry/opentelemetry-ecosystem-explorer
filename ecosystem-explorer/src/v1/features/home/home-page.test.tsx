@@ -74,25 +74,23 @@ describe("HomeV1 (composition)", () => {
     expect(container.querySelector(".td-two-col")).toBeNull();
   });
 
-  it("renders the StatsBand below the CoverBlock", () => {
+  it("renders the EcosystemsGrid directly below the CoverBlock", () => {
     const { container } = renderHome();
-    const band = container.querySelector(".td-stats-band");
-    expect(band).not.toBeNull();
-    expect(band).toHaveAttribute("aria-labelledby", "stats-band-title");
-  });
-
-  it("renders the EcosystemsGrid below the StatsBand", () => {
-    const { container } = renderHome();
-    const grid = container.querySelector(".td-ecosystems-grid");
-    expect(grid).not.toBeNull();
+    const grid = container.querySelector(".td-cover-block + .td-ecosystems-grid");
     expect(grid).toHaveAttribute("aria-labelledby", "ecosystems-grid-title");
   });
 
-  it("renders the SignalsRow below the EcosystemsGrid", () => {
+  it("shows no counts or versions", () => {
     const { container } = renderHome();
-    const row = container.querySelector(".td-signals-row");
-    expect(row).not.toBeNull();
-    expect(row).toHaveAttribute("aria-labelledby", "signals-row-title");
+    expect(container.textContent).not.toMatch(/\d/);
+  });
+
+  it("puts the search before the CTAs", () => {
+    renderHome();
+    const cta = screen.getByRole("link", { name: "Browse components" });
+    expect(
+      screen.getByRole("combobox").compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("renders the GlobalSearch combobox inside the CoverBlock", () => {

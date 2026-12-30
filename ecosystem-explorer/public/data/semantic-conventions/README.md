@@ -19,9 +19,9 @@ agent-docs build.
   events cite but nothing monitors), their monitoring mode, relevant paths, and `reviewedThrough`,
   the revision accepted history covers. Later upstream changes are not yet reviewed. A `release`
   source's mark is an accepted release. A `commit` source has no releases, so its mark is a commit:
-  for client-side, the end of the import from core (the `v0.2.0-dev` preparation commit), so
-  imported definitions are not reviewed again. GenAI was a `commit` source, marked at its first
-  standalone commit, until its first release, `v0.1.0`.
+  for client-side, the end of the last reviewed range. It started at the end of the import from core
+  (the `v0.2.0-dev` preparation commit), so imported definitions are not reviewed again. GenAI was a
+  `commit` source, marked at its first standalone commit, until its first release, `v0.1.0`.
 - `releases`: keyed `{source}@{tag}` because two repositories can publish the same tag
   (`1.0.0`–`1.20.0` are spec-era; `1.21.0` onward are core). Each has its `tag`, immutable `commit`
   (absent for the frozen source), `date`, `dateBasis`, and `baseline`, the nearest ancestor release

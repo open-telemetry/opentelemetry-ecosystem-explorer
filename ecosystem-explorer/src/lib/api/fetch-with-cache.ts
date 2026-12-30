@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { getCached, setCached, isIDBAvailable, type StoreName } from "./idb-cache";
+import { getCached, setCached, schedulePrune, isIDBAvailable, type StoreName } from "./idb-cache";
 
 const inflightRequests = new Map<string, Promise<unknown>>();
 
@@ -201,6 +201,7 @@ export async function fetchWithCache<T>(
       return data;
     } finally {
       inflightRequests.delete(cacheKey);
+      schedulePrune();
     }
   })();
 

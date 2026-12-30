@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sources": {
     "semantic-conventions-genai": {
-      "cursor": null,
+      "cursor": "semantic-conventions-genai@ebe3d1fb9fdd..",
       "order": [
         "semantic-conventions-genai@ebe3d1fb9fdd.."
       ],
@@ -12,7 +12,7 @@
           "commit": "2c35770e684f65ff2eb5f84328e7360cd824d8d3",
           "kind": "range",
           "source": "semantic-conventions-genai",
-          "status": "pending"
+          "status": "complete"
         }
       }
     }

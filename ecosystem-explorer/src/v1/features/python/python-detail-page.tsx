@@ -260,8 +260,8 @@ export function PythonDetailPageV1() {
               {t("detail.install.title")}
             </h2>
             <p className="td-detail-section__lead">{t("detail.install.description")}</p>
-            <div className="flex items-center gap-2">
-              <pre className="td-example__code flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <pre className="td-example__code min-w-60 flex-1 wrap-anywhere">
                 <code>{installCommand}</code>
               </pre>
               <CopyButton
@@ -338,10 +338,10 @@ export function PythonDetailPageV1() {
                     <tbody>
                       {entryPoints.map((entryPoint, i) => (
                         <tr key={`${entryPoint.name}-${i}`} className="td-table__row">
-                          <td>
+                          <td className="max-[22rem]:wrap-anywhere">
                             <code>{entryPoint.name}</code>
                           </td>
-                          <td>
+                          <td className="wrap-anywhere">
                             <code>{entryPoint.value}</code>
                           </td>
                         </tr>

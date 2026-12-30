@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "semantic-conventions-client-side": {
+      "cursor": null,
+      "order": [
+        "semantic-conventions-client-side@83fe01b4dcf0.."
+      ],
+      "reconcile": [],
+      "revisions": {
+        "semantic-conventions-client-side@83fe01b4dcf0..": {
+          "commit": "652971d26c9a1c01819117bffc673b0e4731e546",
+          "kind": "range",
+          "source": "semantic-conventions-client-side",
+          "status": "pending"
+        }
+      }
+    }
+  }
+}

@@ -411,6 +411,14 @@ describe("JavascriptDetailPageV1", () => {
     expect(screen.getByRole("combobox", { name: "Release" })).toHaveValue("0.2.0");
   });
 
+  it.each(["Attribute coverage", "Signals"])(
+    "lets keyboard users scroll the %s conformance table",
+    (name) => {
+      renderDetail("/javascript/instrumentation/browser-instrumentation");
+      expect(screen.getByRole("region", { name })).toHaveAttribute("tabindex", "0");
+    }
+  );
+
   it("marks releases that share the latest package file in the timeline", () => {
     renderDetail("/javascript/instrumentation/browser-instrumentation");
     const timeline = screen.getByRole("region", { name: "Version history" });

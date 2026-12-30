@@ -23,9 +23,10 @@
  * the in-page H2 sections.
  */
 
-import { type MouseEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { BreakableText } from "./breakable-text";
 import type { DetailTabId } from "./tabs";
 
 export interface SiblingItem {
@@ -78,7 +79,9 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
               }`}
               aria-current={item.id === activeId ? "page" : undefined}
             >
-              <span className="td-sibling-nav__name">{item.displayName}</span>
+              <span className="td-sibling-nav__name">
+                <BreakableText value={item.displayName} />
+              </span>
               {item.name !== item.displayName && (
                 <code className="td-sibling-nav__slug">{item.name}</code>
               )}
@@ -93,7 +96,7 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
   );
 }
 
-export interface OnPageAnchor {
+export interface OnPageAnchor<TabId extends string = DetailTabId> {
   id: string;
   label: string;
   // When set, the anchor drives a tab switch via `onSelectTab` instead of a
@@ -101,45 +104,41 @@ export interface OnPageAnchor {
   // can't scroll to a hidden tab — and its hash write would collide with the
   // tab deep-link hash. Section anchors (no `tab`) stay hash links, unless the
   // list sets `preserveHash`.
-  tab?: DetailTabId;
+  tab?: TabId;
 }
 
-export interface OnPageAnchorsProps {
-  anchors: OnPageAnchor[];
+export interface OnPageAnchorsProps<TabId extends string = DetailTabId> {
+  anchors: OnPageAnchor<TabId>[];
   activeId?: string;
-  onSelectTab?: (tab: DetailTabId) => void;
-  // Scroll and focus section anchors in place, leaving the URL fragment alone.
-  // For pages where the fragment holds state (the Collector detail page keeps
-  // the selected tab there). Elsewhere anchors are native fragment links, so
-  // the section is shareable and Back undoes the jump.
+  onSelectTab?: (tab: TabId) => void;
+  // Render section anchors as buttons that scroll and focus the section in
+  // place, leaving the URL fragment alone. For pages where the fragment holds
+  // state (the Collector detail page keeps the selected tab there). Elsewhere
+  // anchors are native fragment links, so the section is shareable and Back
+  // undoes the jump.
   preserveHash?: boolean;
 }
 
 /*
  * Scroll to a section and move focus to it without touching the URL fragment.
  * Used when the fragment doubles as state (`#readme`, `#attributes`, ... pick
- * the active tab), where a plain `#id` jump would reset it. Modified clicks
- * fall through to the browser (open in a new tab, copy the link, ...).
+ * the active tab), where a plain `#id` jump would reset it.
  */
-function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-    return;
-  }
+function scrollToSection(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
-  event.preventDefault();
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
 }
 
-export function OnPageAnchors({
+export function OnPageAnchors<TabId extends string = DetailTabId>({
   anchors,
   activeId,
   onSelectTab,
   preserveHash = false,
-}: OnPageAnchorsProps) {
+}: OnPageAnchorsProps<TabId>) {
   const { t } = useTranslation("detail");
   if (anchors.length === 0) return null;
   return (
@@ -157,12 +156,12 @@ export function OnPageAnchors({
                 <button type="button" className={className} onClick={() => onSelectTab?.(tab)}>
                   {a.label}
                 </button>
+              ) : preserveHash ? (
+                <button type="button" className={className} onClick={() => scrollToSection(a.id)}>
+                  {a.label}
+                </button>
               ) : (
-                <a
-                  href={`#${a.id}`}
-                  className={className}
-                  onClick={preserveHash ? (event) => scrollToSection(event, a.id) : undefined}
-                >
+                <a href={`#${a.id}`} className={className}>
                   {a.label}
                 </a>
               )}

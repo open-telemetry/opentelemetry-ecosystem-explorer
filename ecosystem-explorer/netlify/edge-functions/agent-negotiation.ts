@@ -144,6 +144,11 @@ function isDynamicKnownRoute(pathname: string, searchParams?: URLSearchParams): 
     return true;
   }
   if (pathname === "/_dev/components") return true;
+  // V1 search results (#1544). Like /_dev/components it exists only in some builds,
+  // and the edge cannot tell which build it is serving: a Legacy deploy answers 200
+  // and the SPA renders its not-found page. It stays out of routes.json so it is
+  // not listed in the sitemap or llms.txt; the page sets its own title client-side.
+  if (pathname === "/search") return true;
   return false;
 }
 
