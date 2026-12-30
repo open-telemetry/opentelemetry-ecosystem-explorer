@@ -258,6 +258,9 @@ bun run serve                        # keeps your build and prints a warning
 bun run fetch-database --force       # goes back to the pinned releases
 ```
 
+The Java agent build needs [Weaver](https://github.com/open-telemetry/weaver) on `PATH`. Add
+`--skip-semconv` to build without it.
+
 Netlify always builds from the pinned releases. A change that touches both the builder output and
 the frontend lands in this order:
 

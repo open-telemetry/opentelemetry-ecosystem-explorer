@@ -16,80 +16,113 @@
 
 import json
 import logging
-import os
 import re
 import subprocess
-import tempfile
-from typing import Any, Dict, List, Optional, Set, Tuple
-
-import yaml
+from dataclasses import dataclass
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
+RESOLVE_TIMEOUT_SECONDS = 120
+
+
+class SemconvRegistryError(RuntimeError):
+    """Raised when Weaver cannot provide a usable semantic conventions registry."""
+
+    def __init__(self, version: str, reason: str):
+        super().__init__(
+            f"Could not resolve semantic conventions {version} with Weaver: {reason}\n"
+            "Weaver must be on PATH to build the Java agent database. "
+            "Pass --skip-semconv to build without semantic convention compliance data."
+        )
+
+
+@dataclass(frozen=True)
+class SemconvRegistry:
+    """The non-deprecated names defined by one semantic conventions version."""
+
+    attributes: frozenset[str]
+    metrics: dict[str, tuple[str, str]]
+    """Metric name to (lowercase instrument, unit)."""
+    events: frozenset[str]
+
+    @classmethod
+    def from_groups(cls, groups: list[dict[str, Any]]) -> "SemconvRegistry":
+        attributes: set[str] = set()
+        deprecated_attributes: set[str] = set()
+        metrics: dict[str, tuple[str, str]] = {}
+        events: set[str] = set()
+
+        for group in groups:
+            # Attributes carry their own deprecation, independent of the group that lists them.
+            for attribute in group.get("attributes") or []:
+                target = deprecated_attributes if attribute.get("deprecated") else attributes
+                target.add(attribute["name"])
+
+            if group.get("deprecated"):
+                continue
+            if group.get("type") == "metric":
+                metrics[group["metric_name"]] = (group["instrument"].lower(), group["unit"])
+            elif group.get("type") == "event":
+                events.add(group["name"])
+
+        return cls(frozenset(attributes - deprecated_attributes), metrics, frozenset(events))
+
 
 class SemconvEnricher:
-    """Enriches instrumentation metadata with Semantic Convention compliance information using Weaver."""
+    """Marks telemetry that complies with the semantic conventions, as resolved by Weaver.
+
+    Share one instance across a build: resolved registries are cached per semconv version.
+    """
 
     DEFAULT_SEMCONV_VERSION = "1.44.0"
-    TARGET_WEAVER_VERSION = "0.26.1"
 
     def __init__(self, weaver_path: str = "weaver"):
         """Args:
         weaver_path: Path to the weaver executable.
         """
         self.weaver_path = weaver_path
-        self._semconv_metrics_cache: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        self._registries: dict[str, SemconvRegistry] = {}
 
-    def enrich_inventory(self, inventory_data: Dict[str, Any]) -> None:
-        """Enriches an entire inventory in a single-shot batch per Semantic Convention version.
+    def enrich_inventory(self, inventory_data: dict[str, Any]) -> None:
+        """Adds `semconv_compliance` to the compliant telemetry of an inventory, in place.
 
         Args:
             inventory_data: Transformed inventory data.
+
+        Raises:
+            SemconvRegistryError: If a registry cannot be resolved. The inventory is left untouched.
         """
-        all_instrumentations = []
-        for key in ["libraries", "custom"]:
-            if key in inventory_data and inventory_data[key]:
-                all_instrumentations.extend(inventory_data[key])
+        by_version: dict[str, list[dict[str, Any]]] = {}
+        for key in ("libraries", "custom"):
+            for inst in inventory_data.get(key) or []:
+                if not inst.get("telemetry"):
+                    continue
+                schema_url = (inst.get("scope") or {}).get("schema_url")
+                version = self._extract_version(schema_url) or self.DEFAULT_SEMCONV_VERSION
+                by_version.setdefault(version, []).append(inst)
 
-        if not all_instrumentations:
-            return
+        # Resolve every version before annotating, so a failure never leaves partial annotations.
+        registries = {version: self._get_registry(version) for version in by_version}
 
-        by_version: Dict[str, List[Dict[str, Any]]] = {}
-        for inst in all_instrumentations:
-            if not inst.get("telemetry"):
-                continue
-            schema_url = inst.get("scope", {}).get("schema_url", "")
-            version = self._extract_version(schema_url) or self.DEFAULT_SEMCONV_VERSION
-            by_version.setdefault(version, []).append(inst)
+        for version, instrumentations in by_version.items():
+            for inst in instrumentations:
+                self._annotate_instrumentation(inst, registries[version], version)
 
-        for version, insts in by_version.items():
-            logger.info(
-                f"Running semconv compliance check for {len(insts)} instrumentations using Weaver "
-                f"(version {version})..."
-            )
-            semconv_metrics = self._get_semconv_metrics(version)
-            with tempfile.TemporaryDirectory() as temp_dir:
-                group_mappings = self._prepare_weaver_registry_batch(temp_dir, insts, version)
-                try:
-                    unresolved_attrs = self._run_weaver_check(temp_dir)
-                    self._apply_compliance_metadata_batch(
-                        insts, group_mappings, unresolved_attrs, semconv_metrics, version
-                    )
-                except Exception as e:
-                    logger.warning(f"Failed to run semconv compliance check for version {version}: {e}")
-
-    def _extract_version(self, schema_url: str) -> Optional[str]:
+    def _extract_version(self, schema_url: Optional[str]) -> Optional[str]:
         """Extracts the version from an OpenTelemetry schema URL."""
         if not schema_url:
             return None
         match = re.search(r"/schemas/(\d+\.\d+\.\d+)", schema_url)
         return match.group(1) if match else None
 
-    def _get_semconv_metrics(self, version: str) -> Dict[str, Dict[str, Any]]:
-        """Resolves official semconv metrics for the specified version using Weaver."""
-        if version in self._semconv_metrics_cache:
-            return self._semconv_metrics_cache[version]
+    def _get_registry(self, version: str) -> SemconvRegistry:
+        if version not in self._registries:
+            self._registries[version] = self._resolve_registry(version)
+        return self._registries[version]
 
+    def _resolve_registry(self, version: str) -> SemconvRegistry:
+        logger.info(f"Resolving semantic conventions {version} with Weaver")
         cmd = [
             self.weaver_path,
             "registry",
@@ -100,164 +133,66 @@ class SemconvEnricher:
             "json",
             "--skip-policies",
         ]
-        metrics: Dict[str, Dict[str, Any]] = {}
         try:
             result = subprocess.run(  # noqa: S603
-                cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=RESOLVE_TIMEOUT_SECONDS,
             )
-            if result.returncode == 0 and result.stdout:
-                data = json.loads(result.stdout)
-                for g in data.get("groups", []):
-                    if g.get("type") == "metric":
-                        name = g.get("metric_name") or g.get("id", "").replace("metric.", "")
-                        metrics[name] = {
-                            "instrument": (g.get("instrument") or "").lower(),
-                            "unit": g.get("unit") or "",
-                        }
-        except Exception as e:
-            logger.warning(f"Could not resolve official semconv metrics for version {version}: {e}")
+        except subprocess.TimeoutExpired as e:
+            raise SemconvRegistryError(version, f"timed out after {RESOLVE_TIMEOUT_SECONDS} seconds") from e
+        except OSError as e:
+            raise SemconvRegistryError(version, f"could not run '{self.weaver_path}': {e}") from e
 
-        self._semconv_metrics_cache[version] = metrics
-        return metrics
+        if result.returncode != 0:
+            raise SemconvRegistryError(version, f"exit code {result.returncode}: {result.stderr.strip()}")
 
-    def _prepare_weaver_registry_batch(
-        self, registry_dir: str, instrumentations: List[Dict[str, Any]], version: str
-    ) -> Dict[str, Any]:
-        """Prepares a Weaver-compatible registry directory for a batch of instrumentations.
-
-        Returns a mapping of group_id to the underlying metric/span dictionary.
-        """
-        manifest = {
-            "name": "semconv-batch-check",
-            "schema_url": "https://explorer.opentelemetry.io/schemas/batch-check",
-            "dependencies": [
-                {
-                    "name": "otel",
-                    "schema_url": f"https://opentelemetry.io/schemas/{version}",
-                    "registry_path": f"https://github.com/open-telemetry/semantic-conventions@v{version}[model]",
-                }
-            ],
-        }
-        with open(os.path.join(registry_dir, "manifest.yaml"), "w", encoding="utf-8") as f:
-            yaml.dump(manifest, f)
-
-        groups = []
-        group_mappings: Dict[str, Any] = {}
-
-        for inst in instrumentations:
-            inst_name = inst.get("name", "unknown")
-            for entry_idx, entry in enumerate(inst.get("telemetry", [])):
-                for metric_idx, metric in enumerate(entry.get("metrics") or []):
-                    metric_name = metric.get("name")
-                    group_id = f"{inst_name}.m_{entry_idx}_{metric_idx}"
-                    group_mappings[group_id] = {"kind": "metric", "data": metric}
-                    groups.append(
-                        {
-                            "id": group_id,
-                            "type": "metric",
-                            "metric_name": metric_name,
-                            "brief": metric.get("description") or f"Metric {metric_name}",
-                            "instrument": (metric.get("instrument") or "histogram").lower(),
-                            "unit": metric.get("unit") or "1",
-                            "stability": "stable",
-                            "attributes": [
-                                {"ref": a.get("name")} for a in metric.get("attributes") or [] if a.get("name")
-                            ],
-                        }
-                    )
-
-                for span_idx, span in enumerate(entry.get("spans") or []):
-                    span_kind = (span.get("span_kind") or "SERVER").lower()
-                    group_id = f"{inst_name}.s_{entry_idx}_{span_idx}"
-                    group_mappings[group_id] = {"kind": "span", "data": span}
-                    groups.append(
-                        {
-                            "id": group_id,
-                            "type": "span",
-                            "brief": f"Span for {inst_name}",
-                            "span_kind": span_kind,
-                            "stability": "stable",
-                            "attributes": [
-                                {"ref": a.get("name")} for a in span.get("attributes") or [] if a.get("name")
-                            ],
-                        }
-                    )
-
-        if groups:
-            with open(os.path.join(registry_dir, "telemetry.yaml"), "w", encoding="utf-8") as f:
-                yaml.dump({"groups": groups}, f)
-
-        return group_mappings
-
-    def _run_weaver_check(self, registry_dir: str) -> Set[Tuple[str, str]]:
-        """Runs weaver registry check and returns a set of (group_id, attribute_ref) that failed."""
-        cmd = [self.weaver_path, "registry", "check", "-r", registry_dir, "--diagnostic-format", "json"]
         try:
-            result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=60)  # noqa: S603
-        except subprocess.TimeoutExpired:
-            logger.warning(
-                f"Weaver registry check timed out after 60 seconds for {registry_dir}; skipping semconv enrichment."
-            )
-            return set()
+            data = json.loads(result.stdout)
+        except json.JSONDecodeError as e:
+            raise SemconvRegistryError(version, f"output is not valid JSON: {e}") from e
 
-        unresolved_attrs: Set[Tuple[str, str]] = set()
+        groups = data.get("groups") if isinstance(data, dict) else None
+        if not groups:
+            raise SemconvRegistryError(version, "output contains no groups")
 
-        output_text = f"{result.stdout or ''}\n{result.stderr or ''}"
-        diag_start = output_text.find("[")
-        if diag_start != -1:
-            try:
-                diags, _ = json.JSONDecoder().raw_decode(output_text[diag_start:])
-                for d in diags:
-                    compound = d.get("error", {}).get("Resolver", {}).get("CompoundError", [])
-                    for c in compound:
-                        if "UnresolvedAttributeRef" in c:
-                            info = c["UnresolvedAttributeRef"]
-                            gid = info.get("group_id")
-                            aref = info.get("attribute_ref")
-                            if gid and aref:
-                                unresolved_attrs.add((gid, aref))
-            except Exception as e:
-                logger.debug(f"Failed to parse Weaver JSON diagnostics: {e}")
+        try:
+            return SemconvRegistry.from_groups(groups)
+        except (KeyError, TypeError, AttributeError) as e:
+            raise SemconvRegistryError(version, f"output has an unexpected shape: {e!r}") from e
 
-        return unresolved_attrs
+    def _annotate_instrumentation(self, inst: dict[str, Any], registry: SemconvRegistry, version: str) -> None:
+        for entry in inst["telemetry"]:
+            for metric in entry.get("metrics") or []:
+                attributes_ok = self._annotate_attributes(metric, registry, version)
+                signature = ((metric.get("instrument") or "").lower(), metric.get("unit"))
+                if attributes_ok and registry.metrics.get(metric.get("name")) == signature:
+                    self._mark_compliant(metric, version)
 
-    def _apply_compliance_metadata_batch(
-        self,
-        instrumentations: List[Dict[str, Any]],
-        group_mappings: Dict[str, Any],
-        unresolved_attrs: Set[Tuple[str, str]],
-        semconv_metrics: Dict[str, Dict[str, Any]],
-        version: str,
-    ) -> None:
-        """Applies batch compliance results back to individual instrumentation data."""
-        for gid, mapping in group_mappings.items():
-            kind = mapping["kind"]
-            item = mapping["data"]
+            for span in entry.get("spans") or []:
+                # Spans have no name to look up, so one without attributes gives nothing to judge.
+                if self._annotate_attributes(span, registry, version) and span.get("attributes"):
+                    self._mark_compliant(span, version)
 
-            attrs = item.get("attributes") or []
-            item_attrs_valid = True if attrs else False
+            for event in entry.get("events") or []:
+                if self._annotate_attributes(event, registry, version) and event.get("name") in registry.events:
+                    self._mark_compliant(event, version)
 
-            for attr in attrs:
-                aname = attr.get("name")
-                if not aname:
-                    continue
-                if (gid, aname) not in unresolved_attrs:
-                    if version not in attr.setdefault("semconv_compliance", []):
-                        attr["semconv_compliance"].append(version)
-                else:
-                    item_attrs_valid = False
+    def _annotate_attributes(self, item: dict[str, Any], registry: SemconvRegistry, version: str) -> bool:
+        """Marks the compliant attributes of an item and returns whether all of them are."""
+        all_compliant = True
+        for attribute in item.get("attributes") or []:
+            if attribute.get("name") in registry.attributes:
+                self._mark_compliant(attribute, version)
+            else:
+                all_compliant = False
+        return all_compliant
 
-            if kind == "metric":
-                mname = item.get("name")
-                minst = (item.get("instrument") or "").lower()
-                # A metric is compliant if defined in semconv with matching instrument and attributes are valid
-                if mname in semconv_metrics:
-                    sc_metric = semconv_metrics[mname]
-                    if minst == sc_metric["instrument"] and (not attrs or item_attrs_valid):
-                        if version not in item.setdefault("semconv_compliance", []):
-                            item["semconv_compliance"].append(version)
-            elif kind == "span":
-                # A span is compliant if it defines attributes and all resolve against semconv
-                if attrs and item_attrs_valid:
-                    if version not in item.setdefault("semconv_compliance", []):
-                        item["semconv_compliance"].append(version)
+    @staticmethod
+    def _mark_compliant(item: dict[str, Any], version: str) -> None:
+        versions = item.setdefault("semconv_compliance", [])
+        if version not in versions:
+            versions.append(version)

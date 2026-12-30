@@ -29,6 +29,7 @@ from explorer_db_builder.main import (
     run_builder,
     run_javaagent_builder,
 )
+from explorer_db_builder.semconv_enricher import SemconvEnricher, SemconvRegistryError
 from semantic_version import Version
 
 
@@ -111,8 +112,24 @@ class TestProcessVersion:
         mock_db_writer.write_libraries.return_value = {"lib1": "hash1"}
         mock_db_writer.write_version_bundle.return_value = "bundlehash"
 
-        process_version(version, mock_inventory_manager, mock_db_writer)
+        process_version(version, mock_inventory_manager, mock_db_writer, semconv_enricher=SemconvEnricher())
         mock_semconv_enricher.assert_called_once()
+
+    def test_process_version_propagates_enricher_error(
+        self, mock_inventory_manager, mock_db_writer, mock_semconv_enricher
+    ):
+        mock_inventory_manager.load_versioned_inventory.return_value = {
+            "file_format": 0.2,
+            "libraries": [{"name": "lib1"}],
+        }
+        mock_semconv_enricher.side_effect = SemconvRegistryError("1.44.0", "boom")
+
+        with pytest.raises(SemconvRegistryError, match="boom"):
+            process_version(
+                Version("2.0.0"), mock_inventory_manager, mock_db_writer, semconv_enricher=SemconvEnricher()
+            )
+
+        mock_db_writer.write_libraries.assert_not_called()
 
     def test_process_version_success(self, mock_inventory_manager, mock_db_writer):
         version = Version("2.0.0")
@@ -243,6 +260,46 @@ class TestRunJavaagentBuilder:
         exit_code = run_javaagent_builder(mock_inventory_manager, mock_db_writer)
 
         assert exit_code == 1
+
+    def test_run_builder_shares_one_enricher_across_versions(self, mock_inventory_manager, mock_db_writer):
+        mock_inventory_manager.list_versions.return_value = [Version("2.0.0"), Version("1.0.0")]
+        mock_inventory_manager.load_versioned_inventory.return_value = {
+            "file_format": 0.2,
+            "libraries": [{"name": "lib1"}],
+        }
+
+        with patch("explorer_db_builder.main.SemconvEnricher") as mock_enricher_class:
+            exit_code = run_javaagent_builder(mock_inventory_manager, mock_db_writer)
+
+        assert exit_code == 0
+        mock_enricher_class.assert_called_once_with()
+        assert mock_enricher_class.return_value.enrich_inventory.call_count == 2
+
+    def test_run_builder_skip_semconv(self, mock_inventory_manager, mock_db_writer, mock_semconv_enricher):
+        mock_inventory_manager.list_versions.return_value = [Version("2.0.0")]
+        mock_inventory_manager.load_versioned_inventory.return_value = {
+            "file_format": 0.2,
+            "libraries": [{"name": "lib1"}],
+        }
+
+        exit_code = run_javaagent_builder(mock_inventory_manager, mock_db_writer, skip_semconv=True)
+
+        assert exit_code == 0
+        mock_semconv_enricher.assert_not_called()
+
+    def test_run_builder_fails_on_enricher_error(self, mock_inventory_manager, mock_db_writer, mock_semconv_enricher):
+        mock_inventory_manager.list_versions.return_value = [Version("2.0.0")]
+        mock_inventory_manager.load_versioned_inventory.return_value = {
+            "file_format": 0.2,
+            "libraries": [{"name": "lib1"}],
+        }
+        mock_semconv_enricher.side_effect = SemconvRegistryError("1.44.0", "boom")
+
+        exit_code = run_javaagent_builder(mock_inventory_manager, mock_db_writer)
+
+        assert exit_code == 1
+        mock_db_writer.write_libraries.assert_not_called()
+        mock_db_writer.write_version_list.assert_not_called()
 
     def test_run_builder_processes_all_versions(self, mock_inventory_manager, mock_db_writer):
         versions = [Version("3.0.0"), Version("2.0.0"), Version("1.0.0")]
@@ -599,12 +656,15 @@ class TestMain:
         mock_args.ecosystem = "all"
         mock_args.collector_audit_report = None
         mock_args.emit_archives = None
+        mock_args.skip_semconv = False
         mock_parse_args.return_value = mock_args
         mock_run_builder.return_value = 0
 
         main()
 
-        mock_run_builder.assert_called_once_with(clean=False, ecosystem="all", collector_audit_report=None)
+        mock_run_builder.assert_called_once_with(
+            clean=False, ecosystem="all", collector_audit_report=None, skip_semconv=False
+        )
         mock_exit.assert_called_once_with(0)
 
     @patch("explorer_db_builder.main.run_builder")
@@ -618,12 +678,15 @@ class TestMain:
         mock_args.ecosystem = "all"
         mock_args.collector_audit_report = None
         mock_args.emit_archives = None
+        mock_args.skip_semconv = False
         mock_parse_args.return_value = mock_args
         mock_run_builder.return_value = 1
 
         main()
 
-        mock_run_builder.assert_called_once_with(clean=False, ecosystem="all", collector_audit_report=None)
+        mock_run_builder.assert_called_once_with(
+            clean=False, ecosystem="all", collector_audit_report=None, skip_semconv=False
+        )
         mock_exit.assert_called_once_with(1)
 
     @patch("explorer_db_builder.main.run_builder")
@@ -637,12 +700,15 @@ class TestMain:
         mock_args.ecosystem = "all"
         mock_args.collector_audit_report = None
         mock_args.emit_archives = None
+        mock_args.skip_semconv = False
         mock_parse_args.return_value = mock_args
         mock_run_builder.return_value = 0
 
         main()
 
-        mock_run_builder.assert_called_once_with(clean=True, ecosystem="all", collector_audit_report=None)
+        mock_run_builder.assert_called_once_with(
+            clean=True, ecosystem="all", collector_audit_report=None, skip_semconv=False
+        )
         mock_exit.assert_called_once_with(0)
 
     @patch("explorer_db_builder.main.run_builder")
@@ -657,13 +723,28 @@ class TestMain:
         mock_args.ecosystem = "collector"
         mock_args.collector_audit_report = None
         mock_args.emit_archives = None
+        mock_args.skip_semconv = False
         mock_parse_args.return_value = mock_args
         mock_run_builder.return_value = 0
 
         main()
 
-        mock_run_builder.assert_called_once_with(clean=False, ecosystem="collector", collector_audit_report=None)
+        mock_run_builder.assert_called_once_with(
+            clean=False, ecosystem="collector", collector_audit_report=None, skip_semconv=False
+        )
         mock_exit.assert_called_once_with(0)
+
+    @patch("explorer_db_builder.main.run_builder", return_value=0)
+    def test_main_with_skip_semconv_flag(self, mock_run_builder, monkeypatch):
+        monkeypatch.setattr("sys.argv", ["explorer-db-builder", "--skip-semconv"])
+
+        with pytest.raises(SystemExit) as excinfo:
+            builder_main.main()
+
+        assert excinfo.value.code == 0
+        mock_run_builder.assert_called_once_with(
+            clean=False, ecosystem="all", collector_audit_report=None, skip_semconv=True
+        )
 
     @patch("explorer_db_builder.main.snapshot_digests")
     @patch("explorer_db_builder.main.emit_archives")
@@ -755,6 +836,7 @@ class TestMain:
         mock_args.ecosystem = "all"
         mock_args.collector_audit_report = None
         mock_args.emit_archives = None
+        mock_args.skip_semconv = False
         mock_parse_args.return_value = mock_args
         mock_run_builder.return_value = 0
 
@@ -891,9 +973,15 @@ class TestRunBuilderOrchestrator:
 
         run_builder(clean=True)
 
-        mock_java.assert_called_once_with(clean=True)
+        mock_java.assert_called_once_with(clean=True, skip_semconv=False)
         mock_config.assert_called_once_with(clean=True)
         mock_collector.assert_called_once_with(clean=True, audit_report_path=None)
+
+    @patch("explorer_db_builder.main.run_javaagent_builder", return_value=0)
+    def test_skip_semconv_passed_to_javaagent(self, mock_java):
+        run_builder(ecosystem="javaagent", skip_semconv=True)
+
+        mock_java.assert_called_once_with(clean=False, skip_semconv=True)
 
     @patch("explorer_db_builder.main.run_collector_builder")
     @patch("explorer_db_builder.main.run_configuration_builder")
@@ -1079,7 +1167,9 @@ def test_cli_accepts_javascript_ecosystem(mock_exit, mock_run_builder, monkeypat
 
     main()
 
-    mock_run_builder.assert_called_once_with(clean=False, ecosystem="javascript", collector_audit_report=None)
+    mock_run_builder.assert_called_once_with(
+        clean=False, ecosystem="javascript", collector_audit_report=None, skip_semconv=False
+    )
     mock_exit.assert_called_once_with(0)
 
 
@@ -1093,5 +1183,7 @@ def test_cli_accepts_python_ecosystem(mock_exit, mock_run_builder, monkeypatch):
 
     main()
 
-    mock_run_builder.assert_called_once_with(clean=False, ecosystem="python", collector_audit_report=None)
+    mock_run_builder.assert_called_once_with(
+        clean=False, ecosystem="python", collector_audit_report=None, skip_semconv=False
+    )
     mock_exit.assert_called_once_with(0)
