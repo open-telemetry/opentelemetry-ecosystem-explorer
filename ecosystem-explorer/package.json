@@ -73,12 +73,12 @@
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "typescript-json-schema": "0.68.0",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "1.12.0",
     "vitest": "5.1.2"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2"
   }
 }
