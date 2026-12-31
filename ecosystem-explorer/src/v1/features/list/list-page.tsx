@@ -152,10 +152,6 @@ function sortRows(rows: ListRow[], sort: ListFilters["sort"]): ListRow[] {
         STABILITY_RANK[b.stability] - STABILITY_RANK[a.stability] ||
         a.displayName.localeCompare(b.displayName)
     );
-  } else if (sort === "updated") {
-    // No per-row updated timestamp in v1 data — fall back to name order so
-    // the view is still stable. When the data layer adds it, key off it here.
-    sorted.sort((a, b) => a.displayName.localeCompare(b.displayName));
   } else {
     sorted.sort((a, b) => a.displayName.localeCompare(b.displayName));
   }

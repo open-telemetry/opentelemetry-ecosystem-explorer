@@ -109,16 +109,17 @@ describe("DensityToggle", () => {
 describe("SortDropdown", () => {
   it("renders one option per sort mode", () => {
     renderSortDropdown();
-    expect(screen.getByRole("option", { name: "Name" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Recently updated" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Stability" })).toBeInTheDocument();
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Name",
+      "Stability",
+    ]);
   });
 
   it("dispatches the new sort mode on change", () => {
     const onChange = vi.fn();
     renderSortDropdown({ onChange });
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "updated" } });
-    expect(onChange).toHaveBeenCalledWith("updated");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "stability" } });
+    expect(onChange).toHaveBeenCalledWith("stability");
   });
 });
 

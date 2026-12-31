@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import i18n from "i18next";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -143,12 +143,13 @@ describe("Collector ecosystem landing", () => {
     expect(nav).toHaveTextContent(/OpenTelemetry Collector/);
   });
 
-  it("renders the existing quick entries plus deprecated components", () => {
+  it("renders only the core vs. contrib and deprecated components quick entries", () => {
     useEcosystemLandingData.mockReturnValue(errorState);
     renderRouter(<CollectorLandingV1 />);
-    expect(screen.getByRole("heading", { name: /Most-used components/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Core vs\. Contrib/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Diff across versions/i })).toBeInTheDocument();
+    const quickEntries = within(screen.getByRole("region", { name: "Quick entries" }));
+    expect(
+      quickEntries.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)
+    ).toEqual(["Core vs. Contrib", "Deprecated components"]);
     expect(screen.getByRole("link", { name: /Deprecated components/i })).toHaveAttribute(
       "href",
       "/collector/components?version=deprecated"
