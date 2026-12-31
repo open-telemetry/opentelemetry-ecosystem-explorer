@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import { StatusPill } from "@/components/ui/status-pill";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import type { Distribution, Signal, StabilityFacet } from "@/v1/lib/list-filters";
 
 export interface ListRow {
@@ -64,7 +65,9 @@ export function CompactRow({ row }: CompactRowProps) {
           <strong className="td-row__name">{row.displayName}</strong>
           <code className="td-row__slug">{row.name}</code>
         </div>
-        {row.description && <p className="td-row__description">{row.description}</p>}
+        {row.description && (
+          <p className="td-row__description">{renderWithInlineCode(row.description)}</p>
+        )}
       </div>
       <div className="td-row__meta">
         <span className="td-row__type">{row.type}</span>
@@ -112,7 +115,9 @@ export function CardView({ rows }: ListViewProps) {
             <StatusPill stability={row.stability} />
           </div>
           <code className="td-card__slug">{row.name}</code>
-          {row.description && <p className="td-card__description">{row.description}</p>}
+          {row.description && (
+            <p className="td-card__description">{renderWithInlineCode(row.description)}</p>
+          )}
           <div className="td-card__meta">
             <span className="td-card__type">{row.type}</span>
             {row.signals.length > 0 && (
