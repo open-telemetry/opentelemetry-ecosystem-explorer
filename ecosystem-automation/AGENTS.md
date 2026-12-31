@@ -9,6 +9,8 @@ Python pipelines that watch upstream OpenTelemetry projects and write versioned 
 - `dotnet-instrumentation-watcher/` — .NET automatic instrumentation components
 - `js-instrumentation-watcher/` — JavaScript (js-contrib) instrumentations
 - `python-instrumentation-watcher/` — Python (python-contrib) instrumentations
+- `golang-instrumentation-watcher/` — Go instrumentations. A Go module, not part of the `uv`
+  workspace; see its README for commands
 - `configuration-watcher/` — Declarative configuration schema
 - `conformance-watcher/` — Semantic-convention conformance reports
 - `explorer-db-builder/` — Builds the content-addressed database the frontend reads
@@ -42,8 +44,13 @@ versions after a schema change.
 
 ## Watcher contract
 
-Every watcher inherits from the shared base classes in `watcher-common/src/watcher_common/`. Two
-non-negotiable rules:
+Most watchers build on the shared base classes in `watcher-common/src/watcher_common/`
+(`BaseInventoryManager`, `PackageInventoryManager`, `BaseRepositoryManager`, `VersionDetector`). The
+exceptions: `collector-watcher` has its own `InventoryManager` and shares only the repository
+manager, version detector and README store; `conformance-watcher` uses only the shared HTTP session;
+`semconv-timeline-watcher` uses the repository manager and HTTP session but keeps no versioned
+inventory; `golang-instrumentation-watcher` is written in Go and shares no code. Two non-negotiable
+rules for every watcher that writes versions:
 
 - **Idempotency.** Always check whether a version is already in the inventory before processing it.
   Without this, nightly runs re-process every version and produce noisy diffs.
