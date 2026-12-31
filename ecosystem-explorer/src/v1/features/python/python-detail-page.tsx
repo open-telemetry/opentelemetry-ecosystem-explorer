@@ -113,7 +113,7 @@ export function PythonDetailPageV1() {
             <div className="td-empty" role="alert">
               <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
               <p className="td-empty__title">{t("detail.error.title")}</p>
-              <p className="td-empty__lead">{error.message || t("detail.error.description")}</p>
+              <p className="td-empty__lead">{t("detail.error.description")}</p>
             </div>
           </div>
         </div>

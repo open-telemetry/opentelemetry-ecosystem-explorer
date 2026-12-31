@@ -381,7 +381,6 @@ export function JavaInstrumentationListPageV1() {
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("list.error.title")}</p>
-                {error.message && <p className="td-empty__lead">{error.message}</p>}
                 <p className="td-empty__lead">{t("list.error.description")}</p>
               </div>
             )}

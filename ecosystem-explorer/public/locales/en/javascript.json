@@ -13,6 +13,7 @@
     "loading": "Loading packages…",
     "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
     "errorTitle": "Couldn't load JavaScript packages",
+    "errorDescription": "Something went wrong while loading the package list. Try again in a moment.",
     "emptyState": {
       "title": "No matching packages",
       "leadFiltered": "Try removing one or two filters to see more results.",

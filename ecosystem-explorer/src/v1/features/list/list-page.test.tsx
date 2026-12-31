@@ -382,7 +382,7 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading components…");
   });
 
-  it("shows an error state when the data layer fails", () => {
+  it("shows a translated error message without leaking the exception when the data layer fails", () => {
     vi.mocked(useCollectorComponents).mockReturnValue({
       data: null,
       loading: false,
@@ -390,7 +390,48 @@ describe("CollectorListPageV1", () => {
     });
     renderPage();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("network down");
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't load components");
+    expect(alert).toHaveTextContent("Please try refreshing the page.");
+    expect(alert).not.toHaveTextContent("network down");
+    expect(screen.queryByText(/Showing \d/)).not.toBeInTheDocument();
+  });
+
+  it("redirects an unknown version to latest, keeps filters, and shows a dismissible notice", async () => {
+    const user = userEvent.setup();
+    renderPage("/collector/components?version=9.9.9&type=receiver");
+
+    expect(vi.mocked(useCollectorComponents)).not.toHaveBeenCalledWith("9.9.9");
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/collector/components?type=receiver&redirectedFrom=9.9.9"
+    );
+    const notice = screen.getByRole("status");
+    expect(notice).toHaveTextContent(
+      'Version "9.9.9" was not found. Showing the latest version (0.150.0) instead.'
+    );
+    expect(screen.getByText("OTLP Receiver")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/collector/components?type=receiver");
+  });
+
+  it("does not fetch an explicit version before the versions index loads", () => {
+    vi.mocked(useCollectorVersions).mockReturnValue({ data: null, loading: true, error: null });
+    renderPage("/collector/components?version=9.9.9");
+
+    expect(vi.mocked(useCollectorComponents)).toHaveBeenCalledWith(null);
+    expect(vi.mocked(useCollectorComponents)).not.toHaveBeenCalledWith("9.9.9");
+  });
+
+  it("keeps listed versions without redirecting", () => {
+    renderPage("/collector/components?version=0.149.0");
+
+    expect(vi.mocked(useCollectorComponents)).toHaveBeenCalledWith("0.149.0");
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/collector/components?version=0.149.0"
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("opens the facet drawer as a modal from the toggle and restores focus on close", async () => {
@@ -461,7 +502,7 @@ describe("CollectorListPageV1", () => {
       expect(screen.queryByText("Loading components…")).not.toBeInTheDocument();
     });
 
-    it("renders the error title", () => {
+    it("renders the translated error state without leaking the exception", () => {
       vi.mocked(useCollectorComponents).mockReturnValue({
         data: null,
         loading: false,
@@ -469,7 +510,19 @@ describe("CollectorListPageV1", () => {
       });
       renderPage();
 
-      expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron cargar los componentes");
+      const alert = screen.getByRole("alert");
+      expect(alert).toHaveTextContent("No se pudieron cargar los componentes");
+      expect(alert).toHaveTextContent("Intenta recargar la página.");
+      expect(alert).not.toHaveTextContent("network down");
+    });
+
+    it("renders the unknown version notice in Spanish", () => {
+      renderPage("/collector/components?version=9.9.9");
+
+      expect(screen.getByRole("status")).toHaveTextContent(
+        'La versión "9.9.9" no fue encontrada. Mostrando la versión más reciente (0.150.0) en su lugar.'
+      );
+      expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
     });
   });
 });

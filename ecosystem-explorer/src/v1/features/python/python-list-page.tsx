@@ -260,7 +260,7 @@ export function PythonListPageV1() {
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("list.error.title")}</p>
-                <p className="td-empty__lead">{error.message || t("list.error.description")}</p>
+                <p className="td-empty__lead">{t("list.error.description")}</p>
               </div>
             )}
 

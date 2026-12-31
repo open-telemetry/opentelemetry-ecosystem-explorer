@@ -172,7 +172,7 @@ export function JavascriptListPageV1() {
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("list.errorTitle")}</p>
-                <p className="td-empty__lead">{error.message}</p>
+                <p className="td-empty__lead">{t("list.errorDescription")}</p>
               </div>
             )}
 

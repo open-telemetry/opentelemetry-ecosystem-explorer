@@ -127,8 +127,12 @@ describe("JavascriptListPageV1", () => {
       error: new Error("network down"),
     });
     renderPage();
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load JavaScript packages");
-    expect(screen.getByRole("alert")).toHaveTextContent("network down");
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't load JavaScript packages");
+    expect(alert).toHaveTextContent(
+      "Something went wrong while loading the package list. Try again in a moment."
+    );
+    expect(alert).not.toHaveTextContent("network down");
   });
 
   it("renders packages with detail page links, module badges, and related notes", () => {

@@ -661,7 +661,7 @@ describe("JavaInstrumentationListPageV1 states", () => {
 
     const alert = within(screen.getByRole("alert"));
     expect(alert.getByText("Error loading data")).toBeInTheDocument();
-    expect(alert.getByText("offline")).toBeInTheDocument();
+    expect(alert.queryByText("offline")).not.toBeInTheDocument();
     expect(alert.getByText("Please try refreshing the page.")).toBeInTheDocument();
     expect(screen.queryByText(/Showing \d/)).not.toBeInTheDocument();
     expect(screen.queryByText("Loading instrumentations...")).not.toBeInTheDocument();
