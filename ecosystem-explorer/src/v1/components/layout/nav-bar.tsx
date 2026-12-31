@@ -16,7 +16,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Search } from "lucide-react";
 import { OpenTelemetryWordmark } from "@/v1/components/icons/opentelemetry-wordmark";
+import { EcosystemsMenu } from "@/v1/components/layout/ecosystems-menu";
 import { LanguageToggle } from "@/v1/components/ui/language-toggle";
 import { ThemeToggle } from "@/v1/components/ui/theme-toggle";
 
@@ -107,6 +109,9 @@ export function NavBar() {
             <nav aria-label={t("v1.navBar.primaryAriaLabel")}>
               <ul className="navbar-nav">
                 <li className="nav-item">
+                  <EcosystemsMenu onNavigate={() => setIsOpen(false)} />
+                </li>
+                <li className="nav-item">
                   <NavLink to="/about" className="nav-link" onClick={() => setIsOpen(false)}>
                     {t("v1.navBar.about")}
                   </NavLink>
@@ -120,6 +125,17 @@ export function NavBar() {
                   >
                     {t("v1.navBar.docs")}
                   </a>
+                </li>
+                <li className="nav-item">
+                  <NavLink
+                    to="/search"
+                    className="nav-link td-navbar-search"
+                    aria-label={t("v1.navBar.search")}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <Search className="td-navbar-search__icon" aria-hidden focusable="false" />
+                    <span className="td-navbar-search__label">{t("v1.navBar.search")}</span>
+                  </NavLink>
                 </li>
                 <li className="nav-item">
                   <LanguageToggle />
