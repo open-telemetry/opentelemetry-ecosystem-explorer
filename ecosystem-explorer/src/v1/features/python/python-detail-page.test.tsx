@@ -256,6 +256,14 @@ describe("PythonDetailPageV1", () => {
     ]);
   });
 
+  it("moves the package list below the package on small screens", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(screen.getByRole("complementary", { name: "Package navigation" })).toHaveClass(
+      "max-[992px]:order-last"
+    );
+  });
+
   it("shows the release history, marking the latest and releases sharing its metadata", () => {
     renderPage(`/python/instrumentation/${FLASK}?version=0.66b1`);
 

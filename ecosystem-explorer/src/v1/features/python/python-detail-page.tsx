@@ -186,7 +186,10 @@ export function PythonDetailPageV1() {
       <SubNav crumbs={crumbs(displayName)} />
 
       <div className="td-detail__layout td-box td-box--light">
-        <aside className="td-detail__rail-left" aria-label={t("detail.railLabel")}>
+        <aside
+          className="td-detail__rail-left max-[992px]:order-last"
+          aria-label={t("detail.railLabel")}
+        >
           <SiblingNavigator title={t("detail.siblings")} items={siblings} activeId={entry.name} />
         </aside>
 
