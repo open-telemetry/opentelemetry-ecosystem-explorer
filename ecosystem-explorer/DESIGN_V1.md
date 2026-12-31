@@ -317,8 +317,10 @@ is inert in the legacy bundle.
 - Theme-toggle dropdown sits inside the nav-scroll, picking up the shared hover underline.
 - Hover renders a 3px orange underline at `0.5em` offset; active links sit at `0.375em`.
 - Mobile (< 768px) collapses behind a hamburger toggle into an overlay panel with a 0.5-opacity
-  backdrop. Escape closes the panel. The ecosystem links sit directly under an "Ecosystems" heading
-  there, without a nested menu, and the panel scrolls when it doesn't fit below the bar.
+  backdrop. Escape closes an open language or theme menu first and then the panel. When the panel
+  closes from the keyboard, the focus goes back to the toggle. The ecosystem links sit directly
+  under an "Ecosystems" heading there, without a nested menu, and the panel scrolls when it doesn't
+  fit below the bar.
 - Pixel-anchored at 16px-rem inside `.td-navbar` to neutralize the explorer's global
   `html { font-size: 14px }`.
 

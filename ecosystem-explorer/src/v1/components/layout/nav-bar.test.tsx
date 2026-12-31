@@ -16,7 +16,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { NavBar } from "./nav-bar";
 import { ThemeProvider } from "@/theme-context";
 
@@ -115,7 +115,56 @@ describe("NavBar", () => {
     });
 
     expect(toggler).toHaveAttribute("aria-expanded", "false");
+    expect(toggler).toHaveFocus();
   });
+
+  it.each([
+    ["language", /select language/i],
+    ["theme", /toggle theme/i],
+  ])(
+    "closes an open %s menu with the first Escape and the panel with the second",
+    async (_, name) => {
+      const user = userEvent.setup();
+      renderNavBar();
+
+      const toggler = screen.getByRole("button", { name: /toggle navigation/i });
+      await user.click(toggler);
+      const menuButton = screen.getByRole("button", { name });
+      await user.click(menuButton);
+      expect(await screen.findByRole("menu")).toBeInTheDocument();
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(toggler).toHaveAttribute("aria-expanded", "true");
+      expect(menuButton).toHaveFocus();
+
+      await user.keyboard("{Escape}");
+      expect(toggler).toHaveAttribute("aria-expanded", "false");
+      expect(toggler).toHaveFocus();
+    }
+  );
+
+  it.each(["About", "Search"])(
+    "gives the focus back to the toggler when %s is chosen in the panel with the keyboard only",
+    async (name) => {
+      const user = userEvent.setup();
+      renderNavBar();
+
+      const toggler = screen.getByRole("button", { name: /toggle navigation/i });
+      const link = screen.getByRole("link", { name });
+
+      // fireEvent doesn't focus what it clicks, so the link doesn't match :focus-visible here.
+      fireEvent.click(toggler);
+      fireEvent.click(link);
+      expect(toggler).not.toHaveFocus();
+
+      fireEvent.click(toggler);
+      act(() => link.focus());
+      await user.keyboard("{Enter}");
+      expect(toggler).toHaveAttribute("aria-expanded", "false");
+      expect(toggler).toHaveFocus();
+    }
+  );
 
   it("links to the search page and closes the open navigation panel on click", () => {
     renderNavBar();
@@ -257,6 +306,20 @@ describe("NavBar ecosystems menu", () => {
     await user.keyboard("{Enter}");
     expectOpen(false);
     expect(getTrigger()).toHaveFocus();
+  });
+
+  it("gives the focus to the toggler when a link is chosen in the panel with the keyboard", async () => {
+    const user = userEvent.setup();
+    renderNavBar();
+    // The panel hides this button, and a hidden button can't take the focus.
+    vi.spyOn(getTrigger(), "focus").mockImplementation(() => {});
+
+    const toggler = screen.getByRole("button", { name: /toggle navigation/i });
+    fireEvent.click(toggler);
+    act(() => getLink("Python").focus());
+    await user.keyboard("{Enter}");
+    expect(toggler).toHaveAttribute("aria-expanded", "false");
+    expect(toggler).toHaveFocus();
   });
 
   it.each([

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -27,7 +27,7 @@ const ECOSYSTEMS = [
 
 interface EcosystemsMenuProps {
   /** Called when a link is chosen, so that the mobile panel can close as well. */
-  onNavigate: () => void;
+  onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /*
@@ -100,7 +100,7 @@ export function EcosystemsMenu({ onNavigate }: EcosystemsMenuProps) {
                 // A keyboard user would lose the focus with the closing list, so the button gets
                 // it. Not after a mouse click: Space would open the menu instead of scrolling.
                 if (event.currentTarget.matches(":focus-visible")) triggerRef.current?.focus();
-                onNavigate();
+                onNavigate(event);
               }}
             >
               {t(`v1.navBar.ecosystems.${id}`)}

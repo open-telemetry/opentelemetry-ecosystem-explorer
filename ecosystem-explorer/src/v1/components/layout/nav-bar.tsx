@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
@@ -37,15 +37,26 @@ import { ThemeToggle } from "@/v1/components/ui/theme-toggle";
 export function NavBar() {
   const { t } = useTranslation("layout");
   const [isOpen, setIsOpen] = useState(false);
+  const togglerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      // An open language or theme menu takes the first Escape for itself.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setIsOpen(false);
+      togglerRef.current?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
+
+  // A keyboard user would lose the focus with the closing panel, so the toggler gets it.
+  // From `md` up the toggler is hidden and can't take it, so the focus stays where it is.
+  const onNavigate = (event: MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    if (event.currentTarget.matches(":focus-visible")) togglerRef.current?.focus();
+  };
 
   return (
     <header className="td-navbar">
@@ -54,6 +65,7 @@ export function NavBar() {
           <OpenTelemetryWordmark />
         </Link>
         <button
+          ref={togglerRef}
           type="button"
           className="td-navbar-toggler"
           aria-controls="td-navbar-collapse"
@@ -109,10 +121,10 @@ export function NavBar() {
             <nav aria-label={t("v1.navBar.primaryAriaLabel")}>
               <ul className="navbar-nav">
                 <li className="nav-item">
-                  <EcosystemsMenu onNavigate={() => setIsOpen(false)} />
+                  <EcosystemsMenu onNavigate={onNavigate} />
                 </li>
                 <li className="nav-item">
-                  <NavLink to="/about" className="nav-link" onClick={() => setIsOpen(false)}>
+                  <NavLink to="/about" className="nav-link" onClick={onNavigate}>
                     {t("v1.navBar.about")}
                   </NavLink>
                 </li>
@@ -131,7 +143,7 @@ export function NavBar() {
                     to="/search"
                     className="nav-link td-navbar-search"
                     aria-label={t("v1.navBar.search")}
-                    onClick={() => setIsOpen(false)}
+                    onClick={onNavigate}
                   >
                     <Search className="td-navbar-search__icon" aria-hidden focusable="false" />
                     <span className="td-navbar-search__label">{t("v1.navBar.search")}</span>
