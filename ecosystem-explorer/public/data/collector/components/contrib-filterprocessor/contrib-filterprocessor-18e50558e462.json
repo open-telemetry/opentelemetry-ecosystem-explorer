@@ -23,7 +23,8 @@
     "distributions": [
       "contrib",
       "core",
-      "k8s"
+      "k8s",
+      "lambda"
     ],
     "stability": {
       "alpha": [

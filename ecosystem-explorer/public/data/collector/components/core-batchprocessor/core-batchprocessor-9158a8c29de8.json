@@ -27,7 +27,8 @@
       "contrib",
       "core",
       "ebpf-profiler",
-      "k8s"
+      "k8s",
+      "lambda"
     ],
     "stability": {
       "deprecated": [

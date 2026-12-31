@@ -38,6 +38,7 @@ import { DetailCard } from "@/components/ui/detail-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { PageContainer } from "@/components/layout/page-container";
 import { Seo } from "@/components/seo/seo";
+import { LAMBDA_DISTRIBUTION, resolveLambdaLayer } from "@/lib/lambda-layer";
 import { deriveCollectorMeta } from "@/lib/seo/derive";
 import { renderWithInlineCode } from "@/lib/render-inline-code";
 import {
@@ -47,6 +48,7 @@ import {
 } from "@/hooks/use-collector-data";
 import { CollectorTelemetryTab } from "./components/collector-telemetry-tab";
 import { CollectorFeatureGatesTab } from "./components/collector-feature-gates-tab";
+import { LambdaLayerNotice } from "./components/lambda-layer-notice";
 import { CollectorReadmeTab } from "./components/collector-readme-tab";
 import { TelemetryComparisonSection } from "./components/telemetry-comparison/telemetry-comparison-section";
 
@@ -162,6 +164,15 @@ export function CollectorDetailPage() {
         url: "https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol-ebpf-profiler",
       };
     }
+    if (lower === LAMBDA_DISTRIBUTION) {
+      return {
+        name: t("detail.distributions.lambda.name"),
+        desc: t("detail.distributions.lambda.desc"),
+        cmdLabel: "# Lambda layer ARN",
+        cmd: "arn:aws:lambda:<region>:184161586896:layer:opentelemetry-collector-<amd64|arm64>-<version>:1",
+        url: "https://github.com/open-telemetry/opentelemetry-lambda/tree/main/collector",
+      };
+    }
     return {
       name: distroName,
       desc: t("detail.distributions.generic.desc"),
@@ -229,6 +240,11 @@ export function CollectorDetailPage() {
 
   const typeDesc = t(`detail.typeDescriptions.${component.type}`, { defaultValue: "" });
 
+  const lambdaLayer =
+    component.distribution === LAMBDA_DISTRIBUTION
+      ? resolveLambdaLayer(versionData, version)
+      : null;
+
   const seo = deriveCollectorMeta({
     id: `${component.distribution}-${component.name}`,
     name: component.name,
@@ -263,6 +279,7 @@ export function CollectorDetailPage() {
             </div>
           </DetailCard>
         )}
+        {lambdaLayer && <LambdaLayerNotice layer={lambdaLayer} />}
         <header className="border-border/60 bg-card/80 relative overflow-hidden rounded-lg border p-8">
           <div className="bg-gradient-radial from-otel-blue/5 via-otel-orange/2 absolute inset-0 to-transparent opacity-50" />
 
@@ -415,7 +432,10 @@ export function CollectorDetailPage() {
                         {t("detail.sections.linksResources")}
                       </h2>
                       <a
-                        href={`https://github.com/open-telemetry/${component.repository}/tree/${deprecatedView || rawVersion ? `v${version}` : "main"}/${component.type}/${component.name}`}
+                        href={
+                          component.source_url ??
+                          `https://github.com/open-telemetry/${component.repository}/tree/${deprecatedView || rawVersion ? `v${version}` : "main"}/${component.type}/${component.name}`
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="border-border/50 hover:bg-muted/50 group flex items-center gap-3 rounded-lg border p-3 transition-colors"

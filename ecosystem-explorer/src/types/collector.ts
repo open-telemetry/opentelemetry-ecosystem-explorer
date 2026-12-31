@@ -33,6 +33,11 @@ export interface VersionInfo {
    * Distributions available in this release version (e.g. ["core", "contrib"]).
    */
   distributions?: string[];
+  /**
+   * Releases built from this version by distributions with their own versioning, newest first
+   * (e.g. { lambda: ["0.25.0"] }).
+   */
+  distribution_releases?: Record<string, string[]>;
 }
 
 export interface VersionManifest {
@@ -65,6 +70,8 @@ export interface CollectorComponent {
   description?: string | null;
   /** Link to the component's source code or documentation. */
   repository?: string;
+  /** Pinned source URL, set when it does not follow the core/contrib tag and path layout. */
+  source_url?: string;
   /** Detailed status including codeowners and signal stability. */
   status?: ComponentStatus;
   /** Telemetry metrics emitted by this component. Keyed by metric name. */

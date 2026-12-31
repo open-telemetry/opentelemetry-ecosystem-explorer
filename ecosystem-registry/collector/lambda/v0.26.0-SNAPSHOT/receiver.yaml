@@ -1,0 +1,226 @@
+distribution: lambda
+version: 0.26.0-SNAPSHOT
+repository: opentelemetry-lambda
+component_type: receiver
+schema_hash: 4d159ce15ed9
+components:
+- name: telemetryapireceiver
+  metadata:
+    attributes:
+      faas.invocation_id:
+        description: Invocation ID of the current function invocation.
+        semantic_convention:
+          ref: faas.md#faas-invocation-id
+        type: string
+      type:
+        description: AWS Lambda Telemetry API event type.
+        type: string
+    config:
+      description: Configuration for the AWS Lambda Telemetry API receiver.
+      properties:
+        export_interval_ms:
+          default: 60000
+          description: Metrics export interval in milliseconds. Zero exports metrics
+            immediately when received.
+          minimum: 0
+          type: int
+        log_report:
+          default: false
+          description: Include platform.report events in the exported logs.
+          type: bool
+        log_request_body:
+          default: false
+          description: Include the raw request body in JSON decode error logs. The
+            body may contain sensitive function logs.
+          type: bool
+        logs_builder_config:
+          $ref: ./internal/metadata.logs_builder_config
+          embed: true
+          go_struct:
+            anonymous: true
+        max_read_retries:
+          default: 3
+          description: Maximum consecutive request body read failures answered with
+            HTTP 400 before acknowledging with HTTP 200.
+          minimum: 0
+          type: int
+        metrics_builder_config:
+          $ref: ./internal/metadata.metrics_builder_config
+          embed: true
+          go_struct:
+            anonymous: true
+        metrics_temporality:
+          default: ''
+          description: Aggregation temporality for metrics. Empty uses the environment
+            variable preference or cumulative.
+          enum:
+          - ''
+          - delta
+          - cumulative
+          type: string
+        port:
+          default: 0
+          description: HTTP server port for receiving Telemetry API data. Zero lets
+            the operating system choose a port.
+          type: int
+        types:
+          default:
+          - platform
+          - function
+          - extension
+          description: 'Telemetry API event types to subscribe to: platform, function,
+            or extension.'
+          type: slice
+          values:
+            enum:
+            - platform
+            - function
+            - extension
+            type: string
+      type: object
+    description: This receiver subscribes to the AWS Lambda Telemetry API and converts
+      platform, function, and extension events into OpenTelemetry traces, metrics,
+      and logs.
+    display_name: Telemetry API Receiver
+    events:
+      faas.invocation.update:
+        attributes:
+        - faas.invocation_id
+        - type
+        description: A log record emitted for an AWS Lambda Telemetry API event.
+        enabled: true
+    github_project: open-telemetry/opentelemetry-lambda
+    metrics:
+      faas.coldstarts:
+        description: Number of invocation cold starts.
+        enabled: true
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faascoldstarts
+        stability: development
+        sum:
+          aggregation_temporality: cumulative
+          monotonic: true
+          value_type: int
+        unit: '{coldstart}'
+      faas.errors:
+        description: Number of invocation errors.
+        enabled: true
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faaserrors
+        stability: development
+        sum:
+          aggregation_temporality: cumulative
+          monotonic: true
+          value_type: int
+        unit: '{error}'
+      faas.init_duration:
+        description: Measures the duration of the function's initialization, such
+          as a cold start.
+        enabled: true
+        histogram:
+          aggregation_temporality: cumulative
+          bucket_boundaries:
+          - 0.005
+          - 0.01
+          - 0.025
+          - 0.05
+          - 0.075
+          - 0.1
+          - 0.25
+          - 0.5
+          - 0.75
+          - 1
+          - 2.5
+          - 5
+          - 7.5
+          - 10
+          value_type: double
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faasinit_duration
+        stability: development
+        unit: s
+      faas.invocations:
+        description: Number of successful invocations.
+        enabled: true
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faasinvocations
+        stability: development
+        sum:
+          aggregation_temporality: cumulative
+          monotonic: true
+          value_type: int
+        unit: '{invocation}'
+      faas.invoke_duration:
+        description: Measures the duration of the function's logic execution.
+        enabled: true
+        histogram:
+          aggregation_temporality: cumulative
+          bucket_boundaries:
+          - 0.005
+          - 0.01
+          - 0.025
+          - 0.05
+          - 0.075
+          - 0.1
+          - 0.25
+          - 0.5
+          - 0.75
+          - 1
+          - 2.5
+          - 5
+          - 7.5
+          - 10
+          value_type: double
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faasinvoke_duration
+        stability: development
+        unit: s
+      faas.mem_usage:
+        description: Distribution of maximum memory usage per invocation.
+        enabled: true
+        histogram:
+          aggregation_temporality: cumulative
+          bucket_boundaries:
+          - 16777216
+          - 33554432
+          - 67108864
+          - 134217728
+          - 268435456
+          - 536870912
+          - 805306368
+          - 1073741824
+          - 2147483648
+          - 3221225472
+          - 4294967296
+          - 6442450944
+          - 8589934592
+          value_type: double
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faasmem_usage
+        stability: development
+        unit: By
+      faas.timeouts:
+        description: Number of invocation timeouts.
+        enabled: true
+        semantic_convention:
+          ref: faas/faas-metrics.md#metric-faastimeouts
+        stability: development
+        sum:
+          aggregation_temporality: cumulative
+          monotonic: true
+          value_type: int
+        unit: '{timeout}'
+    sem_conv_version: 1.40.0
+    status:
+      class: receiver
+      codeowners:
+        active:
+        - open-telemetry/lambda-extension-approvers
+      distributions:
+      - lambda
+      stability:
+        development:
+        - logs
+        - metrics
+        - traces
+    type: telemetryapi

@@ -18,11 +18,26 @@
       "lead": "A Collector pipeline is composed of receivers, processors, exporters, connectors, and extensions. Click any stage to filter the components list."
     },
     "stages": {
-      "receiver": { "label": "Receivers", "description": "Ingest data from sources" },
-      "processor": { "label": "Processors", "description": "Transform & enrich data" },
-      "exporter": { "label": "Exporters", "description": "Send data to backends" },
-      "connector": { "label": "Connectors", "description": "Bridge between pipelines" },
-      "extension": { "label": "Extensions", "description": "Auxiliary capabilities" }
+      "receiver": {
+        "label": "Receivers",
+        "description": "Ingest data from sources"
+      },
+      "processor": {
+        "label": "Processors",
+        "description": "Transform & enrich data"
+      },
+      "exporter": {
+        "label": "Exporters",
+        "description": "Send data to backends"
+      },
+      "connector": {
+        "label": "Connectors",
+        "description": "Bridge between pipelines"
+      },
+      "extension": {
+        "label": "Extensions",
+        "description": "Auxiliary capabilities"
+      }
     },
     "quickEntries": {
       "most-used": {
@@ -80,7 +95,8 @@
           "otlp": "OTLP",
           "k8s": "K8s",
           "prometheus": "Prometheus",
-          "ebpf-profiler": "eBPF Profiler"
+          "ebpf-profiler": "eBPF Profiler",
+          "lambda": "Lambda"
         }
       }
     }
@@ -123,7 +139,8 @@
       "otlp": "OTLP",
       "k8s": "K8s",
       "prometheus": "Prometheus",
-      "ebpf-profiler": "eBPF Profiler"
+      "ebpf-profiler": "eBPF Profiler",
+      "lambda": "Lambda"
     },
     "stability": {
       "label": "Stability",
@@ -284,6 +301,10 @@
       "ebpf-profiler": {
         "name": "OpenTelemetry Collector eBPF Profiler",
         "desc": "A distribution for continuous eBPF-based profiling of hosts and workloads."
+      },
+      "lambda": {
+        "name": "OpenTelemetry Collector Lambda Layer",
+        "desc": "A Collector packaged as an AWS Lambda layer, with components that handle the Lambda execution lifecycle."
       },
       "generic": {
         "desc": "A specialized OpenTelemetry distribution."
@@ -486,6 +507,10 @@
         "ebpf-profiler": {
           "description": "Build for continuous eBPF-based profiling of hosts and workloads.",
           "button": "View eBPF Profiler Components"
+        },
+        "lambda": {
+          "description": "Collector packaged as an AWS Lambda layer, including Lambda-only components. Versioned separately from the Collector.",
+          "button": "View Lambda Components"
         }
       }
     },
@@ -510,5 +535,10 @@
     },
     "loading": "Loading Collector ecosystem data...",
     "error": "Error loading Collector data"
+  },
+  "lambdaLayer": {
+    "title": "Layer {{layerVersion}} · Collector {{collectorVersion}}",
+    "description": "The Lambda layer has its own version number. Components are shown as of the Collector release it is built on.",
+    "snapshot": "Preview: built from an unreleased commit of opentelemetry-lambda, not from a published layer."
   }
 }

@@ -196,7 +196,7 @@ class CollectorSync:
             version: Version being saved
             components: Scanned components
         """
-        schema_hash = self._resolve_schema_hash(version)
+        schema_hash = self.resolve_schema_hash(version)
 
         repository = self.get_repository_name(distribution)
         self.inventory_manager.save_versioned_inventory(
@@ -247,7 +247,7 @@ class CollectorSync:
                 completed.append(version)
         return completed
 
-    def _resolve_schema_hash(self, version: Version) -> str:
+    def resolve_schema_hash(self, version: Version) -> str:
         """Store and return the core schema hash for ``version``.
 
         ``mdatagen`` lives only in core, so every distribution records the core

@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 RELEASES_REPOSITORY = "opentelemetry-collector-releases"
 
 # Go module path prefix -> the repository (registry distribution) whose components it names.
-_MODULE_PREFIXES = {
+CORE_CONTRIB_MODULE_PREFIXES = {
     "go.opentelemetry.io/collector/": "core",
     "github.com/open-telemetry/opentelemetry-collector-contrib/": "contrib",
 }
@@ -60,7 +60,7 @@ def _resolve_gomod(gomod: str) -> dict[str, str] | None:
     ``{type}/{subtype}/{name}``; the registry names a component by its directory name.
     """
     module = gomod.split()[0] if gomod else ""
-    for prefix, source in _MODULE_PREFIXES.items():
+    for prefix, source in CORE_CONTRIB_MODULE_PREFIXES.items():
         if module.startswith(prefix):
             parts = module[len(prefix) :].split("/")
             if len(parts) in (2, 3) and parts[0] in COMPONENT_TYPES:

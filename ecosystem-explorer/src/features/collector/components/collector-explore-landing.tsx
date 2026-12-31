@@ -35,6 +35,7 @@ import {
   useCollectorIndex,
   useCollectorVersions,
 } from "@/hooks/use-collector-data";
+import { LAMBDA_DISTRIBUTION, resolveLambdaLayer } from "@/lib/lambda-layer";
 import type { IndexComponent } from "@/types/collector";
 
 const COMPONENT_TYPES = [
@@ -61,6 +62,7 @@ const DISTRIBUTIONS = [
   { distribution: "k8s" },
   { distribution: "prometheus" },
   { distribution: "ebpf-profiler" },
+  { distribution: "lambda" },
 ] as const;
 
 const RESOURCES = [
@@ -114,6 +116,7 @@ function emptyDistributionCounts(): Record<CollectorDistribution, number> {
     k8s: 0,
     prometheus: 0,
     "ebpf-profiler": 0,
+    lambda: 0,
   };
 }
 
@@ -174,6 +177,8 @@ export function CollectorExploreLanding() {
         null
     );
   }, [collectorIndex, versionData]);
+
+  const lambdaLayer = resolveLambdaLayer(versionData);
 
   const distributionVersionsText = useMemo(() => {
     if (!versionData?.distributions) return null;
@@ -338,7 +343,9 @@ export function CollectorExploreLanding() {
                         </h3>
                         {versionData?.distributions?.[distribution]?.latest && (
                           <span className="text-muted-foreground bg-muted/60 rounded px-2 py-0.5 font-mono text-xs font-medium">
-                            v{versionData.distributions[distribution].latest}
+                            {distribution === LAMBDA_DISTRIBUTION && lambdaLayer
+                              ? t("lambdaLayer.title", { ...lambdaLayer })
+                              : `v${versionData.distributions[distribution].latest}`}
                           </span>
                         )}
                       </div>

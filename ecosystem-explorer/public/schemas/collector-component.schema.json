@@ -35,6 +35,10 @@
       "description": "Link to the component's source code or documentation.",
       "type": "string"
     },
+    "source_url": {
+      "description": "Pinned source URL, set when it does not follow the core/contrib tag and path layout.",
+      "type": "string"
+    },
     "status": {
       "description": "Detailed status including codeowners and signal stability.",
       "type": "object",
@@ -617,6 +621,7 @@
     "display_name",
     "description",
     "repository",
+    "source_url",
     "status",
     "metrics",
     "attributes",

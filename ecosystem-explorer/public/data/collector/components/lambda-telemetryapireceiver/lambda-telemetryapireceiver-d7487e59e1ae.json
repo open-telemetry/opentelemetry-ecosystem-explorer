@@ -1,0 +1,187 @@
+{
+  "attributes": {
+    "faas.invocation_id": {
+      "description": "Invocation ID of the current function invocation.",
+      "semantic_convention": {
+        "ref": "faas.md#faas-invocation-id"
+      },
+      "type": "string"
+    },
+    "type": {
+      "description": "AWS Lambda Telemetry API event type.",
+      "type": "string"
+    }
+  },
+  "description": "This receiver subscribes to the AWS Lambda Telemetry API and converts platform, function, and extension events into OpenTelemetry traces, metrics, and logs.",
+  "display_name": "Telemetry API Receiver",
+  "distribution": "lambda",
+  "ecosystem": "collector",
+  "id": "lambda-telemetryapireceiver",
+  "markdown_hash": "23a6a4224ffe",
+  "metrics": {
+    "faas.coldstarts": {
+      "description": "Number of invocation cold starts.",
+      "enabled": true,
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faascoldstarts"
+      },
+      "stability": "development",
+      "sum": {
+        "aggregation_temporality": "cumulative",
+        "monotonic": true,
+        "value_type": "int"
+      },
+      "unit": "{coldstart}"
+    },
+    "faas.errors": {
+      "description": "Number of invocation errors.",
+      "enabled": true,
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faaserrors"
+      },
+      "stability": "development",
+      "sum": {
+        "aggregation_temporality": "cumulative",
+        "monotonic": true,
+        "value_type": "int"
+      },
+      "unit": "{error}"
+    },
+    "faas.init_duration": {
+      "description": "Measures the duration of the function's initialization, such as a cold start.",
+      "enabled": true,
+      "histogram": {
+        "aggregation_temporality": "cumulative",
+        "bucket_boundaries": [
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1,
+          2.5,
+          5,
+          7.5,
+          10
+        ],
+        "value_type": "double"
+      },
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faasinit_duration"
+      },
+      "stability": "development",
+      "unit": "s"
+    },
+    "faas.invocations": {
+      "description": "Number of successful invocations.",
+      "enabled": true,
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faasinvocations"
+      },
+      "stability": "development",
+      "sum": {
+        "aggregation_temporality": "cumulative",
+        "monotonic": true,
+        "value_type": "int"
+      },
+      "unit": "{invocation}"
+    },
+    "faas.invoke_duration": {
+      "description": "Measures the duration of the function's logic execution.",
+      "enabled": true,
+      "histogram": {
+        "aggregation_temporality": "cumulative",
+        "bucket_boundaries": [
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1,
+          2.5,
+          5,
+          7.5,
+          10
+        ],
+        "value_type": "double"
+      },
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faasinvoke_duration"
+      },
+      "stability": "development",
+      "unit": "s"
+    },
+    "faas.mem_usage": {
+      "description": "Distribution of maximum memory usage per invocation.",
+      "enabled": true,
+      "histogram": {
+        "aggregation_temporality": "cumulative",
+        "bucket_boundaries": [
+          16777216,
+          33554432,
+          67108864,
+          134217728,
+          268435456,
+          536870912,
+          805306368,
+          1073741824,
+          2147483648,
+          3221225472,
+          4294967296,
+          6442450944,
+          8589934592
+        ],
+        "value_type": "double"
+      },
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faasmem_usage"
+      },
+      "stability": "development",
+      "unit": "By"
+    },
+    "faas.timeouts": {
+      "description": "Number of invocation timeouts.",
+      "enabled": true,
+      "semantic_convention": {
+        "ref": "faas/faas-metrics.md#metric-faastimeouts"
+      },
+      "stability": "development",
+      "sum": {
+        "aggregation_temporality": "cumulative",
+        "monotonic": true,
+        "value_type": "int"
+      },
+      "unit": "{timeout}"
+    }
+  },
+  "name": "telemetryapireceiver",
+  "repository": "opentelemetry-lambda",
+  "source_url": "https://github.com/open-telemetry/opentelemetry-lambda/tree/a0507467122c1a9a16bf26086df7bfe916f0cd16/collector/receiver/telemetryapireceiver",
+  "status": {
+    "class": "receiver",
+    "codeowners": {
+      "active": [
+        "open-telemetry/lambda-extension-approvers"
+      ]
+    },
+    "distributions": [
+      "lambda"
+    ],
+    "stability": {
+      "development": [
+        "logs",
+        "metrics",
+        "traces"
+      ]
+    }
+  },
+  "type": "receiver"
+}

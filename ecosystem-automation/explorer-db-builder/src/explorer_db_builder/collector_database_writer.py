@@ -256,6 +256,7 @@ class CollectorDatabaseWriter:
         bundle_hashes: dict[Version, str] | None = None,
         version_distributions: dict[Version, list[str]] | None = None,
         distribution_latest: dict[str, str] | None = None,
+        distribution_releases: dict[Version, dict[str, list[str]]] | None = None,
     ) -> None:
         """Write the top-level versions-index.json listing all available versions.
 
@@ -270,6 +271,9 @@ class CollectorDatabaseWriter:
                 it contains.
             distribution_latest: Optional map of distribution name to its latest
                 release version string.
+
+            distribution_releases: Optional map of version to the releases built from it by
+                independently versioned distributions, newest first.
 
         Raises:
             ValueError: If versions list is empty.
@@ -287,6 +291,8 @@ class CollectorDatabaseWriter:
                 entry["bundle_hash"] = bundle_hash
             if version_distributions and v in version_distributions:
                 entry["distributions"] = version_distributions[v]
+            if distribution_releases and v in distribution_releases:
+                entry["distribution_releases"] = distribution_releases[v]
             version_list.append(entry)
 
         data: dict[str, Any] = {"versions": version_list}

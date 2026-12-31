@@ -1,0 +1,6 @@
+distribution: lambda
+version: 0.26.0-SNAPSHOT
+repository: opentelemetry-lambda
+component_type: extension
+schema_hash: 4d159ce15ed9
+components: []

@@ -61,6 +61,7 @@
     "distributions": [
       "contrib",
       "core",
+      "lambda",
       "prometheus"
     ],
     "stability": {

@@ -12,6 +12,9 @@
     "k8s": {
       "latest": "0.167.0"
     },
+    "lambda": {
+      "latest": "0.167.0"
+    },
     "otlp": {
       "latest": "0.167.0"
     },
@@ -21,10 +24,16 @@
   },
   "versions": [
     {
-      "bundle_hash": "72579abfb011",
+      "bundle_hash": "b79cffbf749e",
+      "distribution_releases": {
+        "lambda": [
+          "0.26.0-SNAPSHOT"
+        ]
+      },
       "distributions": [
         "core",
         "contrib",
+        "lambda",
         "otlp",
         "k8s",
         "prometheus",

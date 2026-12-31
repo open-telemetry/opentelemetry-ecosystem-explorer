@@ -167,9 +167,11 @@ export function DiffSelector({ versions, defaultFrom, defaultTo, buildHref }: Di
 export interface CompatibilityCardProps {
   /** Distributions this version ships in (e.g. ["core", "contrib"]). */
   distributions?: string[];
+  /** Lambda layer built from this version, when the component ships in it. */
+  lambdaLayer?: string;
 }
 
-export function CompatibilityCard({ distributions }: CompatibilityCardProps) {
+export function CompatibilityCard({ distributions, lambdaLayer }: CompatibilityCardProps) {
   const { t } = useTranslation("detail");
   if (!distributions || distributions.length === 0) return null;
   return (
@@ -182,6 +184,12 @@ export function CompatibilityCard({ distributions }: CompatibilityCardProps) {
           <dt className="td-compat__label">{t("compat.distributions")}</dt>
           <dd className="td-compat__value">{distributions.join(", ")}</dd>
         </div>
+        {lambdaLayer && (
+          <div className="td-compat__row">
+            <dt className="td-compat__label">{t("compat.lambdaLayer")}</dt>
+            <dd className="td-compat__value">{lambdaLayer}</dd>
+          </div>
+        )}
       </dl>
     </section>
   );
