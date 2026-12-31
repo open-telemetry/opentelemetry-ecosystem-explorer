@@ -218,11 +218,10 @@ html.v1-app {
     left: 0;
     right: 0;
     margin-left: 0;
-    /* Taller than a short phone with every link listed, so the panel scrolls on its own. */
+    /* Taller than a short phone with every link listed, so the open panel scrolls on its own. */
     align-items: flex-start;
     max-height: calc(100dvh - var(--td-navbar-height));
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow-y: hidden;
     scroll-padding-block: 8px; /* keeps the focus ring of a link that Tab scrolls to off the edge */
     background-color: hsl(var(--navbar-bg-hsl));
     padding: 12px 24px;
@@ -236,6 +235,13 @@ html.v1-app {
   }
 
   .td-navbar-collapse[data-state="open"] {
+    /*
+     * Only while it's open. Chromium and WebKit start keyboard scrolling at the last clicked
+     * element, so after a click on a link in here Space could stop at the closed panel and not
+     * move the page.
+     */
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
