@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { reloadForChunkError } from "@/lib/chunk-reload";
 
 interface ErrorBoundaryProps {
@@ -24,6 +25,34 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
+}
+
+/**
+ * Default fallback, kept in a function component so it can use
+ * `useTranslation` (the boundary itself is a class component).
+ */
+function DefaultErrorFallback() {
+  const { t } = useTranslation("common");
+
+  return (
+    <div className="flex min-h-[400px] items-center justify-center p-8">
+      <div
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        className="w-full max-w-lg rounded-lg border border-red-500/50 bg-red-500/10 p-6 text-red-600 dark:text-red-400"
+      >
+        <h2 className="mb-2 text-lg font-semibold">{t("errorBoundary.title")}</h2>
+        <p className="mb-4 text-sm">{t("errorBoundary.description")}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="text-sm font-medium underline hover:no-underline"
+        >
+          {t("errorBoundary.refresh")}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -47,25 +76,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       if (this.props.fallback) {
         return this.props.fallback;
       }
-      return (
-        <div className="flex min-h-[400px] items-center justify-center p-8">
-          <div
-            role="alert"
-            aria-live="assertive"
-            aria-atomic="true"
-            className="w-full max-w-lg rounded-lg border border-red-500/50 bg-red-500/10 p-6 text-red-600 dark:text-red-400"
-          >
-            <h2 className="mb-2 text-lg font-semibold">Something went wrong</h2>
-            <p className="mb-4 text-sm">An unexpected error occurred. Try refreshing the page.</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="text-sm font-medium underline hover:no-underline"
-            >
-              Refresh page
-            </button>
-          </div>
-        </div>
-      );
+      return <DefaultErrorFallback />;
     }
 
     return this.props.children;
