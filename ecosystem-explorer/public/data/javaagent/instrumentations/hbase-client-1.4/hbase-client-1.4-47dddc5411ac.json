@@ -1,0 +1,172 @@
+{
+  "description": "This instrumentation enables database client spans and database client metrics for the Apache HBase client.",
+  "display_name": "HBase Client",
+  "has_javaagent": true,
+  "javaagent_target_versions": [
+    "org.apache.hbase:hbase-client:[1.4.0,2.0.0)"
+  ],
+  "library_link": "https://hbase.apache.org/",
+  "name": "hbase-client-1.4",
+  "scope": {
+    "name": "io.opentelemetry.hbase-client-1.4",
+    "schema_url": "https://opentelemetry.io/schemas/1.44.0"
+  },
+  "semantic_conventions": [
+    "DATABASE_CLIENT_SPANS",
+    "DATABASE_CLIENT_METRICS"
+  ],
+  "source_path": "instrumentation/hbase/hbase-client-1.4",
+  "telemetry": [
+    {
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "db.name",
+              "type": "STRING"
+            },
+            {
+              "name": "db.operation",
+              "type": "STRING"
+            },
+            {
+              "name": "db.system",
+              "type": "STRING"
+            },
+            {
+              "name": "db.user",
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "span_kind": "CLIENT"
+        }
+      ],
+      "when": "default"
+    },
+    {
+      "metrics": [
+        {
+          "attributes": [
+            {
+              "name": "db.collection.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.namespace",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.operation.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            }
+          ],
+          "data_type": "HISTOGRAM",
+          "description": "Duration of database client operations.",
+          "instrument": "histogram",
+          "name": "db.client.operation.duration",
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "unit": "s"
+        }
+      ],
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "db.collection.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.namespace",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.operation.batch.size",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "db.operation.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "error.type",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            }
+          ],
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "span_kind": "CLIENT"
+        }
+      ],
+      "when": "otel.semconv-stability.opt-in=database"
+    }
+  ]
+}

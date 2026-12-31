@@ -1,0 +1,162 @@
+{
+  "configurations": [
+    {
+      "declarative_name": "java.common.db.query_sanitization.enabled",
+      "default": true,
+      "description": "Enables query sanitization for database queries.",
+      "name": "otel.instrumentation.common.db.query-sanitization.enabled",
+      "type": "boolean"
+    }
+  ],
+  "description": "This instrumentation enables database client spans and database client metrics for Jedis Redis operations.",
+  "display_name": "Jedis",
+  "has_javaagent": true,
+  "javaagent_target_versions": [
+    "redis.clients:jedis:[4.0.0-beta1,)"
+  ],
+  "library_link": "https://github.com/redis/jedis",
+  "name": "jedis-4.0",
+  "scope": {
+    "name": "io.opentelemetry.jedis-4.0"
+  },
+  "semantic_conventions": [
+    "DATABASE_CLIENT_SPANS",
+    "DATABASE_CLIENT_METRICS"
+  ],
+  "source_path": "instrumentation/jedis/jedis-4.0",
+  "telemetry": [
+    {
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "db.operation",
+              "type": "STRING"
+            },
+            {
+              "name": "db.statement",
+              "type": "STRING"
+            },
+            {
+              "name": "db.system",
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "network.type",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            }
+          ],
+          "span_kind": "CLIENT"
+        }
+      ],
+      "when": "default"
+    },
+    {
+      "metrics": [
+        {
+          "attributes": [
+            {
+              "name": "db.operation.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "data_type": "HISTOGRAM",
+          "description": "Duration of database client operations.",
+          "instrument": "histogram",
+          "name": "db.client.operation.duration",
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "unit": "s"
+        }
+      ],
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "db.operation.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.query.text",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "db.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "span_kind": "CLIENT"
+        }
+      ],
+      "when": "otel.semconv-stability.opt-in=database"
+    }
+  ]
+}
