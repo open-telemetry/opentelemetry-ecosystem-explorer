@@ -1,0 +1,188 @@
+{
+  "description": "This instrumentation enables RPC client spans and metrics for the Armeria gRPC client, and RPC server spans and metrics for the Armeria gRPC server.",
+  "display_name": "Armeria gRPC",
+  "has_javaagent": true,
+  "javaagent_target_versions": [
+    "com.linecorp.armeria:armeria-grpc:[1.14.0,)"
+  ],
+  "library_link": "https://armeria.dev/",
+  "name": "armeria-grpc-1.14",
+  "scope": {
+    "name": "io.opentelemetry.armeria-grpc-1.14"
+  },
+  "source_path": "instrumentation/armeria/armeria-grpc-1.14",
+  "telemetry": [
+    {
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "rpc.grpc.status_code",
+              "type": "LONG"
+            },
+            {
+              "name": "rpc.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.service",
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.system",
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "span_kind": "CLIENT"
+        },
+        {
+          "attributes": [
+            {
+              "name": "rpc.grpc.status_code",
+              "type": "LONG"
+            },
+            {
+              "name": "rpc.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.service",
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.system",
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "span_kind": "SERVER"
+        }
+      ],
+      "when": "default"
+    },
+    {
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "rpc.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.response.status_code",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "span_kind": "CLIENT"
+        },
+        {
+          "attributes": [
+            {
+              "name": "rpc.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.response.status_code",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "rpc.system.name",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            }
+          ],
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "span_kind": "SERVER"
+        }
+      ],
+      "when": "otel.semconv-stability.opt-in=rpc"
+    }
+  ]
+}
