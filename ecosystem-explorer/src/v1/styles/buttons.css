@@ -109,6 +109,10 @@
 }
 
 .td-btn:focus-visible {
-  outline: 2px solid hsl(var(--otel-orange-hsl));
+  outline: 2px solid hsl(var(--primary-hsl));
   outline-offset: 3px;
+}
+
+.td-cover-block .td-btn:focus-visible {
+  outline-color: hsl(var(--otel-orange-hsl));
 }

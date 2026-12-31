@@ -21,9 +21,12 @@ import { describe, expect, it } from "vite-plus/test";
 const STYLES_DIR = dirname(fileURLToPath(import.meta.url));
 const TOKENS = readFileSync(join(STYLES_DIR, "tokens.css"), "utf8");
 const V1_TOKENS = readFileSync(join(STYLES_DIR, "../v1/styles/tokens.css"), "utf8");
+const V1_BUTTONS = readFileSync(join(STYLES_DIR, "../v1/styles/buttons.css"), "utf8");
 
 // WCAG 2.1 AA minimum for normal-size text (1.4.3).
 const AA_TEXT = 4.5;
+
+const AA_NON_TEXT = 3;
 
 /** Custom properties declared in the first rule whose selector ends with `selector`. */
 function declarations(css: string, selector: string): Map<string, string> {
@@ -61,6 +64,15 @@ function contrast(a: string, b: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function outlineToken(selector: string): string {
+  const start = V1_BUTTONS.indexOf(`\n${selector} {`);
+  if (start === -1) throw new Error(`No rule for ${selector}`);
+  const body = V1_BUTTONS.slice(start, V1_BUTTONS.indexOf("}", start));
+  const token = /outline(?:-color)?:[^;]*var\((--[\w-]+)\)/.exec(body);
+  if (!token) throw new Error(`${selector} has no outline color`);
+  return token[1];
+}
+
 const SURFACES = ["--background-hsl", "--card-hsl", "--card-secondary-hsl", "--muted-hsl"] as const;
 
 const THEMES = [
@@ -96,5 +108,20 @@ describe("primary color tokens", () => {
         AA_TEXT
       );
     });
+  });
+});
+
+describe("V1 button focus ring", () => {
+  it.each(THEMES)("clears WCAG AA on the $theme page background", ({ tokens, v1Background }) => {
+    const ring = resolve(tokens, outlineToken(".td-btn:focus-visible"));
+
+    expect(contrast(ring, v1Background)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+  });
+
+  it.each(THEMES)("clears WCAG AA on the hero in the $theme theme", ({ tokens }) => {
+    const ring = resolve(tokens, outlineToken(".td-cover-block .td-btn:focus-visible"));
+    const hero = resolve(declarations(V1_TOKENS, ".v1-app"), "--cover-block-bg-from-hsl");
+
+    expect(contrast(ring, hero)).toBeGreaterThanOrEqual(AA_NON_TEXT);
   });
 });
