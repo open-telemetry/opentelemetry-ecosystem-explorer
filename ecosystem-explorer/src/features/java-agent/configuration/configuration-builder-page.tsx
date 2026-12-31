@@ -34,7 +34,7 @@ import { useInstrumentations, useVersions } from "@/hooks/use-javaagent-data";
 import { groupByModule } from "@/lib/normalize-instrumentation";
 import { INSTRUMENTATION_DEV_KEY } from "@/lib/declarative-name";
 import { useCustomizedModules } from "@/hooks/use-customized-modules";
-import type { GroupNode } from "@/types/configuration";
+import type { ConfigStarter, GroupNode } from "@/types/configuration";
 import { hasMeaningfulLeaf } from "@/lib/state-hydrate";
 import { SchemaRenderer } from "./components/schema-renderer";
 import { PreviewCard } from "./components/preview-card";
@@ -70,8 +70,10 @@ const SDK_HIDDEN_KEYS = HIDDEN_KEYS_BY_TAB.sdk;
 // `minmax(0, 1fr)` overrides Grid's default `min-width: auto` on the middle
 // track so long descendant content (instrumentation IDs, code spans) cannot
 // expand the column past its 1fr share. Without it the third column gets
-// pushed off-screen.
-const BUILDER_GRID = "grid grid-cols-1 gap-6 lg:grid-cols-[256px_minmax(0,1fr)_420px] lg:gap-7";
+// pushed off-screen. In windows under about 1280px the preview shrinks with
+// the window, so that section titles still fit in the middle column.
+const BUILDER_GRID =
+  "grid grid-cols-1 gap-6 lg:grid-cols-[256px_minmax(0,1fr)_min(420px,34%)] lg:gap-7";
 
 const GENERAL_SUBKEY = "general";
 const INSTRUMENTATIONS_SECTION_KEY = "instrumentations";
@@ -80,16 +82,17 @@ const EXPAND_TOOLBAR_BUTTON =
   "border-border/60 bg-card text-foreground hover:bg-card/80 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
 
 function ExpandCollapseToolbar() {
+  const { t } = useTranslation("java-agent");
   const { expandAll, collapseAll } = useSectionExpansion();
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={expandAll} className={EXPAND_TOOLBAR_BUTTON}>
         <ChevronsUpDown className="h-3 w-3" aria-hidden="true" />
-        Expand all
+        {t("builder.expandAll")}
       </button>
       <button type="button" onClick={collapseAll} className={EXPAND_TOOLBAR_BUTTON}>
         <ChevronsDownUp className="h-3 w-3" aria-hidden="true" />
-        Collapse all
+        {t("builder.collapseAll")}
       </button>
     </div>
   );
@@ -139,6 +142,7 @@ function SdkTabContent({ schema, javaAgentVersion, activeTab, target }: SdkTabCo
 
   return (
     <>
+      <h2 className="sr-only">{t("builder.sidebar.tabs.sdk")}</h2>
       <SectionExpansionProvider>
         <div className={BUILDER_GRID}>
           <ConfigurationTocSidebar
@@ -299,6 +303,7 @@ function InstrumentationTabBody({
 
   return (
     <SectionExpansionProvider>
+      <h2 className="sr-only">{t("builder.sidebar.tabs.instrumentation")}</h2>
       <div className={BUILDER_GRID}>
         <ConfigurationTocSidebar
           activeTab={activeTab}
@@ -358,6 +363,54 @@ function InstrumentationTabBody({
         />
       </div>
     </SectionExpansionProvider>
+  );
+}
+
+interface ConfigurationBuilderProps {
+  schema: GroupNode;
+  schemaVersion: string;
+  starter: ConfigStarter | null;
+  javaAgentVersion: string;
+  target: ConfigurationTarget;
+  /** Held by the page, so that the tab outlives the reload after a schema change. */
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+}
+
+/**
+ * Everything below the page header, shared by the legacy page and its V1 port.
+ *
+ * The provider is hoisted above <Tabs> (not nested per-tab) so builder state
+ * survives tab switches — Radix unmounts the inactive TabsContent, which would
+ * otherwise discard unsaved edits. `key={schemaVersion}` remounts (and resets)
+ * state only when the schema version changes.
+ */
+export function ConfigurationBuilder({
+  schema,
+  schemaVersion,
+  starter,
+  javaAgentVersion,
+  target,
+  activeTab,
+  onTabChange,
+}: ConfigurationBuilderProps) {
+  const tabProps = { schema, javaAgentVersion, activeTab, target };
+  return (
+    <ConfigurationBuilderProvider
+      key={schemaVersion}
+      schema={schema}
+      version={schemaVersion}
+      starter={starter}
+    >
+      <Tabs value={activeTab} onValueChange={onTabChange}>
+        <TabsContent value="sdk">
+          <SdkTabContent {...tabProps} />
+        </TabsContent>
+        <TabsContent value="instrumentation">
+          <InstrumentationTabContent {...tabProps} />
+        </TabsContent>
+      </Tabs>
+    </ConfigurationBuilderProvider>
   );
 }
 
@@ -452,11 +505,7 @@ export function ConfigurationBuilderPage() {
         {/*
          * Loading and error states are handled here, OUTSIDE the provider, so
          * the schema-loading Loader and schema/starter error messages stay
-         * reachable. The provider is mounted only once data is ready, and it is
-         * hoisted above <Tabs> (not nested per-tab) so builder state survives
-         * tab switches — Radix unmounts the inactive TabsContent, which would
-         * otherwise discard unsaved edits. `key={schemaVersion}` remounts (and
-         * resets) state only when the schema version changes.
+         * reachable. The provider is mounted only once data is ready.
          */}
         {schemaVersionsState.loading ? (
           <Loader size="lg" label={t("builder.loading.versions")} className="mt-4" />
@@ -469,31 +518,15 @@ export function ConfigurationBuilderPage() {
         ) : starter.error ? (
           <p className="mt-4 text-sm text-red-400">{t("builder.error.template")}</p>
         ) : root ? (
-          <ConfigurationBuilderProvider
-            key={schemaVersion}
+          <ConfigurationBuilder
             schema={root}
-            version={schemaVersion}
+            schemaVersion={schemaVersion}
             starter={starter.data}
-          >
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsContent value="sdk">
-                <SdkTabContent
-                  schema={root}
-                  javaAgentVersion={javaAgentVersion}
-                  activeTab={activeTab}
-                  target={target}
-                />
-              </TabsContent>
-              <TabsContent value="instrumentation">
-                <InstrumentationTabContent
-                  schema={root}
-                  javaAgentVersion={javaAgentVersion}
-                  activeTab={activeTab}
-                  target={target}
-                />
-              </TabsContent>
-            </Tabs>
-          </ConfigurationBuilderProvider>
+            javaAgentVersion={javaAgentVersion}
+            target={target}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+          />
         ) : null}
       </div>
     </PageContainer>

@@ -72,14 +72,16 @@ export function InstrumentationRow({
       data-yaml-section-key="distribution"
       className={`overflow-hidden rounded-xl border transition-all duration-200 ${containerClass}`}
     >
-      {/* Header Region */}
+      {/* Header Region. It stacks on phones and from 1024 to 1279px, where the middle column is narrow. */}
       <div
-        className={`border-border/40 flex cursor-pointer flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${headerBgClass}`}
+        className={`border-border/40 flex cursor-pointer flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch xl:flex-row xl:items-center ${headerBgClass}`}
         onClick={onToggleExpand}
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h4 className="text-foreground font-mono text-sm font-bold">{module.name}</h4>
+            <h4 className="text-foreground font-mono text-sm font-bold wrap-anywhere">
+              {module.name}
+            </h4>
             {module.coveredEntries.length > 1 ? (
               <span className="border-border/60 bg-surface-card text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] leading-none shadow-sm">
                 {t("builder.row.versions", { count: module.coveredEntries.length })}

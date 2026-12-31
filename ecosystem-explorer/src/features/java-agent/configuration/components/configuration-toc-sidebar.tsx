@@ -43,7 +43,7 @@ const LINK_ACTIVE = "bg-surface-card shadow-sm font-medium text-foreground";
 const LINK_INACTIVE = "text-muted-foreground hover:bg-muted/50 hover:text-foreground";
 
 const SECTION_LABEL =
-  "text-muted-foreground/80 mb-1.5 px-1 text-[10px] font-medium tracking-wider uppercase";
+  "text-muted-foreground mb-1.5 px-1 text-[10px] font-medium tracking-wider uppercase";
 
 export function ConfigurationTocSidebar({
   activeTab,
@@ -82,7 +82,7 @@ export function ConfigurationTocSidebar({
               value={search ?? ""}
               onChange={(e) => onSearchChange?.(e.target.value)}
               placeholder={t("builder.sidebar.search.placeholder")}
-              className="border-border/50 bg-surface-card text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:ring-primary/20 w-full rounded-md border py-1.5 pr-2 pl-8 text-sm focus:ring-1 focus:outline-none"
+              className="border-border/50 bg-surface-card text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:ring-primary/20 w-full rounded-md border py-1.5 pr-2 pl-8 text-sm focus:ring-1 focus:outline-none"
             />
           </label>
         </div>

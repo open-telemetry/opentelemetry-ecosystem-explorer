@@ -270,6 +270,22 @@ describe("V1App", () => {
     expect(screen.getByRole("link", { name: /^JDBC/i })).toHaveAttribute("href", detailHref);
     expect(container.querySelectorAll("main")).toHaveLength(1);
   });
+
+  it("serves the Java Agent configuration builder at /java-agent/configuration/builder", async () => {
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/java-agent/configuration/builder"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Configuration Builder" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /breadcrumb/i })).toBeInTheDocument();
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+  });
 });
 
 describe("Collector release navigation through V1App routes", () => {

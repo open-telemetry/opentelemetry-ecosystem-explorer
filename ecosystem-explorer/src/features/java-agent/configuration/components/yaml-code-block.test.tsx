@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { describe, it, expect } from "vite-plus/test";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { YamlCodeBlock } from "./yaml-code-block";
 
 const makeStructured = (header = "", fileFormat = "", key = "test", content = "") => ({
@@ -131,5 +131,15 @@ describe("YamlCodeBlock", () => {
       <YamlCodeBlock structured={structured} activePreviewKey={null} className="custom-x" />
     );
     expect(container.querySelector("pre")?.className).toContain("custom-x");
+  });
+
+  it("is a named region the keyboard can scroll only when it has a label", () => {
+    const { rerender } = render(<YamlCodeBlock code="a: 1" label="Generated YAML" />);
+    const region = screen.getByRole("region", { name: "Generated YAML" });
+    expect(region).toHaveAttribute("tabindex", "0");
+
+    rerender(<YamlCodeBlock code="a: 1" />);
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(region).not.toHaveAttribute("tabindex");
   });
 });

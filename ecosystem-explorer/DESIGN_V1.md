@@ -699,6 +699,18 @@ import { TypeStripe } from "@/components/ui/type-stripe";
 - Keeps the legacy page's parameters (`?version=`, `?redirectedFrom=`, `?search=`, `?telemetry=`,
   `?type=`, `?semantic=`, `?features=`) and adds `?density=` and `?page=`.
 
+### Java Agent configuration builder (`/java-agent/configuration/builder`)
+
+`src/v1/features/java-agent/java-configuration-builder-page.tsx` +
+`src/v1/styles/java-config-builder.css`.
+
+- Owns the breadcrumbs, the header with its three selects, and the loading and error states. The
+  editor below is `<ConfigurationBuilder>` from `src/features/java-agent/configuration/`, which the
+  legacy page renders too.
+- From 1024px the YAML preview sticks below the navbar and is never taller than the window. The card
+  has the `max-height`, and the YAML scrolls inside it as a named region the keyboard can reach.
+- The preview column is `min(420px, 34%)`, so section titles still fit beside it at 1024px.
+
 ### About (`/about`)
 
 `src/v1/features/about/about-page.tsx` + `src/v1/styles/about.css`.
