@@ -17,17 +17,24 @@ import type { Attribute } from "@/types/javaagent";
 import { useTranslation } from "react-i18next";
 
 interface AttributeTableProps {
+  /** The metric, span or event the attributes belong to. */
+  name: string;
   attributes: Attribute[];
 }
 
-export function AttributeTable({ attributes }: AttributeTableProps) {
+export function AttributeTable({ name, attributes }: AttributeTableProps) {
   const { t } = useTranslation("java-agent");
   if (attributes.length === 0) {
     return null;
   }
 
   return (
-    <div className="border-border/30 overflow-x-auto rounded-lg border">
+    <div
+      className="border-border/30 overflow-x-auto rounded-lg border"
+      role="region"
+      aria-label={t("attributeTable.scrollAreaLabel", { name })}
+      tabIndex={0}
+    >
       <table
         aria-label={t("attributeTable.ariaLabel")}
         className="w-full min-w-[260px] border-collapse"

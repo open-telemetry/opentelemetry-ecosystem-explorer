@@ -70,7 +70,10 @@ export function SpanDiffCard({ diff }: SpanDiffCardProps) {
             <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
               {t("diffCard.attributeChanges")}
             </h4>
-            <AttributeDiffTable changes={changes.attributes} />
+            <AttributeDiffTable
+              name={t("telemetrySection.spanTitle", { kind: span.span_kind })}
+              changes={changes.attributes}
+            />
           </div>
         )}
 
