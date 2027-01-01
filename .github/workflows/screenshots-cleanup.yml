@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read # Default minimum; job-level write scope is set on the cleanup job
 
+concurrency:
+  group: ${{ github.workflow }}
+  # Queue rather than cancel, so a cleanup is never interrupted partway through.
+  cancel-in-progress: false
+
 jobs:
   cleanup:
     name: Clean up PR screenshots
