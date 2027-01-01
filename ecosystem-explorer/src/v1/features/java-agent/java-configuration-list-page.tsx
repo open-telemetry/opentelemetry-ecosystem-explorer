@@ -375,10 +375,17 @@ export function JavaConfigurationListPageV1() {
               type="button"
               className="td-facet-toggle"
               onClick={() => setDrawerOpen(true)}
-              aria-label={t("drawer.toggleAriaLabel", { ns: "list" })}
+              aria-label={
+                hasActiveFilters
+                  ? t("facetToggle.openWithCountAriaLabel", {
+                      ns: "list",
+                      count: activeFilterCount,
+                    })
+                  : t("facetToggle.openAriaLabel", { ns: "list" })
+              }
             >
               <Filter className="h-4 w-4" aria-hidden />
-              <span>{t("drawer.toggleLabel", { ns: "list" })}</span>
+              <span>{t("facetToggle.label", { ns: "list" })}</span>{" "}
               {activeFilterCount > 0 && (
                 <span className="td-facet-toggle__badge">{activeFilterCount}</span>
               )}
