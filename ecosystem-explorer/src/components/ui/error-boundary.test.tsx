@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { render, screen } from "@testing-library/react";
+import i18n from "i18next";
 import { describe, it, expect, vi } from "vite-plus/test";
 import { ErrorBoundary } from "./error-boundary";
 import * as chunkReload from "@/lib/chunk-reload";
@@ -55,6 +56,28 @@ describe("ErrorBoundary", () => {
     expect(screen.getByRole("button", { name: "Refresh page" })).toBeInTheDocument();
 
     consoleError.mockRestore();
+  });
+
+  it("renders the default fallback in Spanish when the language is switched", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const commonEs = await import("../../../public/locales/es/common.json");
+    i18n.addResourceBundle("es", "common", commonEs.default, true, true);
+    await i18n.changeLanguage("es");
+
+    try {
+      render(
+        <ErrorBoundary>
+          <ThrowingComponent shouldThrow={true} />
+        </ErrorBoundary>
+      );
+
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(screen.getByText("Algo salió mal")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Recargar página" })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+      consoleError.mockRestore();
+    }
   });
 
   it("renders custom fallback when provided and a child throws", () => {
