@@ -134,9 +134,11 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
         event.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
+        setIsOpen(true);
       } else if (event.key === "Escape" && isOpenRef.current) {
+        // Focusing the input opens the dropdown, so close it after that.
+        inputRef.current?.focus();
         setIsOpen(false);
-        inputRef.current?.blur();
       }
     }
     document.addEventListener("keydown", onKey);
@@ -187,6 +189,14 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
     }
   };
 
+  const onSearchBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    // No `relatedTarget` means that the focus didn't move to another control,
+    // e.g. the window lost focus. The mousedown listener covers presses outside.
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+      setIsOpen(false);
+    }
+  };
+
   // Only expose the combobox→option relationship while the listbox is
   // actually in the DOM. Pointing `aria-activedescendant`/`aria-controls` at
   // option/listbox ids that aren't rendered (dropdown closed, or open but
@@ -200,149 +210,155 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   const isStaleLoading = isSearchPending && hasVisibleResults;
 
   return (
-    <div ref={containerRef} className="td-search">
-      <div className="td-search__input-wrapper">
-        <Search className="td-search__icon" aria-hidden focusable="false" />
-        <input
-          ref={inputRef}
-          className="td-search__input"
-          type="search"
-          role="combobox"
-          aria-label={t("homeV1.search.ariaLabel")}
-          aria-expanded={showDropdown}
-          aria-controls={listboxRendered ? `${idPrefix}-results` : undefined}
-          aria-activedescendant={activeOptionId}
-          aria-busy={isSearchPending}
-          autoComplete="off"
-          placeholder={resolvedPlaceholder}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setIsOpen(true);
-            setHighlightedIndex(0);
-          }}
-          onFocus={() => setIsOpen(true)}
-          onKeyDown={onInputKeyDown}
-        />
-        <kbd className="td-search__kbd" aria-hidden>
-          ⌘K
-        </kbd>
-      </div>
-
-      {showDropdown && (
-        // Plain panel — `role="listbox"` lives on the inner options-only list
-        // below so the status/empty/error `<p>`s and the overflow footer never
-        // sit inside the listbox (a listbox may contain only options).
-        <div className="td-search__results">
-          {error ? (
-            <p className="td-search__result-empty" role="status">
-              {t("homeV1.search.error")}
-            </p>
-          ) : isSearchPending && !hasVisibleResults ? (
-            <p className="td-search__result-empty" role="status" aria-live="polite">
-              {t("homeV1.search.searching")}
-            </p>
-          ) : !hasVisibleResults ? (
-            <p className="td-search__result-empty">
-              {t("homeV1.search.noMatches", { query: query.trim() })}
-            </p>
-          ) : (
-            <>
-              <div
-                id={`${idPrefix}-results`}
-                role="listbox"
-                aria-label={t("homeV1.search.resultsAriaLabel")}
-                className={
-                  "td-search__result-list" +
-                  (isStaleLoading ? " td-search__result-list--stale" : "")
-                }
-              >
-                {visibleResults.map((r, index) => {
-                  const optionId = `${idPrefix}-option-${index}`;
-                  const isActive = index === safeHighlightedIndex;
-                  return (
-                    <Link
-                      key={`${r.type}:${r.path}`}
-                      id={optionId}
-                      ref={(el) => {
-                        if (el) optionsRef.current.set(index, el);
-                        else optionsRef.current.delete(index);
-                      }}
-                      to={r.path}
-                      role="option"
-                      aria-selected={isActive && !isSearchPending}
-                      aria-disabled={isSearchPending}
-                      title={searchResultDescription(r, t)}
-                      className={
-                        "td-search__result-item" +
-                        (isActive ? " td-search__result-item--active" : "")
-                      }
-                      onMouseEnter={() => {
-                        // Ignore mouseenter that fires within ~150ms of an
-                        // arrow-key nav — programmatic scrollIntoView can
-                        // slide a row under a stationary cursor and yank
-                        // the highlight away from the keyboard target.
-                        if (Date.now() - lastKeyboardNavAt.current < 150) return;
-                        setHighlightedIndex(index);
-                      }}
-                      onClick={(e) => {
-                        if (isSearchPending) {
-                          e.preventDefault();
-                          return;
-                        }
-                        // Honor modifier-key intents (cmd/ctrl-click for new
-                        // tab, shift-click for new window, middle-click) by
-                        // letting the underlying <Link>'s native anchor
-                        // semantics handle them. Only intercept plain left
-                        // clicks for client-side navigation.
-                        if (
-                          e.defaultPrevented ||
-                          e.button !== 0 ||
-                          e.metaKey ||
-                          e.ctrlKey ||
-                          e.shiftKey ||
-                          e.altKey
-                        ) {
-                          return;
-                        }
-                        e.preventDefault();
-                        selectResult(r.path);
-                      }}
-                      onAuxClick={(e) => {
-                        if (isSearchPending) e.preventDefault();
-                      }}
-                    >
-                      <SearchResultRow result={r} />
-                    </Link>
-                  );
-                })}
-              </div>
-              {overflowCount > 0 && (
-                <p className="td-search__result-footer" aria-live="polite">
-                  {t("homeV1.search.overflowFooter", {
-                    visible: visibleResults.length,
-                    total: totalMatches,
-                  })}
-                  {/* `totalMatches` belongs to `debouncedQuery`, so the link targets that query
-                      and stays hidden while a newer one is pending. */}
-                  {!isSearchPending && (
-                    <>
-                      {" "}
-                      <Link
-                        to={searchPageHref(debouncedQuery)}
-                        className="td-search__result-footer-link"
-                        onClick={() => setIsOpen(false)}
-                      >
-                        {t("homeV1.search.seeAll", { total: totalMatches })}
-                      </Link>
-                    </>
-                  )}
-                </p>
-              )}
-            </>
-          )}
+    <div className="td-search">
+      <div ref={containerRef} onBlur={onSearchBlur}>
+        <div className="td-search__input-wrapper">
+          <Search className="td-search__icon" aria-hidden focusable="false" />
+          <input
+            ref={inputRef}
+            className="td-search__input"
+            type="search"
+            role="combobox"
+            aria-label={t("homeV1.search.ariaLabel")}
+            aria-expanded={showDropdown}
+            aria-controls={listboxRendered ? `${idPrefix}-results` : undefined}
+            aria-activedescendant={activeOptionId}
+            aria-busy={isSearchPending}
+            autoComplete="off"
+            placeholder={resolvedPlaceholder}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIsOpen(true);
+              setHighlightedIndex(0);
+            }}
+            onFocus={() => setIsOpen(true)}
+            onClick={() => setIsOpen(true)}
+            onKeyDown={onInputKeyDown}
+          />
+          <kbd className="td-search__kbd" aria-hidden>
+            ⌘K
+          </kbd>
         </div>
-      )}
+
+        {showDropdown && (
+          // Plain panel — `role="listbox"` lives on the inner options-only list
+          // below so the status/empty/error `<p>`s and the overflow footer never
+          // sit inside the listbox (a listbox may contain only options).
+          // `tabIndex={-1}` because browsers add a Tab stop for a scrollable
+          // element, and the arrow keys already scroll this one.
+          <div className="td-search__results" tabIndex={-1}>
+            {error ? (
+              <p className="td-search__result-empty" role="status">
+                {t("homeV1.search.error")}
+              </p>
+            ) : isSearchPending && !hasVisibleResults ? (
+              <p className="td-search__result-empty" role="status" aria-live="polite">
+                {t("homeV1.search.searching")}
+              </p>
+            ) : !hasVisibleResults ? (
+              <p className="td-search__result-empty">
+                {t("homeV1.search.noMatches", { query: query.trim() })}
+              </p>
+            ) : (
+              <>
+                <div
+                  id={`${idPrefix}-results`}
+                  role="listbox"
+                  aria-label={t("homeV1.search.resultsAriaLabel")}
+                  className={
+                    "td-search__result-list" +
+                    (isStaleLoading ? " td-search__result-list--stale" : "")
+                  }
+                >
+                  {visibleResults.map((r, index) => {
+                    const optionId = `${idPrefix}-option-${index}`;
+                    const isActive = index === safeHighlightedIndex;
+                    return (
+                      <Link
+                        key={`${r.type}:${r.path}`}
+                        id={optionId}
+                        ref={(el) => {
+                          if (el) optionsRef.current.set(index, el);
+                          else optionsRef.current.delete(index);
+                        }}
+                        to={r.path}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={isActive && !isSearchPending}
+                        aria-disabled={isSearchPending}
+                        title={searchResultDescription(r, t)}
+                        className={
+                          "td-search__result-item" +
+                          (isActive ? " td-search__result-item--active" : "")
+                        }
+                        onMouseEnter={() => {
+                          // Ignore mouseenter that fires within ~150ms of an
+                          // arrow-key nav — programmatic scrollIntoView can
+                          // slide a row under a stationary cursor and yank
+                          // the highlight away from the keyboard target.
+                          if (Date.now() - lastKeyboardNavAt.current < 150) return;
+                          setHighlightedIndex(index);
+                        }}
+                        onClick={(e) => {
+                          if (isSearchPending) {
+                            e.preventDefault();
+                            return;
+                          }
+                          // Honor modifier-key intents (cmd/ctrl-click for new
+                          // tab, shift-click for new window, middle-click) by
+                          // letting the underlying <Link>'s native anchor
+                          // semantics handle them. Only intercept plain left
+                          // clicks for client-side navigation.
+                          if (
+                            e.defaultPrevented ||
+                            e.button !== 0 ||
+                            e.metaKey ||
+                            e.ctrlKey ||
+                            e.shiftKey ||
+                            e.altKey
+                          ) {
+                            return;
+                          }
+                          e.preventDefault();
+                          selectResult(r.path);
+                        }}
+                        onAuxClick={(e) => {
+                          if (isSearchPending) e.preventDefault();
+                        }}
+                      >
+                        <SearchResultRow result={r} />
+                      </Link>
+                    );
+                  })}
+                </div>
+                {overflowCount > 0 && (
+                  <p className="td-search__result-footer" aria-live="polite">
+                    {t("homeV1.search.overflowFooter", {
+                      visible: visibleResults.length,
+                      total: totalMatches,
+                    })}
+                    {/* `totalMatches` belongs to `debouncedQuery`, so the link targets that query
+                        and stays hidden while a newer one is pending. */}
+                    {!isSearchPending && (
+                      <>
+                        {" "}
+                        <Link
+                          to={searchPageHref(debouncedQuery)}
+                          className="td-search__result-footer-link"
+                          onClick={() => setIsOpen(false)}
+                        >
+                          {t("homeV1.search.seeAll", { total: totalMatches })}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="td-search__suggestions">
         <span id={`${idPrefix}-try`} className="td-search__suggest-label">
