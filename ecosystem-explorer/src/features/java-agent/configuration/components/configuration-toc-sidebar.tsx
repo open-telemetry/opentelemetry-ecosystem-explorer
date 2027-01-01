@@ -63,8 +63,9 @@ export function ConfigurationTocSidebar({
   ];
   const isInstrumentation = activeTab === "instrumentation";
   const showTocNav = activeTab === "sdk" || isInstrumentation;
-  const showStatusSection = isInstrumentation && customizationCount > 0;
   const isCustomizedActive = statusFilter === "customized";
+  // Stays while the filter is on, otherwise nobody could turn it off after the last reset.
+  const showStatusSection = isInstrumentation && (customizationCount > 0 || isCustomizedActive);
 
   return (
     <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-auto">
@@ -82,7 +83,7 @@ export function ConfigurationTocSidebar({
               value={search ?? ""}
               onChange={(e) => onSearchChange?.(e.target.value)}
               placeholder={t("builder.sidebar.search.placeholder")}
-              className="border-border/50 bg-surface-card text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:ring-primary/20 w-full rounded-md border py-1.5 pr-2 pl-8 text-sm focus:ring-1 focus:outline-none"
+              className="border-border/50 bg-surface-card text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 w-full rounded-md border py-1.5 pr-2 pl-8 text-sm focus:ring-1 focus:outline-none"
             />
           </label>
         </div>
