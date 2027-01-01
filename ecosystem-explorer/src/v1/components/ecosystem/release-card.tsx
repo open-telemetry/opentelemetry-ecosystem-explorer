@@ -55,6 +55,16 @@ export function ReleaseCard({
       >
         <div className="td-release-card__eyebrow">{t("releaseCard.eyebrow")}</div>
         <p className="td-release-card__empty-msg">{t("releaseCard.empty")}</p>
+        {hrefChangelog && (
+          <a
+            className="td-release-card__changelog"
+            href={hrefChangelog}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("releaseCard.changelog")}
+          </a>
+        )}
       </aside>
     );
   }

@@ -21,7 +21,7 @@
  * a one-line route swap in `V1App.tsx`.
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -76,26 +76,27 @@ export function EcosystemPage({ config }: EcosystemPageProps) {
   const { t: te } = useTranslation("ecosystem");
 
   const searchTerms = useMemo(() => searchTermsByStageId(config), [config]);
-  // `error` is intentionally not destructured: on fetch error `data` is null,
-  // so the static-config fallback below renders without a separate error branch.
-  const { data, loading } = useEcosystemLandingData(config.id, searchTerms);
+  const { data, loading, error } = useEcosystemLandingData(config.id, searchTerms);
+
+  useEffect(() => {
+    if (error) {
+      console.error(`Failed to load ${config.id} landing data:`, error);
+    }
+  }, [config.id, error]);
 
   /*
-   * Live data with static-config fallback. The pipeline/category counts and the
+   * Live data without hardcoded numbers. The pipeline/category counts and the
    * release summary are loaded at runtime by `useEcosystemLandingData`:
    *   - loading → render the skeleton placeholder while the fetch is in flight;
-   *   - error   → fall back to the STATIC numbers authored in the per-ecosystem
-   *               config (`stages[].count` and the `release` block), so a failed
-   *               fetch still renders a usable page rather than empty values;
-   *   - success → override each stage count with the live value and pass the
-   *               live version/deltas into the ReleaseCard.
-   * The per-ecosystem config therefore stays the documented offline/fallback baseline.
+   *   - error   → omit stage counts and render ReleaseCard's empty state while
+   *               preserving stage links and the changelog link;
+   *   - success → render each live stage count and the live version/deltas.
    */
   const resolvedStages = stages.map((stage) => ({
     ...stage,
     label: t(stage.label),
     description: stage.description ? t(stage.description) : undefined,
-    count: data ? (data.stageCounts[stage.id] ?? stage.count) : stage.count,
+    count: data?.stageCounts[stage.id],
   }));
 
   const resolvedQuickEntries = quickEntries.map((item) => ({
@@ -115,8 +116,8 @@ export function EcosystemPage({ config }: EcosystemPageProps) {
         ? t(pipelineLead)
         : undefined;
 
-  const resolvedVersion = data?.release.version ?? release.version;
-  const resolvedDeltas = data?.release.deltas ?? release.deltas ?? null;
+  const resolvedVersion = data?.release.version ?? null;
+  const resolvedDeltas = data?.release.deltas ?? null;
 
   return (
     <div className="td-ecosystem">
