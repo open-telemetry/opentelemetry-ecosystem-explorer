@@ -133,7 +133,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
             <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
               {t("diffCard.attributeChanges")}
             </h4>
-            <AttributeDiffTable changes={changes.attributes} />
+            <AttributeDiffTable name={metric.name} changes={changes.attributes} />
           </div>
         )}
 

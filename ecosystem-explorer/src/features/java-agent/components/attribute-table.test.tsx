@@ -26,21 +26,21 @@ describe("AttributeTable", () => {
   ];
 
   it("renders attribute table with correct structure", () => {
-    render(<AttributeTable attributes={mockAttributes} />);
+    render(<AttributeTable name="http.server.request.duration" attributes={mockAttributes} />);
 
     const table = screen.getByRole("table", { name: "Attributes" });
     expect(table).toBeInTheDocument();
   });
 
   it("renders table headers correctly", () => {
-    render(<AttributeTable attributes={mockAttributes} />);
+    render(<AttributeTable name="http.server.request.duration" attributes={mockAttributes} />);
 
     expect(screen.getByRole("columnheader", { name: "Key" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Type" })).toBeInTheDocument();
   });
 
   it("renders all attributes with correct names and types", () => {
-    render(<AttributeTable attributes={mockAttributes} />);
+    render(<AttributeTable name="http.server.request.duration" attributes={mockAttributes} />);
 
     const rows = screen.getAllByRole("row");
     // Should have header row + 3 data rows
@@ -56,8 +56,21 @@ describe("AttributeTable", () => {
     expect(screen.getByText("DOUBLE")).toBeInTheDocument();
   });
 
+  it("lets the keyboard scroll a table that is wider than its card", () => {
+    render(<AttributeTable name="http.server.request.duration" attributes={mockAttributes} />);
+
+    const region = screen.getByRole("region", {
+      name: "Attributes of http.server.request.duration",
+    });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region).toHaveClass("overflow-x-auto");
+    expect(region).toContainElement(screen.getByRole("table"));
+  });
+
   it("returns null when attributes array is empty", () => {
-    const { container } = render(<AttributeTable attributes={[]} />);
+    const { container } = render(
+      <AttributeTable name="http.server.request.duration" attributes={[]} />
+    );
 
     expect(container.firstChild).toBeNull();
   });
@@ -65,7 +78,7 @@ describe("AttributeTable", () => {
   it("renders single attribute correctly", () => {
     const singleAttribute: Attribute[] = [{ name: "db.system", type: "STRING" }];
 
-    render(<AttributeTable attributes={singleAttribute} />);
+    render(<AttributeTable name="http.server.request.duration" attributes={singleAttribute} />);
 
     expect(screen.getByText("db.system")).toBeInTheDocument();
     expect(screen.getByText("STRING")).toBeInTheDocument();
@@ -83,7 +96,7 @@ describe("AttributeTable", () => {
       { name: "attr.boolean_array", type: "BOOLEAN_ARRAY" },
     ];
 
-    render(<AttributeTable attributes={allTypes} />);
+    render(<AttributeTable name="http.server.request.duration" attributes={allTypes} />);
 
     expect(screen.getByText("STRING")).toBeInTheDocument();
     expect(screen.getByText("LONG")).toBeInTheDocument();

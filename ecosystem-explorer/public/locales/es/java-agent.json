@@ -342,6 +342,7 @@
   },
   "attributeTable": {
     "ariaLabel": "Atributos",
+    "scrollAreaLabel": "Atributos de {{name}}",
     "columns": {
       "key": "Clave",
       "type": "Tipo"
@@ -453,6 +454,7 @@
   },
   "diffAttributeTable": {
     "ariaLabel": "Cambios en atributos",
+    "scrollAreaLabel": "Cambios en atributos de {{name}}",
     "columns": {
       "status": "Estado",
       "key": "Clave",
