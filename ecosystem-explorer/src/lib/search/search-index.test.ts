@@ -214,6 +214,63 @@ describe("search (orchestration)", () => {
     expect(results.some((result) => result.path === "/collector")).toBe(true);
   });
 
+  it("rejects when one source fails and nothing matches, but still returns matches", async () => {
+    const javaagentData = await import("@/lib/api/javaagent-data");
+    const collectorData = await import("@/lib/api/collector-data");
+
+    vi.mocked(javaagentData.loadVersions).mockResolvedValue({
+      versions: [{ version: "1.2.3", is_latest: true }],
+    });
+    vi.mocked(javaagentData.loadIndex).mockResolvedValue({
+      ecosystem: "javaagent",
+      components: [],
+    });
+    vi.mocked(collectorData.loadVersions).mockRejectedValue(new Error("col down"));
+
+    const { search } = await import("./search-index");
+    await expect(search("otlp")).rejects.toThrow();
+
+    const results = await search("collector");
+    expect(results.some((result) => result.path === "/collector")).toBe(true);
+  });
+
+  it("rejects when every data source fails and the query matches no page", async () => {
+    const javaagentData = await import("@/lib/api/javaagent-data");
+    const collectorData = await import("@/lib/api/collector-data");
+    const pythonData = await import("@/lib/api/python-data");
+
+    vi.mocked(javaagentData.loadVersions).mockRejectedValue(new Error("ja down"));
+    vi.mocked(collectorData.loadVersions).mockRejectedValue(new Error("col down"));
+    vi.mocked(pythonData.loadIndex).mockRejectedValue(new Error("py down"));
+
+    const { search } = await import("./search-index");
+    await expect(search("otlp")).rejects.toThrow();
+  });
+
+  it("returns an empty array when every source loads and nothing matches", async () => {
+    const javaagentData = await import("@/lib/api/javaagent-data");
+    const collectorData = await import("@/lib/api/collector-data");
+
+    vi.mocked(javaagentData.loadVersions).mockResolvedValue({
+      versions: [{ version: "1.2.3", is_latest: true }],
+    });
+    vi.mocked(javaagentData.loadIndex).mockResolvedValue({
+      ecosystem: "javaagent",
+      components: [],
+    });
+    vi.mocked(collectorData.loadVersions).mockResolvedValue({
+      versions: [{ version: "2.0.0", is_latest: true }],
+    });
+    vi.mocked(collectorData.loadIndex).mockResolvedValue({
+      ecosystem: "collector",
+      taxonomy: { distributions: [], types: [] },
+      components: [],
+    });
+
+    const { search } = await import("./search-index");
+    expect(await search("zzqq")).toEqual([]);
+  });
+
   it("does not cache a partial failure — the next search retries the failed source", async () => {
     const javaagentData = await import("@/lib/api/javaagent-data");
     const collectorData = await import("@/lib/api/collector-data");
@@ -246,8 +303,8 @@ describe("search (orchestration)", () => {
 
     const { search } = await import("./search-index");
 
-    // First query builds with Java Agent down → no kafka result, cache dropped.
-    expect(await search("kafka")).toEqual([]);
+    // First query builds with Java Agent down → no kafka result, so it rejects; cache dropped.
+    await expect(search("kafka")).rejects.toThrow();
 
     // Second query rebuilds (cache was not poisoned) and now finds kafka.
     const recovered = await search("kafka");
