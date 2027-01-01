@@ -207,7 +207,8 @@
       "linksResources": "Enlaces y recursos",
       "stabilityLevels": "Niveles de estabilidad",
       "stabilityLegend": "Leyenda de estabilidad",
-      "distributionAvailability": "Disponibilidad por distribución"
+      "distributionAvailability": "Disponibilidad por distribución",
+      "featureGates": "Feature gates"
     },
     "labels": {
       "type": "Tipo",
@@ -301,6 +302,15 @@
       "table": {
         "key": "Clave",
         "type": "Tipo",
+        "description": "Descripción"
+      }
+    },
+    "featureGates": {
+      "lead": "Feature gates que define este componente. Actívalos o desactívalos con la opción --feature-gates del Collector.",
+      "columns": {
+        "gate": "Gate",
+        "stage": "Etapa",
+        "lifecycle": "Ciclo de vida",
         "description": "Descripción"
       }
     },

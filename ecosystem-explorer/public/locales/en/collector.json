@@ -207,7 +207,8 @@
       "linksResources": "Links & Resources",
       "stabilityLevels": "Stability Levels",
       "stabilityLegend": "Stability Legend",
-      "distributionAvailability": "Distribution Availability"
+      "distributionAvailability": "Distribution Availability",
+      "featureGates": "Feature Gates"
     },
     "labels": {
       "type": "Type",
@@ -301,6 +302,15 @@
       "table": {
         "key": "Key",
         "type": "Type",
+        "description": "Description"
+      }
+    },
+    "featureGates": {
+      "lead": "Feature gates this component defines. Toggle one with the Collector's --feature-gates flag.",
+      "columns": {
+        "gate": "Gate",
+        "stage": "Stage",
+        "lifecycle": "Lifecycle",
         "description": "Description"
       }
     },

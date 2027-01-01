@@ -409,6 +409,43 @@ describe("CollectorDetailPageV1", () => {
     expect(screen.getByRole("heading", { name: "Compatibility" })).toBeInTheDocument();
   });
 
+  it("shows feature gates and keeps the selected tab when their anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks({
+      componentState: {
+        data: {
+          ...component,
+          feature_gates: [
+            { id: "receiver.otlp.UseNewPath", stage: "alpha", description: "Use the new path." },
+          ],
+        },
+      },
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+
+    expect(screen.getByRole("heading", { name: "Feature Gates" })).toBeInTheDocument();
+    expect(screen.getByText("receiver.otlp.UseNewPath")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Feature gates" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("feature-gates")).toHaveFocus();
+  });
+
+  it("omits feature gates when the component has none", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.queryByRole("heading", { name: "Feature Gates" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Feature gates" })).not.toBeInTheDocument();
+  });
+
   it("shows where the component ships, with the docker pull command", () => {
     mockHooks();
 
