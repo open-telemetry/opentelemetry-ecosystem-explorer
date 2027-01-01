@@ -40,10 +40,10 @@ describe("EcosystemsGrid", () => {
   });
 
   it.each([
-    ["OpenTelemetry Collector", "/collector"],
-    ["OpenTelemetry Java Agent", "/java-agent"],
-    ["OpenTelemetry Python Instrumentation", "/python/instrumentation"],
-    ["OpenTelemetry JavaScript Instrumentation", "/javascript/instrumentation"],
+    ["Collector", "/collector"],
+    ["Java Agent", "/java-agent"],
+    ["Python Instrumentation", "/python/instrumentation"],
+    ["JavaScript Instrumentation", "/javascript/instrumentation"],
     ["Semantic conventions", "/semantic-conventions"],
   ])("links the %s card to %s", (name, href) => {
     renderGrid();

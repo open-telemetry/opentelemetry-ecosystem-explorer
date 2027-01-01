@@ -47,8 +47,8 @@ vi.mock("./configuration-selector", () => ({
 }));
 
 vi.mock("./attribute-table", () => ({
-  AttributeTable: ({ attributes }: { attributes: Attribute[] }) => (
-    <div data-testid="attribute-table">
+  AttributeTable: ({ name, attributes }: { name: string; attributes: Attribute[] }) => (
+    <div data-testid="attribute-table" data-name={name}>
       {attributes.map((attr) => (
         <div key={attr.name}>
           {attr.name}: {attr.type}
@@ -415,6 +415,49 @@ describe("TelemetrySection", () => {
       expect(screen.getByText("http.server.duration")).toBeInTheDocument();
       expect(screen.getByText("CLIENT Span")).toBeInTheDocument();
     });
+
+    // jsdom has no layout, so this reads the classes that decide the column count.
+    it("puts spans next to metrics by the width of the section, not only of the window", () => {
+      const { container } = render(
+        <TelemetrySection
+          telemetry={[{ when: "default", metrics: [mockMetric], spans: [mockSpan] }]}
+        />
+      );
+
+      const grid = container.querySelector(".grid");
+      expect(grid).toHaveClass("grid-cols-1", "lg:@5xl:grid-cols-2");
+      expect(grid?.closest(".\\@container")).not.toBeNull();
+    });
+
+    it.each([{ metrics: [mockMetric] }, { spans: [mockSpan] }])(
+      "isn't a container without the two columns, so the first divider keeps its place",
+      (telemetry) => {
+        const { container } = render(
+          <TelemetrySection telemetry={[{ when: "default", ...telemetry }]} />
+        );
+
+        expect(container.querySelector(".\\@container")).toBeNull();
+      }
+    );
+  });
+
+  it("names each attribute table after its metric, span or event", () => {
+    const telemetry: Telemetry[] = [
+      {
+        when: "default",
+        metrics: [mockMetric],
+        spans: [mockSpan],
+        events: [{ name: "session.start", attributes: [{ name: "session.id", type: "STRING" }] }],
+      },
+    ];
+
+    render(<TelemetrySection telemetry={telemetry} />);
+
+    expect(screen.getAllByTestId("attribute-table").map((table) => table.dataset.name)).toEqual([
+      "http.server.duration",
+      "CLIENT Span",
+      "session.start",
+    ]);
   });
 
   describe("Empty State", () => {

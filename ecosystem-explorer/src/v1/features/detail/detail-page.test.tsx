@@ -435,6 +435,73 @@ describe("CollectorDetailPageV1", () => {
     expect(document.getElementById("stability")).toHaveFocus();
   });
 
+  it("shows where the component ships, with the docker pull command", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "Distribution Availability" })).toBeInTheDocument();
+    expect(screen.getByText("docker pull otel/opentelemetry-collector:latest")).toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when the Distributions anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+    await user.click(screen.getByRole("button", { name: "Distributions" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("distributions")).toHaveFocus();
+  });
+
+  it("hides the distributions section when viewing an older release", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=0.149.0");
+
+    expect(screen.getByRole("heading", { name: "OTLP Receiver" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
+  });
+
+  it("hides the distributions section for a removed component", () => {
+    mockHooks({ componentVersionsState: { data: ["0.149.0"] } });
+    vi.mocked(useCollectorDeprecations).mockReturnValue({
+      data: {
+        ecosystem: "collector",
+        components: [
+          {
+            id: "core-otlpreceiver",
+            name: "otlpreceiver",
+            distribution: "core",
+            type: "receiver",
+            component_hash: "abc123def456",
+            last_version: "0.149.0",
+            deprecated_in_version: "0.150.0",
+          },
+        ],
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=deprecated");
+
+    expect(
+      screen.queryByRole("heading", { name: "Distribution Availability" })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker pull/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Distributions" })).not.toBeInTheDocument();
+  });
+
   it("lists only the releases the component actually appears in", () => {
     // Regression: the rail was fed the global versions index, so a component
     // introduced in the newest release still linked every older version. Those

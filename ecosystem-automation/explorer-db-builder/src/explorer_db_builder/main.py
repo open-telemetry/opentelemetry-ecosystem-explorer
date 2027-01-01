@@ -42,6 +42,7 @@ from explorer_db_builder.instrumentation_transformer import (
 from explorer_db_builder.javascript_builder import run_javascript_builder
 from explorer_db_builder.metadata_backfiller import backfill_metadata
 from explorer_db_builder.python_builder import run_python_builder
+from explorer_db_builder.semconv_enricher import SemconvEnricher, SemconvRegistryError
 from explorer_db_builder.telemetry_when_corrections import apply_telemetry_when_corrections
 
 logger = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ def process_version(
     inventory_manager: JavaagentInventoryManager,
     db_writer: DatabaseWriter,
     inventory: Optional[dict] = None,
+    semconv_enricher: Optional[SemconvEnricher] = None,
 ) -> tuple[list[dict], str]:
     """Process a single version and write its data to the database.
 
@@ -101,6 +103,8 @@ def process_version(
         inventory_manager: Manager for accessing inventory data
         db_writer: Writer for database operations
         inventory: Optional pre-loaded inventory (e.g., backfilled data)
+        semconv_enricher: Enricher shared across versions, or None to skip semantic
+            convention compliance
 
     Returns:
         A tuple of (instrumentations, bundle_hash). The instrumentations are the
@@ -112,6 +116,7 @@ def process_version(
         ValueError: If neither libraries nor custom instrumentations are found
             for the version, or if the inventory has an unsupported file format
         KeyError: If inventory data is malformed
+        SemconvRegistryError: If the semantic conventions cannot be resolved
     """
     logger.info(f"Processing Java Agent version: {version}")
 
@@ -119,6 +124,9 @@ def process_version(
         inventory = inventory_manager.load_versioned_inventory(version)
 
     transformed_inventory = transform_instrumentation_format(inventory)
+
+    if semconv_enricher is not None:
+        semconv_enricher.enrich_inventory(transformed_inventory)
 
     if "libraries" not in transformed_inventory and "custom" not in transformed_inventory:
         raise KeyError(f"Inventory for version {version} missing 'libraries' and 'custom' keys")
@@ -156,6 +164,7 @@ def run_javaagent_builder(
     inventory_manager: Optional[JavaagentInventoryManager] = None,
     db_writer: Optional[DatabaseWriter] = None,
     clean: bool = False,
+    skip_semconv: bool = False,
 ) -> int:
     """Run the javaagent database builder process.
 
@@ -163,6 +172,7 @@ def run_javaagent_builder(
         inventory_manager: Optional inventory manager (for testing)
         db_writer: Optional database writer (for testing)
         clean: If True, clean the database directory before building
+        skip_semconv: If True, build without semantic convention compliance data
 
     Returns:
         Exit code (0 for success, 1 for failure)
@@ -250,6 +260,8 @@ def run_javaagent_builder(
         # "added" in the release comparison.
         backfill_underdocumented_configs([(v, backfilled_inventories[v]) for v in versions])
 
+        semconv_enricher = None if skip_semconv else SemconvEnricher()
+
         # versions[0] is the latest release (the same version write_version_list
         # flags as is_latest), so the first processed version's instrumentations
         # feed the lightweight index.
@@ -257,7 +269,9 @@ def run_javaagent_builder(
         bundle_hashes: dict[Version, str] = {}
         for version in versions:
             inventory = backfilled_inventories.get(version)
-            instrumentations, bundle_hash = process_version(version, inventory_manager, db_writer, inventory=inventory)
+            instrumentations, bundle_hash = process_version(
+                version, inventory_manager, db_writer, inventory=inventory, semconv_enricher=semconv_enricher
+            )
             bundle_hashes[version] = bundle_hash
             if not latest_instrumentations:
                 latest_instrumentations = instrumentations
@@ -292,6 +306,9 @@ def run_javaagent_builder(
         logger.info("[*] Database build completed successfully")
         return 0
 
+    except SemconvRegistryError as e:
+        logger.error(f"❌ Semantic conventions error: {e}")
+        return 1
     except ValueError as e:
         logger.error(f"❌ Validation error: {e}")
         return 1
@@ -306,7 +323,12 @@ def run_javaagent_builder(
         return 1
 
 
-def run_builder(clean: bool = False, ecosystem: str = "all", collector_audit_report: Optional[str] = None) -> int:
+def run_builder(
+    clean: bool = False,
+    ecosystem: str = "all",
+    collector_audit_report: Optional[str] = None,
+    skip_semconv: bool = False,
+) -> int:
     """Run the selected database builder pipelines.
 
     Args:
@@ -314,6 +336,7 @@ def run_builder(clean: bool = False, ecosystem: str = "all", collector_audit_rep
         ecosystem: Which pipeline to run: one of ECOSYSTEMS, or "all".
         collector_audit_report: If set, the collector build writes a JSON report of
             active catalog components missing a display_name to this path.
+        skip_semconv: If True, the javaagent build omits semantic convention compliance data.
 
     Returns:
         0 if all selected pipelines succeed, 1 if any fail.
@@ -322,7 +345,7 @@ def run_builder(clean: bool = False, ecosystem: str = "all", collector_audit_rep
 
     if ecosystem in ("javaagent", "all"):
         logger.info("--- Java Agent ---")
-        results.append(run_javaagent_builder(clean=clean))
+        results.append(run_javaagent_builder(clean=clean, skip_semconv=skip_semconv))
         logger.info("")
 
     if ecosystem in ("configuration", "all"):
@@ -375,6 +398,14 @@ def main() -> None:
         ),
     )
     parser.add_argument(
+        "--skip-semconv",
+        action="store_true",
+        help=(
+            "Build the Java agent database without semantic convention compliance data. "
+            "Use for local builds without Weaver on PATH."
+        ),
+    )
+    parser.add_argument(
         "--emit-archives",
         default=None,
         metavar="DIR",
@@ -413,6 +444,7 @@ def main() -> None:
             clean=args.clean,
             ecosystem=args.ecosystem,
             collector_audit_report=args.collector_audit_report,
+            skip_semconv=args.skip_semconv,
         )
 
     # Archiving reads the built tree, so it only runs once every selected pipeline succeeded.

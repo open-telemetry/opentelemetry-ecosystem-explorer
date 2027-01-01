@@ -185,7 +185,7 @@ export interface SortDropdownProps {
   onChange: (next: SortMode) => void;
 }
 
-const SORT_MODES: readonly SortMode[] = ["name", "updated", "stability"];
+const SORT_MODES: readonly SortMode[] = ["name", "stability"];
 
 export function SortDropdown({ value, onChange }: SortDropdownProps) {
   const { t } = useTranslation("list");

@@ -14,25 +14,50 @@
  * limitations under the License.
  */
 
+import { useEffect, useRef, useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { AttributeChanges } from "@/types/javaagent";
 
 interface AttributeDiffTableProps {
+  /** The metric or span the attributes belong to. */
+  name: string;
   changes: AttributeChanges;
 }
 
-export function AttributeDiffTable({ changes }: AttributeDiffTableProps) {
+export function AttributeDiffTable({ name, changes }: AttributeDiffTableProps) {
   const { t } = useTranslation("java-agent");
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
   const hasChanges =
     changes.added.length > 0 || changes.removed.length > 0 || changes.changed.length > 0;
+
+  // Only a table that needs scrolling is a Tab stop: one card can hold more than 150 of them.
+  useEffect(() => {
+    const scrollArea = scrollAreaRef.current;
+    const table = scrollArea?.firstElementChild;
+    if (!scrollArea || !table) return;
+    const observer = new ResizeObserver(() =>
+      setScrolls(scrollArea.scrollWidth > scrollArea.clientWidth)
+    );
+    observer.observe(scrollArea);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [hasChanges]);
 
   if (!hasChanges) {
     return null;
   }
 
   return (
-    <div className="border-border/30 overflow-hidden rounded-lg border">
+    // A group and not a region: one page can compare the same metric or span many times.
+    <div
+      ref={scrollAreaRef}
+      className="border-border/30 overflow-x-auto rounded-lg border"
+      role="group"
+      aria-label={t("diffAttributeTable.scrollAreaLabel", { name })}
+      tabIndex={scrolls ? 0 : undefined}
+    >
       <table aria-label={t("diffAttributeTable.ariaLabel")} className="w-full border-collapse">
         <thead>
           <tr className="bg-white/5">

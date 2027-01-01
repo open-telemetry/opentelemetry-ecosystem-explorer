@@ -29,14 +29,13 @@
 
 import { AlertCircle, AlertTriangle, ExternalLink, Loader2 } from "lucide-react";
 import { useMemo } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
 import { CopyButton } from "@/components/ui/copy-button";
 import { derivePythonPackageMeta } from "@/lib/seo/derive";
 import { usePythonIndex, usePythonPackage } from "@/hooks/use-python-data";
 import {
-  PYTHON_LIST_PATH,
   describeReleases,
   detailPath,
   displayNameOf,
@@ -50,6 +49,7 @@ import { METRICS_PILL } from "@/v1/components/python/metrics-pill";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import { SiblingNavigator, type SiblingItem } from "@/v1/components/detail/sibling-navigator";
 import { VersionTimeline } from "@/v1/components/detail/version-timeline";
+import { pythonListHref } from "@/v1/lib/python-list-return";
 
 /** Groups libraries by the dependency group they came from, keeping the registry's order. */
 function groupLibraries(libraries: PythonInstrumentedLibrary[]) {
@@ -64,6 +64,7 @@ export function PythonDetailPageV1() {
   const { t } = useTranslation("python");
   const { name = "" } = useParams<{ name: string }>();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { data: index, loading: indexLoading, error: indexError } = usePythonIndex();
 
   const entry = useMemo(() => index?.packages.find((p) => p.name === name), [index, name]);
@@ -81,7 +82,7 @@ export function PythonDetailPageV1() {
   const crumbs = (last: string) => [
     { label: t("breadcrumb.explorer"), href: "/" },
     { label: t("breadcrumb.python") },
-    { label: t("breadcrumb.instrumentation"), href: PYTHON_LIST_PATH },
+    { label: t("breadcrumb.instrumentation"), href: pythonListHref(location.state) },
     { label: last },
   ];
 
@@ -186,7 +187,10 @@ export function PythonDetailPageV1() {
       <SubNav crumbs={crumbs(displayName)} />
 
       <div className="td-detail__layout td-box td-box--light">
-        <aside className="td-detail__rail-left" aria-label={t("detail.railLabel")}>
+        <aside
+          className="td-detail__rail-left max-[992px]:order-last"
+          aria-label={t("detail.railLabel")}
+        >
           <SiblingNavigator title={t("detail.siblings")} items={siblings} activeId={entry.name} />
         </aside>
 
@@ -359,6 +363,7 @@ export function PythonDetailPageV1() {
             versions={timeline}
             currentVersion={resolved.version}
             buildHref={releaseHref}
+            linkState={location.state}
           />
         </aside>
       </div>

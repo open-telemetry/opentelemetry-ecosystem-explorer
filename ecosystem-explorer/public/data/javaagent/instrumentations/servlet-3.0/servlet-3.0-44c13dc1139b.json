@@ -1,0 +1,229 @@
+{
+  "configurations": [
+    {
+      "declarative_name": "java.servlet.experimental_span_attributes/development",
+      "default": false,
+      "description": "Enables capturing the experimental `servlet.timeout` span attribute.",
+      "name": "otel.instrumentation.servlet.experimental-span-attributes",
+      "type": "boolean"
+    },
+    {
+      "default": "",
+      "description": "List of request parameter names to capture as span attributes.",
+      "name": "otel.instrumentation.servlet.capture-request-parameters",
+      "type": "list"
+    },
+    {
+      "default": true,
+      "description": "Adds the trace ID and span ID as a request attributes for downstream servlet access.",
+      "name": "otel.instrumentation.servlet.add-trace-id-request-attribute",
+      "type": "boolean"
+    }
+  ],
+  "description": "This instrumentation enables HTTP server spans and metrics for Java Servlet API.",
+  "display_name": "Servlet",
+  "features": [
+    "HTTP_ROUTE"
+  ],
+  "has_javaagent": true,
+  "has_standalone_library": true,
+  "javaagent_target_versions": [
+    "javax.servlet:javax.servlet-api:[3.0,)"
+  ],
+  "library_link": "https://javaee.github.io/servlet-spec/",
+  "markdown_hash": "cfdc0ab7b319",
+  "name": "servlet-3.0",
+  "scope": {
+    "name": "io.opentelemetry.servlet-3.0"
+  },
+  "semantic_conventions": [
+    "HTTP_SERVER_SPANS",
+    "HTTP_SERVER_METRICS"
+  ],
+  "source_path": "instrumentation/servlet/servlet-3.0",
+  "tags": [
+    "servlet"
+  ],
+  "telemetry": [
+    {
+      "metrics": [
+        {
+          "attributes": [
+            {
+              "name": "http.request.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "http.response.status_code",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "http.route",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.protocol.version",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "url.scheme",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            }
+          ],
+          "data_type": "HISTOGRAM",
+          "description": "Duration of HTTP server requests.",
+          "instrument": "histogram",
+          "name": "http.server.request.duration",
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "unit": "s"
+        }
+      ],
+      "spans": [
+        {
+          "attributes": [
+            {
+              "name": "code.function",
+              "type": "STRING"
+            },
+            {
+              "name": "code.namespace",
+              "type": "STRING"
+            }
+          ],
+          "span_kind": "INTERNAL"
+        },
+        {
+          "attributes": [
+            {
+              "name": "client.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "error.type",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "http.request.method",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "http.request.method_original",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "http.response.status_code",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "http.route",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "network.peer.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "network.protocol.version",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.address",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "server.port",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "LONG"
+            },
+            {
+              "name": "url.path",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "url.query",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "url.scheme",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            },
+            {
+              "name": "user_agent.original",
+              "semconv_compliance": [
+                "1.44.0"
+              ],
+              "type": "STRING"
+            }
+          ],
+          "semconv_compliance": [
+            "1.44.0"
+          ],
+          "span_kind": "SERVER"
+        }
+      ],
+      "when": "default"
+    }
+  ]
+}

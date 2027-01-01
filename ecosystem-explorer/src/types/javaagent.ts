@@ -234,6 +234,8 @@ export interface Metric {
   unit: string;
   /** Attributes associated with the metric. */
   attributes?: Attribute[];
+  /** Semantic convention versions this metric is compliant with. */
+  semconv_compliance?: string[];
 }
 
 /**
@@ -244,6 +246,8 @@ export interface Span {
   span_kind: "CLIENT" | "SERVER" | "PRODUCER" | "CONSUMER" | "INTERNAL";
   /** Attributes associated with the span. */
   attributes?: Attribute[];
+  /** Semantic convention versions this span is compliant with. */
+  semconv_compliance?: string[];
 }
 
 /**
@@ -258,6 +262,8 @@ export interface TelemetryEvent {
   description?: string;
   /** Attributes associated with the event. */
   attributes?: Attribute[];
+  /** Semantic convention versions this event is compliant with. */
+  semconv_compliance?: string[];
 }
 
 /**
@@ -276,6 +282,8 @@ export interface Attribute {
     | "LONG_ARRAY"
     | "DOUBLE_ARRAY"
     | "BOOLEAN_ARRAY";
+  /** Semantic convention versions this attribute is compliant with. */
+  semconv_compliance?: string[];
 }
 
 // Telemetry comparison types

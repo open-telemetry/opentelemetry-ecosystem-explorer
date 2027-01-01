@@ -107,10 +107,9 @@ const JavaReleaseComparisonPage = lazy(() =>
     default: m.JavaReleaseComparisonPageV1,
   }))
 );
-
-const ConfigurationBuilderPage = lazy(() =>
-  import("@/features/java-agent/configuration/configuration-builder-page").then((m) => ({
-    default: m.ConfigurationBuilderPage,
+const JavaConfigurationBuilderPage = lazy(() =>
+  import("@/v1/features/java-agent/java-configuration-builder-page").then((m) => ({
+    default: m.JavaConfigurationBuilderPageV1,
   }))
 );
 const PythonListPage = lazy(() =>
@@ -122,10 +121,9 @@ const PythonDetailPage = lazy(() =>
   }))
 );
 const AboutPage = lazy(() =>
-  import("@/features/about/about-page").then((m) => ({ default: m.AboutPage }))
+  import("@/v1/features/about/about-page").then((m) => ({ default: m.AboutPageV1 }))
 );
-// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome,
-// same as AboutPage above.
+// Not yet redesigned for v1: reuses the legacy component verbatim under v1 chrome.
 const SemanticConventionsPage = lazy(() =>
   import("@/features/semantic-conventions/semantic-conventions-page").then((m) => ({
     default: m.SemanticConventionsPage,
@@ -186,7 +184,7 @@ export function V1App() {
               <Route path="/java-agent/releases" element={<JavaReleaseComparisonPage />} />
               <Route
                 path="/java-agent/configuration/builder"
-                element={<ConfigurationBuilderPage />}
+                element={<JavaConfigurationBuilderPage />}
               />
               <Route path="/collector" element={<CollectorPage />} />
               <Route path="/collector/components" element={<CollectorListPage />} />
@@ -208,9 +206,9 @@ export function V1App() {
                 path="/semantic-conventions/timeline"
                 element={<SemanticConventionsTimelinePage />}
               />
-              <Route path="/about" element={<AboutPage showJavascript />} />
-              {/* V1-only, unlike the rest of this table: its only entry point is the V1
-                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              <Route path="/about" element={<AboutPage />} />
+              {/* V1-only, unlike the rest of this table: only the V1 navbar and GlobalSearch
+                  link to it, and LegacyApp renders neither (#1544). */}
               <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />

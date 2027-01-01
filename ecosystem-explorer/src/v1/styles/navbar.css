@@ -1,5 +1,7 @@
 /*
- * Navbar — mirrors opentelemetry.io's `.td-navbar` chrome verbatim.
+ * Navbar — mirrors opentelemetry.io's `.td-navbar` chrome verbatim, apart from the
+ * orange: hovered links, open menu buttons and the current link share one shade, a
+ * little lighter than the brand orange (`--navbar-accent-hsl` in `tokens.css`).
  *
  * Source rules (in the local opentelemetry.io clone):
  *   themes/docsy/assets/scss/td/_nav.scss              — base sizing + layout
@@ -11,6 +13,14 @@
 
 :root {
   --td-navbar-height: 64px;
+}
+
+/*
+ * Anchor jumps and `scrollIntoView` land below the fixed navbar. The base
+ * `scroll-padding-top` is a fixed 5rem, which is short of the 104px mobile bar.
+ */
+html.v1-app {
+  scroll-padding-top: calc(var(--td-navbar-height) + 1rem);
 }
 
 .td-navbar {
@@ -118,6 +128,7 @@
  * Open dropdown trigger — Bootstrap's `.show` only switches the colour; the
  * underline stays a hover affordance upstream.
  */
+.td-navbar .td-ecosystems-menu__trigger[aria-expanded="true"],
 .td-navbar .td-light-dark-menu__trigger[data-state="open"],
 .td-navbar .td-lang-menu__trigger[data-state="open"] {
   color: hsl(var(--navbar-accent-hsl));
@@ -132,6 +143,23 @@
 .td-navbar .nav-link:focus-visible {
   outline: revert;
   box-shadow: none;
+}
+
+/* Search link — only an icon in the bar, icon and text in the mobile panel. */
+.td-navbar .td-navbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.td-navbar-search__icon {
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 2.5; /* as heavy as the text and the icons next to it */
+}
+
+.td-navbar-search__label {
+  display: none;
 }
 
 /*
@@ -190,6 +218,11 @@
     left: 0;
     right: 0;
     margin-left: 0;
+    /* Taller than a short phone with every link listed, so the open panel scrolls on its own. */
+    align-items: flex-start;
+    max-height: calc(100dvh - var(--td-navbar-height));
+    overflow-y: hidden;
+    scroll-padding-block: 8px; /* keeps the focus ring of a link that Tab scrolls to off the edge */
     background-color: hsl(var(--navbar-bg-hsl));
     padding: 12px 24px;
     transform: translateY(-8px);
@@ -202,6 +235,13 @@
   }
 
   .td-navbar-collapse[data-state="open"] {
+    /*
+     * Only while it's open. Chromium and WebKit start keyboard scrolling at the last clicked
+     * element, so after a click on a link in here Space could stop at the closed panel and not
+     * move the page.
+     */
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
@@ -225,6 +265,10 @@
 
   .td-navbar-collapse .nav-link {
     padding: 12px 8px;
+  }
+
+  .td-navbar-search__label {
+    display: inline;
   }
 
   /*

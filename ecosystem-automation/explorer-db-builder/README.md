@@ -26,6 +26,7 @@ ecosystem-explorer/
         index.json                  # Lightweight index for javaagent (browsing/search)
         versions-index.json         # List of available javaagent versions
         global-configurations.json  # Aggregated, deduplicated config options across all versions
+        ecosystem-stats.json        # Component and version counts
         versions/
           2.28.0-index.json         # Version manifest: {component-id: content-hash}
           ...
@@ -34,8 +35,10 @@ ecosystem-explorer/
             aws-sdk-1.11-48c8b39bee75.json
           ...
         markdown/
-          aws-sdk-1.11/
-            aws-sdk-1.11-48c8b39bee75.md    # Content-addressed READMEs
+          aws-sdk-1.11-48c8b39bee75.md      # READMEs, named by the hash of the upstream file
+          ...
+        bundles/
+          2.28.0-<hash>.json        # Slim entries for every instrumentation, for the list view
           ...
       configuration/
         versions-index.json         # List of available configuration schema versions
@@ -46,17 +49,22 @@ ecosystem-explorer/
         index.json                  # Lightweight index for collector components
         deprecations-index.json     # Removed components pointing to their last-version data
         versions-index.json         # List of available collector versions
+        ecosystem-stats.json        # Component and version counts
         versions/                    # Per-version manifests: {component-id: content-hash}
         components/                  # Content-addressed component data
           core-otlpreceiver/
             core-otlpreceiver-<hash>.json
           ...
+        markdown/                    # READMEs, flat, as for javaagent
+        bundles/                     # One slim bundle per version, as for javaagent
       javascript/
         index.json                  # Every package, its releases, and the hash each release uses
         packages/                    # Content-addressed package metadata, shared across releases
           instrumentation-express/
             instrumentation-express-<hash>.json
           ...
+        conformance/                 # Content-addressed conformance results, for packages that
+                                     # appear in the imported conformance report
       python/
         index.json                  # Every package, its releases, and the hash each release uses
         packages/                    # Content-addressed package metadata, shared across releases
@@ -80,8 +88,12 @@ kept in `index.json`. Every release is listed, prereleases included, because eve
 python-contrib version so far is a beta. `supports_metrics` and `semantic_convention_status` are
 published exactly as the registry has them: `null` means upstream does not say, and is never turned
 into `false`. `index.json` always has a `display_name`: it falls back to the package name for a
-release that has none, such as one extracted before the field existed. The published fields are
-listed in `PACKAGE_FIELDS` in `python_builder.py`.
+release that has none, such as one extracted before the field existed. It also lists
+`instrumented_libraries`, the names of the libraries a package instruments (from both `instruments`
+and `instruments-any`, sorted, without duplicates), so the list page can search and filter on them
+without fetching every package file. It is `[]` for a package that instruments no library. Version
+ranges stay in the package file. The published fields are listed in `PACKAGE_FIELDS` in
+`python_builder.py`.
 
 ## Usage
 
@@ -97,6 +109,9 @@ uv run explorer-db-builder --clean
 # Build a single ecosystem pipeline (default: all)
 uv run explorer-db-builder --ecosystem collector
 
+# Build without Weaver, leaving out semantic convention compliance
+uv run explorer-db-builder --skip-semconv
+
 # Also write one reproducible archive per ecosystem, plus archive-plan.json
 uv run explorer-db-builder --clean --emit-archives ./archives
 ```
@@ -104,6 +119,12 @@ uv run explorer-db-builder --clean --emit-archives ./archives
 `--ecosystem` accepts any name in `ECOSYSTEMS`, or `all` (the default). The nightly workflow always
 builds every ecosystem from clean, because incremental mode reads back its own previous output and
 cannot notice that a file it wrote earlier no longer hashes to its own name.
+
+The `javaagent` pipeline marks telemetry that complies with the semantic conventions, using
+`weaver registry resolve` to load each conventions version. This needs network access and
+[Weaver](https://github.com/open-telemetry/weaver) on `PATH`, at the version pinned in
+`versions.env`. If the conventions cannot be resolved, the build fails. `--skip-semconv` leaves the
+compliance data out, for local builds without Weaver.
 
 `--emit-archives DIR` requires `--ecosystem all`, because the plan it writes describes every
 ecosystem and a single-pipeline build would pin digests for trees it did not produce. It packs each

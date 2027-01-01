@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vite-plus/test";
@@ -201,6 +201,23 @@ describe("V1App", () => {
     }
   });
 
+  it("serves the v1 About page at /about", async () => {
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/about"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "About the Ecosystem Explorer",
+      })
+    ).toBeInTheDocument();
+  });
+
   it("serves /javascript/instrumentation", async () => {
     render(
       <ThemeProvider>
@@ -210,6 +227,27 @@ describe("V1App", () => {
       </ThemeProvider>
     );
     await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { name: /JavaScript Instrumentations/i })
+    ).toBeInTheDocument();
+  });
+
+  it("opens an ecosystem from the navbar menu", async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/about"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+
+    const navbar = within(screen.getByRole("navigation", { name: /primary/i }));
+    await user.click(navbar.getByRole("button", { name: "Ecosystems" }));
+    await user.click(navbar.getByRole("link", { name: "JavaScript" }));
+    await waitForRoute();
+
     expect(
       await screen.findByRole("heading", { name: /JavaScript Instrumentations/i })
     ).toBeInTheDocument();
@@ -251,6 +289,22 @@ describe("V1App", () => {
       await screen.findByRole("heading", { level: 1, name: "Java Agent Instrumentations" })
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^JDBC/i })).toHaveAttribute("href", detailHref);
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+  });
+
+  it("serves the Java Agent configuration builder at /java-agent/configuration/builder", async () => {
+    const { container } = render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/java-agent/configuration/builder"]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+    await waitForRoute();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Configuration Builder" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /breadcrumb/i })).toBeInTheDocument();
     expect(container.querySelectorAll("main")).toHaveLength(1);
   });
 });

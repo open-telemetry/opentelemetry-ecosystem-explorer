@@ -27,7 +27,7 @@
  * plus a one-line route swap in `V1App.tsx`.
  */
 
-import { ArchiveX, ArrowLeftRight, GitCompare, Layers } from "lucide-react";
+import { ArchiveX, ArrowLeftRight } from "lucide-react";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import { OtelLogo } from "@/components/icons/otel-logo";
 import { filtersToHref } from "@/v1/lib/list-filters";
@@ -107,25 +107,11 @@ export const collectorConfig: EcosystemConfig = {
   ],
   quickEntries: [
     {
-      id: "most-used",
-      title: "landingV1.quickEntries.most-used.title",
-      description: "landingV1.quickEntries.most-used.description",
-      href: filtersToHref(collectorComponentsPath, { sort: "updated" }),
-      icon: <Layers className="h-5 w-5" aria-hidden />,
-    },
-    {
       id: "core-vs-contrib",
       title: "landingV1.quickEntries.core-vs-contrib.title",
       description: "landingV1.quickEntries.core-vs-contrib.description",
       href: filtersToHref(collectorComponentsPath, { distributions: ["core", "contrib"] }),
       icon: <ArrowLeftRight className="h-5 w-5" aria-hidden />,
-    },
-    {
-      id: "diff",
-      title: "landingV1.quickEntries.diff.title",
-      description: "landingV1.quickEntries.diff.description",
-      href: filtersToHref(collectorComponentsPath, { sort: "updated" }),
-      icon: <GitCompare className="h-5 w-5" aria-hidden />,
     },
     {
       id: "deprecated",

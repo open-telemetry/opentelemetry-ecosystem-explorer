@@ -19,6 +19,7 @@ import json
 import pytest
 from explorer_db_builder.python_builder import (
     PACKAGE_FIELDS,
+    instrumented_libraries,
     make_index_package,
     make_package,
     run_python_builder,
@@ -109,6 +110,7 @@ def test_index_entry_shape(registry, writer):
         "name",
         "display_name",
         "description",
+        "instrumented_libraries",
         "supports_metrics",
         "semantic_convention_status",
         "version",
@@ -284,6 +286,51 @@ def test_index_writes_null_not_false_when_a_release_lacks_the_fields():
 
     assert entry["supports_metrics"] is None
     assert entry["semantic_convention_status"] is None
+
+
+# --- instrumented libraries -------------------------------------------------------------------
+
+
+def test_index_lists_the_instrumented_library_names(registry, writer):
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _index_entry(writer, FLASK)["instrumented_libraries"] == ["flask"]
+
+
+def test_instrumented_libraries_are_names_only_sorted_and_deduplicated():
+    package = {
+        "instruments": [
+            {"library": "botocore", "source_key": "instruments-any", "version_range": ">= 1.0"},
+            {"library": "aiobotocore", "source_key": "instruments-any", "version_range": ">= 2.0"},
+            {"library": "botocore", "source_key": "instruments", "version_range": ">= 1.5"},
+        ]
+    }
+
+    assert instrumented_libraries(package) == ["aiobotocore", "botocore"]
+
+
+@pytest.mark.parametrize("instruments", [[], None])
+def test_instrumented_libraries_is_an_empty_list_when_the_package_instruments_none(instruments):
+    assert instrumented_libraries({"instruments": instruments}) == []
+    assert instrumented_libraries({}) == []
+
+
+def test_index_instrumented_libraries_come_from_newest_release(registry, writer):
+    newest = _release(FLASK, "0.67b0", instruments=[{"library": "flask-restful", "source_key": "instruments"}])
+    registry.save(FLASK, "0.67b0", newest)
+
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _index_entry(writer, FLASK)["instrumented_libraries"] == ["flask-restful"]
+
+
+def test_package_file_keeps_the_version_ranges_the_index_leaves_out(registry, writer):
+    run_python_builder(inventory_manager=registry, db_writer=writer)
+
+    assert _package_for(writer, FLASK, "0.66b2")["instruments"] == [
+        {"library": "flask", "source_key": "instruments", "version_range": ">= 1.0"}
+    ]
+    assert "instruments" not in _index_entry(writer, FLASK)
 
 
 # --- version ordering -------------------------------------------------------------------------

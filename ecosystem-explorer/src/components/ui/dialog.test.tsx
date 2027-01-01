@@ -16,7 +16,9 @@
 
 import { describe, it, expect } from "vite-plus/test";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import i18n from "i18next";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "./dialog";
+import commonEs from "../../../public/locales/es/common.json";
 
 describe("Dialog", () => {
   it("renders trigger and displays dialog content when clicked", () => {
@@ -41,6 +43,24 @@ describe("Dialog", () => {
     expect(screen.getByText("Dialog Content Body")).toBeInTheDocument();
     expect(screen.getByText("Dialog Title")).toBeInTheDocument();
     expect(screen.getByText("Dialog Description")).toBeInTheDocument();
+  });
+
+  it("names the close button in the selected language", async () => {
+    i18n.addResourceBundle("es", "common", commonEs);
+    await i18n.changeLanguage("es");
+    try {
+      render(
+        <Dialog defaultOpen={true}>
+          <DialogContent>
+            <DialogTitle>Dialog Title</DialogTitle>
+            <DialogDescription>Dialog Description</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      );
+      expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("closes dialog content when close button is clicked", async () => {

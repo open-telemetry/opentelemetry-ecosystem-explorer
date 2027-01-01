@@ -11,17 +11,18 @@ ecosystem-registry/
 ├── java/
 │   └── javaagent/
 │       ├── library_readmes/              # Shared content-addressed README markdown
-│       ├── v2.28.0/
-│       │   ├── instrumentation.yaml      # All instrumentations for this version
-│       │   └── library-readmes.yaml      # Raw library name -> shared filename
-│       └── v2.28.1-SNAPSHOT/
-│           ├── instrumentation.yaml
-│           └── library-readmes.yaml
+│       ├── jmx/                          # Shared content-addressed JMX metric models
+│       └── v2.34.0/
+│           ├── instrumentation.yaml      # All instrumentations for this version
+│           ├── library-readmes.yaml      # Raw library name -> shared filename
+│           └── jmx-models.yaml           # JMX model name -> shared filename
 ├── dotnet/
-│   ├── v1.15.3/
-│   │   └── instrumentation.yaml          # All .NET instrumentations/exporters/extensions
-│   └── v1.15.4-SNAPSHOT/
-│       └── instrumentation.yaml
+│   └── v1.15.3/
+│       └── instrumentation.yaml          # All .NET instrumentations/exporters/extensions
+├── go/
+│   └── compile-contrib/                  # One directory per upstream repository
+│       └── v0.1.0/
+│           └── instrumentation.yaml      # All Go instrumentations for this version
 ├── javascript/                           # Per-package, per-version (NOT aggregated)
 │   └── instrumentation-express/
 │       ├── v0.66.0.yaml                  # One file per version of this package
@@ -31,41 +32,43 @@ ecosystem-registry/
 │       ├── v0.49b0.yaml                  # One file per version of this package
 │       └── v0.48b0.yaml
 ├── configuration/
-│   ├── v1.0.0/
-│   │   ├── opentelemetry_configuration.yaml   # Root declarative-config schema
-│   │   ├── common.yaml                        # Shared schema fragments
-│   │   ├── tracer_provider.yaml               # Per-section schemas
-│   │   ├── meter_provider.yaml
-│   │   ├── ...                                # logger_provider, propagator, resource, etc.
-│   │   └── meta_schema_language_*.yaml        # Per-language meta-schema variants
-│   └── v1.0.1-SNAPSHOT/
-│       └── ...
+│   └── v1.0.0/
+│       ├── opentelemetry_configuration.yaml   # Root declarative-config schema
+│       ├── common.yaml                        # Shared schema fragments
+│       ├── tracer_provider.yaml               # Per-section schemas
+│       ├── meter_provider.yaml
+│       ├── ...                                # logger_provider, propagator, resource, etc.
+│       └── meta_schema_language_*.yaml        # Per-language meta-schema variants
+├── conformance/                          # Latest upstream report, not versioned by directory
+│   ├── report.json
+│   └── source.yaml
 └── collector/
     ├── deprecations.yaml                # Cross-version deprecation baseline
     ├── meta/
     │   └── schemas/                     # Content-addressed metadata-schema snapshots
     ├── core/
     │   ├── readmes/                     # Shared core README store
-    │   ├── v0.153.0/
-    │   │   ├── receiver.yaml            # All core receivers
-    │   │   ├── processor.yaml           # All core processors
-    │   │   ├── exporter.yaml            # All core exporters
-    │   │   ├── connector.yaml           # All core connectors
-    │   │   ├── extension.yaml           # All core extensions
-    │   │   └── component-readmes.yaml   # Raw component name -> shared filename
-    │   └── v0.153.1-SNAPSHOT/
-    │       └── ...
-    └── contrib/
-        ├── readmes/                     # Shared contrib README store
-        ├── v0.153.0/
-        │   ├── receiver.yaml            # All contrib receivers
-        │   ├── processor.yaml
-        │   ├── exporter.yaml
-        │   ├── connector.yaml
-        │   ├── extension.yaml
-        │   └── component-readmes.yaml
-        └── v0.153.1-SNAPSHOT/
-            └── ...
+    │   └── v0.167.0/
+    │       ├── receiver.yaml            # All core receivers
+    │       ├── processor.yaml           # All core processors
+    │       ├── exporter.yaml            # All core exporters
+    │       ├── connector.yaml           # All core connectors
+    │       ├── extension.yaml           # All core extensions
+    │       ├── component-readmes.yaml   # Raw component name -> shared filename
+    │       └── manifest.yaml            # Components the released distribution ships
+    ├── contrib/
+    │   ├── readmes/                     # Shared contrib README store
+    │   └── v0.167.0/
+    │       ├── receiver.yaml            # All contrib receivers
+    │       ├── processor.yaml
+    │       ├── exporter.yaml
+    │       ├── connector.yaml
+    │       ├── extension.yaml
+    │       ├── component-readmes.yaml
+    │       └── manifest.yaml
+    └── {otlp,k8s,prometheus,ebpf-profiler}/
+        └── v0.167.0/
+            └── manifest.yaml            # Membership only, no component metadata
 ```
 
 ## Key Principles
@@ -87,9 +90,12 @@ java/
 └── javaagent/
     ├── library_readmes/
     │   └── {safe_name}-{hash12}.md
+    ├── jmx/
+    │   └── {name}-{hash12}.yaml
     └── {version}/
         ├── instrumentation.yaml
-        └── library-readmes.yaml
+        ├── library-readmes.yaml
+        └── jmx-models.yaml
 ```
 
 **One aggregated file** per version contains all instrumentations. A `library-readmes.yaml` index
@@ -101,6 +107,12 @@ is a completed sync; a missing index means READMEs have not been synced successf
 Collector watchers retry missing indexes for every tracked release using that release's upstream
 tag, including historical versions. All indexes are validated before unreferenced shared files are
 pruned.
+
+`jmx-models.yaml` works the same way for the JMX metric models upstream keeps under
+`instrumentation/jmx-metrics`: `models` maps each target system (for example `tomcat`) to a file in
+the shared `jmx/` store, and `manifest` names the stored copy of the models' registry manifest. A
+version whose upstream tag has no model files has no `jmx-models.yaml`; today that is every version
+before v2.31.0.
 
 ### File Format
 
@@ -173,6 +185,20 @@ dotnet/
 
 **One aggregated file** per version containing all .NET automatic-instrumentation components
 (instrumentations, exporters, and extensions). Unlike Java, there is no distribution sub-directory.
+
+## Go Structure
+
+```text
+go/
+└── {repo}/                         # e.g. compile-contrib
+    └── {version}/
+        └── instrumentation.yaml
+```
+
+**One aggregated file** per release tag of each upstream repository the Go watcher targets
+(`ecosystem-automation/golang-instrumentation-watcher/targets.yaml`). The file has the same
+`file_format` and `libraries` envelope as Java; the record fields are described in the watcher's
+README. Nothing in `explorer-db-builder` reads `go/` yet.
 
 ## JavaScript Structure
 
@@ -278,10 +304,9 @@ version: 0.48b0
   `instruments-any`) an entry came from, rather than collapsing the two
 - Disagreements between `pyproject.toml` and `package.py` are logged and reported, never fatal —
   `pyproject.toml` remains authoritative for the registry's `instruments` field
-- No `-SNAPSHOT` versions: unlike Java/.NET/collector/configuration, the watcher checks out the most
-  recent release tag before parsing and only extracts packages with a real published version, since
-  `main`'s `version.py` always holds an unreleased `.dev` version that never changes between
-  releases
+- The watcher checks out the most recent release tag before parsing and only extracts packages with
+  a real published version, since `main`'s `version.py` always holds an unreleased `.dev` version
+  that never changes between releases
 
 ## Configuration Structure
 
@@ -306,6 +331,18 @@ configuration/
 Versions track the upstream `opentelemetry-configuration` schema releases (e.g. `v1.0.0`). As with
 the other non-collector ecosystems there is no distribution sub-directory.
 
+## Conformance Structure
+
+```text
+conformance/
+├── report.json      # Upstream aggregate report, stored as published
+└── source.yaml      # Repository, revision, report path, schema version and digest
+```
+
+The semantic-conventions conformance report is not versioned by directory: upstream publishes
+commits, not semver releases, so the watcher replaces both files in place and Git history records
+each import.
+
 ## Collector Structure
 
 In addition to the per-distribution version directories below, the collector registry keeps two
@@ -323,17 +360,55 @@ collector/
 │       ├── processor.yaml
 │       ├── exporter.yaml
 │       ├── connector.yaml
-│       └── extension.yaml
-└── contrib/
+│       ├── extension.yaml
+│       ├── component-readmes.yaml
+│       └── manifest.yaml
+├── contrib/
+│   └── {version}/
+│       ├── receiver.yaml
+│       ├── processor.yaml
+│       ├── exporter.yaml
+│       ├── connector.yaml
+│       ├── extension.yaml
+│       ├── component-readmes.yaml
+│       └── manifest.yaml
+└── {otlp,k8s,prometheus,ebpf-profiler}/
     └── {version}/
-        ├── receiver.yaml
-        ├── processor.yaml
-        ├── exporter.yaml
-        ├── connector.yaml
-        └── extension.yaml
+        └── manifest.yaml
 ```
 
-**One file per component type** per distribution per version.
+**One file per component type** per version for `core` and `contrib`, which are scanned from their
+source repositories.
+
+### Distribution Manifest
+
+`manifest.yaml` records which components a released distribution ships, taken from that
+distribution's builder manifest in `opentelemetry-collector-releases`. The `otlp`, `k8s`,
+`prometheus` and `ebpf-profiler` distributions are assembled from core and contrib components, so
+their version directories hold only this file and no component metadata. A version has no
+`manifest.yaml` when the releases repository has no manifest for the distribution at that tag.
+
+**Example**: `collector/otlp/v0.167.0/manifest.yaml`
+
+```yaml
+distribution: otlp
+version: 0.167.0
+repository: opentelemetry-collector-releases
+components:
+  - type: exporter
+    source: core
+    name: otlpexporter
+  - type: exporter
+    source: core
+    name: otlphttpexporter
+  - type: receiver
+    source: core
+    name: otlpreceiver
+external: []
+```
+
+`source` is the distribution (`core` or `contrib`) whose version directory holds the component's
+metadata. `external` lists the modules in the builder manifest that come from neither repository.
 
 ### Component File Format
 
@@ -389,12 +464,8 @@ components:
 
 ## Version Types
 
-### Release Versions
+The registry holds release versions only. The watchers extract from upstream release tags; `main` is
+not tracked, and there are no `-SNAPSHOT` directories.
 
 **Format**: `v2.24.0`, `v0.145.0` **Directory**: `{ecosystem}/{version}/` **Characteristics**:
 Immutable, represents official release
-
-### Snapshot Versions
-
-**Format**: `v2.24.1-SNAPSHOT` **Directory**: `{ecosystem}/{version}-SNAPSHOT/` **Characteristics**:
-Extracted from `main` branch, shows work-in-progress **Updates**: Nightly via GitHub Actions

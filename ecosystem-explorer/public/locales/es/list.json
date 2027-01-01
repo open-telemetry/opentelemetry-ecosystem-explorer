@@ -19,7 +19,6 @@
   "sort": {
     "label": "Ordenar por",
     "name": "Nombre",
-    "updated": "Actualizados recientemente",
     "stability": "Estabilidad"
   },
   "pagination": {

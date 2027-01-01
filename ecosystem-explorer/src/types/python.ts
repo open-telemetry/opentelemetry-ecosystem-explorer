@@ -38,11 +38,16 @@ export interface PythonRelease {
  * `display_name` is the library's name from the package README, and the builder falls back
  * to `name` when there is none. It is optional here only because an index built before the
  * field existed does not have it.
+ *
+ * `instrumented_libraries` lists the names of the libraries the package instruments, sorted, for
+ * searching and filtering. It is empty for a package that instruments none, and optional here
+ * only because an index built before the field existed does not have it.
  */
 export interface PythonIndexPackage {
   name: string;
   display_name?: string;
   description: string | null;
+  instrumented_libraries?: string[];
   supports_metrics: boolean | null;
   semantic_convention_status: string | null;
   /** Latest version, the same as `releases[0].version`. */

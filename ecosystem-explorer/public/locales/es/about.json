@@ -67,5 +67,121 @@
     "body1": "Son bienvenidas contribuciones de todos los tamaños — desde corregir un error tipográfico hasta agregar nueva cobertura del ecosistema. Para comenzar, lee la <guideLink>guía de contribución</guideLink>.",
     "body2": "El proyecto forma parte del canal <slackLink>#otel-ecosystem-explorer</slackLink> en CNCF Slack. Únete ahí para preguntas, discusiones y actualizaciones."
   },
-  "v1Preview": "Ver el nuevo diseño"
+  "v1Preview": "Ver el nuevo diseño",
+  "v1": {
+    "heading": "Acerca del Ecosystem Explorer",
+    "lead": "Una herramienta impulsada por la comunidad para descubrir qué existe en el ecosistema de OpenTelemetry y qué hace cada componente.",
+    "tocLabel": "En esta página",
+    "what": {
+      "heading": "Qué es",
+      "body1": "OpenTelemetry tiene muchas piezas: APIs, SDKs, un protocolo, convenciones semánticas, instrumentación y herramientas como el Collector. El Explorer cataloga los componentes que hay entre ellas y te ofrece una vista estructurada de cada uno.",
+      "body2": "Responder una pregunta sobre un componente suele implicar ir y venir entre documentación, repositorios y notas de versión. El Explorer reúne gran parte de esa información en un solo lugar, con detalles específicos de cada versión cuando están disponibles."
+    },
+    "why": {
+      "heading": "Por qué existe",
+      "body1": "Las convenciones semánticas dan a quienes escriben instrumentación una forma común de describir lo que observan. Una solicitud HTTP debería verse como una solicitud HTTP, sin importar qué biblioteca o lenguaje la haya producido.",
+      "body2": "No todas las implementaciones avanzan al mismo ritmo. Publicar una convención estable no actualiza el código que la implementa, y leer la convención no te dirá qué bibliotecas han hecho el cambio. Lo que emite una biblioteca también puede depender de su configuración y de lo que haga la aplicación.",
+      "questions": {
+        "title": "Preguntas que hoy son difíciles de responder",
+        "adoption": "Cuando una convención se estabiliza, ¿con qué rapidez la siguen las implementaciones?",
+        "missing": "¿Dónde nos sigue faltando un atributo o una métrica?",
+        "gaps": "¿Qué carencias se repiten en distintas bibliotecas?"
+      }
+    },
+    "explore": {
+      "heading": "Qué puedes explorar",
+      "versions_one": "{{count}} versión",
+      "versions_other": "{{count}} versiones",
+      "packages_one": "{{count}} paquete",
+      "packages_other": "{{count}} paquetes",
+      "packagesNoCount": "Catálogo de paquetes",
+      "javaAgent": {
+        "title": "Java Agent",
+        "description": "Elige una versión y consulta la telemetría que describe cada instrumentación junto con sus opciones de configuración. Compara versiones.",
+        "libraries_one": "{{count}} biblioteca de instrumentación",
+        "libraries_other": "{{count}} bibliotecas de instrumentación",
+        "summary": "{{versions}}, {{libraries}}",
+        "summaryNoCounts": "Versiones y bibliotecas de instrumentación"
+      },
+      "collector": {
+        "title": "Collector",
+        "description": "Explora los componentes con sus detalles y compara una versión con otra.",
+        "components_one": "{{count}} componente",
+        "components_other": "{{count}} componentes",
+        "summary": "{{versions}}, {{components}}",
+        "summaryNoCounts": "Versiones y componentes"
+      },
+      "python": {
+        "title": "Python",
+        "description": "Explora los paquetes de instrumentación."
+      },
+      "javascript": {
+        "title": "JavaScript",
+        "description": "Explora los paquetes de instrumentación."
+      },
+      "semanticConventions": {
+        "title": "Convenciones semánticas",
+        "description": "Consulta cómo cambiaron las convenciones.",
+        "summary": "Cronología de versiones"
+      }
+    },
+    "sources": {
+      "heading": "De dónde viene la información",
+      "body": "Un sitio web solo puede mostrar lo que sabemos. Tres tipos de fuentes, en conjunto, describen un componente mejor que cualquiera de ellas por separado.",
+      "code": {
+        "title": "Generada a partir del código",
+        "description": "Detalles que se pueden leer en el código fuente, por lo que cambian cuando cambia el código."
+      },
+      "maintainers": {
+        "title": "Descrita por los mantenedores",
+        "description": "La intención detrás de un componente y cómo configurarlo, algo que el código por sí solo no explica."
+      },
+      "runtime": {
+        "title": "Observada en ejecución",
+        "description": "Lo que un componente emite realmente en un escenario de prueba. La mayoría de estos resultados sigue en el <conformanceLink>proyecto de conformidad</conformanceLink>, que es independiente."
+      },
+      "weaver": "Animamos a los proyectos a definir su telemetría con <weaverLink>OpenTelemetry Weaver</weaverLink>, que puede ofrecer a la documentación, la validación y el Explorer las mismas definiciones estructuradas como punto de partida, pero no es necesariamente un requisito para participar."
+    },
+    "ahead": {
+      "heading": "Qué queda por delante",
+      "body": "Queremos que puedas mirar un componente y ver cómo ha evolucionado su cobertura y cómo se compara con otros similares. Eso todavía no es posible.",
+      "conformance": {
+        "title": "Mediciones de conformidad",
+        "description": "El proyecto de conformidad publica informes de ejecuciones con versiones fijadas. Los resultados de la instrumentación para navegadores ya aparecen en la página de ese paquete de JavaScript. Aún queda por conectar el resto con los componentes y las versiones que ves aquí."
+      },
+      "thirdParty": {
+        "title": "Proyectos fuera de OpenTelemetry",
+        "description": "Todavía hay que definir los criterios de incorporación y aceptación para proyectos de terceros."
+      },
+      "registry": {
+        "title": "El registro del ecosistema",
+        "description": "La discusión sobre el registro menciona al Explorer como su futuro sucesor. Todavía no estamos listos para asumirlo."
+      },
+      "post": "El artículo del blog explica con más detalle las ideas detrás de todo esto. <postLink>Leer el artículo completo</postLink>"
+    },
+    "involved": {
+      "heading": "Participa",
+      "body": "Son bienvenidas contribuciones de todos los tamaños. Si mantienes instrumentación, empieza por un componente y tráelo al proyecto como ejemplo.",
+      "sourceCode": {
+        "title": "Código fuente",
+        "description": "Explora el repositorio, revisa los issues abiertos y envía pull requests."
+      },
+      "reportBug": {
+        "title": "Reportar un error",
+        "description": "¿Encontraste algo incorrecto? Abre un issue y cuéntanos."
+      },
+      "requestFeature": {
+        "title": "Solicitar una función",
+        "description": "¿Tienes una idea? Abre un issue para discutirla con los mantenedores."
+      },
+      "contributing": {
+        "title": "Guía de contribución",
+        "description": "Cómo empezar, desde corregir un error tipográfico hasta agregar nueva cobertura del ecosistema."
+      },
+      "slack": {
+        "title": "#otel-ecosystem-explorer",
+        "description": "Preguntas, discusiones y actualizaciones en CNCF Slack."
+      }
+    }
+  }
 }

@@ -49,6 +49,18 @@ def make_package(release: dict[str, Any]) -> dict[str, Any]:
     return {field: release[field] for field in PACKAGE_FIELDS if field in release}
 
 
+def instrumented_libraries(package: dict[str, Any]) -> list[str]:
+    """Names of the libraries a package instruments, for searching and filtering the list page.
+
+    Both `instruments` and `instruments-any` entries count. Only names are kept: the version
+    ranges stay in the package file, so the index stays small.
+
+    Returns:
+        The library names without duplicates, sorted. Empty when the package lists none.
+    """
+    return sorted({entry["library"] for entry in package.get("instruments") or [] if entry.get("library")})
+
+
 def make_index_package(package: dict[str, Any], releases: list[dict[str, str]]) -> dict[str, Any]:
     """Build the index.json entry for a package.
 
@@ -63,12 +75,15 @@ def make_index_package(package: dict[str, Any], releases: list[dict[str, str]]) 
         supports_metrics and semantic_convention_status are written as null, never false.
         display_name is always a string: a release with no display name (the watcher found no
         README title, or the release predates the field) gets the package name, so consumers
-        need no fallback of their own.
+        need no fallback of their own. instrumented_libraries is always a list, empty when the
+        package instruments no library, so an entry without the key can only come from an index
+        built before the field existed.
     """
     return {
         "name": package["name"],
         "display_name": package.get("display_name") or package["name"],
         "description": package.get("description"),
+        "instrumented_libraries": instrumented_libraries(package),
         "supports_metrics": package.get("supports_metrics"),
         "semantic_convention_status": package.get("semantic_convention_status"),
         "version": releases[0]["version"],

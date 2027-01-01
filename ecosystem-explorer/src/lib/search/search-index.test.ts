@@ -177,6 +177,24 @@ describe("search (orchestration)", () => {
     });
   });
 
+  it("returns each ecosystem's list page for the ecosystem's own name", async () => {
+    const javaagentData = await import("@/lib/api/javaagent-data");
+    const collectorData = await import("@/lib/api/collector-data");
+    vi.mocked(javaagentData.loadVersions).mockRejectedValue(new Error("ja down"));
+    vi.mocked(collectorData.loadVersions).mockRejectedValue(new Error("col down"));
+
+    const { search } = await import("./search-index");
+    const expected: Array<[string, string]> = [
+      ["python", "/python/instrumentation"],
+      ["javascript", "/javascript/instrumentation"],
+      ["semantic conventions", "/semantic-conventions"],
+    ];
+    for (const [query, path] of expected) {
+      const results = await search(query);
+      expect(results.map((result) => result.path)).toContain(path);
+    }
+  });
+
   it("returns an empty array for blank queries", async () => {
     const { search } = await import("./search-index");
     expect(await search("")).toEqual([]);

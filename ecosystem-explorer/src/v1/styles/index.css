@@ -21,6 +21,7 @@
  * - navbar.css       — v1 navbar (`.td-navbar`) — mirrors opentelemetry.io
  * - theme-toggle.css — v1 theme toggle dropdown — mirrors opentelemetry.io
  * - language-toggle.css — v1 language switcher dropdown — shares theme-toggle chrome
+ * - ecosystems-menu.css — v1 navbar ecosystems menu — shares theme-toggle chrome
  * - sub-nav.css      — v1 breadcrumb sub-nav row beneath the navbar
  * - buttons.css      — v1 `.td-btn` primitive (primary, outline-light variants)
  * - cover-block.css  — v1 hero shell (`.td-cover-block`) — mirrors opentelemetry.io
@@ -38,15 +39,17 @@
  * - list-views.css   — v1 list page result views (`.td-row*`, `.td-card*`, `.td-table*`)
  * - list-page.css    — v1 list page shell (`.td-list-page*`, `.td-list-loading`)
  * - java-instrumentation-list.css — v1 Java Agent instrumentation list (`.td-java-list*`), layered on list-views.css
+ * - java-config-builder.css — v1 Java Agent configuration builder (`.td-jbuilder*`), layered on list-page.css
  * - detail.css       — v1 detail page + diff route (`.td-detail*`, `.td-detail-header*`, `.td-sibling-nav*`, `.td-on-page*`, `.td-placement*`, `.td-tabs*`, `.td-example*`, `.td-timeline*`, `.td-diff-selector*`, `.td-compat*`, `.td-diff*`, `.td-diff-section*`, `.td-diff-bucket*`)
  * - javascript-detail.css — v1 JavaScript package detail page (`.td-js-detail*`), layered on detail.css
  * - java-release-comparison.css — v1 Java Agent release comparison page (`.td-jrc*`)
+ * - about.css        — v1 About page (`.td-about*`)
  * - cncf-callout.css — sitewide CNCF band above the footer
  * - footer.css       — v1 footer (`.td-footer`) — mirrors opentelemetry.io
  *
  * All v1 styles use class selectors (`.td-navbar`, `.td-subnav`, `.td-footer`,
  * `.td-cncf-callout`, `.td-cover-block`, `.td-light-dark-menu__*`,
- * `.td-lang-menu__*`) and only
+ * `.td-lang-menu__*`, `.td-ecosystems-menu*`) and only
  * match elements rendered by `<V1App />`, so they're inert in the legacy
  * bundle even when both branches ship.
  */
@@ -54,6 +57,7 @@
 @import "./navbar.css";
 @import "./theme-toggle.css";
 @import "./language-toggle.css";
+@import "./ecosystems-menu.css";
 @import "./sub-nav.css";
 @import "./buttons.css";
 @import "./cover-block.css";
@@ -73,10 +77,12 @@
 @import "./javascript-list.css";
 @import "./java-config-list.css";
 @import "./java-instrumentation-list.css";
+@import "./java-config-builder.css";
 @import "./search-page.css";
 @import "./detail.css";
 @import "./java-detail.css";
 @import "./javascript-detail.css";
 @import "./java-release-comparison.css";
+@import "./about.css";
 @import "./cncf-callout.css";
 @import "./footer.css";
