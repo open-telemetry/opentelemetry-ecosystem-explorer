@@ -93,6 +93,9 @@ export function validateAll(
       for (const child of group.children) {
         const childPath = currentPath === "" ? child.key : `${currentPath}.${child.key}`;
 
+        // The form hides file_format and the YAML generator writes it, so state has no value for it.
+        if (childPath === "file_format") continue;
+
         if (currentPath === "" && child.controlType === "group") {
           if (enabledSections[child.key] === true) {
             walk(child, nodeValues?.[child.key] as ConfigValues | undefined, childPath);
