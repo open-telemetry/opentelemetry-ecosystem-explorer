@@ -1,5 +1,6 @@
 {
   "back": "Back",
+  "close": "Close",
   "copy": "Copy",
   "copied": "Copied",
   "comingSoon": "Coming Soon",
@@ -16,6 +17,11 @@
     "title": "404 - Page Not Found",
     "description": "The page you're looking for doesn't exist. You may have mistyped the address or the page may have moved.",
     "returnHome": "Return to Home"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Try refreshing the page.",
+    "refresh": "Refresh page"
   },
   "icons": {
     "compass": "Animated Compass",

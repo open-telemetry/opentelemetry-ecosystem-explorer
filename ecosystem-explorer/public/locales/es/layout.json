@@ -34,8 +34,17 @@
       "homeAriaLabel": "OpenTelemetry — Inicio",
       "toggleAriaLabel": "Alternar navegación",
       "primaryAriaLabel": "Principal",
+      "ecosystems": {
+        "title": "Ecosistemas",
+        "collector": "Collector",
+        "javaAgent": "Java Agent",
+        "python": "Python",
+        "javascript": "JavaScript",
+        "semanticConventions": "Convenciones semánticas"
+      },
       "about": "Acerca de",
-      "docs": "Documentación"
+      "docs": "Documentación",
+      "search": "Buscar"
     },
     "subNav": {
       "breadcrumbAriaLabel": "Ruta de navegación"

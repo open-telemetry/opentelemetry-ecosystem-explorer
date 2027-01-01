@@ -22,10 +22,10 @@ import { QuickEntryRow, type QuickEntryItem } from "./quick-entry-row";
 
 const items: QuickEntryItem[] = [
   {
-    id: "most-used",
-    title: "Most-used components",
-    description: "Jump to the components the ecosystem leans on most.",
-    href: "/collector/components?sort=updated",
+    id: "deprecated",
+    title: "Deprecated components",
+    description: "Browse components removed from current Collector releases.",
+    href: "/collector/components?version=deprecated",
   },
   {
     id: "core-contrib",
@@ -52,8 +52,8 @@ describe("QuickEntryRow", () => {
 
   it("renders an internal item as a Link with the right href", () => {
     renderRow();
-    const link = screen.getByRole("link", { name: /Most-used components/i });
-    expect(link).toHaveAttribute("href", "/collector/components?sort=updated");
+    const link = screen.getByRole("link", { name: /Deprecated components/i });
+    expect(link).toHaveAttribute("href", "/collector/components?version=deprecated");
   });
 
   it("renders an external item as an anchor with target and a safe rel", () => {
@@ -70,7 +70,7 @@ describe("QuickEntryRow", () => {
     expect(screen.getByRole("link", { name: /Core vs\. Contrib/i })).toHaveAccessibleName(
       /\(opens in a new tab\)$/
     );
-    expect(screen.getByRole("link", { name: /Most-used components/i })).not.toHaveAccessibleName(
+    expect(screen.getByRole("link", { name: /Deprecated components/i })).not.toHaveAccessibleName(
       /opens in a new tab/
     );
   });

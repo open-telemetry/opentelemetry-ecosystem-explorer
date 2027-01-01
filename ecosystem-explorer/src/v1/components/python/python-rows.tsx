@@ -20,9 +20,10 @@
  * component type, signals or stability, so the collector-typed `ListRow` views do not fit.
  */
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PythonRow } from "@/features/python/utils/catalogue";
+import { pythonListReturnState } from "@/v1/lib/python-list-return";
 import { METRICS_PILL } from "./metrics-pill";
 
 // Python rows have no type colour; the stripe keeps the row grid aligned and uses a theme token.
@@ -50,10 +51,16 @@ export interface PythonViewProps {
 
 export function PythonCompactList({ rows }: PythonViewProps) {
   const { t } = useTranslation("python");
+  const { search } = useLocation();
   return (
     <div className="td-list td-list--compact">
       {rows.map((row) => (
-        <Link key={row.name} to={row.href} className="td-row td-row--compact td-row--python">
+        <Link
+          key={row.name}
+          to={row.href}
+          state={pythonListReturnState(search)}
+          className="td-row td-row--compact td-row--python"
+        >
           <span aria-hidden className="td-row__stripe" style={STRIPE_STYLE} />
           <div className="td-row__main">
             <div className="td-row__title-line">
@@ -76,10 +83,16 @@ export function PythonCompactList({ rows }: PythonViewProps) {
 
 export function PythonCardView({ rows }: PythonViewProps) {
   const { t } = useTranslation("python");
+  const { search } = useLocation();
   return (
     <div className="td-list td-list--cards">
       {rows.map((row) => (
-        <Link key={row.name} to={row.href} className="td-card">
+        <Link
+          key={row.name}
+          to={row.href}
+          state={pythonListReturnState(search)}
+          className="td-card"
+        >
           <span aria-hidden className="td-card__stripe" style={STRIPE_STYLE} />
           <div className="td-card__head">
             <strong className="td-card__name">{row.displayName}</strong>
@@ -99,6 +112,7 @@ export function PythonCardView({ rows }: PythonViewProps) {
 
 export function PythonTableView({ rows }: PythonViewProps) {
   const { t } = useTranslation("python");
+  const { search } = useLocation();
   return (
     <div className="td-table-wrap">
       <table className="td-table">
@@ -115,7 +129,11 @@ export function PythonTableView({ rows }: PythonViewProps) {
           {rows.map((row) => (
             <tr key={row.name} className="td-table__row">
               <td>
-                <Link to={row.href} className="td-table__name">
+                <Link
+                  to={row.href}
+                  state={pythonListReturnState(search)}
+                  className="td-table__name"
+                >
                   <span aria-hidden className="td-table__dot" style={STRIPE_STYLE} />
                   <strong>{row.displayName}</strong>
                   {row.displayName !== row.name && (

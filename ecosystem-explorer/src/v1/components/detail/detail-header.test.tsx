@@ -45,6 +45,24 @@ describe("DetailHeader", () => {
     expect(screen.getByText("metrics")).toBeInTheDocument();
   });
 
+  it("renders backticks in the description as inline code", () => {
+    render(
+      <DetailHeader
+        type="receiver"
+        distribution="contrib"
+        displayName="Apache Web Server Receiver"
+        slug="apachereceiver"
+        description="Fetches stats using the `server-status?auto` endpoint."
+        stability="beta"
+        version="0.150.0"
+        signals={[]}
+      />
+    );
+
+    expect(screen.getByText("server-status?auto", { selector: "code" })).toBeInTheDocument();
+    expect(screen.queryByText(/`/)).not.toBeInTheDocument();
+  });
+
   it("renders a source link that opens safely in a new tab when a repository href is given", () => {
     render(
       <DetailHeader

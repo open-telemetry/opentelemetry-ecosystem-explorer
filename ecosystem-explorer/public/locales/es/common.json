@@ -1,5 +1,6 @@
 {
   "back": "Atrás",
+  "close": "Cerrar",
   "copy": "Copiar",
   "copied": "Copiado",
   "comingSoon": "Próximamente",
@@ -16,6 +17,11 @@
     "title": "404 - Página no encontrada",
     "description": "La página que buscas no existe. Es posible que hayas escrito la dirección incorrectamente o que la página haya sido movida.",
     "returnHome": "Volver al inicio"
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "description": "Se produjo un error inesperado. Intenta recargar la página.",
+    "refresh": "Recargar página"
   },
   "icons": {
     "compass": "Brújula animada",

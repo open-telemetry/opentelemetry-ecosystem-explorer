@@ -120,7 +120,7 @@ function EventCard({ event }: { event: TelemetryEvent }) {
               <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                 {t("telemetrySection.attributes")}
               </h4>
-              <AttributeTable attributes={event.attributes} />
+              <AttributeTable name={event.name} attributes={event.attributes} />
             </div>
           )}
         </div>
@@ -209,7 +209,9 @@ export function TelemetrySection({ telemetry }: TelemetrySectionProps) {
   const hasBothMetricsAndSpans = hasMetrics && hasSpans;
 
   return (
-    <div className="space-y-8">
+    // Only a container when there are columns to switch: it also keeps margins from collapsing,
+    // which would move the legacy page.
+    <div className={hasBothMetricsAndSpans ? "@container space-y-8" : "space-y-8"}>
       {/* Configuration Selector - only show if multiple conditions exist */}
       {telemetry.length > 1 && (
         <ConfigurationSelector
@@ -219,7 +221,12 @@ export function TelemetrySection({ telemetry }: TelemetrySectionProps) {
         />
       )}
 
-      <div className={hasBothMetricsAndSpans ? "grid grid-cols-1 gap-8 lg:grid-cols-2" : ""}>
+      {/*
+        The section's own width decides: V1 shows it in a center column much narrower than the
+        window. `lg:` keeps the legacy switch at 1024px: legacy has a 14px root font size, so
+        `@5xl` (64rem) is only 896px there.
+      */}
+      <div className={hasBothMetricsAndSpans ? "grid grid-cols-1 gap-8 lg:@5xl:grid-cols-2" : ""}>
         {/* Metrics Section */}
         {hasMetrics && (
           <div className="space-y-6">
@@ -292,7 +299,7 @@ export function TelemetrySection({ telemetry }: TelemetrySectionProps) {
                                 <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                                   {t("telemetrySection.attributes")}
                                 </h4>
-                                <AttributeTable attributes={metric.attributes} />
+                                <AttributeTable name={metric.name} attributes={metric.attributes} />
                               </div>
                             )}
                           </div>
@@ -362,7 +369,10 @@ export function TelemetrySection({ telemetry }: TelemetrySectionProps) {
                                 <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                                   {t("telemetrySection.attributes")}
                                 </h4>
-                                <AttributeTable attributes={span.attributes} />
+                                <AttributeTable
+                                  name={t("telemetrySection.spanTitle", { kind: span.span_kind })}
+                                  attributes={span.attributes}
+                                />
                               </div>
                             )}
                           </div>

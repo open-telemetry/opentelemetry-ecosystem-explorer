@@ -15,9 +15,11 @@
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vite-plus/test";
 import { render, screen, fireEvent, within } from "@testing-library/react";
+import i18n from "i18next";
 import * as downloadModule from "@/lib/download-text";
 import { PreviewCard } from "./preview-card";
 import type { ConfigNode } from "@/types/configuration";
+import javaAgentEs from "../../../../../public/locales/es/java-agent.json";
 
 const schema: ConfigNode = {
   controlType: "group",
@@ -32,6 +34,7 @@ const resetToDefaults = vi.fn();
 const validateAll = vi.fn();
 const confirmSpy = vi.fn(() => true);
 let mockValidationErrors: Record<string, string> = {};
+let mockIsDirty = false;
 
 vi.stubGlobal("confirm", confirmSpy);
 
@@ -42,7 +45,7 @@ vi.mock("@/hooks/use-configuration-builder", () => ({
       enabledSections: {},
       validationErrors: mockValidationErrors,
       version: "1.0.0",
-      isDirty: false,
+      isDirty: mockIsDirty,
     },
     enableAllSections: (...a: unknown[]) => enableAllSections(...a),
     resetToDefaults: (...a: unknown[]) => resetToDefaults(...a),
@@ -59,6 +62,7 @@ describe("PreviewCard", () => {
   beforeEach(() => {
     downloadSpy.mockClear();
     mockValidationErrors = {};
+    mockIsDirty = false;
   });
 
   afterAll(() => {
@@ -85,6 +89,26 @@ describe("PreviewCard", () => {
     render(<PreviewCard schema={schema} javaAgentVersion="2.27.0" activePreviewKey={null} />);
     fireEvent.click(screen.getByRole("button", { name: /reset/i }));
     expect(resetToDefaults).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before Reset clears changes, and announces the highlighted section, in Spanish", async () => {
+    i18n.addResourceBundle("es", "java-agent", javaAgentEs);
+    await i18n.changeLanguage("es");
+    try {
+      mockIsDirty = true;
+      resetToDefaults.mockClear();
+      confirmSpy.mockReturnValueOnce(false);
+      render(<PreviewCard schema={schema} javaAgentVersion="2.27.0" activePreviewKey="resource" />);
+      expect(screen.getByText("Se resalta la sección resource")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Restablecer" }));
+      expect(confirmSpy).toHaveBeenCalledWith(
+        "¿Restablecer los valores predeterminados? Se borrarán tus cambios."
+      );
+      expect(resetToDefaults).not.toHaveBeenCalled();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("triggers validateAll on Copy click regardless of clipboard availability", () => {
@@ -168,6 +192,11 @@ describe("PreviewCard", () => {
         "Complete generated YAML configuration for your OpenTelemetry Java Agent."
       )
     ).toBeInTheDocument();
+
+    expect(within(dialog).getByRole("region", { name: "Generated YAML" })).toHaveAttribute(
+      "tabindex",
+      "0"
+    );
 
     // Verify content parity between inline preview and dialog
     const previewContainer = screen.getByLabelText("Output Preview");

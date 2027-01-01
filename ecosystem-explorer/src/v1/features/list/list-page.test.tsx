@@ -197,6 +197,27 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByText("Uses Apache Arrow over gRPC.")).toBeInTheDocument();
   });
 
+  it.each(["compact", "cards"])(
+    "renders backticks in %s descriptions as inline code",
+    (density) => {
+      vi.mocked(useCollectorComponents).mockReturnValue({
+        data: [
+          {
+            ...mockComponents[0],
+            description: "Fetches stats using the `server-status?auto` endpoint.",
+          },
+        ],
+        loading: false,
+        error: null,
+      });
+
+      renderPage(`/collector/components?density=${density}`);
+
+      expect(screen.getByText("server-status?auto", { selector: "code" })).toBeInTheDocument();
+      expect(screen.queryByText(/`/)).not.toBeInTheDocument();
+    }
+  );
+
   it("filters the distribution facet by membership, not source repository", () => {
     vi.mocked(useCollectorComponents).mockReturnValue({
       data: [
