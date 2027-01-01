@@ -14,13 +14,6 @@
  * limitations under the License.
  */
 
-/*
- * <FeatureGates> — the feature gates a Collector component defines: each gate's
- * id (what users pass to `--feature-gates`), lifecycle stage, the releases it
- * was introduced and promoted or deprecated in, a description and a reference
- * link. Presentation-only; the data is the component's `feature_gates`.
- */
-
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { FeatureGate } from "@/types/collector";
