@@ -685,6 +685,12 @@
   color: hsl(var(--muted-foreground-hsl));
 }
 
+.td-stability__levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
 .td-stability__legend {
   display: grid;
   grid-template-columns: 1fr;

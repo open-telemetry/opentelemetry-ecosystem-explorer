@@ -46,6 +46,16 @@ describe("StabilityDetails", () => {
     expect(legend[1]).toHaveTextContent(/Alpha/);
   });
 
+  it("shows every level of a signal declared at multiple levels", () => {
+    render(<StabilityDetails stability={{ beta: ["traces", "metrics"], alpha: ["metrics"] }} />);
+
+    const [traces, metrics] = screen.getAllByRole("cell");
+    expect(within(traces).getByText("Beta")).toBeInTheDocument();
+    expect(within(traces).queryByText("Alpha")).not.toBeInTheDocument();
+    expect(within(metrics).getByText("Beta")).toBeInTheDocument();
+    expect(within(metrics).getByText("Alpha")).toBeInTheDocument();
+  });
+
   it("makes the scrollable table reachable from the keyboard", () => {
     render(<StabilityDetails stability={{ beta: ["traces"] }} />);
 

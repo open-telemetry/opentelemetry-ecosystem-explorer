@@ -17,7 +17,7 @@
 /*
  * <StabilityDetails> — per-signal stability of a Collector component: a table
  * mapping each signal it handles (traces, metrics, logs, ...) to its stability
- * level, followed by a legend describing the levels in use. Presentation-only;
+ * level or levels, followed by a legend describing the levels in use. Presentation-only;
  * the data is the component's `status.stability` (level -> signals).
  */
 
@@ -46,8 +46,8 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
   const { t, i18n } = useTranslation("collector");
   const levels = Object.keys(stability ?? {});
   const signals = Array.from(new Set(Object.values(stability ?? {}).flat()));
-  const levelOf = (signal: string) =>
-    levels.find((level) => stability?.[level]?.includes(signal)) ?? null;
+  const levelsOf = (signal: string) =>
+    levels.filter((level) => stability?.[level]?.includes(signal));
   // Signals reuse the translated card badge labels. Connector pairs
   // (`logs_to_metrics`) join the labels of both ends, and the `extension`
   // pseudo-signal has its own label. Anything else falls back to the registry
@@ -97,18 +97,17 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
               </thead>
               <tbody>
                 <tr>
-                  {signals.map((signal) => {
-                    const level = levelOf(signal);
-                    return (
-                      <td key={signal}>
-                        {level ? (
-                          <span className={pillClass(level)}>{label(level)}</span>
-                        ) : (
-                          <span aria-hidden>-</span>
-                        )}
-                      </td>
-                    );
-                  })}
+                  {signals.map((signal) => (
+                    <td key={signal}>
+                      <div className="td-stability__levels">
+                        {levelsOf(signal).map((level) => (
+                          <span key={level} className={pillClass(level)}>
+                            {label(level)}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  ))}
                 </tr>
               </tbody>
             </table>
