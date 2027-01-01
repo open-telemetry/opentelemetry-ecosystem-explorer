@@ -30,9 +30,10 @@ const AA_NON_TEXT = 3;
 
 /** Custom properties declared in the first rule whose selector ends with `selector`. */
 function declarations(css: string, selector: string): Map<string, string> {
-  const start = css.indexOf(`${selector} {`);
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, ""); // comments can contain braces
+  const start = rules.indexOf(`${selector} {`);
   if (start === -1) throw new Error(`No rule for ${selector}`);
-  const body = css.slice(start, css.indexOf("}", start));
+  const body = rules.slice(start, rules.indexOf("}", start));
   const tokens = new Map<string, string>();
   for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
     tokens.set(name, value.trim());
@@ -108,6 +109,16 @@ describe("primary color tokens", () => {
         AA_TEXT
       );
     });
+  });
+});
+
+describe("navbar accent", () => {
+  it.each(THEMES)("clears WCAG AA as text on the navbar in the $theme theme", ({ tokens }) => {
+    const navbar = new Map([...tokens, ...declarations(TOKENS, ":root")]);
+
+    expect(
+      contrast(resolve(navbar, "--navbar-accent-hsl"), resolve(navbar, "--navbar-bg-hsl"))
+    ).toBeGreaterThanOrEqual(AA_TEXT);
   });
 });
 

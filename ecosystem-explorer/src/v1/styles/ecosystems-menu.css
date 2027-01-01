@@ -1,0 +1,139 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Ecosystems menu — the navbar's list of ecosystem links.
+ *
+ * From `md` up it shares the dropdown chrome of the theme and language toggles
+ * (opentelemetry.io's Bootstrap `.dropdown-menu` / `.dropdown-item` values, see
+ * `theme-toggle.css`), except in dark mode, where its surface, text and border
+ * are V1's own tokens. Below `md` the same links are plain rows of the mobile
+ * panel, directly under a heading.
+ *
+ * Button and links are `.nav-link`s, so their hover, open, active and focus
+ * visuals come from `navbar.css`. The rules below only change what differs in
+ * the menu.
+ */
+
+.td-ecosystems-menu {
+  position: relative; /* anchors the menu to its button */
+}
+
+.td-ecosystems-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Dropdown (md and up) --- */
+
+@media (width >= 768px) {
+  .td-ecosystems-menu__heading {
+    display: none;
+  }
+
+  .td-navbar .td-ecosystems-menu__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Bootstrap's `.dropdown-toggle::after` chevron, with the gap of the language toggle. */
+  .td-ecosystems-menu__trigger::after {
+    display: inline-block;
+    margin-left: 0.255em;
+    content: "";
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+  }
+
+  .td-ecosystems-menu__list {
+    position: absolute;
+    top: calc(100% + 2px); /* Bootstrap dropdown popper offset: [0, 2] */
+    left: 0;
+    min-width: 10rem;
+    padding: 8px 0;
+    border: 1px solid rgb(0 0 0 / 0.175);
+    border-radius: 6px;
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+    background-color: #fff;
+    color: #212529;
+  }
+
+  .td-ecosystems-menu__list[data-state="closed"] {
+    display: none;
+  }
+
+  [data-theme="dark"] .td-ecosystems-menu__list {
+    background-color: hsl(var(--card-hsl));
+    color: hsl(var(--foreground-hsl));
+    border-color: hsl(var(--border-hsl));
+  }
+
+  .td-navbar .td-ecosystems-menu__link {
+    display: block;
+    padding: 0.25rem 1rem; /* Bootstrap `.dropdown-item` */
+    color: inherit;
+    font-weight: 400;
+  }
+
+  .td-navbar .td-ecosystems-menu__link:hover,
+  .td-navbar .td-ecosystems-menu__link:focus-visible {
+    background-color: #e9ecef;
+    color: #1e2125;
+    text-decoration: none;
+  }
+
+  [data-theme="dark"] .td-navbar .td-ecosystems-menu__link:hover,
+  [data-theme="dark"] .td-navbar .td-ecosystems-menu__link:focus-visible {
+    background-color: rgb(255 255 255 / 0.15);
+    color: #fff;
+  }
+
+  /* Current ecosystem — the active row of the two toggles. It wins over hover in both themes. */
+  .td-navbar .td-ecosystems-menu__link.active,
+  .td-navbar .td-ecosystems-menu__link.active:hover,
+  .td-navbar .td-ecosystems-menu__link.active:focus-visible {
+    background-color: hsl(var(--otel-blue-hsl));
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+/* --- Mobile panel (below md) --- */
+
+@media (width < 768px) {
+  .td-navbar .td-ecosystems-menu__trigger {
+    display: none;
+  }
+
+  .td-ecosystems-menu__heading {
+    margin: 0;
+    padding: 12px 8px 4px;
+    font-size: var(--td-fs-sm);
+    font-weight: 400;
+  }
+
+  .td-ecosystems-menu__list {
+    padding-inline-start: 16px;
+  }
+}
