@@ -350,6 +350,28 @@ describe("PythonListPageV1", () => {
     expect(names()).toHaveLength(3);
   });
 
+  it("clears a library filter from the URL, which the V1 page has no input for yet", async () => {
+    const user = userEvent.setup();
+    mockIndex.mockReturnValue({
+      data: {
+        ...pythonIndex,
+        packages: pythonIndex.packages.map((pkg) => ({
+          ...pkg,
+          instrumented_libraries: ["Flask"],
+        })),
+      },
+      loading: false,
+      error: null,
+    });
+    renderPage("/python/instrumentation?library=nothing-matches");
+
+    expect(screen.getByText("No packages match")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear all filters" }));
+
+    expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+    expect(names()).toHaveLength(3);
+  });
+
   it("shows an unfiltered empty state for an empty database", () => {
     mockIndex.mockReturnValue({
       data: { ecosystem: "python", packages: [] },

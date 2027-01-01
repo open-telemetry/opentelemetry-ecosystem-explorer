@@ -110,7 +110,7 @@ export function PythonListPageV1() {
   function handleClearAll() {
     // Remount to cancel pending edits even when the URL query is already empty.
     setSearchResetNonce((n) => n + 1);
-    updateFilters({ q: "", metrics: [], semconv: [] });
+    updateFilters({ q: "", library: "", metrics: [], semconv: [] });
   }
 
   const allRows = useMemo(() => (index ? index.packages.map(toRow) : []), [index]);
