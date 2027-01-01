@@ -16,11 +16,11 @@
       "registry_commit": "4ba74818b2af34ddaee907a6527f3018652db62d"
     },
     "javaagent": {
-      "release_tag": "data-javaagent-5a447c1bda96",
+      "release_tag": "data-javaagent-e0646d20deac",
       "asset": "javaagent.tar.gz",
-      "content_digest": "5a447c1bda9655ab3b87238250fd07df8b34799ee9b38d2b4889b924d73107df",
-      "archive_sha256": "6e5c8ab3da9340cf513a664a4bcae26d30d8619571a06f048f7b3703e29260cc",
-      "registry_commit": "6efe92d14419f325a4375afd1250635037718570"
+      "content_digest": "e0646d20deaca6ee80d37809884807fe1b97ed16b0f8fbabc66526e0f887c641",
+      "archive_sha256": "822227fe165833eeb7eb77e672189af744f84c7e97bfe7e0ae75e03bc59672a6",
+      "registry_commit": "a362579e75014f29542b44cc3c36be7647091a22"
     },
     "javascript": {
       "release_tag": "data-javascript-8488fcca46dc",
@@ -30,11 +30,11 @@
       "registry_commit": "b98a46dfbe4e0f27d4d5b8599c9a7f8ed941f691"
     },
     "python": {
-      "release_tag": "data-python-ca6dad2d076f",
+      "release_tag": "data-python-c2f715c5c63b",
       "asset": "python.tar.gz",
-      "content_digest": "ca6dad2d076f778424be3e4538a1c641f9e71889f99a2996d9ff0108ac6d7423",
-      "archive_sha256": "c2dd08e1e5f053a7a0c569a28d0d1c836c75aef33502fdf8f46c3d91cd90888c",
-      "registry_commit": "79bc1cd30dbd8e1605836061e54aa86a782ee0b6"
+      "content_digest": "c2f715c5c63b1b1d49ce78509c689d91a88f0ac1d82dbe719423a51cca347898",
+      "archive_sha256": "fb2ae46d327a608e18ad70c2cdf99241a8410ae5c2acc64ec86dc7ab5879d31c",
+      "registry_commit": "a362579e75014f29542b44cc3c36be7647091a22"
     }
   }
 }

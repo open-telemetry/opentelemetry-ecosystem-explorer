@@ -345,6 +345,7 @@
   },
   "attributeTable": {
     "ariaLabel": "Attributes",
+    "scrollAreaLabel": "Attributes of {{name}}",
     "columns": {
       "key": "Key",
       "type": "Type"
@@ -456,6 +457,7 @@
   },
   "diffAttributeTable": {
     "ariaLabel": "Attribute changes",
+    "scrollAreaLabel": "Attribute changes of {{name}}",
     "columns": {
       "status": "Status",
       "key": "Key",
@@ -493,11 +495,16 @@
         "description": "Enables a preview of the behavior planned for version 3.0 of the agent, such as emitting the stable database and code semantic conventions and the new messaging semantic conventions by default, and ignoring deprecated settings. The set of changes it enables can grow in any release."
       }
     },
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
     "preview": {
       "title": "Output Preview",
       "download": "Download",
       "addAll": "Add all",
       "reset": "Reset",
+      "resetConfirm": "Reset to defaults? This will clear your changes.",
+      "highlighting": "Highlighting {{section}} section",
+      "yamlAriaLabel": "Generated YAML",
       "expandAriaLabel": "Expand YAML preview",
       "dialogTitle": "YAML Configuration Preview",
       "dialogDescription": "Complete generated YAML configuration for your OpenTelemetry Java Agent.",

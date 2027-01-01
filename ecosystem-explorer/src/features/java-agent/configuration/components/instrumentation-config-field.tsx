@@ -431,7 +431,9 @@ export function InstrumentationConfigField({
       {/* Header Region */}
       <div className="border-border/40 bg-muted/20 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <code className="text-foreground font-mono text-xs font-bold">{declarativeName}</code>
+          <code className="text-foreground font-mono text-xs font-bold wrap-anywhere">
+            {declarativeName}
+          </code>
           <ScopePill scope={scope} />
           {isExperimental ? <ExperimentalPill /> : null}
           {typeMismatch ? <MismatchPill type={entry.type} /> : null}
@@ -576,14 +578,14 @@ function ScopePill({ scope }: { scope: AggregatedConfig["scope"] }) {
   const { t } = useTranslation("java-agent");
   if (scope === "general") {
     return (
-      <span className="inline-flex items-center rounded-full border border-purple-400/40 bg-purple-400/10 px-2 py-0.5 text-[10px] leading-none text-purple-300">
+      <span className="inline-flex items-center rounded-full border border-purple-400/40 bg-purple-400/10 px-2 py-0.5 text-[10px] leading-none text-purple-800 dark:text-purple-300">
         {t("builder.field.pills.general")}
       </span>
     );
   }
   if (scope === "common") {
     return (
-      <span className="inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] leading-none text-amber-300">
+      <span className="inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] leading-none text-amber-800 dark:text-amber-300">
         {t("builder.field.pills.common")}
       </span>
     );
@@ -594,7 +596,7 @@ function ScopePill({ scope }: { scope: AggregatedConfig["scope"] }) {
 function ExperimentalPill() {
   const { t } = useTranslation("java-agent");
   return (
-    <span className="inline-flex items-center rounded-full border border-red-400/40 bg-red-400/10 px-2 py-0.5 text-[10px] leading-none text-red-300">
+    <span className="inline-flex items-center rounded-full border border-red-400/40 bg-red-400/10 px-2 py-0.5 text-[10px] leading-none text-red-800 dark:text-red-300">
       {t("builder.field.pills.experimental")}
     </span>
   );
@@ -604,7 +606,7 @@ function MismatchPill({ type }: { type: Configuration["type"] }) {
   const { t } = useTranslation("java-agent");
   const typeContext = type === "int" || type === "double" ? "number" : type;
   return (
-    <span className="inline-flex items-center rounded-full border border-yellow-400/40 bg-yellow-400/10 px-2 py-0.5 text-[10px] leading-none text-yellow-300">
+    <span className="inline-flex items-center rounded-full border border-yellow-400/40 bg-yellow-400/10 px-2 py-0.5 text-[10px] leading-none text-yellow-800 dark:text-yellow-300">
       {t("builder.field.pills.mismatch", { context: typeContext })}
     </span>
   );

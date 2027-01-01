@@ -26,6 +26,7 @@ ecosystem-explorer/
         index.json                  # Lightweight index for javaagent (browsing/search)
         versions-index.json         # List of available javaagent versions
         global-configurations.json  # Aggregated, deduplicated config options across all versions
+        ecosystem-stats.json        # Component and version counts
         versions/
           2.28.0-index.json         # Version manifest: {component-id: content-hash}
           ...
@@ -34,8 +35,10 @@ ecosystem-explorer/
             aws-sdk-1.11-48c8b39bee75.json
           ...
         markdown/
-          aws-sdk-1.11/
-            aws-sdk-1.11-48c8b39bee75.md    # Content-addressed READMEs
+          aws-sdk-1.11-48c8b39bee75.md      # READMEs, named by the hash of the upstream file
+          ...
+        bundles/
+          2.28.0-<hash>.json        # Slim entries for every instrumentation, for the list view
           ...
       configuration/
         versions-index.json         # List of available configuration schema versions
@@ -46,17 +49,22 @@ ecosystem-explorer/
         index.json                  # Lightweight index for collector components
         deprecations-index.json     # Removed components pointing to their last-version data
         versions-index.json         # List of available collector versions
+        ecosystem-stats.json        # Component and version counts
         versions/                    # Per-version manifests: {component-id: content-hash}
         components/                  # Content-addressed component data
           core-otlpreceiver/
             core-otlpreceiver-<hash>.json
           ...
+        markdown/                    # READMEs, flat, as for javaagent
+        bundles/                     # One slim bundle per version, as for javaagent
       javascript/
         index.json                  # Every package, its releases, and the hash each release uses
         packages/                    # Content-addressed package metadata, shared across releases
           instrumentation-express/
             instrumentation-express-<hash>.json
           ...
+        conformance/                 # Content-addressed conformance results, for packages that
+                                     # appear in the imported conformance report
       python/
         index.json                  # Every package, its releases, and the hash each release uses
         packages/                    # Content-addressed package metadata, shared across releases

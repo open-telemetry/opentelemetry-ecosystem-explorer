@@ -139,7 +139,7 @@ export function PreviewCard({
 
   const handleReset = () => {
     if (state.isDirty) {
-      const ok = window.confirm("Reset to defaults? This will clear your changes.");
+      const ok = window.confirm(t("builder.preview.resetConfirm"));
       if (!ok) return;
     }
     resetToDefaults();
@@ -150,10 +150,10 @@ export function PreviewCard({
   return (
     <section
       aria-label={t("builder.preview.title")}
-      className="border-border/50 bg-surface-card shadow-surface space-y-3 rounded-xl border p-5 lg:sticky lg:top-20 lg:self-start"
+      className="border-border/50 bg-surface-card shadow-surface flex flex-col gap-3 rounded-xl border p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-foreground text-sm font-medium">{t("builder.preview.title")}</h3>
+        <h2 className="text-foreground text-sm font-medium">{t("builder.preview.title")}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <PreviewActions
             yaml={yaml}
@@ -202,9 +202,11 @@ export function PreviewCard({
                   />
                 </div>
               </header>
-              <div className="bg-code-bg border-border/30 min-h-0 flex-1 overflow-auto rounded-md border p-4">
-                <YamlCodeBlock code={yaml} className="text-code-fg font-mono text-xs" />
-              </div>
+              <YamlCodeBlock
+                code={yaml}
+                label={t("builder.preview.yamlAriaLabel")}
+                className="bg-code-bg border-border/30 text-code-fg min-h-0 flex-1 overflow-auto rounded-md border p-4 font-mono text-xs"
+              />
             </DialogContent>
           </Dialog>
         </div>
@@ -212,10 +214,11 @@ export function PreviewCard({
       <YamlCodeBlock
         structured={structured}
         activePreviewKey={activePreviewKey}
-        className="bg-code-bg text-code-fg max-h-[calc(100vh-8rem)] overflow-auto rounded-md p-4 font-mono text-xs"
+        label={t("builder.preview.yamlAriaLabel")}
+        className="bg-code-bg text-code-fg max-h-[calc(100vh-8rem)] min-h-0 overflow-auto rounded-md p-4 font-mono text-xs"
       />
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {activePreviewKey ? `Highlighting ${activePreviewKey} section` : ""}
+        {activePreviewKey ? t("builder.preview.highlighting", { section: activePreviewKey }) : ""}
       </div>
     </section>
   );

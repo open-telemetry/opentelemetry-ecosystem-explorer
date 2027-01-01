@@ -30,7 +30,9 @@
      * `assets/scss/_variables_project.scss`):
      *   bg     = shade-color($primary, 22%) ≈ #3d4c86 (otel blue, darkened)
      *   text   = $gray-100 (#f8f9fa) per the project's `_navbar.scss` override
-     *   accent = $secondary (otel orange) — hover + active underline
+     *   accent = $secondary (otel orange) — hover + active underline, lightened
+     *            because current links and open menu buttons are text in this
+     *            color and the brand orange is only 4.1:1 on the bar
      * Logo SVG is shipped with `fill="currentColor"` and rendered white by the
      * `.navbar-brand { color: #fff }` rule in `navbar.css`, not a token.
      * `--td-navbar-border-bottom: none` upstream — we don't emit a border.
@@ -38,7 +40,7 @@
      */
     --navbar-bg-hsl: 228 38% 38%; /* #3d4c86 */
     --navbar-fg-hsl: 210 17% 98%; /* #f8f9fa (gray-100) */
-    --navbar-accent-hsl: var(--otel-orange-hsl); /* hover + active line */
+    --navbar-accent-hsl: 41 100% 53%; /* #ffb30f: 4.6:1 on --navbar-bg-hsl */
   }
 
   :root,

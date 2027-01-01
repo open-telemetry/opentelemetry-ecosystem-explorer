@@ -22,6 +22,8 @@ interface YamlCodeBlockProps {
   // Plain-string fallback kept for ConfigurationCard, which renders individual config snippets.
   code?: string;
   activePreviewKey?: string | null;
+  /** Names a block that scrolls, and makes it focusable so the keyboard can scroll it. */
+  label?: string;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function YamlCodeBlock({
   structured,
   code,
   activePreviewKey = null,
+  label,
   className,
 }: YamlCodeBlockProps): JSX.Element {
   const finalStructured = useMemo<StructuredYaml>(() => {
@@ -112,6 +115,7 @@ export function YamlCodeBlock({
   return (
     <pre
       ref={containerRef}
+      {...(label && { role: "region", "aria-label": label, tabIndex: 0 })}
       className={`max-w-full overflow-x-auto [overflow-wrap:anywhere] break-words whitespace-pre-wrap ${className ?? ""}`}
     >
       {headerLines.length > 0 && (

@@ -39,4 +39,19 @@ describe("v1 color tokens", () => {
     expect(used.size).toBeGreaterThan(0);
     expect([...used].filter((token) => !defined.has(token))).toEqual([]);
   });
+
+  it("uses solid contrast-safe colors instead of gradient text for title accents", () => {
+    const coverBlock = readFileSync(join(STYLES_DIR, "cover-block.css"), "utf8");
+
+    expect(coverBlock).not.toMatch(/background-clip:\s*text/);
+    expect(coverBlock).toMatch(
+      /\.td-cover-block__title-accent\s*\{[^}]*color:\s*hsl\(var\(--otel-orange-hsl\)\)/
+    );
+    expect(coverBlock).toMatch(
+      /\[data-theme="light"\]\s+\.td-cover-block__title-accent\s*\{[^}]*color:\s*hsl\(var\(--otel-blue-hsl\)\)/
+    );
+    expect(coverBlock).toMatch(
+      /\.td-cover-block\s+\.td-cover-block__title-accent\s*\{[^}]*color:\s*hsl\(var\(--otel-orange-hsl\)\)/
+    );
+  });
 });

@@ -142,23 +142,17 @@
   font-size: var(--td-fs-display-5);
 }
 
+/* Solid brand accent: orange on dark surfaces (default and always-dark covers),
+   blue on light page backgrounds where orange fails WCAG AA large-text contrast. */
 .td-cover-block__title-accent {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--otel-blue-hsl)) 0%,
-    hsl(var(--otel-orange-hsl)) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: hsl(var(--otel-orange-hsl));
 }
 
-/* The gradient's blue stop is under 3:1 on the cover surface, so covers use solid orange.
-   List pages reuse the accent on the page background, where orange fails in light. */
+[data-theme="light"] .td-cover-block__title-accent {
+  color: hsl(var(--otel-blue-hsl));
+}
+
 .td-cover-block .td-cover-block__title-accent {
-  background: none;
-  -webkit-text-fill-color: currentcolor;
   color: hsl(var(--otel-orange-hsl));
 }
 

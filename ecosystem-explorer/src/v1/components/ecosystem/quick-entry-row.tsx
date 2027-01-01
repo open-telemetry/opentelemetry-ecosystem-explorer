@@ -17,8 +17,7 @@
 /*
  * QuickEntryRow — small "shortcut" cards on the ecosystem landing, below
  * the pipeline anatomy. Each item is a deep-link (internal or external)
- * into a curated view (e.g. "Most-used components", "Core vs. Contrib",
- * "Diff across versions").
+ * into a curated view (e.g. "Core vs. Contrib", "Deprecated components").
  *
  * Items lay out in a responsive grid of up to three columns, wrapping onto
  * further rows. External items open in a new tab and show an external-link

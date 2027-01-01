@@ -345,6 +345,7 @@
   },
   "attributeTable": {
     "ariaLabel": "Atributos",
+    "scrollAreaLabel": "Atributos de {{name}}",
     "columns": {
       "key": "Clave",
       "type": "Tipo"
@@ -456,6 +457,7 @@
   },
   "diffAttributeTable": {
     "ariaLabel": "Cambios en atributos",
+    "scrollAreaLabel": "Cambios en atributos de {{name}}",
     "columns": {
       "status": "Estado",
       "key": "Clave",
@@ -493,11 +495,16 @@
         "description": "Habilita una vista previa del comportamiento previsto para la versión 3.0 del agente, como emitir por defecto las convenciones semánticas estables de base de datos y de código y las nuevas convenciones semánticas de mensajería, e ignorar las configuraciones obsoletas. El conjunto de cambios que habilita puede crecer en cualquier versión."
       }
     },
+    "expandAll": "Expandir todo",
+    "collapseAll": "Contraer todo",
     "preview": {
       "title": "Vista previa de salida",
       "download": "Descargar",
       "addAll": "Agregar todo",
       "reset": "Restablecer",
+      "resetConfirm": "¿Restablecer los valores predeterminados? Se borrarán tus cambios.",
+      "highlighting": "Se resalta la sección {{section}}",
+      "yamlAriaLabel": "YAML generado",
       "expandAriaLabel": "Expandir vista previa de YAML",
       "dialogTitle": "Vista previa de configuración YAML",
       "dialogDescription": "Configuración YAML completa generada para tu OpenTelemetry Java Agent.",

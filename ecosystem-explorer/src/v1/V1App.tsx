@@ -107,10 +107,9 @@ const JavaReleaseComparisonPage = lazy(() =>
     default: m.JavaReleaseComparisonPageV1,
   }))
 );
-
-const ConfigurationBuilderPage = lazy(() =>
-  import("@/features/java-agent/configuration/configuration-builder-page").then((m) => ({
-    default: m.ConfigurationBuilderPage,
+const JavaConfigurationBuilderPage = lazy(() =>
+  import("@/v1/features/java-agent/java-configuration-builder-page").then((m) => ({
+    default: m.JavaConfigurationBuilderPageV1,
   }))
 );
 const PythonListPage = lazy(() =>
@@ -185,7 +184,7 @@ export function V1App() {
               <Route path="/java-agent/releases" element={<JavaReleaseComparisonPage />} />
               <Route
                 path="/java-agent/configuration/builder"
-                element={<ConfigurationBuilderPage />}
+                element={<JavaConfigurationBuilderPage />}
               />
               <Route path="/collector" element={<CollectorPage />} />
               <Route path="/collector/components" element={<CollectorListPage />} />
@@ -208,8 +207,8 @@ export function V1App() {
                 element={<SemanticConventionsTimelinePage />}
               />
               <Route path="/about" element={<AboutPage />} />
-              {/* V1-only, unlike the rest of this table: its only entry point is the V1
-                  GlobalSearch, which LegacyApp does not render (#1544). */}
+              {/* V1-only, unlike the rest of this table: only the V1 navbar and GlobalSearch
+                  link to it, and LegacyApp renders neither (#1544). */}
               <Route path="/search" element={<SearchPage />} />
               {isEnabled("DEV_SHOWCASE") && (
                 <Route path="/_dev/components" element={<DevComponentsPage />} />

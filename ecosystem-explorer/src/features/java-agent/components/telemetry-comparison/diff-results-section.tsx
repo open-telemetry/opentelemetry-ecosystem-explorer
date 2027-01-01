@@ -75,13 +75,14 @@ export function DiffResultsSection({
   }
 
   return (
-    <div className="space-y-12">
+    // The columns follow this container's width, as in telemetry-section.tsx.
+    <div className="@container space-y-12">
       {/* Added/Removed Section */}
       {hasAddedOrRemoved && (
         <div className="space-y-6">
           <SectionDivider>{t("diffResults.addedRemovedHeader")}</SectionDivider>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:@5xl:grid-cols-2">
             {/* Metrics */}
             {addedOrRemovedMetrics.length > 0 && (
               <div className="space-y-6">
@@ -118,7 +119,7 @@ export function DiffResultsSection({
         <div className="space-y-6">
           <SectionDivider>{t("diffResults.changedHeader")}</SectionDivider>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:@5xl:grid-cols-2">
             {/* Metrics */}
             {changedMetrics.length > 0 && (
               <div className="space-y-6">

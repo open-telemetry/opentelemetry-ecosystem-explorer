@@ -33,7 +33,7 @@ const mockPackage = usePythonPackage as ReturnType<typeof vi.fn>;
 const FLASK = "opentelemetry-instrumentation-flask";
 const CLICK = "opentelemetry-instrumentation-click";
 
-function renderPage(path: string) {
+function renderPage(path: string | { pathname: string; state: unknown }) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -141,6 +141,31 @@ describe("PythonDetailPageV1", () => {
       "/python/instrumentation"
     );
     expect(within(crumbs).getByText(FLASK)).toHaveAttribute("aria-current", "page");
+  });
+
+  it("keeps the list filters in the breadcrumb, also after switching release", async () => {
+    const user = userEvent.setup();
+    renderPage({
+      pathname: `/python/instrumentation/${FLASK}`,
+      state: { pythonListSearch: "?q=flask&metrics=supported" },
+    });
+    const listCrumb = () =>
+      within(screen.getByRole("navigation", { name: /breadcrumb/i })).getByRole("link", {
+        name: "Instrumentation",
+      });
+
+    expect(listCrumb()).toHaveAttribute(
+      "href",
+      "/python/instrumentation?q=flask&metrics=supported"
+    );
+
+    await user.click(screen.getByRole("link", { name: "0.66b1" }));
+
+    expect(screen.getByText("0.66b1", { selector: ".td-pill" })).toBeInTheDocument();
+    expect(listCrumb()).toHaveAttribute(
+      "href",
+      "/python/instrumentation?q=flask&metrics=supported"
+    );
   });
 
   it("requests the latest release by default and the chosen one with ?version=", () => {
@@ -254,6 +279,14 @@ describe("PythonDetailPageV1", () => {
       "/python/instrumentation/opentelemetry-instrumentation-click",
       "/python/instrumentation/opentelemetry-instrumentation-flask",
     ]);
+  });
+
+  it("moves the package list below the package on small screens", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+
+    expect(screen.getByRole("complementary", { name: "Package navigation" })).toHaveClass(
+      "max-[992px]:order-last"
+    );
   });
 
   it("shows the release history, marking the latest and releases sharing its metadata", () => {

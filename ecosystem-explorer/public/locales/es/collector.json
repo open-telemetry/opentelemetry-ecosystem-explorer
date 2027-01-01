@@ -25,17 +25,9 @@
       "extension": { "label": "Extensions", "description": "Capacidades auxiliares" }
     },
     "quickEntries": {
-      "most-used": {
-        "title": "Componentes más usados",
-        "description": "Receivers, processors y exporters desplegados con mayor frecuencia."
-      },
       "core-vs-contrib": {
         "title": "Core vs. Contrib",
         "description": "Compara la distribución core con los complementos de contrib."
-      },
-      "diff": {
-        "title": "Diferencias entre versiones",
-        "description": "Mira qué cambió entre dos versiones del Collector."
       },
       "deprecated": {
         "title": "Componentes obsoletos",

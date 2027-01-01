@@ -75,7 +75,9 @@ Navbar, footer, theme toggle, and CncfCallout track upstream opentelemetry.io st
 Metrics, hover behaviors, and surface colors come from a local clone of the
 [opentelemetry.io](https://github.com/open-telemetry/opentelemetry.io) repository (path configured
 in `CLAUDE.local.md`). The explorer's `.td-navbar`, `.td-footer`, `.td-light-dark-menu__*` selectors
-mirror their upstream SCSS counterparts.
+mirror their upstream SCSS counterparts. The navbar's orange differs: hovered links, open menu
+buttons and the current link share one shade, a little lighter than the brand orange, so it has
+enough contrast as text (see [Theme-invariant chrome tokens](#theme-invariant-chrome-tokens)).
 
 The chrome's **styles** track upstream. The **link list** is explorer-specific. New explorer links
 belong in the navbar.
@@ -226,7 +228,7 @@ The navbar surface stays dark in both themes (mirrors opentelemetry.io's
 ```css
 --navbar-bg-hsl: 228 38% 38%; /* #3d4c86 */
 --navbar-fg-hsl: 210 17% 98%; /* gray-100 */
---navbar-accent-hsl: var(--otel-orange-hsl);
+--navbar-accent-hsl: 41 100% 53%; /* OTel orange, lightened to 4.6:1 on the navbar */
 ```
 
 Same pattern applies to the footer (always dark, hardcoded `#212529` matches Docsy's
@@ -303,11 +305,22 @@ is inert in the legacy bundle.
 - Logo lockup uses `<OpenTelemetryWordmark />` (the upstream SVG with mark + wordmark in one piece),
   white via `currentColor`, 48px tall.
 - Right-aligned nav-scroll via `margin-left: auto` on `.td-navbar-collapse` at md+.
-- `About` links to `/about` and `Docs` links to `https://opentelemetry.io/docs/`.
+- `Ecosystems` opens a menu with a link to each ecosystem's landing or list page
+  (`ecosystems-menu.tsx` + `ecosystems-menu.css`). A new ecosystem is one more entry there and a
+  label in both `layout.json` files. The menu looks like the theme and language dropdowns, with V1's
+  surface tokens in dark mode (`--card-hsl`, `--foreground-hsl`, `--border-hsl`), but it's a
+  disclosure (`<button>` + `<ul>` inside the `<nav>`) because its rows are links. It closes on
+  Escape, on a press outside, when the focus moves elsewhere on the page and when a link is chosen.
+  The current ecosystem carries `aria-current="true"`.
+- `About` links to `/about` and `Docs` links to `https://opentelemetry.io/docs/`. The search icon
+  links to `/search`.
 - Theme-toggle dropdown sits inside the nav-scroll, picking up the shared hover underline.
 - Hover renders a 3px orange underline at `0.5em` offset; active links sit at `0.375em`.
 - Mobile (< 768px) collapses behind a hamburger toggle into an overlay panel with a 0.5-opacity
-  backdrop. Escape closes the panel.
+  backdrop. Escape closes an open language or theme menu first and then the panel. When the panel
+  closes from the keyboard, the focus goes back to the toggle. The ecosystem links sit directly
+  under an "Ecosystems" heading there, without a nested menu, and the panel scrolls when it doesn't
+  fit below the bar.
 - Pixel-anchored at 16px-rem inside `.td-navbar` to neutralize the explorer's global
   `html { font-size: 14px }`.
 
@@ -581,8 +594,8 @@ Binding rules live in `ecosystem-explorer/AGENTS.md`. Summary for v1-specific co
   semantic meaning.
 - **Focus management.** Navbar mobile panel restores `outline: revert` so focus rings come back even
   when Bootstrap-style resets remove them.
-- **Keyboard support.** Mobile nav panel closes on Escape; theme-toggle Radix dropdown handles
-  Arrow + Enter + Escape natively.
+- **Keyboard support.** Mobile nav panel and ecosystems menu close on Escape; theme-toggle Radix
+  dropdown handles Arrow + Enter + Escape natively.
 
 The visual-regression baseline runs axe-core against every primitive in the showcase route — see the
 next section.
@@ -698,6 +711,18 @@ import { TypeStripe } from "@/components/ui/type-stripe";
   and ties to its checkbox.
 - Keeps the legacy page's parameters (`?version=`, `?redirectedFrom=`, `?search=`, `?telemetry=`,
   `?type=`, `?semantic=`, `?features=`) and adds `?density=` and `?page=`.
+
+### Java Agent configuration builder (`/java-agent/configuration/builder`)
+
+`src/v1/features/java-agent/java-configuration-builder-page.tsx` +
+`src/v1/styles/java-config-builder.css`.
+
+- Owns the breadcrumbs, the header with its three selects, and the loading and error states. The
+  editor below is `<ConfigurationBuilder>` from `src/features/java-agent/configuration/`, which the
+  legacy page renders too.
+- From 1024px the YAML preview sticks below the navbar and is never taller than the window. The card
+  has the `max-height`, and the YAML scrolls inside it as a named region the keyboard can reach.
+- The preview column is `min(420px, 34%)`, so section titles still fit beside it at 1024px.
 
 ### About (`/about`)
 

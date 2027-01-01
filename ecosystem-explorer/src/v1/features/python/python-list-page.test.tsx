@@ -199,6 +199,33 @@ describe("PythonListPageV1", () => {
     }
   });
 
+  it.each(["compact", "cards", "table"])(
+    "hands the current filters to the package page from the %s view",
+    async (density) => {
+      const user = userEvent.setup();
+      function DetailProbe() {
+        const location = useLocation();
+        return (
+          <p data-testid="detail">{`${location.pathname} ${JSON.stringify(location.state)}`}</p>
+        );
+      }
+      render(
+        <MemoryRouter initialEntries={[`/python/instrumentation?q=flask&density=${density}`]}>
+          <Routes>
+            <Route path="/python/instrumentation" element={<PythonListPageV1 />} />
+            <Route path="/python/instrumentation/:name" element={<DetailProbe />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      await user.click(screen.getByRole("link", { name: /opentelemetry-instrumentation-flask/ }));
+
+      expect(screen.getByTestId("detail")).toHaveTextContent(
+        `/python/instrumentation/opentelemetry-instrumentation-flask {"pythonListSearch":"?q=flask&density=${density}"}`
+      );
+    }
+  );
+
   it("switches density, updating the URL and remembering the choice", async () => {
     const user = userEvent.setup();
     renderPage();

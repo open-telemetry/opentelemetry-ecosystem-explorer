@@ -65,7 +65,7 @@ export function CollectorReadmeTab({ name, markdownHash }: CollectorReadmeTabPro
     return (
       <div className="flex items-center justify-center py-16">
         <Loader2 className="text-primary h-6 w-6 animate-spin" aria-hidden="true" />
-        <span className="text-muted-foreground ml-2 text-sm">{t("readme.loading")}</span>
+        <span className="text-muted-foreground ml-2 text-sm">{t("explore.readme.loading")}</span>
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function CollectorReadmeTab({ name, markdownHash }: CollectorReadmeTabPro
     return (
       <div className="flex flex-col items-center justify-center space-y-2 py-16 text-center">
         <AlertCircle className="text-muted-foreground h-8 w-8 opacity-50" aria-hidden="true" />
-        <p className="text-muted-foreground text-sm">{t("readme.error")}</p>
+        <p className="text-muted-foreground text-sm">{t("explore.readme.error")}</p>
       </div>
     );
   }
