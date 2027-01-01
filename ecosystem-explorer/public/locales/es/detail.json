@@ -78,7 +78,8 @@
     "readme": "README",
     "attributes": "Atributos emitidos",
     "examples": "Ejemplos",
-    "distributions": "Distribuciones"
+    "distributions": "Distribuciones",
+    "internalTelemetry": "Telemetría interna"
   },
   "tabs": {
     "ariaLabel": "Secciones del componente",

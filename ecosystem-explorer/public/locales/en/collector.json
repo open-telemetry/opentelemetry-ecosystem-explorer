@@ -207,7 +207,8 @@
       "linksResources": "Links & Resources",
       "stabilityLevels": "Stability Levels",
       "stabilityLegend": "Stability Legend",
-      "distributionAvailability": "Distribution Availability"
+      "distributionAvailability": "Distribution Availability",
+      "internalTelemetry": "Internal Telemetry"
     },
     "labels": {
       "type": "Type",
@@ -303,6 +304,10 @@
         "type": "Type",
         "description": "Description"
       }
+    },
+    "internalTelemetry": {
+      "lead": "Metrics this component emits about its own operation. Compare them across releases to see what changed.",
+      "viewLabel": "Internal telemetry view"
     },
     "featureGatesTab": {
       "introducedIn": "Introduced in {{version}}",

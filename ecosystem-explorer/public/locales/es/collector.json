@@ -207,7 +207,8 @@
       "linksResources": "Enlaces y recursos",
       "stabilityLevels": "Niveles de estabilidad",
       "stabilityLegend": "Leyenda de estabilidad",
-      "distributionAvailability": "Disponibilidad por distribución"
+      "distributionAvailability": "Disponibilidad por distribución",
+      "internalTelemetry": "Telemetría interna"
     },
     "labels": {
       "type": "Tipo",
@@ -303,6 +304,10 @@
         "type": "Tipo",
         "description": "Descripción"
       }
+    },
+    "internalTelemetry": {
+      "lead": "Métricas que este componente emite sobre su propio funcionamiento. Compáralas entre versiones para ver qué cambió.",
+      "viewLabel": "Vista de telemetría interna"
     },
     "featureGatesTab": {
       "introducedIn": "Introducido en {{version}}",
