@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import i18n from "i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -102,6 +102,44 @@ describe("JavaConfigurationBuilderPageV1", () => {
       "href",
       "https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/new"
     );
+  });
+
+  it("shows development status and updates the YAML when editing an SDK section", () => {
+    const schema: GroupNode = {
+      ...SCHEMA,
+      children: [
+        {
+          controlType: "group",
+          key: "resource",
+          label: "Resource",
+          path: "resource",
+          stability: "development",
+          children: [
+            {
+              controlType: "text_input",
+              key: "schema_url",
+              label: "Schema URL",
+              path: "resource.schema_url",
+            },
+          ],
+        },
+      ],
+    };
+    mocks.schema = loaded(schema);
+    renderPage();
+
+    expect(screen.getByRole("tab", { name: "SDK" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Development")).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Enable Resource" });
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Schema URL" }));
+    const input = screen.getByRole("textbox", { name: "Schema URL" });
+    fireEvent.change(input, { target: { value: "https://example.org/schema" } });
+    fireEvent.blur(input);
+    const preview = screen.getByRole("region", { name: "Generated YAML" });
+    expect(preview).toHaveTextContent("https://example.org/schema");
+    fireEvent.click(toggle);
+    expect(preview).not.toHaveTextContent("https://example.org/schema");
   });
 
   it("offers every version and target, starting with the latest versions", () => {
