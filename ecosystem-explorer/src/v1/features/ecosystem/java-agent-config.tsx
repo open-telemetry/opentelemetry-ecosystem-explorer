@@ -22,11 +22,12 @@
  * `useTranslation("java-agent")` against the `landingV1.*` block. The hero
  * `title` stays JSX because it carries the gradient-accent span.
  *
- * Category counts are runtime-loaded by `useEcosystemLandingData`, derived per
- * tile from its own `?search=` term so a count equals what clicking it lands
- * on; the static values here are the documented offline/fallback baseline.
- * Java Agent records carry no stability field, so the release card has no
- * deltas (version-only). The pipeline renders as a no-flow grid of categories.
+ * Category counts and the latest version are runtime-loaded by
+ * `useEcosystemLandingData`, derived per tile from its own `?search=` term so
+ * a count equals what clicking it lands on; no static counts or version numbers
+ * are hardcoded here. Java Agent records carry no stability field, so the
+ * release card has no deltas (version-only). The pipeline renders as a no-flow
+ * grid of categories.
  */
 
 import { BookOpen, Box, FileText, GitCompare, Layers, Settings } from "lucide-react";
@@ -70,7 +71,6 @@ export const javaAgentConfig: EcosystemConfig = {
     {
       id: "http",
       label: "landingV1.stages.http.label",
-      count: "32",
       description: "landingV1.stages.http.description",
       href: `${javaInstrumentationPath}?search=http`,
       accentColor: TYPE_STRIPE_COLORS.receiver,
@@ -78,7 +78,6 @@ export const javaAgentConfig: EcosystemConfig = {
     {
       id: "db",
       label: "landingV1.stages.db.label",
-      count: "41",
       description: "landingV1.stages.db.description",
       href: `${javaInstrumentationPath}?search=db`,
       accentColor: TYPE_STRIPE_COLORS.processor,
@@ -86,7 +85,6 @@ export const javaAgentConfig: EcosystemConfig = {
     {
       id: "messaging",
       label: "landingV1.stages.messaging.label",
-      count: "21",
       description: "landingV1.stages.messaging.description",
       href: `${javaInstrumentationPath}?search=messaging`,
       accentColor: TYPE_STRIPE_COLORS.exporter,
@@ -99,7 +97,6 @@ export const javaAgentConfig: EcosystemConfig = {
       // destination, so the number always matches what clicking the tile lands on).
       id: "frameworks",
       label: "landingV1.stages.frameworks.label",
-      count: "55",
       description: "landingV1.stages.frameworks.description",
       href: `${javaInstrumentationPath}?search=framework`,
       accentColor: TYPE_STRIPE_COLORS.connector,
@@ -107,7 +104,6 @@ export const javaAgentConfig: EcosystemConfig = {
     {
       id: "runtime",
       label: "landingV1.stages.runtime.label",
-      count: "12",
       description: "landingV1.stages.runtime.description",
       href: `${javaInstrumentationPath}?search=runtime`,
       accentColor: TYPE_STRIPE_COLORS.extension,
@@ -165,12 +161,8 @@ export const javaAgentConfig: EcosystemConfig = {
     readMore: "landingV1.announcements.readMore",
   },
   release: {
-    version: "v2.10.0",
-    // No release date until the watcher captures git tag dates (follow-up). Java
-    // Agent records carry no stability field, so deltas stay null in both the
-    // live and fallback states — the card is version-only, never a delta strip.
+    // No release date until the watcher captures git tag dates (follow-up).
     releaseDate: null,
-    deltas: null,
     hrefChangelog: "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases",
   },
 };

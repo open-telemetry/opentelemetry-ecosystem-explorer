@@ -24,7 +24,6 @@
 import type { ReactNode } from "react";
 import type { PipelineStage } from "@/v1/components/ecosystem/pipeline-anatomy";
 import type { QuickEntryItem } from "@/v1/components/ecosystem/quick-entry-row";
-import type { ReleaseDeltas } from "@/v1/components/ecosystem/release-card";
 
 export interface EcosystemHeroCopy {
   /** Eyebrow text shown above the title — e.g. "Infrastructure · Vendor-agnostic agent". */
@@ -49,9 +48,7 @@ export interface EcosystemAnnouncementsCopy {
 }
 
 export interface EcosystemReleaseInfo {
-  version: string | null;
   releaseDate?: string | null;
-  deltas?: ReleaseDeltas | null;
   hrefChangelog?: string | null;
 }
 
@@ -85,9 +82,9 @@ export interface EcosystemConfig {
    */
   announcements?: EcosystemAnnouncementsCopy;
   /**
-   * Static release fallback shown when the data layer is unavailable. The
-   * actual latest version may be loaded asynchronously by the page; this
-   * is the v1 baseline pulled from the mockup / opentelemetry.io.
+   * Static release metadata (such as the changelog link). The latest version
+   * and release deltas are always loaded dynamically; when the data layer is
+   * unavailable, ReleaseCard renders its empty state while keeping this link.
    */
   release: EcosystemReleaseInfo;
 }
