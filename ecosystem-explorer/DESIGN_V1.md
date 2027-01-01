@@ -391,8 +391,7 @@ Six OTel stability levels mapped to GlowBadge variants:
 
 Terminology follows the
 [OTel collector stability spec](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-stability.md)
-so anyone reading both sources sees the same terms. The legacy `<StabilityBadge>` is left untouched
-in Phase 1 — a follow-up cleanup PR migrates the Java configuration builder to `<StatusPill>`.
+so anyone reading both sources sees the same terms.
 
 ### TypeStripe
 

@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ConfigNodeBase, Constraints } from "@/types/configuration";
 import type { ConfigValue } from "@/types/configuration-builder";
-import { StabilityBadge } from "@/components/ui/stability-badge";
+import { StatusPill } from "@/components/ui/status-pill";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { TruncatedDescription } from "@/components/ui/truncated-description";
 
@@ -134,7 +134,7 @@ function countItems(value: ConfigValue | null | undefined): number {
 function Header({ children }: { children: ReactNode }) {
   const { headless } = useFieldSection();
   if (headless) return null;
-  return <div className="flex items-center gap-2">{children}</div>;
+  return <div className="flex flex-wrap items-center gap-2">{children}</div>;
 }
 
 function Label() {
@@ -146,8 +146,9 @@ function Label() {
       </h3>
     );
   }
+  // As wide as its text if there's room. If not, it wraps beside the chevron.
   return (
-    <h4 id={labelId} className="text-foreground text-sm font-medium">
+    <h4 id={labelId} className="text-foreground max-w-max flex-1 basis-24 text-sm font-medium">
       {node.label}
     </h4>
   );
@@ -200,7 +201,8 @@ function Empty({ children }: { children?: ReactNode }) {
 
 function Stability() {
   const { node } = useFieldSection();
-  return <StabilityBadge stability={node.stability} />;
+  if (!node.stability) return null;
+  return <StatusPill stability={node.stability} />;
 }
 
 function Info() {
