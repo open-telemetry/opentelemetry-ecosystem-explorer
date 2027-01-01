@@ -139,6 +139,26 @@ describe("SearchFacet", () => {
     expect(screen.getByRole("search", { name: "Filter" })).toBeInTheDocument();
   });
 
+  it("emits the previous query again when pasted immediately after Back", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const onPendingChange = vi.fn();
+    const props = { title: "Search", onChange, onPendingChange };
+    const { rerender } = render(<SearchFacet {...props} value="http" />);
+    const input = screen.getByRole("searchbox");
+    rerender(<SearchFacet {...props} value="kafka" />);
+    fireEvent.change(input, { target: { value: "http" } });
+    expect(onPendingChange).toHaveBeenLastCalledWith(true);
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("http");
+    rerender(<SearchFacet {...props} value="http" />);
+    expect(onPendingChange).toHaveBeenLastCalledWith(false);
+    fireEvent.change(input, { target: { value: "http " } });
+    expect(onPendingChange).toHaveBeenLastCalledWith(false);
+  });
+
   it("debounces onChange until the delay elapses", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();

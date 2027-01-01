@@ -78,6 +78,40 @@ afterEach(() => {
 });
 
 describe("PythonListPageV1", () => {
+  it.each(["compact", "cards", "table"])(
+    "blocks %s row clicks until the draft reaches the URL",
+    (density) => {
+      vi.useFakeTimers();
+      try {
+        renderPage(`/python/instrumentation?density=${density}`);
+        const input = screen.getByRole("searchbox");
+        const link = () => screen.getByRole("link", { name: /instrumentation-flask/ });
+        fireEvent.change(input, { target: { value: "flask" } });
+        act(() => {
+          vi.advanceTimersByTime(249);
+        });
+        expect(fireEvent.click(link(), { ctrlKey: true })).toBe(false);
+        expect(
+          fireEvent(
+            link(),
+            new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 })
+          )
+        ).toBe(false);
+        expect(link()).toHaveAttribute("tabindex", "-1");
+        expect(fireEvent.click(link())).toBe(false);
+        expect(screen.getByTestId("location")).not.toHaveTextContent("q=");
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+        expect(screen.getByTestId("location")).toHaveTextContent("q=flask");
+        expect(link()).not.toHaveAttribute("tabindex");
+        expect(link()).not.toHaveAttribute("aria-disabled", "true");
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it("lists packages sorted by full name in the compact view, linking to their pages", () => {
     renderPage();
 
