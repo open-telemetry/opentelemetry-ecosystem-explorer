@@ -26,7 +26,7 @@
  * FooterV1 + CncfCallout), add its primitive to the relevant section.
  */
 
-import { GitCompare, LayoutGrid, Split } from "lucide-react";
+import { ArchiveX, Split } from "lucide-react";
 import { useState } from "react";
 
 import { GlowBadge } from "@/components/ui/glow-badge";
@@ -617,18 +617,11 @@ export function DevComponentsPage() {
         <QuickEntryRow
           items={[
             {
-              id: "most-used",
-              title: "Most-used components",
-              description: "Jump to the components the ecosystem leans on most.",
-              href: "/collector/components?sort=updated",
-              icon: <LayoutGrid aria-hidden focusable="false" />,
-            },
-            {
-              id: "diff-versions",
-              title: "Diff across versions",
-              description: "Compare what changed between two registry snapshots.",
-              href: "/collector/components?compare=true",
-              icon: <GitCompare aria-hidden focusable="false" />,
+              id: "deprecated",
+              title: "Deprecated components",
+              description: "Browse components removed from current Collector releases.",
+              href: "/collector/components?version=deprecated",
+              icon: <ArchiveX aria-hidden focusable="false" />,
             },
             {
               id: "core-contrib",

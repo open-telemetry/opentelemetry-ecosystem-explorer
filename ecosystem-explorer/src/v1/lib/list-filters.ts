@@ -24,7 +24,7 @@
  * URL shape (collector example):
  *   /collector/components?type=receiver,processor&signal=traces
  *     &stability=stable,beta&distribution=contrib&version=0.150.0
- *     &q=kafka&sort=updated&density=compact&page=2
+ *     &q=kafka&sort=stability&density=compact&page=2
  *
  * Multi-select facets are CSV-joined (lowercase, deduped, stable order).
  * Empty values are omitted from the URL so a "clean" URL is just the
@@ -40,7 +40,7 @@ export type Signal = "traces" | "metrics" | "logs" | "baggage";
 /** Stability facet vocabulary — the canonical six OTel levels from the registry types. */
 export type StabilityFacet = Stability;
 export type Distribution = "core" | "contrib" | "otlp" | "k8s" | "prometheus" | "ebpf-profiler";
-export type SortMode = "name" | "updated" | "stability";
+export type SortMode = "name" | "stability";
 export type DensityMode = "cards" | "compact" | "table";
 
 export interface ListFilters {
@@ -95,7 +95,7 @@ export const DISTRIBUTIONS: readonly Distribution[] = [
   "prometheus",
   "ebpf-profiler",
 ];
-const SORTS: readonly SortMode[] = ["name", "updated", "stability"];
+const SORTS: readonly SortMode[] = ["name", "stability"];
 export const DENSITIES: readonly DensityMode[] = ["cards", "compact", "table"];
 
 // Accepts the raw `getAll()` list so a facet survives both encodings: a single

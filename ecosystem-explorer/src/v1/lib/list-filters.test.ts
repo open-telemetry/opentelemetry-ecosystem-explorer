@@ -116,9 +116,15 @@ describe("listFilters", () => {
     expect(params.get("type")).toBe("processor,receiver");
   });
 
+  it("falls back to name for links that still use the removed updated sort", () => {
+    const filters = parseFilters("?q=kafka&sort=updated");
+    expect(filters.sort).toBe("name");
+    expect(serializeFilters(filters).toString()).toBe("q=kafka");
+  });
+
   it("round-trips a complex filter URL", () => {
     const original = parseFilters(
-      "?type=receiver&signal=traces&stability=stable,beta&distribution=contrib&version=v0.150.0&q=kafka&sort=updated&density=table&page=2"
+      "?type=receiver&signal=traces&stability=stable,beta&distribution=contrib&version=v0.150.0&q=kafka&sort=stability&density=table&page=2"
     );
     const params = serializeFilters(original);
     const reparsed = parseFilters(params);
@@ -136,7 +142,7 @@ describe("listFilters", () => {
 
   it("activeFilterCount counts facet selections, search, and version (but not sort/density/page)", () => {
     const filters = parseFilters(
-      "?type=receiver,processor&signal=traces&q=kafka&sort=updated&page=3"
+      "?type=receiver,processor&signal=traces&q=kafka&sort=stability&page=3"
     );
     expect(activeFilterCount(filters)).toBe(2 + 1 + 1); // types(2) + signals(1) + q(1)
   });
