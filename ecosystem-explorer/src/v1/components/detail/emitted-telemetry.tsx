@@ -14,13 +14,6 @@
  * limitations under the License.
  */
 
-/*
- * <EmittedTelemetry> — the metrics a Collector component emits, with each
- * metric's instrument type (sum, gauge or histogram), unit and whether it is
- * collected by default. Presentation-only; the data is the component's
- * `metrics` map.
- */
-
 import { useTranslation } from "react-i18next";
 import { getMetricType } from "@/features/collector/utils/metric-type";
 import type { CollectorMetric } from "@/types/collector";
