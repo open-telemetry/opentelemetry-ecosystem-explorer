@@ -237,7 +237,7 @@ export function PythonListPageV1() {
           </div>
 
           <div className="td-list-page__main">
-            {chips.length > 0 && (
+            {hasActiveFilters && (
               <div className="td-chips" aria-label={tl("chips.ariaLabel")}>
                 {chips.map((chip) => (
                   <button
