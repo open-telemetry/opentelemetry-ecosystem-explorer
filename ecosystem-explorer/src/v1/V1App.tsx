@@ -15,7 +15,14 @@
  */
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  useLocation,
+  useMatch,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { isEnabled } from "@/lib/feature-flags";
 import { CncfCallout } from "@/v1/components/layout/cncf-callout";
@@ -156,6 +163,11 @@ function CollectorVersionRedirect() {
 
 export function V1App() {
   const { t } = useTranslation("layout");
+  // The CNCF band shows on Home and About only, like the CNCF block of the opentelemetry.io home
+  // page. `useMatch("/about")` also matches `/about/`.
+  const homeMatch = useMatch("/");
+  const aboutMatch = useMatch("/about");
+  const showCncfCallout = homeMatch !== null || aboutMatch !== null;
   return (
     <div className="v1-app bg-background flex min-h-screen flex-col">
       <NavBar />
@@ -218,7 +230,7 @@ export function V1App() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <CncfCallout />
+      {showCncfCallout && <CncfCallout />}
       <FooterV1 />
     </div>
   );
