@@ -201,6 +201,32 @@ describe("V1App", () => {
     }
   });
 
+  function renderRoute(path: string) {
+    return render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <V1App />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+  }
+
+  it.each(["/", "/about", "/about/"])("shows the CNCF band above the footer on %s", (path) => {
+    const { container } = renderRoute(path);
+    const band = container.querySelector(".v1-app > .td-cncf-callout");
+    expect(band).not.toBeNull();
+    expect(band?.nextElementSibling).toHaveClass("td-footer");
+  });
+
+  it.each(["/semantic-conventions", "/collector/components", "/this-page-does-not-exist"])(
+    "shows the footer and no CNCF band on %s",
+    (path) => {
+      const { container } = renderRoute(path);
+      expect(container.querySelector(".td-cncf-callout")).toBeNull();
+      expect(container.querySelector(".v1-app > .td-footer")).not.toBeNull();
+    }
+  );
+
   it("serves the v1 About page at /about", async () => {
     render(
       <ThemeProvider>

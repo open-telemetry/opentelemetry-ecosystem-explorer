@@ -345,8 +345,10 @@ is inert in the legacy bundle.
 
 `src/v1/components/layout/cncf-callout.tsx` + `src/v1/styles/cncf-callout.css`.
 
-- Explorer-original chrome — no upstream opentelemetry.io equivalent.
-- Sits between `<main>` and `<FooterV1 />` on every v1 route.
+- Shows only on `/` and `/about`, like the CNCF block of the opentelemetry.io home page content
+  (`content/en/_index.md`). Pages such as `/docs/`, `/blog/` and `/community/` do not have it.
+- Sits between `<main>` and `<FooterV1 />`, not inside the page: `<main>` has `min-h-screen`, so a
+  band inside it could leave a gap above the footer on a tall screen.
 - Surface is OTel purple via `hsl(var(--otel-purple-hsl))` per the design brief —
   `td-box--secondary`. The `--otel-purple-hsl` primitive is theme-invariant and lives in
   `src/styles/tokens.css`.
