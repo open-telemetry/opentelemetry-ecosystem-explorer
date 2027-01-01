@@ -17,6 +17,7 @@
 import { Filter, Search, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { pendingLinkProps } from "@/v1/lib/pending-link";
 import { Link, useLocation } from "react-router-dom";
 import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { javascriptDetailPath } from "@/lib/seo/derive";
@@ -44,6 +45,7 @@ export interface JavascriptFacetPanelProps {
   onChange: (next: Partial<JavascriptListFilters>) => void;
   counts: JavascriptFacetCounts;
   searchResetNonce?: number;
+  onPendingChange?: (pending: boolean) => void;
   isOpen?: boolean;
   onClose?: () => void;
 }
@@ -53,6 +55,7 @@ export function JavascriptFacetPanel({
   onChange,
   counts,
   searchResetNonce = 0,
+  onPendingChange,
   isOpen = false,
   onClose,
 }: JavascriptFacetPanelProps) {
@@ -79,6 +82,7 @@ export function JavascriptFacetPanel({
         placeholder={t("list.facets.searchPlaceholder")}
         value={filters.q}
         resetNonce={searchResetNonce}
+        onPendingChange={onPendingChange}
         onChange={(q) => change({ q })}
       />
 
@@ -217,11 +221,12 @@ export function JavascriptFacetDrawerToggle({
   );
 }
 
-function PackageTitle({ pkg }: { pkg: JavascriptIndexPackage }) {
+function PackageTitle({ pkg, pending }: { pkg: JavascriptIndexPackage; pending?: boolean }) {
   const { search } = useLocation();
   return (
     <Link
       to={javascriptDetailPath(pkg)}
+      {...pendingLinkProps(pending)}
       // Hands the current filters to the detail page so its breadcrumb returns here.
       state={listReturnState(search)}
       className="td-js-row__link"
@@ -236,6 +241,7 @@ function JavascriptSearchFacet({
   placeholder,
   value,
   resetNonce = 0,
+  onPendingChange,
   onChange,
   debounceMs = 250,
 }: {
@@ -243,6 +249,7 @@ function JavascriptSearchFacet({
   placeholder?: string;
   value: string;
   resetNonce?: number;
+  onPendingChange?: (pending: boolean) => void;
   onChange: (next: string) => void;
   debounceMs?: number;
 }) {
@@ -271,7 +278,8 @@ function JavascriptSearchFacet({
     if (inputRef.current && (forceReset || inputRef.current.value.trim() !== value)) {
       inputRef.current.value = value;
     }
-  }, [value, resetNonce]);
+    onPendingChange?.(false);
+  }, [value, resetNonce, onPendingChange]);
 
   useEffect(() => {
     return () => {
@@ -282,6 +290,7 @@ function JavascriptSearchFacet({
   }, []);
 
   function handleChange(nextRaw: string) {
+    onPendingChange?.(nextRaw.trim() !== latestValueRef.current);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
@@ -366,11 +375,12 @@ function PackageBadges({ pkg }: { pkg: JavascriptIndexPackage }) {
 }
 
 export interface JavascriptListViewProps {
+  pending?: boolean;
   packages: JavascriptIndexPackage[];
   query: string;
 }
 
-export function JavascriptCompactList({ packages, query }: JavascriptListViewProps) {
+export function JavascriptCompactList({ packages, query, pending }: JavascriptListViewProps) {
   const { t } = useTranslation("javascript");
   return (
     <div className="td-list td-list--compact">
@@ -385,7 +395,7 @@ export function JavascriptCompactList({ packages, query }: JavascriptListViewPro
             />
             <div className="td-js-row__main">
               <div className="td-js-row__title-line">
-                <PackageTitle pkg={pkg} />
+                <PackageTitle pkg={pkg} pending={pending} />
                 <code className="td-js-row__version">
                   {t("list.badges.version", { version: pkg.version })}
                 </code>
@@ -410,7 +420,7 @@ export function JavascriptCompactList({ packages, query }: JavascriptListViewPro
   );
 }
 
-export function JavascriptCardView({ packages, query }: JavascriptListViewProps) {
+export function JavascriptCardView({ packages, query, pending }: JavascriptListViewProps) {
   const { t } = useTranslation("javascript");
   return (
     <div className="td-js-cards">
@@ -424,7 +434,7 @@ export function JavascriptCardView({ packages, query }: JavascriptListViewProps)
               className={`td-js-card__stripe ${isBrowser ? "td-js-card__stripe--browser" : ""}`}
             />
             <div className="td-js-card__head">
-              <PackageTitle pkg={pkg} />
+              <PackageTitle pkg={pkg} pending={pending} />
               <code className="td-js-row__version">
                 {t("list.badges.version", { version: pkg.version })}
               </code>
@@ -448,7 +458,7 @@ export function JavascriptCardView({ packages, query }: JavascriptListViewProps)
   );
 }
 
-export function JavascriptTableView({ packages, query }: JavascriptListViewProps) {
+export function JavascriptTableView({ packages, query, pending }: JavascriptListViewProps) {
   const { t } = useTranslation("javascript");
   return (
     <div className="td-table-wrap">
@@ -468,7 +478,7 @@ export function JavascriptTableView({ packages, query }: JavascriptListViewProps
             return (
               <tr key={pkg.name} className="td-table__row">
                 <td className="td-js-table__pkg">
-                  <PackageTitle pkg={pkg} />
+                  <PackageTitle pkg={pkg} pending={pending} />
                   {pkg.description && (
                     <span className="td-js-table__sub">
                       {renderWithInlineCode(pkg.description)}
