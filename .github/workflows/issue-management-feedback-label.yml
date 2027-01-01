@@ -2,7 +2,7 @@
 name: Issue management - remove labels as needed
 
 on:
-  issue_comment:
+  issue_comment: # zizmor: ignore[dangerous-triggers] no checkout or user-controlled input in run; only removes fixed labels
     types: [created]
 
 # Serialize label edits per issue so concurrent comments don't race on the same labels.
