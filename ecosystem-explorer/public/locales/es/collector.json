@@ -207,7 +207,8 @@
       "linksResources": "Enlaces y recursos",
       "stabilityLevels": "Niveles de estabilidad",
       "stabilityLegend": "Leyenda de estabilidad",
-      "distributionAvailability": "Disponibilidad por distribución"
+      "distributionAvailability": "Disponibilidad por distribución",
+      "emittedTelemetry": "Telemetría emitida"
     },
     "labels": {
       "type": "Tipo",
@@ -301,6 +302,16 @@
       "table": {
         "key": "Clave",
         "type": "Tipo",
+        "description": "Descripción"
+      }
+    },
+    "emittedTelemetry": {
+      "lead": "Métricas que emite este componente, con su tipo de instrumento y unidad.",
+      "columns": {
+        "metric": "Métrica",
+        "type": "Tipo",
+        "unit": "Unidad",
+        "default": "Predeterminado",
         "description": "Descripción"
       }
     },

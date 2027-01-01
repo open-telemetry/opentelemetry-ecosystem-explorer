@@ -207,7 +207,8 @@
       "linksResources": "Links & Resources",
       "stabilityLevels": "Stability Levels",
       "stabilityLegend": "Stability Legend",
-      "distributionAvailability": "Distribution Availability"
+      "distributionAvailability": "Distribution Availability",
+      "emittedTelemetry": "Emitted Telemetry"
     },
     "labels": {
       "type": "Type",
@@ -301,6 +302,16 @@
       "table": {
         "key": "Key",
         "type": "Type",
+        "description": "Description"
+      }
+    },
+    "emittedTelemetry": {
+      "lead": "Metrics this component emits, with their instrument type and unit.",
+      "columns": {
+        "metric": "Metric",
+        "type": "Type",
+        "unit": "Unit",
+        "default": "Default",
         "description": "Description"
       }
     },

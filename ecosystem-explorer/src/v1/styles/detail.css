@@ -868,3 +868,10 @@
   color: hsl(var(--muted-foreground-hsl));
   font-size: var(--td-fs-xs);
 }
+
+/* ---------- Emitted telemetry (Collector) ---------- */
+
+/* Metric names are long and unbroken; let them wrap instead of stretching the table. */
+.td-telemetry__name {
+  overflow-wrap: anywhere;
+}
