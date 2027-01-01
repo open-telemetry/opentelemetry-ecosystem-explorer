@@ -49,22 +49,22 @@
       "viewAll": "View all projects →",
       "active": {
         "collector": {
-          "name": "OpenTelemetry Collector",
+          "name": "Collector",
           "tagline": "Vendor-agnostic agent",
           "description": "Receive, process, and export telemetry data with receivers, processors, exporters, connectors, and extensions."
         },
         "java-agent": {
-          "name": "OpenTelemetry Java Agent",
+          "name": "Java Agent",
           "tagline": "Auto-instrumentation",
           "description": "Discover supported libraries, configuration options, and emitted telemetry for the Java auto-instrumentation agent."
         },
         "python": {
-          "name": "OpenTelemetry Python Instrumentation",
+          "name": "Python Instrumentation",
           "tagline": "Auto-instrumentation",
           "description": "Browse the Python contrib instrumentation packages, the libraries they support, and their metrics and semantic convention status."
         },
         "javascript": {
-          "name": "OpenTelemetry JavaScript Instrumentation",
+          "name": "JavaScript Instrumentation",
           "tagline": "Auto-instrumentation",
           "description": "Browse the JavaScript and browser instrumentation packages, bundled browser modules, and Node auto-instrumentation coverage."
         },
