@@ -143,6 +143,7 @@
       "versionDoesNotExistDetail": "Version {{version}} does not exist in the registry.",
       "viewLatest": "View {{name}} under the latest version ({{latestVersion}})",
       "title": "Error loading instrumentation",
+      "description": "Please try refreshing the page.",
       "notFound": "Instrumentation not found",
       "backToList": "Browse all instrumentations"
     },
@@ -226,6 +227,8 @@
     "comparingReleases": "Comparing Releases...",
     "analyzing": "Analyzing {{fromVersion}} and {{toVersion}}",
     "errorLoading": "Error loading comparison data: {{message}}",
+    "errorTitle": "Error loading comparison data",
+    "errorDescription": "Please try refreshing the page.",
     "from": "From",
     "to": "To",
     "latest": "(latest)",

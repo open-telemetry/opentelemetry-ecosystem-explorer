@@ -23,7 +23,7 @@
  */
 
 import { Filter, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { Seo } from "@/components/seo/seo";
@@ -112,6 +112,12 @@ export function JavaInstrumentationListPageV1() {
   const { data: instrumentations, error: listError } = useInstrumentations(release);
   const error = versionsError ?? listError;
   const loading = !error && !instrumentations;
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load Java agent instrumentations:", error);
+    }
+  }, [error]);
 
   const search = searchParams.get("search") ?? "";
   const selection = parseSelection(searchParams);
@@ -342,11 +348,11 @@ export function JavaInstrumentationListPageV1() {
 
           <div className="td-list-page__main">
             {redirectedFrom && latest && !noticeDismissed && (
-              <div className="td-java-list__notice" role="status">
+              <div className="td-list-page__notice" role="status">
                 <p>{t("list.invalidVersion", { version: redirectedFrom, latest })}</p>
                 <button
                   type="button"
-                  className="td-java-list__dismiss"
+                  className="td-list-page__dismiss"
                   onClick={() => {
                     setNoticeDismissed(true);
                     updateParams({ redirectedFrom: "" }, { replace: true });

@@ -383,10 +383,12 @@ describe("CollectorListPageV1", () => {
   });
 
   it("shows a translated error message without leaking the exception when the data layer fails", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const loadError = new Error("network down");
     vi.mocked(useCollectorComponents).mockReturnValue({
       data: null,
       loading: false,
-      error: new Error("network down"),
+      error: loadError,
     });
     renderPage();
 
@@ -395,6 +397,7 @@ describe("CollectorListPageV1", () => {
     expect(alert).toHaveTextContent("Please try refreshing the page.");
     expect(alert).not.toHaveTextContent("network down");
     expect(screen.queryByText(/Showing \d/)).not.toBeInTheDocument();
+    expect(consoleError).toHaveBeenCalledWith("Failed to load collector components:", loadError);
   });
 
   it("redirects an unknown version to latest, keeps filters, and shows a dismissible notice", async () => {
@@ -402,7 +405,7 @@ describe("CollectorListPageV1", () => {
     renderPage("/collector/components?version=9.9.9&type=receiver");
 
     expect(vi.mocked(useCollectorComponents)).not.toHaveBeenCalledWith("9.9.9");
-    expect(screen.getByTestId("location")).toHaveTextContent(
+    expect(screen.getByTestId("location").textContent).toBe(
       "/collector/components?type=receiver&redirectedFrom=9.9.9"
     );
     const notice = screen.getByRole("status");
@@ -413,7 +416,46 @@ describe("CollectorListPageV1", () => {
 
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(screen.getByTestId("location")).toHaveTextContent("/collector/components?type=receiver");
+    expect(screen.getByTestId("location").textContent).toBe("/collector/components?type=receiver");
+  });
+
+  it("preserves router state and hash when redirecting an unknown version", () => {
+    renderPage({
+      pathname: "/collector/components",
+      search: "?search=otlp&version=9.9.9",
+      hash: "#results",
+      state: { from: "redirect" },
+    });
+
+    expect(screen.getByTestId("location").textContent).toBe(
+      "/collector/components?q=otlp&redirectedFrom=9.9.9#results"
+    );
+    expect(screen.getByTestId("location-state").textContent).toBe(
+      JSON.stringify({ from: "redirect" })
+    );
+  });
+
+  it("keeps the unknown-version notice across filter changes until a version is picked", async () => {
+    const user = userEvent.setup();
+    renderPage("/collector/components?version=9.9.9");
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      'Version "9.9.9" was not found. Showing the latest version (0.150.0) instead.'
+    );
+
+    await user.click(screen.getByRole("checkbox", { name: /Receiver/ }));
+    expect(screen.getByTestId("location").textContent).toBe(
+      "/collector/components?type=receiver&redirectedFrom=9.9.9"
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      'Version "9.9.9" was not found. Showing the latest version (0.150.0) instead.'
+    );
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "0.149.0");
+    expect(screen.getByTestId("location").textContent).toBe(
+      "/collector/components?type=receiver&version=0.149.0"
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("does not fetch an explicit version before the versions index loads", () => {

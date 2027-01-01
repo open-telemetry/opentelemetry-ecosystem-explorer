@@ -239,7 +239,14 @@ export function CollectorListPageV1() {
 
   function updateFilters(patch: Partial<ListFilters>) {
     const next: ListFilters = { ...filters, ...patch };
-    const qs = serializeFilters(next).toString();
+    const nextParams = serializeFilters(next);
+    if (!("version" in patch)) {
+      const preservedRedirect = searchParams.get("redirectedFrom");
+      if (preservedRedirect) {
+        nextParams.set("redirectedFrom", preservedRedirect);
+      }
+    }
+    const qs = nextParams.toString();
     void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" });
     if (patch.density) {
       try {
@@ -316,8 +323,14 @@ export function CollectorListPageV1() {
   const pagedRows = filteredRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const counts = useMemo(() => computeCounts(allRows), [allRows]);
 
-  const loading = versionsLoading || componentsLoading;
   const error = versionsError || componentsError;
+  const loading = !error && (versionsLoading || componentsLoading || !componentsData);
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load collector components:", error);
+    }
+  }, [error]);
 
   function dismissNotice() {
     setDismissedFor(redirectedFrom);
@@ -340,6 +353,7 @@ export function CollectorListPageV1() {
             hash: location.hash,
           }}
           replace
+          state={location.state}
         />
       )}
       <Seo pathname="/collector/components" />

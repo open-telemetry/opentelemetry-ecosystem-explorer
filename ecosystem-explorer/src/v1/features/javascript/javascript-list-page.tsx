@@ -98,6 +98,12 @@ export function JavascriptListPageV1() {
 
   const { data: indexData, loading, error } = useJavascriptIndex();
 
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load JavaScript instrumentations:", error);
+    }
+  }, [error]);
+
   const allPackages = useMemo(() => indexData?.packages ?? [], [indexData]);
   const filteredPackages = useMemo(
     () => sortJavascriptPackages(filterJavascriptPackages(allPackages, filters), filters.sort),
