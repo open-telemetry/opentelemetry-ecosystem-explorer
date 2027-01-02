@@ -160,6 +160,7 @@ export function JavascriptListPageV1() {
             <JavascriptFacetPanel
               filters={filters}
               onChange={updateFilters}
+              onSearchChange={(next) => updateFilters(next, true)}
               counts={counts}
               searchResetNonce={searchResetNonce}
               onPendingChange={setPending}

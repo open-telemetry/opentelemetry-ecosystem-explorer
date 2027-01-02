@@ -94,11 +94,11 @@ export function PythonListPageV1() {
     ? filters.density
     : (storedDensity ?? filters.density);
 
-  function updateFilters(patch: Partial<PythonFilters>) {
+  function updateFilters(patch: Partial<PythonFilters>, replace = false) {
     // A new filter set is a new result set, so it starts at page 1 unless the caller moves the page.
     const next: PythonFilters = { ...filters, density, page: 1, ...patch };
     const qs = serializeFilters(next).toString();
-    void navigate({ pathname: PYTHON_LIST_PATH, search: qs ? `?${qs}` : "" });
+    void navigate({ pathname: PYTHON_LIST_PATH, search: qs ? `?${qs}` : "" }, { replace });
     if (patch.density) {
       setStoredDensity(patch.density);
       try {
@@ -208,7 +208,7 @@ export function PythonListPageV1() {
                 title={t("list.filters.searchLabel")}
                 placeholder={t("list.filters.searchPlaceholder")}
                 value={filters.q}
-                onChange={(q) => updateFilters({ q })}
+                onChange={(q) => updateFilters({ q }, true)}
               />
               <CheckboxFacet
                 title={t("metrics.label")}

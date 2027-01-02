@@ -16,7 +16,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { pythonIndex } from "@/test/python-fixtures";
 import type { PythonIndex } from "@/types/python";
 import { PythonListPageV1 } from "./python-list-page";
@@ -32,12 +32,18 @@ const mockIndex = usePythonIndex as ReturnType<typeof vi.fn>;
 
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname + location.search}</div>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <div data-testid="location">{location.pathname + location.search}</div>
+      <button onClick={() => navigate(-1)}>Test back</button>
+    </>
+  );
 }
 
-function renderPage(initialPath = "/python/instrumentation") {
+function renderPage(initialPath = "/python/instrumentation", history: string[] = []) {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
+    <MemoryRouter initialEntries={[...history, initialPath]}>
       <Routes>
         <Route path="/python/instrumentation" element={<PythonListPageV1 />} />
       </Routes>
@@ -486,6 +492,48 @@ describe("PythonListPageV1", () => {
 
     expect(screen.getByTestId("location")).toHaveTextContent("page=2");
     expect(screen.getByTestId("location")).toHaveTextContent("density=table");
+  });
+
+  it("keeps one history entry while typing a search with pauses", () => {
+    vi.useFakeTimers();
+    try {
+      renderPage("/python/instrumentation", ["/about"]);
+      const search = screen.getByRole("searchbox", { name: "Search" });
+      for (const value of ["k", "ka", "kaf", "kafk", "kafka"]) {
+        fireEvent.change(search, { target: { value } });
+        act(() => {
+          vi.advanceTimersByTime(250);
+        });
+        expect(screen.getByTestId("location")).toHaveTextContent(new RegExp(`\\?q=${value}$`));
+      }
+
+      fireEvent.click(screen.getByRole("button", { name: "Test back" }));
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/about$/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("adds a history entry for each facet and page change", async () => {
+    const user = userEvent.setup();
+    mockIndex.mockReturnValue({ data: indexWith(61), loading: false, error: null });
+    renderPage("/python/instrumentation", ["/about"]);
+    const location = () => screen.getByTestId("location").textContent;
+
+    await user.click(screen.getByRole("checkbox", { name: /Not specified/ }));
+    expect(location()).toBe("/python/instrumentation?metrics=unknown");
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(location()).toBe("/python/instrumentation?metrics=unknown&page=2");
+
+    const back = screen.getByRole("button", { name: "Test back" });
+    for (const previous of [
+      "/python/instrumentation?metrics=unknown",
+      "/python/instrumentation",
+      "/about",
+    ]) {
+      await user.click(back);
+      expect(location()).toBe(previous);
+    }
   });
 
   it("exposes the filter drawer toggle with the active filter count", () => {
