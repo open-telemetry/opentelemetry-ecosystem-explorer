@@ -150,15 +150,23 @@ describe("useConfigurationBuilderState", () => {
 
   it("should validate all fields", () => {
     const { result } = renderHook(() => useConfigurationBuilderState(mockSchema, "1.0.0", null));
-    const validation = result.current.validateAll();
-    expect(validation.valid).toBe(false);
-    expect(validation.errors.file_format).toBe("Required");
+    act(() => {
+      result.current.setEnabled("attribute_limits", true);
+    });
+    act(() => {
+      result.current.setValue("attribute_limits.attribute_count_limit", -1);
+    });
+    const expectedErrors = { "attribute_limits.attribute_count_limit": "Must be at least 0" };
+    act(() => {
+      expect(result.current.validateAll()).toEqual({ valid: false, errors: expectedErrors });
+    });
+    expect(result.current.state.validationErrors).toEqual(expectedErrors);
   });
 
   it("should auto-clear validation error on setValue", () => {
     const { result } = renderHook(() => useConfigurationBuilderState(mockSchema, "1.0.0", null));
     act(() => {
-      result.current.validateAll();
+      result.current.validateField("file_format");
     });
     expect(result.current.state.validationErrors.file_format).toBe("Required");
     act(() => {
@@ -170,7 +178,7 @@ describe("useConfigurationBuilderState", () => {
   it("should clear validation error explicitly", () => {
     const { result } = renderHook(() => useConfigurationBuilderState(mockSchema, "1.0.0", null));
     act(() => {
-      result.current.validateAll();
+      result.current.validateField("file_format");
     });
     expect(result.current.state.validationErrors.file_format).toBe("Required");
     act(() => {
@@ -189,6 +197,9 @@ describe("useConfigurationBuilderState", () => {
     });
     act(() => {
       result.current.validateAll();
+    });
+    act(() => {
+      result.current.validateField("file_format");
     });
     expect(result.current.state.validationErrors["file_format"]).toBe("Required");
     expect(result.current.state.validationErrors["attribute_limits.attribute_count_limit"]).toBe(
@@ -286,6 +297,32 @@ describe("useConfigurationBuilderState", () => {
       );
       const { result } = renderHook(() => useConfigurationBuilderState(mockSchema, "1.0.0", null));
       expect(result.current.state.values.file_format).toBe("1.0");
+    });
+
+    it("should drop only the file_format error from restored validation errors", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          schemaVersion: "1.0.0",
+          state: {
+            version: "1.0.0",
+            values: { attribute_limits: { attribute_count_limit: -1 } },
+            enabledSections: { attribute_limits: true },
+            validationErrors: {
+              file_format: "Required",
+              "attribute_limits.attribute_count_limit": "Must be at least 0",
+            },
+            isDirty: true,
+          },
+        })
+      );
+      const { result } = renderHook(() => useConfigurationBuilderState(mockSchema, "1.0.0", null));
+      expect(result.current.state.validationErrors).toEqual({
+        "attribute_limits.attribute_count_limit": "Must be at least 0",
+      });
+      expect(result.current.state.values).toEqual({
+        attribute_limits: { attribute_count_limit: -1 },
+      });
     });
 
     it("should discard localStorage if schema version mismatches", () => {

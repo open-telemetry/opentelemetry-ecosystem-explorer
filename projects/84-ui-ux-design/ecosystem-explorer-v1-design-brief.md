@@ -204,7 +204,9 @@ _missing data_, _no docs yet_. Each gets a designed empty state, not a stack tra
 7. **Empty states are first-class.** "Component missing in this version" is information, not an
    error.
 8. **CNCF on every page.** Non-negotiable — opentelemetry.io shows it everywhere and we need to
-   match.
+   match. _No longer applies: on opentelemetry.io the CNCF band is a block of the home page content
+   (`content/en/_index.md`), and pages such as `/docs/` do not have it. The explorer shows it on
+   Home and About only (#1730)._
 
 ---
 

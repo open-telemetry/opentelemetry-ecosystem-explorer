@@ -15,8 +15,8 @@
  */
 
 /*
- * CncfCallout — explorer-original chrome between `<main>` and `<FooterV1 />`.
- * No upstream equivalent on opentelemetry.io.
+ * CncfCallout: the CNCF band between `<main>` and `<FooterV1 />` on the Home and About routes.
+ * On opentelemetry.io it is a block of the home page content (`content/en/_index.md`).
  *
  * Surface: OTel-secondary (`hsl(var(--otel-purple-hsl))`, resolves to #4f62ad) per the design brief
  * (`projects/84-ui-ux-design/ecosystem-explorer-v1-design-brief.md` line 55),

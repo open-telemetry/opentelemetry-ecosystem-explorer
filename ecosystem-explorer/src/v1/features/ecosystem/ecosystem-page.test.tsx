@@ -62,11 +62,13 @@ const announcement: Announcement = {
 beforeEach(() => {
   // No announcements unless a test opts in.
   useJavaAgentAnnouncements.mockReturnValue({ data: [], loading: false, error: null });
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   useEcosystemLandingData.mockReset();
   useJavaAgentAnnouncements.mockReset();
+  vi.restoreAllMocks();
 });
 
 describe("Collector ecosystem landing", () => {
@@ -108,14 +110,43 @@ describe("Collector ecosystem landing", () => {
     expect(screen.getByLabelText(/Pipeline anatomy loading/i)).toBeInTheDocument();
   });
 
-  it("falls back to the static config counts and version on error", () => {
+  it("hides counts, version, and deltas on error while keeping stage and changelog links", () => {
     useEcosystemLandingData.mockReturnValue(errorState);
-    renderRouter(<CollectorLandingV1 />);
+    const { container } = renderRouter(<CollectorLandingV1 />);
 
-    // Static fallback values from collector-config.tsx.
-    expect(screen.getByText("v0.150.0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^98 Receivers\b/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^28 Processors\b/ })).toBeInTheDocument();
+    expect(screen.queryByText(/^v\d+\.\d+/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Changes in this release" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Release information is not yet available/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View changelog/i })).toHaveAttribute(
+      "href",
+      "https://github.com/open-telemetry/opentelemetry-collector-releases/releases"
+    );
+
+    expect(container.querySelectorAll(".td-pipeline-stage__count")).toHaveLength(0);
+    expect(screen.getByRole("link", { name: /^Receivers\b/ })).toHaveAttribute(
+      "href",
+      "/collector/components?type=receiver"
+    );
+    expect(screen.getByRole("link", { name: /^Processors\b/ })).toHaveAttribute(
+      "href",
+      "/collector/components?type=processor"
+    );
+    expect(screen.getByRole("link", { name: /^Exporters\b/ })).toHaveAttribute(
+      "href",
+      "/collector/components?type=exporter"
+    );
+    expect(screen.getByRole("link", { name: /^Connectors\b/ })).toHaveAttribute(
+      "href",
+      "/collector/components?type=connector"
+    );
+    expect(screen.getByRole("link", { name: /^Extensions\b/ })).toHaveAttribute(
+      "href",
+      "/collector/components?type=extension"
+    );
+    expect(console.error).toHaveBeenCalledWith(
+      "Failed to load collector landing data:",
+      errorState.error
+    );
   });
 
   it("keeps the static lead when a total is present but the config has no total lead", () => {
@@ -175,18 +206,48 @@ describe("Java Agent ecosystem landing", () => {
     expect(screen.queryByRole("list", { name: "Changes in this release" })).not.toBeInTheDocument();
   });
 
-  it("falls back to static category counts and version on error", () => {
+  it("hides counts and version on error while keeping category and changelog links", () => {
     useEcosystemLandingData.mockReturnValue(errorState);
-    renderRouter(<JavaAgentLandingV1 />);
-    expect(screen.getByText("v2.10.0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^32 HTTP\b/ })).toBeInTheDocument();
-    // The static fallback is version-only too — never a fabricated delta strip.
+    const { container } = renderRouter(<JavaAgentLandingV1 />);
+
+    expect(screen.queryByText(/^v\d+\.\d+/)).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Changes in this release" })).not.toBeInTheDocument();
-    // No live total on the fallback path, so the static lead renders with no number.
+    expect(screen.getByText(/Release information is not yet available/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View changelog/i })).toHaveAttribute(
+      "href",
+      "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases"
+    );
+
+    expect(container.querySelectorAll(".td-pipeline-stage__count")).toHaveLength(0);
+    expect(screen.getByRole("link", { name: /^HTTP\b/ })).toHaveAttribute(
+      "href",
+      "/java-agent/instrumentation?search=http"
+    );
+    expect(screen.getByRole("link", { name: /^Databases\b/ })).toHaveAttribute(
+      "href",
+      "/java-agent/instrumentation?search=db"
+    );
+    expect(screen.getByRole("link", { name: /^Messaging\b/ })).toHaveAttribute(
+      "href",
+      "/java-agent/instrumentation?search=messaging"
+    );
+    expect(screen.getByRole("link", { name: /^Frameworks\b/ })).toHaveAttribute(
+      "href",
+      "/java-agent/instrumentation?search=framework"
+    );
+    expect(screen.getByRole("link", { name: /^Runtime\b/ })).toHaveAttribute(
+      "href",
+      "/java-agent/instrumentation?search=runtime"
+    );
+    // No live total on error, so the static lead renders with no number.
     expect(
       screen.getByText(/^Java auto-instrumentations are grouped by category\./)
     ).toBeInTheDocument();
     expect(screen.queryByText(/^Browse \d+ Java auto-instrumentation/)).not.toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledWith(
+      "Failed to load java-agent landing data:",
+      errorState.error
+    );
   });
 
   it("shows the live total instrumentation count in the categories lead", () => {

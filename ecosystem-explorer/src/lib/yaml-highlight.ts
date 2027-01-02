@@ -147,3 +147,8 @@ function tokenizeValue(value: string): Token[] {
   if (trailingComment) out.push({ kind: "comment", text: trailingComment });
   return out;
 }
+
+/** Whether a path like `tracer_provider.sampler` belongs to the YAML section with this key. */
+export function isInSection(path: string | null, sectionKey: string): boolean {
+  return path === sectionKey || !!path?.startsWith(`${sectionKey}.`);
+}

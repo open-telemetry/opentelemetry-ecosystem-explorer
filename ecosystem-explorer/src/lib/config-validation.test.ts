@@ -104,14 +104,30 @@ describe("validateAll", () => {
       { attribute_limits: true }
     );
     expect(result.valid).toBe(false);
-    expect(result.errors["file_format"]).toBe("Required");
-    expect(result.errors["attribute_limits.count_limit"]).toBe("Must be at least 0");
+    expect(result.errors).toEqual({ "attribute_limits.count_limit": "Must be at least 0" });
+  });
+
+  it("should skip only the top-level file_format", () => {
+    const requiredName: TextInputNode = { ...textRequired, key: "name", path: "name" };
+    const nested: GroupNode = {
+      controlType: "group",
+      key: "nested",
+      label: "Nested",
+      path: "nested",
+      children: [{ ...textRequired, path: "nested.file_format" }],
+    };
+    const result = validateAll(
+      { ...schema, children: [textRequired, requiredName, nested] },
+      {},
+      { nested: true }
+    );
+    expect(result.errors).toEqual({ name: "Required", "nested.file_format": "Required" });
   });
 
   it("should skip disabled sections", () => {
-    const result = validateAll(schema, {}, {});
-    expect(result.errors["file_format"]).toBe("Required");
-    expect(result.errors["attribute_limits.count_limit"]).toBeUndefined();
+    const result = validateAll(schema, { attribute_limits: { count_limit: -5 } }, {});
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual({});
   });
 
   it("should return valid for correct values", () => {

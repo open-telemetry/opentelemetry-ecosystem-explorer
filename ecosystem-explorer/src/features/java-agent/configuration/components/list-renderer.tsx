@@ -79,7 +79,7 @@ export function ListRenderer({ node, depth, path }: ListRendererProps): JSX.Elem
                   type="button"
                   aria-label={t("builder.listRenderer.removeTooltip", { index: i + 1 })}
                   onClick={() => removeListItem(path, i)}
-                  className="border-border/60 text-muted-foreground rounded-md border p-1 hover:border-red-500/40 hover:text-red-400"
+                  className="border-border/60 text-muted-foreground rounded-md border p-1 hover:border-red-500/40 hover:text-red-700 dark:hover:text-red-400"
                 >
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>

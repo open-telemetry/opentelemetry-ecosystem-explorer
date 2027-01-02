@@ -20,6 +20,7 @@
  * component type, signals or stability, so the collector-typed `ListRow` views do not fit.
  */
 
+import { pendingLinkProps } from "@/v1/lib/pending-link";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PythonRow } from "@/features/python/utils/catalogue";
@@ -47,9 +48,10 @@ export function PythonPills({ row }: { row: PythonRow }) {
 
 export interface PythonViewProps {
   rows: PythonRow[];
+  pending?: boolean;
 }
 
-export function PythonCompactList({ rows }: PythonViewProps) {
+export function PythonCompactList({ rows, pending }: PythonViewProps) {
   const { t } = useTranslation("python");
   const { search } = useLocation();
   return (
@@ -58,6 +60,7 @@ export function PythonCompactList({ rows }: PythonViewProps) {
         <Link
           key={row.name}
           to={row.href}
+          {...pendingLinkProps(pending)}
           state={pythonListReturnState(search)}
           className="td-row td-row--compact td-row--python"
         >
@@ -81,7 +84,7 @@ export function PythonCompactList({ rows }: PythonViewProps) {
   );
 }
 
-export function PythonCardView({ rows }: PythonViewProps) {
+export function PythonCardView({ rows, pending }: PythonViewProps) {
   const { t } = useTranslation("python");
   const { search } = useLocation();
   return (
@@ -90,6 +93,7 @@ export function PythonCardView({ rows }: PythonViewProps) {
         <Link
           key={row.name}
           to={row.href}
+          {...pendingLinkProps(pending)}
           state={pythonListReturnState(search)}
           className="td-card"
         >
@@ -110,7 +114,7 @@ export function PythonCardView({ rows }: PythonViewProps) {
   );
 }
 
-export function PythonTableView({ rows }: PythonViewProps) {
+export function PythonTableView({ rows, pending }: PythonViewProps) {
   const { t } = useTranslation("python");
   const { search } = useLocation();
   return (
@@ -131,6 +135,7 @@ export function PythonTableView({ rows }: PythonViewProps) {
               <td>
                 <Link
                   to={row.href}
+                  {...pendingLinkProps(pending)}
                   state={pythonListReturnState(search)}
                   className="td-table__name"
                 >
