@@ -255,6 +255,11 @@ export function sourceUrl(pkg: Pick<PythonPackage, "repository" | "source_path">
   return `https://github.com/${repository}/tree/main/${segments.join("/")}`;
 }
 
+/** The PyPI page of one release of a package. */
+export function pypiUrl(name: string, version: string): string {
+  return `https://pypi.org/project/${encodeURIComponent(name)}/${encodeURIComponent(version)}/`;
+}
+
 export interface ReleaseRow extends PythonRelease {
   /** True when this release's metadata file is the same as the latest release's. */
   sameAsLatest: boolean;

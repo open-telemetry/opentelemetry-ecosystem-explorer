@@ -71,6 +71,7 @@
     "siblingsTitle": "JavaScript packages",
     "anchors": {
       "overview": "Overview",
+      "install": "Install",
       "related": "Related packages",
       "supported": "Supported versions",
       "tested": "Tested versions",
@@ -123,6 +124,11 @@
       "platformBrowser": "Browser",
       "platformAny": "Node.js",
       "notSpecified": "Not specified"
+    },
+    "install": {
+      "title": "Install",
+      "description": "Install this release of the instrumentation package with npm.",
+      "copy": "Copy command"
     },
     "related": {
       "title": "Related packages",

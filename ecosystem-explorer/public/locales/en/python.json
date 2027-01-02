@@ -85,6 +85,7 @@
       "requiresPython": "Requires Python",
       "source": "Source",
       "sourceLink": "View source on GitHub",
+      "pypiLink": "View on PyPI",
       "notSpecified": "Not specified"
     },
     "install": {

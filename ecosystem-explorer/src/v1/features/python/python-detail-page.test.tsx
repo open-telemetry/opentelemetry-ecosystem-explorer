@@ -258,6 +258,20 @@ describe("PythonDetailPageV1", () => {
     expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 
+  it("links to the PyPI page of the release on screen", () => {
+    renderPage(`/python/instrumentation/${FLASK}`);
+    const link = screen.getByRole("link", { name: "View on PyPI" });
+    expect(link).toHaveAttribute("href", `https://pypi.org/project/${FLASK}/0.66b2/`);
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    cleanup();
+    renderPage(`/python/instrumentation/${FLASK}?version=0.66b0`);
+    expect(screen.getByRole("link", { name: "View on PyPI" })).toHaveAttribute(
+      "href",
+      `https://pypi.org/project/${FLASK}/0.66b0/`
+    );
+  });
+
   it("links to the source built from repository and source_path", () => {
     renderPage(`/python/instrumentation/${FLASK}`);
 
