@@ -18,11 +18,26 @@
       "lead": "Un pipeline del Collector se compone de receivers, processors, exporters, connectors y extensions. Haz clic en cualquier etapa para filtrar la lista de componentes."
     },
     "stages": {
-      "receiver": { "label": "Receivers", "description": "Ingieren datos de las fuentes" },
-      "processor": { "label": "Processors", "description": "Transforman y enriquecen datos" },
-      "exporter": { "label": "Exporters", "description": "Envían datos a los backends" },
-      "connector": { "label": "Connectors", "description": "Conectan pipelines entre sí" },
-      "extension": { "label": "Extensions", "description": "Capacidades auxiliares" }
+      "receiver": {
+        "label": "Receivers",
+        "description": "Ingieren datos de las fuentes"
+      },
+      "processor": {
+        "label": "Processors",
+        "description": "Transforman y enriquecen datos"
+      },
+      "exporter": {
+        "label": "Exporters",
+        "description": "Envían datos a los backends"
+      },
+      "connector": {
+        "label": "Connectors",
+        "description": "Conectan pipelines entre sí"
+      },
+      "extension": {
+        "label": "Extensions",
+        "description": "Capacidades auxiliares"
+      }
     },
     "quickEntries": {
       "core-vs-contrib": {
@@ -208,7 +223,8 @@
       "stabilityLevels": "Niveles de estabilidad",
       "stabilityLegend": "Leyenda de estabilidad",
       "distributionAvailability": "Disponibilidad por distribución",
-      "featureGates": "Feature gates"
+      "featureGates": "Feature gates",
+      "emittedTelemetry": "Telemetría emitida"
     },
     "labels": {
       "type": "Tipo",
@@ -323,6 +339,17 @@
       "stableIn": "Estable en {{version}}",
       "deprecatedIn": "Obsoleto en {{version}}",
       "reference": "Referencia"
+    },
+    "emittedTelemetry": {
+      "lead": "Métricas que emite este componente, con su tipo de instrumento y unidad.",
+      "columns": {
+        "metric": "Métrica",
+        "type": "Tipo",
+        "unit": "Unidad",
+        "stability": "Estabilidad",
+        "default": "Predeterminado",
+        "description": "Descripción"
+      }
     }
   },
   "telemetryComparison": {

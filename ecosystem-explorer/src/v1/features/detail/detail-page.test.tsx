@@ -58,6 +58,7 @@ const component: CollectorComponent = {
       description: "Number of spans successfully pushed into the pipeline.",
       enabled: true,
       unit: "1",
+      sum: { value_type: "int", monotonic: true },
     },
   },
   attributes: {
@@ -435,6 +436,41 @@ describe("CollectorDetailPageV1", () => {
     expect(document.getElementById("stability")).toHaveFocus();
   });
 
+  it("shows emitted metrics with their type and unit", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    const table = screen.getByRole("table", { name: "Emitted Telemetry" });
+    const row = within(table).getByRole("row", { name: /otelcol_receiver_accepted_spans/ });
+    expect(within(row).getByText("Sum")).toBeInTheDocument();
+    expect(within(row).getByText("1")).toBeInTheDocument();
+  });
+
+  it("omits the emitted telemetry section and anchor when there are no metrics", () => {
+    mockHooks({ componentState: { data: { ...component, metrics: undefined } } });
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.queryByRole("heading", { name: "Emitted Telemetry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Emitted telemetry" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when the Emitted telemetry anchor is clicked", async () => {
+    const user = userEvent.setup();
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver#attributes");
+    await user.click(screen.getByRole("button", { name: "Emitted telemetry" }));
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.getByTestId("location")).toHaveTextContent(/#attributes$/);
+    expect(document.getElementById("telemetry")).toHaveFocus();
+  });
+
   it("shows feature gates and keeps the selected tab when their anchor is clicked", async () => {
     const user = userEvent.setup();
     mockHooks({
@@ -594,10 +630,12 @@ describe("CollectorDetailPageV1", () => {
 
     await user.click(screen.getByRole("tab", { name: "Attributes" }));
 
-    expect(screen.getByText("otelcol_receiver_accepted_spans")).toBeInTheDocument();
-    expect(screen.getByText("transport")).toBeInTheDocument();
-    expect(screen.getByText("service.name")).toBeInTheDocument();
-    expect(screen.getByText("Metric")).toBeInTheDocument();
+    // Scoped to the tab panel: the emitted telemetry section repeats the metric names.
+    const panel = screen.getByRole("tabpanel");
+    expect(within(panel).getByText("otelcol_receiver_accepted_spans")).toBeInTheDocument();
+    expect(within(panel).getByText("transport")).toBeInTheDocument();
+    expect(within(panel).getByText("service.name")).toBeInTheDocument();
+    expect(within(panel).getByText("Metric")).toBeInTheDocument();
     expect(screen.getByText("Resource attribute")).toBeInTheDocument();
   });
 
@@ -616,7 +654,9 @@ describe("CollectorDetailPageV1", () => {
 
     await user.click(screen.getByRole("button", { name: "Emitted attributes" }));
 
-    expect(screen.getByText("otelcol_receiver_accepted_spans")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("tabpanel")).getByText("otelcol_receiver_accepted_spans")
+    ).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("#attributes");
   });
 });

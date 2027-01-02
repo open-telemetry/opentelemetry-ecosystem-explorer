@@ -22,24 +22,11 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { stabilityPillClass } from "@/v1/lib/stability-pill";
 
 export interface StabilityDetailsProps {
   /** Stability level -> signals at that level (e.g. { beta: ["traces"], alpha: ["logs"] }). */
   stability?: Record<string, string[]>;
-}
-
-const KNOWN_LEVELS = new Set([
-  "stable",
-  "beta",
-  "alpha",
-  "development",
-  "deprecated",
-  "unmaintained",
-]);
-
-function pillClass(level: string): string {
-  const key = level.toLowerCase();
-  return `td-pill td-pill--${KNOWN_LEVELS.has(key) ? key : "neutral"}`;
 }
 
 export function StabilityDetails({ stability }: StabilityDetailsProps) {
@@ -101,7 +88,7 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
                     <td key={signal}>
                       <div className="td-stability__levels">
                         {levelsOf(signal).map((level) => (
-                          <span key={level} className={pillClass(level)}>
+                          <span key={level} className={stabilityPillClass(level)}>
                             {label(level)}
                           </span>
                         ))}
@@ -122,7 +109,7 @@ export function StabilityDetails({ stability }: StabilityDetailsProps) {
               if (!description) return null;
               return (
                 <li key={level} className="td-stability__legend-item">
-                  <span className={pillClass(level)}>{label(level)}</span>
+                  <span className={stabilityPillClass(level)}>{label(level)}</span>
                   <p className="td-stability__legend-desc">{description}</p>
                 </li>
               );

@@ -964,6 +964,17 @@
   font-size: var(--td-fs-xs);
 }
 
+/* ---------- Emitted telemetry (Collector) ---------- */
+
+/* Metric names are long and unbroken; let them wrap instead of stretching the table, but keep
+ * the column wide enough that they don't break every few characters. */
+.td-telemetry__table td:first-child {
+  min-width: 16rem;
+}
+
+.td-telemetry__name {
+  overflow-wrap: anywhere;
+}
 /* ---------- Feature gates (Collector) ---------- */
 
 /* Gate ids are long and unbroken; let them wrap instead of stretching the table. */

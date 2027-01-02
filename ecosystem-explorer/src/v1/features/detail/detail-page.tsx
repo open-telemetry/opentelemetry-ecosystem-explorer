@@ -57,6 +57,7 @@ import {
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
 import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
+import { EmittedTelemetry } from "@/v1/components/detail/emitted-telemetry";
 import { FeatureGates } from "@/v1/components/detail/feature-gates";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
@@ -273,6 +274,7 @@ export function CollectorDetailPageV1() {
       : []
   );
 
+  const hasMetrics = Object.keys(component.metrics ?? {}).length > 0;
   const featureGates = component.feature_gates ?? [];
 
   const anchors: OnPageAnchor[] = [
@@ -282,6 +284,7 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    ...(hasMetrics ? [{ id: "telemetry", label: t("anchors.telemetry") }] : []),
     ...(featureGates.length > 0 ? [{ id: "feature-gates", label: t("anchors.featureGates") }] : []),
     // The latest image no longer ships a removed component, so no distributions section.
     ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
@@ -383,6 +386,7 @@ export function CollectorDetailPageV1() {
             </DetailTabs>
           </section>
 
+          {component.metrics && hasMetrics && <EmittedTelemetry metrics={component.metrics} />}
           <FeatureGates featureGates={featureGates} />
 
           {showDistributions && (
