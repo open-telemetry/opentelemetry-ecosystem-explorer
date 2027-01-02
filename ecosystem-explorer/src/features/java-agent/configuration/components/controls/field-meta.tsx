@@ -68,7 +68,7 @@ export function FieldMeta({ node }: FieldMetaProps) {
   if (chips.length === 0 && !hasDefault) return null;
 
   return (
-    <div className="text-muted-foreground space-y-1 text-xs">
+    <div className="text-muted-foreground space-y-1 text-xs wrap-break-word">
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {chips.map((text, i) => (

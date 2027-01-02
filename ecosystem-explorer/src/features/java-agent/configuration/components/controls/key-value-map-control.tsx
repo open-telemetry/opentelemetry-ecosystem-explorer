@@ -53,10 +53,10 @@ function getDuplicateKeys(entries: Entry[]): Set<string> {
 }
 
 const INPUT_CLASS =
-  "rounded-lg border border-border/60 bg-background/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20";
+  "rounded-lg border border-border/60 bg-background/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-200 placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 const INPUT_ERROR_CLASS =
-  "rounded-lg border border-red-500/60 bg-background/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-red-500/80 focus:outline-none focus:ring-2 focus:ring-red-500/20";
+  "rounded-lg border border-red-500/60 bg-background/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-200 placeholder:text-muted-foreground focus:border-red-500/80 focus:outline-none focus:ring-2 focus:ring-red-500/20";
 
 export function KeyValueMapControl({ node, path, value, onChange }: KeyValueMapControlProps) {
   const { t } = useTranslation("java-agent");
@@ -196,7 +196,7 @@ export function KeyValueMapControl({ node, path, value, onChange }: KeyValueMapC
                       type="button"
                       onClick={() => handleRemove(index)}
                       aria-label={t("builder.keyValueMap.removeTooltip", { index: index + 1 })}
-                      className="border-border/60 bg-background/80 text-muted-foreground shrink-0 rounded-lg border p-2 transition-all hover:border-red-500/40 hover:text-red-400"
+                      className="border-border/60 bg-background/80 text-muted-foreground shrink-0 rounded-lg border p-2 transition-all hover:border-red-500/40 hover:text-red-700 dark:hover:text-red-400"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>

@@ -15,9 +15,10 @@
  */
 
 /*
- * CncfCallout — explorer-original chrome that sits above FooterV1 on every
- * v1 route. No upstream opentelemetry.io equivalent (grep'd: zero hits in
- * `layouts/_partials/` or `themes/docsy/`). Content follows the redesign
+ * CncfCallout: the CNCF band above FooterV1 on the Home and About routes
+ * (`V1App.tsx`). On opentelemetry.io the band is a block of the home page
+ * content (`content/en/_index.md`), not sitewide chrome, so the other v1
+ * routes do not show it. Content follows the redesign
  * brief (`projects/84-ui-ux-design/ecosystem-explorer-v1-design-brief.md`
  * lines 55, 82) and the mockup at `ecosystem-explorer-v1-mockups.html:1738`.
  *

@@ -101,6 +101,8 @@ function loadFromStorage(version: string): ConfigurationBuilderState | null {
     if (!restored.listItemIds) {
       restored.listItemIds = buildListItemIds(restored.values);
     }
+    // Older saved states can hold this error, which no visible field can clear.
+    delete restored.validationErrors.file_format;
     return restored;
   } catch {
     return null;

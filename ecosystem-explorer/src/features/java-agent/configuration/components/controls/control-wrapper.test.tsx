@@ -45,14 +45,14 @@ describe("ControlWrapper", () => {
     expect(screen.getByText("*")).toBeInTheDocument();
   });
 
-  it("renders stability badge when development", () => {
+  it("renders the stability pill when development", () => {
     const node = { ...baseNode, stability: "development" as const };
     render(
       <ControlWrapper node={node} onClear={vi.fn()}>
         <input />
       </ControlWrapper>
     );
-    expect(screen.getByText("dev")).toBeInTheDocument();
+    expect(screen.getByText("Development")).toBeInTheDocument();
   });
 
   it("renders a 'default' badge when nullable + isNull", () => {

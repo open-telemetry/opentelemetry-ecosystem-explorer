@@ -187,6 +187,7 @@ export function JavaConfigurationBuilderPageV1() {
               schemaVersion={schemaVersion}
               starter={starter.data}
               javaAgentVersion={agentVersion}
+              javaAgentVersionsError={agentIndex.error}
               target={target}
               activeTab={activeTab}
               onTabChange={setActiveTab}

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -114,6 +114,40 @@ describe("JavascriptListPageV1", () => {
       await i18n.changeLanguage("en");
     }
   });
+
+  it.each(["compact", "cards", "table"])(
+    "blocks %s row clicks until the draft reaches the URL",
+    (density) => {
+      vi.useFakeTimers();
+      try {
+        renderPage(`/javascript/instrumentation?density=${density}`);
+        const input = screen.getByRole("searchbox");
+        const link = () => screen.getByRole("link", { name: /instrumentation-express/ });
+        fireEvent.change(input, { target: { value: "express" } });
+        act(() => {
+          vi.advanceTimersByTime(249);
+        });
+        expect(fireEvent.click(link(), { ctrlKey: true })).toBe(false);
+        expect(
+          fireEvent(
+            link(),
+            new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 })
+          )
+        ).toBe(false);
+        expect(link()).toHaveAttribute("tabindex", "-1");
+        expect(fireEvent.click(link())).toBe(false);
+        expect(screen.getByTestId("location")).not.toHaveTextContent("q=");
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+        expect(screen.getByTestId("location")).toHaveTextContent("q=express");
+        expect(link()).not.toHaveAttribute("tabindex");
+        expect(link()).not.toHaveAttribute("aria-disabled", "true");
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
 
   it("renders loading and error states cleanly", () => {
     useJavascriptIndexMock.mockReturnValue({ data: null, loading: true, error: null });

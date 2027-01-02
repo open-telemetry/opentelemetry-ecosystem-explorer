@@ -94,7 +94,9 @@ export function InstrumentationRow({
             ) : null}
           </div>
           {versionsCovered ? (
-            <p className="text-muted-foreground mt-1.5 truncate text-[11px]">
+            <p
+              className={`text-muted-foreground mt-1.5 text-[11px] ${isExpanded ? "" : "truncate"}`}
+            >
               {t("builder.row.covers", { versions: versionsCovered })}
             </p>
           ) : null}
@@ -129,7 +131,7 @@ export function InstrumentationRow({
               e.stopPropagation();
               onToggleExpand();
             }}
-            className="text-muted-foreground/60 hover:bg-card-secondary hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors"
+            className="text-muted-foreground hover:bg-card-secondary hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors"
           >
             <ChevronRight
               className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
@@ -152,8 +154,8 @@ export function InstrumentationRow({
           className="bg-surface-card px-4 py-4 sm:px-5 sm:py-5"
           data-yaml-section-key="instrumentation/development"
         >
-          <div className="border-border/40 mb-6 flex items-center justify-between border-b pb-4">
-            <div>
+          <div className="border-border/40 mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+            <div className="flex-1 basis-32">
               <h5 className="text-foreground text-sm font-semibold">
                 {t("builder.row.statusHeader")}
               </h5>
@@ -173,7 +175,9 @@ export function InstrumentationRow({
             </div>
           </div>
           {description ? (
-            <p className="text-muted-foreground mb-6 text-sm leading-relaxed">{description}</p>
+            <p className="text-muted-foreground mb-6 text-sm leading-relaxed wrap-anywhere">
+              {description}
+            </p>
           ) : null}
           <InstrumentationConfigForm module={module} onJumpToGeneral={onJumpToGeneral} />
         </div>
@@ -192,7 +196,9 @@ function CustomizationToggle({
   const { t } = useTranslation("java-agent");
   const onClass = "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300";
   const offClass = "bg-red-500/20 text-red-800 dark:text-red-300";
-  const baseClass = "px-2 py-1 text-[11px] leading-none";
+  // The ring is inset because the rounded wrapper cuts off everything outside.
+  const baseClass =
+    "px-2 py-1 text-[11px] leading-none focus-visible:ring-primary focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset";
   return (
     <div
       role="group"

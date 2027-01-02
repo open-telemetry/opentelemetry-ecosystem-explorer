@@ -200,7 +200,7 @@ function KeyValueMapRenderer({
   const entries = toEntries(value);
   const update = (next: MapEntry[]) => onChange(fromEntries(next));
   return (
-    <div className="w-full max-w-xl space-y-1.5" aria-label={ariaLabel}>
+    <div className="w-full max-w-xl space-y-1.5" role="group" aria-label={ariaLabel}>
       {entries.map((entry, idx) => (
         <div key={idx} className="flex items-center gap-2">
           <input
@@ -268,7 +268,7 @@ function StructuredListRenderer({
   const properties = Object.entries(schema.properties);
 
   return (
-    <div className="w-full max-w-xl space-y-2" aria-label={ariaLabel}>
+    <div className="w-full max-w-xl space-y-2" role="group" aria-label={ariaLabel}>
       {items.map((item, idx) => (
         <div key={idx} className="border-border/40 space-y-1.5 rounded-md border p-3">
           <div className="flex items-center justify-between">
@@ -279,7 +279,7 @@ function StructuredListRenderer({
               <button
                 type="button"
                 onClick={() => onChange(items.filter((_, i) => i !== idx) as ConfigValue)}
-                className="text-muted-foreground rounded p-1 hover:text-red-400"
+                className="text-muted-foreground rounded p-1 hover:text-red-700 dark:hover:text-red-400"
                 aria-label={t("builder.listRenderer.removeTooltip", { index: idx + 1 })}
               >
                 <X className="h-3 w-3" aria-hidden="true" />
@@ -439,12 +439,12 @@ export function InstrumentationConfigField({
           {typeMismatch ? <MismatchPill type={entry.type} /> : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center gap-2">
           {isReadOnly ? (
             <button
               type="button"
               onClick={() => onJumpToGeneral("general")}
-              className="border-border/60 bg-surface-card text-foreground hover:bg-card inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs shadow-sm transition-colors"
+              className="border-border/60 bg-surface-card text-foreground hover:bg-card inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs wrap-anywhere whitespace-normal shadow-sm transition-colors"
             >
               {t("builder.field.editInGeneral")}
             </button>
@@ -474,7 +474,9 @@ export function InstrumentationConfigField({
       {/* Body Region */}
       <div className="space-y-4 px-4 py-4 sm:px-5">
         {entry.description ? (
-          <p className="text-muted-foreground text-sm leading-relaxed">{entry.description}</p>
+          <p className="text-muted-foreground text-sm leading-relaxed wrap-anywhere">
+            {entry.description}
+          </p>
         ) : null}
 
         {hasControlsRow ? (
@@ -522,7 +524,7 @@ export function InstrumentationConfigField({
                 />
               ) : null
             ) : hasDefault ? (
-              <DefaultPreview type={entry.type} raw={defaultRaw} />
+              <DefaultPreview raw={defaultRaw} />
             ) : null}
           </div>
         ) : null}
@@ -612,18 +614,11 @@ function MismatchPill({ type }: { type: Configuration["type"] }) {
   );
 }
 
-function DefaultPreview({
-  type,
-  raw,
-}: {
-  type: Configuration["type"];
-  raw: string | boolean | number;
-}) {
+function DefaultPreview({ raw }: { raw: string | boolean | number }) {
   const { t } = useTranslation("java-agent");
-  const text = type === "list" || type === "map" ? "" : String(raw);
   return (
-    <span className="text-muted-foreground text-xs italic">
-      {t("builder.field.defaultPreview", { value: text === "" ? "(empty)" : text })}
+    <span className="text-muted-foreground text-xs wrap-anywhere italic">
+      {t("builder.field.defaultPreview", { value: String(raw) || t("configCard.emptyDefault") })}
     </span>
   );
 }

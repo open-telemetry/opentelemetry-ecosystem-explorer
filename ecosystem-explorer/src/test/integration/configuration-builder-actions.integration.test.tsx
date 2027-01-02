@@ -18,8 +18,12 @@ import { screen, waitFor, fireEvent, cleanup, within } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { installFetchInterceptor, uninstallFetchInterceptor } from "./helpers/fetch-interceptor";
 import { renderBuilderPage as renderPage } from "./helpers/render-builder-page";
+import { loadConfigVersions } from "@/lib/api/configuration-data";
+import * as downloadModule from "@/lib/download-text";
 
+const STORAGE_KEY = "otel-config-builder-state-v3";
 const clipboardWrite = vi.fn().mockResolvedValue(undefined);
+const downloadSpy = vi.spyOn(downloadModule, "downloadText").mockImplementation(() => {});
 
 beforeAll(() => {
   installFetchInterceptor();
@@ -33,12 +37,14 @@ beforeAll(() => {
 });
 afterAll(() => {
   uninstallFetchInterceptor();
+  downloadSpy.mockRestore();
 });
 
 beforeEach(() => {
   localStorage.clear();
   cleanup();
   clipboardWrite.mockClear();
+  downloadSpy.mockClear();
 });
 
 describe("ConfigurationBuilderPage — actions", () => {
@@ -54,6 +60,57 @@ describe("ConfigurationBuilderPage — actions", () => {
     });
     const firstCall = clipboardWrite.mock.calls[0];
     expect(firstCall[0]).toMatch(/file_format:/);
+  });
+
+  it("Download keeps working after Copy and Download for every schema version", async () => {
+    const { versions } = await loadConfigVersions();
+    renderPage();
+    const user = userEvent.setup();
+
+    for (const { version } of versions) {
+      await user.selectOptions(await screen.findByLabelText("Schema"), version);
+      await screen.findByText(`Schema version: ${version}`, { exact: false }, { timeout: 10_000 });
+      downloadSpy.mockClear();
+
+      await user.click(screen.getByRole("button", { name: /^copy$/i }));
+      await user.click(screen.getByRole("button", { name: /^download$/i }));
+      await user.click(screen.getByRole("button", { name: /^download$/i }));
+
+      expect(downloadSpy.mock.calls.map(([filename]) => filename)).toEqual([
+        `otel-config-${version}.yaml`,
+        `otel-config-${version}.yaml`,
+      ]);
+    }
+  });
+
+  it("Download recovers from a saved file_format error but still stops on a real one", async () => {
+    const { versions } = await loadConfigVersions();
+    const version = versions.find((v) => v.is_latest)!.version;
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: version,
+        state: {
+          version,
+          values: { attribute_limits: { attribute_count_limit: -1 } },
+          enabledSections: { attribute_limits: true },
+          validationErrors: { file_format: "Required" },
+          isDirty: true,
+        },
+      })
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    const downloadBtn = await screen.findByRole(
+      "button",
+      { name: /^download$/i },
+      { timeout: 10_000 }
+    );
+    expect(downloadBtn).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /^copy$/i }));
+    expect(downloadBtn).toBeDisabled();
   });
 
   it("Add all makes every top-level section appear in the YAML preview", async () => {

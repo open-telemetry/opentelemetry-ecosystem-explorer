@@ -133,7 +133,7 @@ const listNode: ListNode = {
 };
 
 describe("FieldSection — stability/info/description", () => {
-  it("renders StabilityBadge whenever node.stability is set, at any level", () => {
+  it("renders the stability pill whenever node.stability is set, at any level", () => {
     const dev = { ...groupNode, stability: "development" as const };
     const { rerender } = render(
       <FieldSection node={dev} level="section">
@@ -143,7 +143,7 @@ describe("FieldSection — stability/info/description", () => {
         </FieldSection.Header>
       </FieldSection>
     );
-    expect(screen.getByText("dev")).toBeInTheDocument();
+    expect(screen.getByText("Development")).toBeInTheDocument();
     rerender(
       <FieldSection node={dev} level="field">
         <FieldSection.Header>
@@ -152,7 +152,7 @@ describe("FieldSection — stability/info/description", () => {
         </FieldSection.Header>
       </FieldSection>
     );
-    expect(screen.getByText("dev")).toBeInTheDocument();
+    expect(screen.getByText("Development")).toBeInTheDocument();
   });
 
   it("renders nothing when node.stability is unset", () => {
@@ -163,7 +163,7 @@ describe("FieldSection — stability/info/description", () => {
         </FieldSection.Header>
       </FieldSection>
     );
-    expect(screen.queryByText("dev")).toBeNull();
+    expect(screen.queryByText("Development")).toBeNull();
   });
 
   it("renders InfoTooltip from node.description in the header", () => {

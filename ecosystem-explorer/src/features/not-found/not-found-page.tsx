@@ -31,7 +31,7 @@ export function NotFoundPage() {
       />
       <Compass className="mb-8 h-32 w-32 opacity-50" />
 
-      <h1 className="text-foreground mb-4 text-4xl font-bold">{t("notFound.title")}</h1>
+      <h1 className="text-foreground mb-4 text-center text-4xl font-bold">{t("notFound.title")}</h1>
 
       <p className="text-muted-foreground mb-8 max-w-md text-center">{t("notFound.description")}</p>
 

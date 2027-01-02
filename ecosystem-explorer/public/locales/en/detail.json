@@ -74,6 +74,7 @@
   },
   "anchors": {
     "placement": "Where this fits",
+    "stability": "Stability",
     "configuration": "Configuration",
     "readme": "README",
     "attributes": "Emitted attributes",

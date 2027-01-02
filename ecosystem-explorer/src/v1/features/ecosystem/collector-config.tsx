@@ -21,10 +21,10 @@
  * `useTranslation("collector")` against the `landingV1.*` block. The hero
  * `title` stays JSX because it carries the gradient-accent span.
  *
- * Pipeline counts and the release block are runtime-loaded by
- * `useEcosystemLandingData`; the static values here are the documented
- * offline/fallback baseline. Adding a new ecosystem is a sibling config file
- * plus a one-line route swap in `V1App.tsx`.
+ * Pipeline counts and the release summary are runtime-loaded by
+ * `useEcosystemLandingData`; no static counts or version numbers are hardcoded
+ * here. Adding a new ecosystem is a sibling config file plus a one-line route
+ * swap in `V1App.tsx`.
  */
 
 import { ArchiveX, ArrowLeftRight } from "lucide-react";
@@ -67,7 +67,6 @@ export const collectorConfig: EcosystemConfig = {
     {
       id: "receiver",
       label: "landingV1.stages.receiver.label",
-      count: "98",
       description: "landingV1.stages.receiver.description",
       href: filtersToHref(collectorComponentsPath, { types: ["receiver"] }),
       accentColor: TYPE_STRIPE_COLORS.receiver,
@@ -75,7 +74,6 @@ export const collectorConfig: EcosystemConfig = {
     {
       id: "processor",
       label: "landingV1.stages.processor.label",
-      count: "28",
       description: "landingV1.stages.processor.description",
       href: filtersToHref(collectorComponentsPath, { types: ["processor"] }),
       accentColor: TYPE_STRIPE_COLORS.processor,
@@ -83,7 +81,6 @@ export const collectorConfig: EcosystemConfig = {
     {
       id: "exporter",
       label: "landingV1.stages.exporter.label",
-      count: "47",
       description: "landingV1.stages.exporter.description",
       href: filtersToHref(collectorComponentsPath, { types: ["exporter"] }),
       accentColor: TYPE_STRIPE_COLORS.exporter,
@@ -91,7 +88,6 @@ export const collectorConfig: EcosystemConfig = {
     {
       id: "connector",
       label: "landingV1.stages.connector.label",
-      count: "9",
       description: "landingV1.stages.connector.description",
       href: filtersToHref(collectorComponentsPath, { types: ["connector"] }),
       accentColor: TYPE_STRIPE_COLORS.connector,
@@ -99,7 +95,6 @@ export const collectorConfig: EcosystemConfig = {
     {
       id: "extension",
       label: "landingV1.stages.extension.label",
-      count: "18",
       description: "landingV1.stages.extension.description",
       href: filtersToHref(collectorComponentsPath, { types: ["extension"] }),
       accentColor: TYPE_STRIPE_COLORS.extension,
@@ -122,11 +117,8 @@ export const collectorConfig: EcosystemConfig = {
     },
   ],
   release: {
-    version: "v0.150.0",
-    // No release date until the watcher captures git tag dates (follow-up); the
-    // card renders without a date in both the live and fallback states.
+    // No release date until the watcher captures git tag dates (follow-up).
     releaseDate: null,
-    deltas: { added: 4, changed: 12, deprecated: 2 },
     hrefChangelog: "https://github.com/open-telemetry/opentelemetry-collector-releases/releases",
   },
 };

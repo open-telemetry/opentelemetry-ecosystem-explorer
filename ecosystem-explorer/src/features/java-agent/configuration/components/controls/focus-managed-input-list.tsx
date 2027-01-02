@@ -125,7 +125,7 @@ export function FocusManagedInputList<T>({
                   type="button"
                   onClick={() => handleRemove(index)}
                   aria-label={`Remove item ${index + 1}`}
-                  className="border-border/60 bg-background/80 text-muted-foreground shrink-0 rounded-lg border p-2 transition-all hover:border-red-500/40 hover:text-red-400"
+                  className="border-border/60 bg-background/80 text-muted-foreground shrink-0 rounded-lg border p-2 transition-all hover:border-red-500/40 hover:text-red-700 dark:hover:text-red-400"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
