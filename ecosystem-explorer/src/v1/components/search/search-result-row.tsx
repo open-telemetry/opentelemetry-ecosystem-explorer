@@ -57,7 +57,7 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
         ) : null}
       </div>
       <div className="td-search__result-body">
-        <div className="td-search__result-title">{result.title}</div>
+        <div className="td-search__result-title">{renderWithInlineCode(result.title)}</div>
         <div className="td-search__result-description">
           {renderWithInlineCode(searchResultDescription(result, t))}
         </div>

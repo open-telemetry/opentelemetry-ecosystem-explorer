@@ -80,7 +80,7 @@ export function SiblingNavigator({ title, items, activeId }: SiblingNavigatorPro
               aria-current={item.id === activeId ? "page" : undefined}
             >
               <span className="td-sibling-nav__name">
-                <BreakableText value={item.displayName} />
+                <BreakableText value={item.displayName.replace(/`/g, "")} />
               </span>
               {item.name !== item.displayName && (
                 <code className="td-sibling-nav__slug">{item.name}</code>
