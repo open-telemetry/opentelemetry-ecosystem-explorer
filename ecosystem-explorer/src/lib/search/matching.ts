@@ -36,16 +36,21 @@ function queryTerms(normalizedQuery: string): string[] {
   return normalizedQuery.split(/\s+/).filter(Boolean);
 }
 
-/** Lower rank = better match. Title beats description beats keyword. */
+/**
+ * Lower rank = better match. Title beats description beats keyword, and an exact title beats one
+ * that starts with the query, which beats one that only contains it.
+ */
 function getMatchRank(result: SearchResult, normalizedQuery: string): number {
   const title = normalizeText(result.title);
   const description = normalizeText(result.description);
   const keywords = (result.keywords ?? []).map(normalizeText);
   const termKeywords = keywords.filter((keyword) => !isPathKeyword(keyword, result.path));
 
-  if (title.includes(normalizedQuery)) return 0;
-  if (description.includes(normalizedQuery)) return 1;
-  if (keywords.some((keyword) => keyword.includes(normalizedQuery))) return 2;
+  if (title === normalizedQuery) return 0;
+  if (title.startsWith(normalizedQuery)) return 1;
+  if (title.includes(normalizedQuery)) return 2;
+  if (description.includes(normalizedQuery)) return 3;
+  if (keywords.some((keyword) => keyword.includes(normalizedQuery))) return 4;
 
   const terms = queryTerms(normalizedQuery);
   const termRanks = terms.map((term) => {
@@ -55,7 +60,7 @@ function getMatchRank(result: SearchResult, normalizedQuery: string): number {
     return Number.POSITIVE_INFINITY;
   });
   return termRanks.every(Number.isFinite)
-    ? 3 + termRanks.reduce((total, rank) => total + rank, 0)
+    ? 5 + termRanks.reduce((total, rank) => total + rank, 0)
     : Number.MAX_SAFE_INTEGER;
 }
 
