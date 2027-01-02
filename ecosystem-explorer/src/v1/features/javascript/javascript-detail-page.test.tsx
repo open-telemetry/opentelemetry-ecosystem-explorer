@@ -653,4 +653,14 @@ describe("JavascriptDetailPageV1", () => {
         : [prefix];
     expect(keys(javascriptEs.detail).sort()).toEqual(keys(javascriptEn.detail).sort());
   });
+
+  it("renders the main content and right rail before the sibling list in DOM order", () => {
+    const { container } = renderDetail("/javascript/instrumentation/browser-instrumentation");
+    const layout = container.querySelector(".td-detail__layout");
+    expect(Array.from(layout?.children ?? [], (el) => el.className)).toEqual([
+      "td-detail__main",
+      "td-detail__rail-right",
+      "td-detail__rail-left",
+    ]);
+  });
 });

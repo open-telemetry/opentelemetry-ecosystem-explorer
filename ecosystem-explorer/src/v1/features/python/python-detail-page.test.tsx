@@ -281,12 +281,15 @@ describe("PythonDetailPageV1", () => {
     ]);
   });
 
-  it("moves the package list below the package on small screens", () => {
-    renderPage(`/python/instrumentation/${FLASK}`);
+  it("renders the main content and release rail before the sibling list in DOM order", () => {
+    const { container } = renderPage(`/python/instrumentation/${FLASK}`);
 
-    expect(screen.getByRole("complementary", { name: "Package navigation" })).toHaveClass(
-      "max-[992px]:order-last"
-    );
+    const layout = container.querySelector(".td-detail__layout");
+    expect(Array.from(layout?.children ?? [], (el) => el.className)).toEqual([
+      "td-detail__main",
+      "td-detail__rail-right",
+      "td-detail__rail-left",
+    ]);
   });
 
   it("shows the release history, marking the latest and releases sharing its metadata", () => {

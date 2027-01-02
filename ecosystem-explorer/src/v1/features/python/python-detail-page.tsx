@@ -187,13 +187,6 @@ export function PythonDetailPageV1() {
       <SubNav crumbs={crumbs(displayName)} />
 
       <div className="td-detail__layout td-box td-box--light">
-        <aside
-          className="td-detail__rail-left max-[992px]:order-last"
-          aria-label={t("detail.railLabel")}
-        >
-          <SiblingNavigator title={t("detail.siblings")} items={siblings} activeId={entry.name} />
-        </aside>
-
         <div className="td-detail__main">
           {resolved.invalid && (
             <div className="td-detail-notice" role="note">
@@ -365,6 +358,10 @@ export function PythonDetailPageV1() {
             buildHref={releaseHref}
             linkState={location.state}
           />
+        </aside>
+
+        <aside className="td-detail__rail-left" aria-label={t("detail.railLabel")}>
+          <SiblingNavigator title={t("detail.siblings")} items={siblings} activeId={entry.name} />
         </aside>
       </div>
     </div>

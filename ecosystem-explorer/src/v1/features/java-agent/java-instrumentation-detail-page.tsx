@@ -358,19 +358,7 @@ export function JavaInstrumentationDetailPageV1() {
       <SubNav crumbs={crumbs(displayName)} />
 
       <div className="td-detail__layout td-java-detail__layout td-box td-box--light">
-        <aside
-          className="td-detail__rail-left td-java-detail__rail-left"
-          aria-label={t("detail.v1.railLabel")}
-        >
-          <SiblingNavigator
-            title={t("detail.v1.siblingsTitle")}
-            items={siblings}
-            activeId={instrumentation.name}
-          />
-          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={handleRailSelectTab} />
-        </aside>
-
-        <div className="td-detail__main td-java-detail__main">
+        <div className="td-detail__main">
           <header className="td-detail-header">
             <span aria-hidden className="td-detail-header__stripe td-java-detail-header__stripe" />
             <div className="td-java-detail-header__eyebrow">
@@ -790,10 +778,7 @@ export function JavaInstrumentationDetailPageV1() {
           </section>
         </div>
 
-        <aside
-          className="td-detail__rail-right td-java-detail__rail-right"
-          aria-label={t("detail.v1.rightRailLabel")}
-        >
+        <aside className="td-detail__rail-right" aria-label={t("detail.v1.rightRailLabel")}>
           {timeline.length > 0 && version && version !== "latest" && (
             <VersionTimeline
               versions={timeline}
@@ -801,6 +786,15 @@ export function JavaInstrumentationDetailPageV1() {
               buildHref={buildVersionHref}
             />
           )}
+        </aside>
+
+        <aside className="td-detail__rail-left" aria-label={t("detail.v1.railLabel")}>
+          <SiblingNavigator
+            title={t("detail.v1.siblingsTitle")}
+            items={siblings}
+            activeId={instrumentation.name}
+          />
+          <OnPageAnchors anchors={anchors} activeId={activeTab} onSelectTab={handleRailSelectTab} />
         </aside>
       </div>
     </div>

@@ -312,20 +312,6 @@ export function CollectorDetailPageV1() {
       />
 
       <div className="td-detail__layout td-box td-box--light">
-        <aside className="td-detail__rail-left" aria-label={t("railLabel")}>
-          <SiblingNavigator
-            title={tc(`detail.typeLabels.${componentType}`)}
-            items={siblings}
-            activeId={component.id}
-          />
-          <OnPageAnchors
-            anchors={anchors}
-            activeId={activeTab}
-            onSelectTab={selectTab}
-            preserveHash
-          />
-        </aside>
-
         <div className="td-detail__main">
           {deprecatedEntry && (
             <div className="td-detail-notice" role="note">
@@ -396,6 +382,20 @@ export function CollectorDetailPageV1() {
             }
           />
           <CompatibilityCard distributions={component.status?.distributions} />
+        </aside>
+
+        <aside className="td-detail__rail-left" aria-label={t("railLabel")}>
+          <SiblingNavigator
+            title={tc(`detail.typeLabels.${componentType}`)}
+            items={siblings}
+            activeId={component.id}
+          />
+          <OnPageAnchors
+            anchors={anchors}
+            activeId={activeTab}
+            onSelectTab={selectTab}
+            preserveHash
+          />
         </aside>
       </div>
     </div>

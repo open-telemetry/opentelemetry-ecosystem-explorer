@@ -25,22 +25,6 @@
  * both themes; `--primary-hsl` is the brand blue and falls below it in dark mode.
  */
 
-/* On narrow screens show the package first, then releases, then the package
- * navigator, instead of making readers scroll past 50 sibling links. */
-@media (width < 992px) {
-  .td-js-detail__main {
-    order: 1;
-  }
-
-  .td-js-detail__rail-right {
-    order: 2;
-  }
-
-  .td-js-detail__rail-left {
-    order: 3;
-  }
-}
-
 @media (width < 640px) {
   .td-js-detail__layout {
     padding: 2rem 1rem 3rem;

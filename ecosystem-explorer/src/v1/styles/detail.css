@@ -33,8 +33,11 @@
 }
 
 /*
- * Layout: stacks on mobile, 2 columns at md (rail + content) with the right
- * rail spanning full width beneath, then 3 columns at xl.
+ * Layout: stacks in DOM order on mobile (main content, right rail, then left
+ * rail so keyboard focus reaches the article before the sibling list). From
+ * 992px up, explicit grid placement restores the three-pane visual order:
+ * 2 columns at md (left rail + main content) with the right rail spanning full
+ * width beneath, then 3 columns at xl.
  */
 .td-detail__layout {
   display: grid;
@@ -46,8 +49,17 @@
   .td-detail__layout {
     grid-template-columns: 260px minmax(0, 1fr);
   }
+  .td-detail__rail-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .td-detail__main {
+    grid-column: 2;
+    grid-row: 1;
+  }
   .td-detail__rail-right {
     grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 
@@ -56,7 +68,8 @@
     grid-template-columns: 260px minmax(0, 1fr) 280px;
   }
   .td-detail__rail-right {
-    grid-column: auto;
+    grid-column: 3;
+    grid-row: 1;
   }
 }
 

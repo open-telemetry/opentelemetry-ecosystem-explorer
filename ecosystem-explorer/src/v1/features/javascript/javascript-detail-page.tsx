@@ -250,19 +250,7 @@ export function JavascriptDetailPageV1() {
       <SubNav crumbs={crumbs(title)} />
 
       <div className="td-detail__layout td-js-detail__layout td-box td-box--light">
-        <aside
-          className="td-detail__rail-left td-js-detail__rail-left"
-          aria-label={t("detail.railLabel")}
-        >
-          <SiblingNavigator
-            title={t("detail.siblingsTitle")}
-            items={siblings}
-            activeId={entry.name}
-          />
-          <OnPageAnchors anchors={anchors} />
-        </aside>
-
-        <div className="td-detail__main td-js-detail__main">
+        <div className="td-detail__main">
           <header className="td-detail-header td-js-detail-header">
             <span
               aria-hidden
@@ -386,16 +374,22 @@ export function JavascriptDetailPageV1() {
           )}
         </div>
 
-        <aside
-          className="td-detail__rail-right td-js-detail__rail-right"
-          aria-label={t("detail.rightRailLabel")}
-        >
+        <aside className="td-detail__rail-right" aria-label={t("detail.rightRailLabel")}>
           <VersionTimeline
             versions={timeline}
             currentVersion={release.version}
             buildHref={releaseHref}
             linkState={location.state}
           />
+        </aside>
+
+        <aside className="td-detail__rail-left" aria-label={t("detail.railLabel")}>
+          <SiblingNavigator
+            title={t("detail.siblingsTitle")}
+            items={siblings}
+            activeId={entry.name}
+          />
+          <OnPageAnchors anchors={anchors} />
         </aside>
       </div>
     </div>
