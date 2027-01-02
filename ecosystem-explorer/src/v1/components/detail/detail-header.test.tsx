@@ -63,6 +63,26 @@ describe("DetailHeader", () => {
     expect(screen.queryByText(/`/)).not.toBeInTheDocument();
   });
 
+  it("renders a Markdown link in the description as a link", () => {
+    render(
+      <DetailHeader
+        type="extension"
+        distribution="contrib"
+        displayName="ASAP Auth Extension"
+        slug="asapauthextension"
+        description="Provides [Atlassian Service Authentication Protocol](https://s2sauth.bitbucket.io/) (ASAP) client credentials."
+        stability="beta"
+        version="0.150.0"
+        signals={[]}
+      />
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Atlassian Service Authentication Protocol" })
+    ).toHaveAttribute("href", "https://s2sauth.bitbucket.io/");
+    expect(screen.queryByText(/\]\(/)).not.toBeInTheDocument();
+  });
+
   it("renders a source link that opens safely in a new tab when a repository href is given", () => {
     render(
       <DetailHeader

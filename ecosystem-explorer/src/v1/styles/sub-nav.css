@@ -52,6 +52,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  max-width: 100%;
 }
 
 .td-subnav__separator {

@@ -110,6 +110,23 @@ describe("SearchPageV1", () => {
     scrollTo.mockRestore();
   });
 
+  it("renders backticks as inline code and keeps the hover title plain text", async () => {
+    mockedSearch.mockResolvedValue([
+      {
+        ...makeResults("collector", 1)[0],
+        description: "Fetches stats using the `server-status?auto` endpoint.",
+      },
+    ]);
+    renderPage("/search?q=server-status");
+
+    expect(await screen.findByText("server-status?auto", { selector: "code" })).toBeInTheDocument();
+    expect(rows()[0]).not.toHaveTextContent("`");
+    expect(rows()[0]).toHaveAttribute(
+      "title",
+      "Fetches stats using the server-status?auto endpoint."
+    );
+  });
+
   it("shows a loading state while a direct link's search is pending", () => {
     mockedSearch.mockReturnValue(new Promise(() => {}));
     renderPage("/search?q=http");

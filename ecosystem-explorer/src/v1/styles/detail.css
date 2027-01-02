@@ -223,6 +223,28 @@
   color: hsl(var(--foreground-hsl));
 }
 
+/* Links inside registry descriptions: the header above and the Attributes table. */
+.td-inline-link {
+  color: hsl(var(--primary-hsl));
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+
+.td-inline-link:hover {
+  color: hsl(var(--foreground-hsl));
+}
+
+.td-inline-link:focus-visible {
+  outline: 2px solid hsl(var(--primary-hsl));
+  outline-offset: 2px;
+}
+
+/* Lets long inline code wrap, so it does not widen the table past its container. */
+.td-attributes__description code {
+  overflow-wrap: anywhere;
+}
+
 .td-detail-header__signals {
   display: flex;
   flex-wrap: wrap;
@@ -844,6 +866,7 @@
   margin: 0;
   font-size: var(--td-fs-h2);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .td-diff__versions {
@@ -951,4 +974,33 @@
 
 .td-telemetry__name {
   overflow-wrap: anywhere;
+}
+/* ---------- Feature gates (Collector) ---------- */
+
+/* Gate ids are long and unbroken; let them wrap instead of stretching the table. */
+.td-feature-gates__id {
+  display: inline-block;
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.td-feature-gates__versions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.td-feature-gates__link {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+.td-feature-gates__link-icon {
+  width: 0.75rem;
+  height: 0.75rem;
 }

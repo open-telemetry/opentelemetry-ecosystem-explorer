@@ -18,11 +18,26 @@
       "lead": "Un pipeline del Collector se compone de receivers, processors, exporters, connectors y extensions. Haz clic en cualquier etapa para filtrar la lista de componentes."
     },
     "stages": {
-      "receiver": { "label": "Receivers", "description": "Ingieren datos de las fuentes" },
-      "processor": { "label": "Processors", "description": "Transforman y enriquecen datos" },
-      "exporter": { "label": "Exporters", "description": "Envían datos a los backends" },
-      "connector": { "label": "Connectors", "description": "Conectan pipelines entre sí" },
-      "extension": { "label": "Extensions", "description": "Capacidades auxiliares" }
+      "receiver": {
+        "label": "Receivers",
+        "description": "Ingieren datos de las fuentes"
+      },
+      "processor": {
+        "label": "Processors",
+        "description": "Transforman y enriquecen datos"
+      },
+      "exporter": {
+        "label": "Exporters",
+        "description": "Envían datos a los backends"
+      },
+      "connector": {
+        "label": "Connectors",
+        "description": "Conectan pipelines entre sí"
+      },
+      "extension": {
+        "label": "Extensions",
+        "description": "Capacidades auxiliares"
+      }
     },
     "quickEntries": {
       "core-vs-contrib": {
@@ -208,6 +223,7 @@
       "stabilityLevels": "Niveles de estabilidad",
       "stabilityLegend": "Leyenda de estabilidad",
       "distributionAvailability": "Disponibilidad por distribución",
+      "featureGates": "Feature gates",
       "emittedTelemetry": "Telemetría emitida"
     },
     "labels": {
@@ -308,6 +324,22 @@
         "description": "Descripción"
       }
     },
+    "featureGates": {
+      "lead": "Feature gates que define este componente. Los gates en alfa y beta se pueden activar o desactivar con la opción --feature-gates del Collector.",
+      "removalPlanned": "Eliminación prevista en {{version}}",
+      "columns": {
+        "gate": "Gate",
+        "stage": "Etapa",
+        "lifecycle": "Ciclo de vida",
+        "description": "Descripción"
+      }
+    },
+    "featureGatesTab": {
+      "introducedIn": "Introducido en {{version}}",
+      "stableIn": "Estable en {{version}}",
+      "deprecatedIn": "Obsoleto en {{version}}",
+      "reference": "Referencia"
+    },
     "emittedTelemetry": {
       "lead": "Métricas que emite este componente, con su tipo de instrumento y unidad.",
       "columns": {
@@ -318,12 +350,6 @@
         "default": "Predeterminado",
         "description": "Descripción"
       }
-    },
-    "featureGatesTab": {
-      "introducedIn": "Introducido en {{version}}",
-      "stableIn": "Estable en {{version}}",
-      "deprecatedIn": "Obsoleto en {{version}}",
-      "reference": "Referencia"
     }
   },
   "telemetryComparison": {

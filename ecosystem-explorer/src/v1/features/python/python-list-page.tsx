@@ -21,8 +21,9 @@
  * and page round-trip through the URL (`features/python/utils/catalogue`), the same contract the
  * legacy page reads, so a shared link opens the same view in either app.
  *
- * Only what the index carries is filterable: free text over name and description, metrics
- * support and semantic-convention status. A null in the data is its own "Not specified"
+ * Only what the index carries is filterable: free text over name, description and instrumented
+ * library names, metrics support and semantic-convention status. `?library=` also applies here,
+ * though this page has no input for it yet. A null in the data is its own "Not specified"
  * option; it is never folded into "no".
  */
 
@@ -111,7 +112,7 @@ export function PythonListPageV1() {
   function handleClearAll() {
     // Remount to cancel pending edits even when the URL query is already empty.
     setSearchResetNonce((n) => n + 1);
-    updateFilters({ q: "", metrics: [], semconv: [] });
+    updateFilters({ q: "", library: "", metrics: [], semconv: [] });
   }
 
   const allRows = useMemo(() => (index ? index.packages.map(toRow) : []), [index]);
@@ -239,7 +240,7 @@ export function PythonListPageV1() {
           </div>
 
           <div className="td-list-page__main">
-            {chips.length > 0 && (
+            {hasActiveFilters && (
               <div className="td-chips" aria-label={tl("chips.ariaLabel")}>
                 {chips.map((chip) => (
                   <button

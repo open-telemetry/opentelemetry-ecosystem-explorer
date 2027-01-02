@@ -71,6 +71,7 @@
     "siblingsTitle": "Paquetes de JavaScript",
     "anchors": {
       "overview": "Resumen",
+      "install": "Instalación",
       "related": "Paquetes relacionados",
       "supported": "Versiones compatibles",
       "tested": "Versiones probadas",
@@ -123,6 +124,11 @@
       "platformBrowser": "Navegador",
       "platformAny": "Node.js",
       "notSpecified": "Sin especificar"
+    },
+    "install": {
+      "title": "Instalación",
+      "description": "Instala esta versión del paquete de instrumentación con npm.",
+      "copy": "Copiar comando"
     },
     "related": {
       "title": "Paquetes relacionados",

@@ -18,11 +18,26 @@
       "lead": "A Collector pipeline is composed of receivers, processors, exporters, connectors, and extensions. Click any stage to filter the components list."
     },
     "stages": {
-      "receiver": { "label": "Receivers", "description": "Ingest data from sources" },
-      "processor": { "label": "Processors", "description": "Transform & enrich data" },
-      "exporter": { "label": "Exporters", "description": "Send data to backends" },
-      "connector": { "label": "Connectors", "description": "Bridge between pipelines" },
-      "extension": { "label": "Extensions", "description": "Auxiliary capabilities" }
+      "receiver": {
+        "label": "Receivers",
+        "description": "Ingest data from sources"
+      },
+      "processor": {
+        "label": "Processors",
+        "description": "Transform & enrich data"
+      },
+      "exporter": {
+        "label": "Exporters",
+        "description": "Send data to backends"
+      },
+      "connector": {
+        "label": "Connectors",
+        "description": "Bridge between pipelines"
+      },
+      "extension": {
+        "label": "Extensions",
+        "description": "Auxiliary capabilities"
+      }
     },
     "quickEntries": {
       "core-vs-contrib": {
@@ -208,6 +223,7 @@
       "stabilityLevels": "Stability Levels",
       "stabilityLegend": "Stability Legend",
       "distributionAvailability": "Distribution Availability",
+      "featureGates": "Feature Gates",
       "emittedTelemetry": "Emitted Telemetry"
     },
     "labels": {
@@ -308,6 +324,22 @@
         "description": "Description"
       }
     },
+    "featureGates": {
+      "lead": "Feature gates this component defines. Alpha and beta gates can be toggled with the Collector's --feature-gates flag.",
+      "removalPlanned": "Removal planned in {{version}}",
+      "columns": {
+        "gate": "Gate",
+        "stage": "Stage",
+        "lifecycle": "Lifecycle",
+        "description": "Description"
+      }
+    },
+    "featureGatesTab": {
+      "introducedIn": "Introduced in {{version}}",
+      "stableIn": "Stable in {{version}}",
+      "deprecatedIn": "Deprecated in {{version}}",
+      "reference": "Reference"
+    },
     "emittedTelemetry": {
       "lead": "Metrics this component emits, with their instrument type and unit.",
       "columns": {
@@ -318,12 +350,6 @@
         "default": "Default",
         "description": "Description"
       }
-    },
-    "featureGatesTab": {
-      "introducedIn": "Introduced in {{version}}",
-      "stableIn": "Stable in {{version}}",
-      "deprecatedIn": "Deprecated in {{version}}",
-      "reference": "Reference"
     }
   },
   "telemetryComparison": {

@@ -80,6 +80,7 @@
     "attributes": "Atributos emitidos",
     "examples": "Ejemplos",
     "distributions": "Distribuciones",
+    "featureGates": "Feature gates",
     "telemetry": "Telemetría emitida"
   },
   "tabs": {

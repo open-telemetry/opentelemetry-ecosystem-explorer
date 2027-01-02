@@ -36,7 +36,9 @@
       "heading": "Filtros",
       "reset": "Restablecer filtros",
       "searchLabel": "Buscar",
-      "searchPlaceholder": "Buscar paquetes…",
+      "searchPlaceholder": "Buscar paquetes o bibliotecas…",
+      "libraryLabel": "Biblioteca instrumentada",
+      "libraryPlaceholder": "Filtrar por biblioteca…",
       "groupAriaLabel": "Filtrar paquetes",
       "clearSearch": "Borrar búsqueda",
       "removeAriaLabel": "Quitar filtro: {{label}}",
@@ -85,6 +87,7 @@
       "requiresPython": "Versión de Python requerida",
       "source": "Código fuente",
       "sourceLink": "Ver el código fuente en GitHub",
+      "pypiLink": "Ver en PyPI",
       "notSpecified": "No especificado"
     },
     "install": {

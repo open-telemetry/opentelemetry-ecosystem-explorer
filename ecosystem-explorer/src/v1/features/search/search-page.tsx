@@ -45,7 +45,7 @@ import {
   parseSearchPageParams,
   serializeSearchPageParams,
 } from "@/v1/lib/search-page-params";
-import { searchResultDescription } from "@/v1/lib/search-result-description";
+import { searchResultHoverTitle } from "@/v1/lib/search-result-description";
 
 export function SearchPageV1() {
   const { t } = useTranslation("home");
@@ -188,7 +188,7 @@ export function SearchPageV1() {
                     <Link
                       to={result.path}
                       className="td-search__result-item"
-                      title={searchResultDescription(result, t)}
+                      title={searchResultHoverTitle(result, t)}
                       {...pendingLinkProps(loading)}
                     >
                       <SearchResultRow result={result} />

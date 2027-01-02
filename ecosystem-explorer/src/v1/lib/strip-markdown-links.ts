@@ -13,7 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-const MARKDOWN_LINK = /\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g;
+/** Group 1 is the link text and group 2 the URL, which may contain one level of parentheses. */
+export const MARKDOWN_LINK = /\[([^\]]+)\]\(((?:[^()]|\([^()]*\))*)\)/g;
 
 export function stripMarkdownLinks(text: string): string {
   return text.replace(MARKDOWN_LINK, "$1");

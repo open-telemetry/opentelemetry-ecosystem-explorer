@@ -339,6 +339,8 @@ describe("NavBar ecosystems menu", () => {
       .getAllByRole("link")
       .filter((link) => link.hasAttribute("aria-current"));
     expect(current).toEqual([getLink(name)]);
+    expect(getTrigger()).toHaveClass("active");
+    expect(getTrigger()).not.toHaveAttribute("aria-current");
   });
 
   it.each(["/", "/about", "/search"])("marks no ecosystem at %s", (path) => {
@@ -347,5 +349,6 @@ describe("NavBar ecosystems menu", () => {
     for (const link of within(getList()).getAllByRole("link")) {
       expect(link).not.toHaveAttribute("aria-current");
     }
+    expect(getTrigger()).not.toHaveClass("active");
   });
 });

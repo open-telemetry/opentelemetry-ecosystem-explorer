@@ -390,7 +390,7 @@
             "type": "string"
           },
           "to_version": {
-            "description": "Version when the feature gate reached stable/deprecated status.",
+            "description": "Release in which a stable or deprecated gate is planned to be removed.",
             "type": "string"
           },
           "reference_url": {

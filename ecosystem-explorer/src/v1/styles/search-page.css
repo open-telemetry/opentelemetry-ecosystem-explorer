@@ -21,6 +21,12 @@
  * ecosystem filter group.
  */
 
+/* Both titles repeat the query, which can be one long name without spaces. */
+.td-search-page .td-list-page__title,
+.td-search-page .td-empty__title {
+  overflow-wrap: anywhere;
+}
+
 .td-search-page .td-facet {
   max-width: 600px;
 }
