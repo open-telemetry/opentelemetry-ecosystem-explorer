@@ -284,6 +284,12 @@ export function JavaReleaseComparisonPageV1() {
     error,
   } = useReleaseComparison(fromVersion, toVersion, validVersionStrings);
 
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load Java agent release comparison:", error);
+    }
+  }, [error]);
+
   const handleFromVersionChange = (version: string) => {
     setSearchParams((prev) => {
       const params = new URLSearchParams(prev);
@@ -578,9 +584,8 @@ export function JavaReleaseComparisonPageV1() {
             <div role="alert" className="td-jrc-banner td-jrc-banner--error">
               <AlertCircle className="td-jrc-banner__icon" aria-hidden="true" focusable="false" />
               <div className="td-jrc-banner__content">
-                <p className="td-jrc-banner__title">
-                  {t("releaseComparison.errorLoading", { message: error.message })}
-                </p>
+                <p className="td-jrc-banner__title">{t("releaseComparison.errorTitle")}</p>
+                <p className="td-jrc-banner__text">{t("releaseComparison.errorDescription")}</p>
               </div>
             </div>
           )}

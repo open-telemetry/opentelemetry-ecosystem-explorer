@@ -350,14 +350,21 @@ describe("JavaReleaseComparisonPageV1", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Comparing Releases...");
     unmount();
 
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const loadErr = new Error("Network failure");
     vi.mocked(useReleaseComparison).mockReturnValue({
       diff: null,
       loading: false,
-      error: new Error("Network failure"),
+      error: loadErr,
     });
     renderPage();
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Error loading comparison data: Network failure"
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Error loading comparison data");
+    expect(alert).toHaveTextContent("Please try refreshing the page.");
+    expect(alert).not.toHaveTextContent("Network failure");
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to load Java agent release comparison:",
+      loadErr
     );
   });
 });

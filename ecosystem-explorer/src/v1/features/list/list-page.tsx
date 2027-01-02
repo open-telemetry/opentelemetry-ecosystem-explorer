@@ -33,10 +33,10 @@
  * rather than remapped onto the four buckets (decision #10).
  */
 
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
 import {
   useCollectorComponents,
@@ -199,6 +199,7 @@ export function CollectorListPageV1() {
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
 
   // Rewrite legacy `?search=` URLs to the canonical `?q=` parameter while
   // preserving any URL hash and router state. The saved density goes into the
@@ -234,7 +235,14 @@ export function CollectorListPageV1() {
 
   function updateFilters(patch: Partial<ListFilters>) {
     const next: ListFilters = { ...filters, ...patch };
-    const qs = serializeFilters(next).toString();
+    const nextParams = serializeFilters(next);
+    if (!("version" in patch)) {
+      const preservedRedirect = searchParams.get("redirectedFrom");
+      if (preservedRedirect) {
+        nextParams.set("redirectedFrom", preservedRedirect);
+      }
+    }
+    const qs = nextParams.toString();
     void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" });
     if (patch.density) {
       try {
@@ -254,8 +262,24 @@ export function CollectorListPageV1() {
     () => collectorReleaseContext({ searchParams, versions: versionsData }),
     [searchParams, versionsData]
   );
-  const currentVersion = filters.version ?? "";
+  const versions = versionsData?.versions ?? [];
+  const latest = versions.find((v) => v.is_latest)?.version;
+  const requested = filters.version;
   const deprecatedView = release.deprecated;
+  const knownVersion =
+    requested && !deprecatedView
+      ? versions.find((v) => v.version === requested)?.version
+      : undefined;
+
+  let redirect: string | undefined;
+  if (latest && requested && !deprecatedView && !knownVersion) {
+    const next = new URLSearchParams(searchParams);
+    next.delete("version");
+    if (requested !== "latest") next.set("redirectedFrom", requested);
+    redirect = next.toString();
+  }
+
+  const redirectedFrom = searchParams.get("redirectedFrom");
   const allVersions = useMemo(() => {
     if (!versionsData?.versions) return undefined;
     if (filters.distributions.length === 1) {
@@ -268,7 +292,15 @@ export function CollectorListPageV1() {
     return ["deprecated", ...versionsData.versions.map((v) => v.version)];
   }, [versionsData, filters.distributions]);
 
-  const componentsQuery = useCollectorComponents(deprecatedView ? null : currentVersion);
+  // Wait for the versions index before fetching an explicit version so an unknown release is never requested.
+  const componentsVersion = deprecatedView
+    ? null
+    : requested
+      ? versionsData
+        ? (knownVersion ?? "")
+        : null
+      : "";
+  const componentsQuery = useCollectorComponents(componentsVersion);
   const deprecationsQuery = useCollectorDeprecations(deprecatedView);
   const componentsData = deprecatedView ? deprecationsQuery.data?.components : componentsQuery.data;
   const componentsLoading = deprecatedView ? deprecationsQuery.loading : componentsQuery.loading;
@@ -287,11 +319,39 @@ export function CollectorListPageV1() {
   const pagedRows = filteredRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const counts = useMemo(() => computeCounts(allRows), [allRows]);
 
-  const loading = versionsLoading || componentsLoading;
   const error = versionsError || componentsError;
+  const loading = !error && (versionsLoading || componentsLoading || !componentsData);
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load collector components:", error);
+    }
+  }, [error]);
+
+  function dismissNotice() {
+    setDismissedFor(redirectedFrom);
+    const next = new URLSearchParams(searchParams);
+    next.delete("redirectedFrom");
+    const qs = next.toString();
+    void navigate(
+      { pathname: location.pathname, search: qs ? `?${qs}` : "", hash: location.hash },
+      { replace: true, state: location.state }
+    );
+  }
 
   return (
     <div className="td-list-page">
+      {redirect !== undefined && (
+        <Navigate
+          to={{
+            pathname: location.pathname,
+            search: redirect ? `?${redirect}` : "",
+            hash: location.hash,
+          }}
+          replace
+          state={location.state}
+        />
+      )}
       <Seo pathname="/collector/components" />
       <SubNav
         crumbs={[
@@ -314,7 +374,8 @@ export function CollectorListPageV1() {
             <p className="td-list-page__count" aria-live="polite">
               {loading
                 ? t("listV1.loading")
-                : t("listV1.count", {
+                : !error &&
+                  t("listV1.count", {
                     shown: pagedRows.length,
                     filtered: filteredRows.length,
                     total: allRows.length,
@@ -349,12 +410,26 @@ export function CollectorListPageV1() {
           </div>
 
           <div className="td-list-page__main">
+            {redirectedFrom && latest && dismissedFor !== redirectedFrom && (
+              <div className="td-list-page__notice" role="status">
+                <p>{t("listV1.invalidVersion", { version: redirectedFrom, latest })}</p>
+                <button
+                  type="button"
+                  className="td-list-page__dismiss"
+                  onClick={dismissNotice}
+                  aria-label={t("listV1.dismiss")}
+                >
+                  <X className="h-4 w-4" aria-hidden focusable="false" />
+                </button>
+              </div>
+            )}
+
             <ActiveFilterChips filters={filters} onChange={updateFilters} />
 
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("listV1.errorTitle")}</p>
-                <p className="td-empty__lead">{String(error)}</p>
+                <p className="td-empty__lead">{t("listV1.errorDescription")}</p>
               </div>
             )}
 

@@ -45,6 +45,9 @@
     "loading": "Loading components…",
     "count": "Showing {{shown}} of {{filtered}} ({{total}} total)",
     "errorTitle": "Couldn't load components",
+    "errorDescription": "Please try refreshing the page.",
+    "invalidVersion": "Version \"{{version}}\" was not found. Showing the latest version ({{latest}}) instead.",
+    "dismiss": "Dismiss",
     "facets": {
       "type": {
         "options": {

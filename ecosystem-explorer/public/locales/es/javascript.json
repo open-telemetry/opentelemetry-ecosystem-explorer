@@ -13,6 +13,7 @@
     "loading": "Cargando paquetes…",
     "count": "Mostrando {{shown}} de {{filtered}} ({{total}} en total)",
     "errorTitle": "No se pudieron cargar los paquetes de JavaScript",
+    "errorDescription": "Algo salió mal al cargar la lista de paquetes. Inténtalo de nuevo en un momento.",
     "emptyState": {
       "title": "No hay paquetes que coincidan",
       "leadFiltered": "Prueba a quitar uno o dos filtros para ver más resultados.",

@@ -99,6 +99,12 @@ export function JavascriptListPageV1() {
 
   const { data: indexData, loading, error } = useJavascriptIndex();
 
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load JavaScript instrumentations:", error);
+    }
+  }, [error]);
+
   const allPackages = useMemo(() => indexData?.packages ?? [], [indexData]);
   const filteredPackages = useMemo(
     () => sortJavascriptPackages(filterJavascriptPackages(allPackages, filters), filters.sort),
@@ -174,7 +180,7 @@ export function JavascriptListPageV1() {
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("list.errorTitle")}</p>
-                <p className="td-empty__lead">{error.message}</p>
+                <p className="td-empty__lead">{t("list.errorDescription")}</p>
               </div>
             )}
 

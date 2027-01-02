@@ -379,15 +379,25 @@ describe("PythonDetailPageV1", () => {
     expect(screen.getByText("Loading package…")).toBeInTheDocument();
   });
 
-  it("shows an error when the index or the package file fails to load", () => {
+  it("shows a translated error when the index or the package file fails to load", () => {
     mockIndex.mockReturnValue({ data: null, loading: false, error: new Error("index down") });
     renderPage(`/python/instrumentation/${FLASK}`);
-    expect(screen.getByRole("alert")).toHaveTextContent("index down");
+    const indexAlert = screen.getByRole("alert");
+    expect(indexAlert).toHaveTextContent("Couldn't load this package");
+    expect(indexAlert).toHaveTextContent(
+      "Something went wrong while loading the package. Try again in a moment."
+    );
+    expect(indexAlert).not.toHaveTextContent("index down");
 
     cleanup();
     mockIndex.mockReturnValue({ data: pythonIndex, loading: false, error: null });
     mockPackage.mockReturnValue({ data: null, loading: false, error: new Error("file missing") });
     renderPage(`/python/instrumentation/${FLASK}`);
-    expect(screen.getByRole("alert")).toHaveTextContent("file missing");
+    const pkgAlert = screen.getByRole("alert");
+    expect(pkgAlert).toHaveTextContent("Couldn't load this package");
+    expect(pkgAlert).toHaveTextContent(
+      "Something went wrong while loading the package. Try again in a moment."
+    );
+    expect(pkgAlert).not.toHaveTextContent("file missing");
   });
 });

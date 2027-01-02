@@ -404,12 +404,16 @@ describe("PythonListPageV1", () => {
     expect(names()).toEqual([]);
   });
 
-  it("shows an error with its message", () => {
+  it("shows a translated error without leaking the exception message", () => {
     mockIndex.mockReturnValue({ data: null, loading: false, error: new Error("network down") });
     renderPage();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load Python packages");
-    expect(screen.getByRole("alert")).toHaveTextContent("network down");
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't load Python packages");
+    expect(alert).toHaveTextContent(
+      "Something went wrong while loading the package list. Try again in a moment."
+    );
+    expect(alert).not.toHaveTextContent("network down");
   });
 
   it("keeps all 51 real-world packages on one page", () => {

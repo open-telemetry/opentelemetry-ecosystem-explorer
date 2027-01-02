@@ -27,7 +27,7 @@
  */
 
 import { Filter, Loader2, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
@@ -77,6 +77,12 @@ export function PythonListPageV1() {
   const [pending, setPending] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { data: index, loading, error } = usePythonIndex();
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load Python instrumentations:", error);
+    }
+  }, [error]);
 
   // Same density preference the Collector list keeps, so the choice carries across ecosystems.
   const [storedDensity, setStoredDensity] = useState<DensityMode | null>(() => {
@@ -262,7 +268,7 @@ export function PythonListPageV1() {
             {error && (
               <div role="alert" className="td-empty">
                 <p className="td-empty__title">{t("list.error.title")}</p>
-                <p className="td-empty__lead">{error.message || t("list.error.description")}</p>
+                <p className="td-empty__lead">{t("list.error.description")}</p>
               </div>
             )}
 

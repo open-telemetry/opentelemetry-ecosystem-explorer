@@ -162,10 +162,12 @@ describe("JavaInstrumentationDetailPageV1", () => {
   });
 
   it("shows error state when versions fail to load", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const versionsErr = new Error("Network failure");
     vi.mocked(useVersions).mockReturnValue({
       data: null,
       loading: false,
-      error: new Error("Network failure"),
+      error: versionsErr,
     });
     vi.mocked(useInstrumentation).mockReturnValue({
       data: null,
@@ -175,10 +177,13 @@ describe("JavaInstrumentationDetailPageV1", () => {
 
     renderWithRouter("/java-agent/instrumentation/jdbc");
 
+    const alert = screen.getByRole("alert");
     expect(
       screen.getByRole("heading", { name: "Error loading versions", level: 1 })
     ).toBeInTheDocument();
-    expect(screen.getByText("Network failure")).toBeInTheDocument();
+    expect(alert).toHaveTextContent("Please try refreshing the page.");
+    expect(alert).not.toHaveTextContent("Network failure");
+    expect(consoleError).toHaveBeenCalledWith("Failed to load Java agent versions:", versionsErr);
   });
 
   it("shows accessible version-not-found state with link to latest", () => {
@@ -201,18 +206,26 @@ describe("JavaInstrumentationDetailPageV1", () => {
   });
 
   it("shows error message when instrumentation fails to load", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const loadErr = new Error("Failed to fetch instrumentation data");
     vi.mocked(useInstrumentation).mockReturnValue({
       data: null,
       loading: false,
-      error: new Error("Failed to fetch instrumentation data"),
+      error: loadErr,
     });
 
     renderWithRouter("/java-agent/instrumentation/jdbc");
 
+    const alert = screen.getByRole("alert");
     expect(
       screen.getByRole("heading", { name: "Error loading instrumentation", level: 1 })
     ).toBeInTheDocument();
-    expect(screen.getByText("Failed to fetch instrumentation data")).toBeInTheDocument();
+    expect(alert).toHaveTextContent("Please try refreshing the page.");
+    expect(alert).not.toHaveTextContent("Failed to fetch instrumentation data");
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to load Java agent instrumentation:",
+      loadErr
+    );
   });
 
   it("shows error message when instrumentation is null without error", () => {

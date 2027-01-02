@@ -136,33 +136,3 @@
   color: hsl(var(--muted-foreground-hsl));
   font-size: var(--td-fs-sm);
 }
-
-/* ---------- Unknown release notice ---------- */
-
-.td-java-list__notice {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid hsl(var(--color-warning-hsl) / 0.3);
-  border-radius: 0.5rem;
-  background-color: hsl(var(--color-warning-hsl) / 0.15);
-  font-size: var(--td-fs-sm);
-  overflow-wrap: anywhere;
-}
-
-.td-java-list__notice > p {
-  margin: 0;
-}
-
-.td-java-list__dismiss {
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: 0.25rem;
-  background: transparent;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-}

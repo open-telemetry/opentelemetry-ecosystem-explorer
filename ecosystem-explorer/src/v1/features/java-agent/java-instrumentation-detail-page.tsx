@@ -196,6 +196,18 @@ export function JavaInstrumentationDetailPageV1() {
       );
   }, [siblingEntries, version, latestVersion]);
 
+  useEffect(() => {
+    if (versionsError) {
+      console.error("Failed to load Java agent versions:", versionsError);
+    }
+  }, [versionsError]);
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load Java agent instrumentation:", error);
+    }
+  }, [error]);
+
   if (loading) {
     return (
       <div className="td-detail td-java-detail">
@@ -218,7 +230,7 @@ export function JavaInstrumentationDetailPageV1() {
           <div className="td-empty" role="alert">
             <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
             <h1 className="td-empty__title">{t("detail.error.versionsError")}</h1>
-            <p className="td-empty__lead">{versionsError.message}</p>
+            <p className="td-empty__lead">{t("detail.error.description")}</p>
             <Link className="td-btn td-btn--outline-dark" to="/java-agent/instrumentation">
               {t("detail.error.backToList")}
             </Link>
@@ -263,7 +275,9 @@ export function JavaInstrumentationDetailPageV1() {
           <div className="td-empty" role="alert">
             <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
             <h1 className="td-empty__title">{t("detail.error.title")}</h1>
-            <p className="td-empty__lead">{error?.message || t("detail.error.notFound")}</p>
+            <p className="td-empty__lead">
+              {error ? t("detail.error.description") : t("detail.error.notFound")}
+            </p>
             <Link className="td-btn td-btn--outline-dark" to={listHref}>
               {t("detail.error.backToList")}
             </Link>

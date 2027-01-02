@@ -28,7 +28,7 @@
  */
 
 import { AlertCircle, AlertTriangle, ExternalLink, Loader2 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
@@ -104,6 +104,13 @@ export function PythonDetailPageV1() {
   );
 
   const error = indexError ?? pkgError;
+
+  useEffect(() => {
+    if (error) {
+      console.error("Failed to load Python instrumentation:", error);
+    }
+  }, [error]);
+
   if (error) {
     return (
       <div className="td-detail">
@@ -114,7 +121,7 @@ export function PythonDetailPageV1() {
             <div className="td-empty" role="alert">
               <AlertCircle className="h-6 w-6" aria-hidden focusable="false" />
               <p className="td-empty__title">{t("detail.error.title")}</p>
-              <p className="td-empty__lead">{error.message || t("detail.error.description")}</p>
+              <p className="td-empty__lead">{t("detail.error.description")}</p>
             </div>
           </div>
         </div>

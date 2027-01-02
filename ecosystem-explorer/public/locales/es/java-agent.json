@@ -143,6 +143,7 @@
       "versionDoesNotExistDetail": "La versión {{version}} no existe en el registro.",
       "viewLatest": "Ver {{name}} en la versión más reciente ({{latestVersion}})",
       "title": "Error al cargar instrumentación",
+      "description": "Intenta recargar la página.",
       "notFound": "Instrumentación no encontrada",
       "backToList": "Explorar todas las instrumentaciones"
     },
@@ -226,6 +227,8 @@
     "comparingReleases": "Comparando versiones...",
     "analyzing": "Analizando {{fromVersion}} y {{toVersion}}",
     "errorLoading": "Error al cargar datos de comparación: {{message}}",
+    "errorTitle": "Error al cargar datos de comparación",
+    "errorDescription": "Intenta recargar la página.",
     "from": "Desde",
     "to": "Hasta",
     "latest": "(última)",
