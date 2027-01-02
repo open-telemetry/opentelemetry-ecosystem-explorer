@@ -89,3 +89,32 @@ describe("matchesSearch", () => {
     ).toEqual(["Java version compatibility", "Jedis"]);
   });
 });
+
+describe("sortResults", () => {
+  it("ranks by how closely the title matches, then by description, keyword and split terms", () => {
+    const result = (title: string, description = "", keywords: string[] = []) => ({
+      title,
+      description,
+      keywords,
+      path: `/${title}`,
+      type: "item" as const,
+    });
+    const results = [
+      result("A receiver that accepts OTLP"),
+      result("B", "", ["otlp receiver"]),
+      result("C", "Extends the OTLP receiver"),
+      result("D OTLP Receiver"),
+      result("OTLP Receiver"),
+      result("OTLP Receiver Extras"),
+    ];
+
+    expect(sortResults(results, "otlp receiver").map(({ title }) => title)).toEqual([
+      "OTLP Receiver",
+      "OTLP Receiver Extras",
+      "D OTLP Receiver",
+      "C",
+      "B",
+      "A receiver that accepts OTLP",
+    ]);
+  });
+});
