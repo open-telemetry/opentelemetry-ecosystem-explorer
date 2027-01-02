@@ -31,6 +31,7 @@ const metrics: Record<string, CollectorMetric> = {
     description: "Total physical memory (resident set size).",
     enabled: false,
     unit: "By",
+    stability: "deprecated",
     gauge: { value_type: "int" },
   },
   otelcol_exporter_queue_latency: {
@@ -56,7 +57,7 @@ describe("EmittedTelemetry", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((th) => th.textContent)
-    ).toEqual(["Metric", "Type", "Unit", "Default", "Description"]);
+    ).toEqual(["Metric", "Type", "Unit", "Stability", "Default", "Description"]);
 
     const row = within(table).getByRole("row", { name: /otelcol_receiver_refused_spans/ });
     expect(within(row).getByText("Sum")).toBeInTheDocument();
@@ -69,13 +70,14 @@ describe("EmittedTelemetry", () => {
     const gauge = within(table).getByRole("row", { name: /otelcol_process_memory_rss/ });
     expect(within(gauge).getByText("Gauge")).toBeInTheDocument();
     expect(within(gauge).getByText("By")).toBeInTheDocument();
+    expect(within(gauge).getByText("Deprecated")).toHaveClass("td-pill--deprecated");
     expect(within(gauge).getByText("Disabled (opt-in)")).toBeInTheDocument();
 
     const histogram = within(table).getByRole("row", { name: /otelcol_exporter_queue_latency/ });
     expect(within(histogram).getByText("Histogram")).toBeInTheDocument();
   });
 
-  it("sorts metrics by name and falls back for missing type, unit and description", () => {
+  it("sorts metrics by name and falls back for missing type, unit, stability and description", () => {
     render(<EmittedTelemetry metrics={metrics} />);
 
     const rows = screen.getAllByRole("row").slice(1);
@@ -87,7 +89,7 @@ describe("EmittedTelemetry", () => {
     ]);
 
     const untyped = rows[0];
-    expect(within(untyped).getAllByText("—")).toHaveLength(2);
+    expect(within(untyped).getAllByText("—")).toHaveLength(3);
     // An empty unit means dimensionless.
     expect(within(rows[1]).getByText("1")).toBeInTheDocument();
   });

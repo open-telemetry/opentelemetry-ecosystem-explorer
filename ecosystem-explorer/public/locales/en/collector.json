@@ -314,6 +314,7 @@
         "metric": "Metric",
         "type": "Type",
         "unit": "Unit",
+        "stability": "Stability",
         "default": "Default",
         "description": "Description"
       }

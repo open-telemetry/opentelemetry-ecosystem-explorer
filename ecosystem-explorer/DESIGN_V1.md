@@ -725,6 +725,15 @@ import { TypeStripe } from "@/components/ui/type-stripe";
   has the `max-height`, and the YAML scrolls inside it as a named region the keyboard can reach.
 - The preview column is `min(420px, 34%)`, so section titles still fit beside it at 1024px.
 
+### Collector component detail (`/collector/components/:distribution/:name`)
+
+`src/v1/features/detail/detail-page.tsx` + `src/v1/styles/detail.css`.
+
+- Emitted Telemetry is one table row per metric: type, unit, stability, default state and
+  description. It deliberately leaves out what the legacy tab also shows for each metric: its
+  attributes, extended documentation, temporality and monotonicity. The component's attributes are
+  still listed in the Attributes tab.
+
 ### About (`/about`)
 
 `src/v1/features/about/about-page.tsx` + `src/v1/styles/about.css`.

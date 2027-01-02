@@ -16,6 +16,7 @@
 
 import { useTranslation } from "react-i18next";
 import { getMetricType } from "@/features/collector/utils/metric-type";
+import { stabilityPillClass } from "@/v1/lib/stability-pill";
 import type { CollectorMetric } from "@/types/collector";
 
 export interface EmittedTelemetryProps {
@@ -47,6 +48,7 @@ export function EmittedTelemetry({ metrics }: EmittedTelemetryProps) {
               <th scope="col">{t("detail.emittedTelemetry.columns.metric")}</th>
               <th scope="col">{t("detail.emittedTelemetry.columns.type")}</th>
               <th scope="col">{t("detail.emittedTelemetry.columns.unit")}</th>
+              <th scope="col">{t("detail.emittedTelemetry.columns.stability")}</th>
               <th scope="col">{t("detail.emittedTelemetry.columns.default")}</th>
               <th scope="col">{t("detail.emittedTelemetry.columns.description")}</th>
             </tr>
@@ -62,6 +64,17 @@ export function EmittedTelemetry({ metrics }: EmittedTelemetryProps) {
                   <td>{type ? t(`detail.telemetryTab.metricType.${type}`) : "—"}</td>
                   <td>
                     <code>{metric.unit || "1"}</code>
+                  </td>
+                  <td>
+                    {metric.stability ? (
+                      <span className={stabilityPillClass(metric.stability)}>
+                        {t(`detail.stabilityLabels.${metric.stability.toLowerCase()}`, {
+                          defaultValue: metric.stability,
+                        })}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td>
                     {metric.enabled
