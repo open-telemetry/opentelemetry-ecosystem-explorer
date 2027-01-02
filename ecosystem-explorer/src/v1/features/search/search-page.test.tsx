@@ -66,6 +66,9 @@ function renderPage(path: string) {
   );
 }
 
+/** Skips the visually hidden status element, which repeats the visible text. */
+const VISIBLE = { ignore: '[role="status"]' };
+
 const location = () => screen.getByTestId("location").textContent;
 const rows = () =>
   within(screen.getByRole("list", { name: "Search results" })).getAllByRole("link");
@@ -94,7 +97,7 @@ describe("SearchPageV1", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: 'Results for "http"' })
     ).toBeInTheDocument();
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
     expect(mockedSearch).toHaveBeenCalledWith("http");
     expect(rows()).toHaveLength(25);
     expect(rows()[0]).toHaveAttribute("href", "/java-agent/1");
@@ -131,14 +134,14 @@ describe("SearchPageV1", () => {
     mockedSearch.mockReturnValue(new Promise(() => {}));
     renderPage("/search?q=http");
 
-    expect(screen.getByText("Searching…")).toBeInTheDocument();
+    expect(screen.getByText("Searching…", VISIBLE)).toBeInTheDocument();
     expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
   });
 
   it("hides the previous query's count while a new query is loading", async () => {
     mockedSearch.mockResolvedValueOnce(MATCHES).mockReturnValueOnce(new Promise(() => {}));
     renderPage("/search?q=http");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "kafka" },
@@ -158,7 +161,7 @@ describe("SearchPageV1", () => {
       })
     );
     renderPage("/search?q=http");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "kafka" },
@@ -183,7 +186,7 @@ describe("SearchPageV1", () => {
 
     // Once the new results land, rows are links again.
     resolveKafka(makeResults("collector", 3));
-    await screen.findByText("3 matches");
+    await screen.findByText("3 matches", VISIBLE);
     expect(rows()[0]).toHaveAttribute("href", "/collector/1");
     expect(rows()[0]).toHaveAttribute("aria-disabled", "false");
     expect(rows()[0]).not.toHaveAttribute("tabindex");
@@ -192,7 +195,7 @@ describe("SearchPageV1", () => {
   it("does not page through the previous query's results while a new query is loading", async () => {
     mockedSearch.mockResolvedValueOnce(MATCHES).mockReturnValueOnce(new Promise(() => {}));
     renderPage("/search?q=http");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "kafka" },
@@ -225,7 +228,7 @@ describe("SearchPageV1", () => {
   it("filters by ecosystem while keeping the counts of every match", async () => {
     mockedSearch.mockResolvedValue(MATCHES);
     renderPage("/search?q=http&page=2");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
 
     expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(ecosystemButton(/^Collector 8$/));
@@ -235,7 +238,7 @@ describe("SearchPageV1", () => {
     expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "false");
     expect(ecosystemButton(/^Java Agent 20$/)).toBeInTheDocument();
     expect(ecosystemButton(/^Pages 2$/)).toBeInTheDocument();
-    expect(screen.getByText("8 of 30 matches")).toBeInTheDocument();
+    expect(screen.getByText("8 of 30 matches", VISIBLE)).toBeInTheDocument();
     expect(rows()).toHaveLength(8);
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
@@ -243,7 +246,7 @@ describe("SearchPageV1", () => {
   it("treats an unknown ecosystem as every ecosystem", async () => {
     mockedSearch.mockResolvedValue(MATCHES);
     renderPage("/search?q=http&ecosystem=nope");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
 
     expect(ecosystemButton(/^All 30$/)).toHaveAttribute("aria-pressed", "true");
     expect(rows()).toHaveLength(25);
@@ -252,7 +255,7 @@ describe("SearchPageV1", () => {
   it("writes an edited query to the URL and goes back to page 1", async () => {
     mockedSearch.mockResolvedValue(MATCHES);
     renderPage("/search?q=http&ecosystem=collector&page=2");
-    await screen.findByText("8 of 30 matches");
+    await screen.findByText("8 of 30 matches", VISIBLE);
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
       target: { value: "kafka" },
@@ -265,7 +268,7 @@ describe("SearchPageV1", () => {
   it("keeps a trailing space in the input after the edit settles", async () => {
     mockedSearch.mockResolvedValue(MATCHES);
     renderPage("/search?q=http");
-    await screen.findByText("30 matches");
+    await screen.findByText("30 matches", VISIBLE);
     const input = screen.getByRole("searchbox", { name: "Search" });
 
     fireEvent.change(input, { target: { value: "kafka " } });
@@ -304,8 +307,55 @@ describe("SearchPageV1", () => {
     mockedSearch.mockRejectedValue(new Error("index unavailable"));
     renderPage("/search?q=http");
 
-    const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText("Search is unavailable")).toBeInTheDocument();
+    expect(await screen.findByText("Search is unavailable")).toBeInTheDocument();
+  });
+
+  it("announces each outcome by changing the text of one mounted status element", async () => {
+    mockedSearch
+      .mockResolvedValueOnce(MATCHES)
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error("index unavailable"));
+    renderPage("/search");
+    const status = screen.getByRole("status");
+    const input = screen.getByRole("searchbox", { name: "Search" });
+    expect(status).toBeEmptyDOMElement();
+
+    fireEvent.change(input, { target: { value: "http" } });
+    expect(status).toHaveTextContent(/^Searching…$/);
+    await waitFor(() => expect(status).toHaveTextContent(/^30 matches$/));
+
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(status).toHaveTextContent(/^Searching…$/);
+    await waitFor(() => expect(status).toHaveTextContent(/^No matches for "zzz"\./));
+
+    fireEvent.change(input, { target: { value: "kafka" } });
+    await waitFor(() => expect(status).toHaveTextContent(/^Search is unavailable\./));
+
+    expect(screen.getByRole("status")).toBe(status);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("announces the prompt, not a search, when the query is cleared", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches", VISIBLE);
+    const status = screen.getByRole("status");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), { target: { value: "" } });
+    expect(status).toBeEmptyDOMElement();
+
+    await waitFor(() => expect(status).toHaveTextContent(/^Search the ecosystem\./));
+    expect(location()).toBe("/search");
+  });
+
+  it("announces the filtered count when an ecosystem is selected", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches", VISIBLE);
+
+    fireEvent.click(ecosystemButton(/^Collector 8$/));
+
+    expect(screen.getByRole("status")).toHaveTextContent(/^8 of 30 matches$/);
   });
 
   it("sets a localized document title", () => {
@@ -318,7 +368,7 @@ describe("SearchPageV1", () => {
 it("blocks the previous search during debounce and restores it on undo", async () => {
   mockedSearch.mockResolvedValueOnce(MATCHES);
   renderPage("/search?q=http");
-  await screen.findByText("30 matches");
+  await screen.findByText("30 matches", VISIBLE);
   const stale = rows()[0];
   const input = screen.getByRole("searchbox", { name: "Search" });
   fireEvent.change(input, { target: { value: "kafka" } });

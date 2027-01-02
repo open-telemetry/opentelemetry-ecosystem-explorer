@@ -27,7 +27,7 @@
  */
 
 import { Loader2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { pendingLinkProps } from "@/v1/lib/pending-link";
@@ -52,9 +52,17 @@ export function SearchPageV1() {
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useMemo(() => parseSearchPageParams(searchParams), [searchParams]);
   const query = params.q.trim();
-  const [pending, setPending] = useState(false);
+  // What the search field holds while an edit has not reached the URL yet.
+  const [input, setInput] = useState({ pending: false, hasText: false });
+  const onPendingChange = useCallback(
+    (pending: boolean, hasText: boolean) => setInput({ pending, hasText }),
+    []
+  );
+  // Whether this visit has had a query, so clearing it is announced but an empty first load isn't.
+  const [hadQuery, setHadQuery] = useState(false);
+  if (query && !hadQuery) setHadQuery(true);
   const { data, loading: searching, error } = useSearch(query);
-  const loading = pending || searching;
+  const loading = input.pending || searching;
 
   const results = useMemo(() => data ?? [], [data]);
   const counts = useMemo(() => countByEcosystem(results), [results]);
@@ -66,6 +74,25 @@ export function SearchPageV1() {
   const page = Math.min(params.page, totalPages);
   const pageResults = filtered.slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE);
   const hasResults = results.length > 0;
+
+  const countText = params.ecosystem
+    ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
+    : t("searchPage.count", { count: results.length });
+  const noMatchesTitle = t("searchPage.noMatches.title", { query });
+  const noMatchesLead = params.ecosystem
+    ? t("searchPage.noMatches.leadFiltered")
+    : t("searchPage.noMatches.lead");
+  // Text for the status element below. Loading comes first, so two searches in a row with the
+  // same outcome still change the text and are both announced.
+  function getStatusMessage() {
+    if (input.pending) return input.hasText ? t("homeV1.search.searching") : "";
+    if (!query) {
+      return hadQuery ? `${t("searchPage.prompt.title")}. ${t("searchPage.prompt.lead")}` : "";
+    }
+    if (searching) return t("homeV1.search.searching");
+    if (error) return `${t("searchPage.error.title")}. ${t("homeV1.search.error")}`;
+    return filtered.length === 0 ? `${noMatchesTitle}. ${noMatchesLead}` : countText;
+  }
 
   function update(patch: Partial<SearchPageParams>, replace = false) {
     setSearchParams(serializeSearchPageParams({ ...params, page: 1, ...patch }), { replace });
@@ -83,6 +110,11 @@ export function SearchPageV1() {
         ]}
       />
 
+      {/* Always mounted: screen readers often skip a live region inserted with its text. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {getStatusMessage()}
+      </p>
+
       <header className="td-list-page__header td-box td-box--light">
         <div className="td-box__container">
           <div className="td-list-page__heading">
@@ -91,18 +123,14 @@ export function SearchPageV1() {
             </h1>
             {/* Hidden while loading: `results` still holds the previous query's matches. */}
             {query && !error && !loading && hasResults && (
-              <p className="td-list-page__count" aria-live="polite">
-                {params.ecosystem
-                  ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
-                  : t("searchPage.count", { count: results.length })}
-              </p>
+              <p className="td-list-page__count">{countText}</p>
             )}
           </div>
           <SearchFacet
             title={t("searchPage.inputLabel")}
             placeholder={t("searchPage.placeholder")}
             value={params.q}
-            onPendingChange={setPending}
+            onPendingChange={onPendingChange}
             onChange={(q) => update({ q }, true)}
           />
           {query && hasResults && (
@@ -140,28 +168,24 @@ export function SearchPageV1() {
       <div className="td-box td-box--light td-list-page__body">
         <div className="td-box__container">
           {!query ? (
-            <div className="td-empty" role="status">
+            <div className="td-empty">
               <p className="td-empty__title">{t("searchPage.prompt.title")}</p>
               <p className="td-empty__lead">{t("searchPage.prompt.lead")}</p>
             </div>
           ) : error ? (
-            <div className="td-empty" role="alert">
+            <div className="td-empty">
               <p className="td-empty__title">{t("searchPage.error.title")}</p>
               <p className="td-empty__lead">{t("homeV1.search.error")}</p>
             </div>
           ) : loading && filtered.length === 0 ? (
-            <div className="td-list-loading" role="status" aria-live="polite">
+            <div className="td-list-loading">
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
               <span>{t("homeV1.search.searching")}</span>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="td-empty" role="status" aria-live="polite">
-              <p className="td-empty__title">{t("searchPage.noMatches.title", { query })}</p>
-              <p className="td-empty__lead">
-                {params.ecosystem
-                  ? t("searchPage.noMatches.leadFiltered")
-                  : t("searchPage.noMatches.lead")}
-              </p>
+            <div className="td-empty">
+              <p className="td-empty__title">{noMatchesTitle}</p>
+              <p className="td-empty__lead">{noMatchesLead}</p>
               {params.ecosystem && (
                 <button
                   type="button"

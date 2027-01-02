@@ -27,6 +27,9 @@ import { GlobalSearch } from "./global-search";
 
 const mockedSearch = vi.mocked(search);
 
+/** Skips the visually hidden status element, which repeats the visible text. */
+const VISIBLE = { ignore: '[role="status"]' };
+
 function renderSearch(props: Parameters<typeof GlobalSearch>[0] = {}) {
   return render(
     <MemoryRouter>
@@ -210,7 +213,7 @@ describe("GlobalSearch", () => {
 
     await screen.findByRole("option", { name: /\bResult 1\b/i });
     expect(screen.getAllByRole("option")).toHaveLength(10);
-    expect(screen.getByText(/Showing 10 of 23 matches/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 10 of 23 matches/i, VISIBLE)).toBeInTheDocument();
   });
 
   it("links the overflow footer to the results page for the typed query", async () => {
@@ -307,7 +310,7 @@ describe("GlobalSearch", () => {
     renderSearch();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzz_nothing_matches" } });
     await waitFor(() =>
-      expect(screen.getByText(/No matches for "zzz_nothing_matches"/i)).toBeInTheDocument()
+      expect(screen.getByText(/No matches for "zzz_nothing_matches"/i, VISIBLE)).toBeInTheDocument()
     );
   });
 
@@ -316,7 +319,7 @@ describe("GlobalSearch", () => {
     renderSearch();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "anything" } });
     await waitFor(() =>
-      expect(screen.getByText(/Couldn't reach the search index/i)).toBeInTheDocument()
+      expect(screen.getByText(/Couldn't reach the search index/i, VISIBLE)).toBeInTheDocument()
     );
   });
 
@@ -336,6 +339,7 @@ describe("GlobalSearch", () => {
     // points at it plus the active option.
     const listbox = screen.getByRole("listbox");
     expect(within(listbox).getAllByRole("option")).toHaveLength(1);
+    expect(input).toHaveAttribute("aria-expanded", "true");
     expect(input).toHaveAttribute("aria-controls", listbox.id);
     expect(input).toHaveAttribute("aria-activedescendant", option.id);
   });
@@ -345,13 +349,48 @@ describe("GlobalSearch", () => {
     const input = screen.getByRole("combobox");
     fireEvent.change(input, { target: { value: "zzz_nothing_matches" } });
     await waitFor(() =>
-      expect(screen.getByText(/No matches for "zzz_nothing_matches"/i)).toBeInTheDocument()
+      expect(screen.getByText(/No matches for "zzz_nothing_matches"/i, VISIBLE)).toBeInTheDocument()
     );
 
     // Dropdown is open but there is no listbox to reference.
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-expanded", "false");
     expect(input).not.toHaveAttribute("aria-controls");
     expect(input).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  it("announces each outcome by changing the text of one mounted status element", async () => {
+    mockedSearch
+      .mockResolvedValueOnce(
+        Array.from({ length: 23 }, (_, i) =>
+          makeResult({ title: `Result ${i + 1}`, path: `/r/${i + 1}` })
+        )
+      )
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error("index unavailable"))
+      .mockResolvedValueOnce([makeResult()]);
+    renderSearch();
+    const status = screen.getByRole("status");
+    const input = screen.getByRole("combobox");
+    expect(status).toBeEmptyDOMElement();
+
+    fireEvent.change(input, { target: { value: "http" } });
+    expect(status).toHaveTextContent(/^Searching…$/);
+    await waitFor(() => expect(status).toHaveTextContent(/^Showing 10 of 23 matches$/));
+
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(status).toHaveTextContent(/^Searching…$/);
+    await waitFor(() => expect(status).toHaveTextContent(/^No matches for "zzz"\./));
+
+    fireEvent.change(input, { target: { value: "jdbc" } });
+    await waitFor(() => expect(status).toHaveTextContent(/^Couldn't reach the search index/));
+
+    fireEvent.change(input, { target: { value: "kafka" } });
+    await waitFor(() => expect(status).toHaveTextContent(/^1 match$/));
+
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(status).toBeEmptyDOMElement();
+    expect(screen.getByRole("status")).toBe(status);
   });
 
   describe("focus", () => {

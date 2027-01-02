@@ -101,6 +101,8 @@
       "error": "No se pudo acceder al índice de búsqueda en este momento. Inténtalo de nuevo.",
       "searching": "Buscando…",
       "noMatches": "Sin resultados para \"{{query}}\". Prueba una de las sugerencias de abajo.",
+      "matchCount_one": "{{count}} resultado",
+      "matchCount_other": "{{count}} resultados",
       "overflowFooter": "Mostrando {{visible}} de {{total}} resultados",
       "fallbackDescriptions": {
         "python": "Instrumentación de OpenTelemetry para Python"

@@ -101,6 +101,8 @@
       "error": "Couldn't reach the search index right now. Please try again.",
       "searching": "Searching…",
       "noMatches": "No matches for \"{{query}}\". Try one of the suggestions below.",
+      "matchCount_one": "{{count}} match",
+      "matchCount_other": "{{count}} matches",
       "overflowFooter": "Showing {{visible}} of {{total}} matches",
       "fallbackDescriptions": {
         "python": "OpenTelemetry Python instrumentation"

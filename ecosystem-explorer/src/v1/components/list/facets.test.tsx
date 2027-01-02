@@ -148,15 +148,31 @@ describe("SearchFacet", () => {
     const input = screen.getByRole("searchbox");
     rerender(<SearchFacet {...props} value="kafka" />);
     fireEvent.change(input, { target: { value: "http" } });
-    expect(onPendingChange).toHaveBeenLastCalledWith(true);
+    expect(onPendingChange).toHaveBeenLastCalledWith(true, true);
     act(() => {
       vi.advanceTimersByTime(250);
     });
     expect(onChange).toHaveBeenCalledExactlyOnceWith("http");
     rerender(<SearchFacet {...props} value="http" />);
-    expect(onPendingChange).toHaveBeenLastCalledWith(false);
+    expect(onPendingChange).toHaveBeenLastCalledWith(false, true);
     fireEvent.change(input, { target: { value: "http " } });
-    expect(onPendingChange).toHaveBeenLastCalledWith(false);
+    expect(onPendingChange).toHaveBeenLastCalledWith(false, true);
+  });
+
+  it("reports a pending clear as having no text", () => {
+    const onPendingChange = vi.fn();
+    render(
+      <SearchFacet
+        title="Search"
+        value="http"
+        onChange={vi.fn()}
+        onPendingChange={onPendingChange}
+      />
+    );
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: " " } });
+
+    expect(onPendingChange).toHaveBeenLastCalledWith(true, false);
   });
 
   it("debounces onChange until the delay elapses", () => {
