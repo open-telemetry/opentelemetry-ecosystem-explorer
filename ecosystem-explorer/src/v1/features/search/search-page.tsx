@@ -67,6 +67,25 @@ export function SearchPageV1() {
   const pageResults = filtered.slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE);
   const hasResults = results.length > 0;
 
+  const countText = params.ecosystem
+    ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
+    : t("searchPage.count", { count: results.length });
+  const noMatchesTitle = t("searchPage.noMatches.title", { query });
+  const noMatchesLead = params.ecosystem
+    ? t("searchPage.noMatches.leadFiltered")
+    : t("searchPage.noMatches.lead");
+  // Text for the status element below. Loading comes first, so two searches in a row with the
+  // same outcome still change the text and are both announced.
+  const statusMessage = !query
+    ? ""
+    : loading
+      ? t("homeV1.search.searching")
+      : error
+        ? `${t("searchPage.error.title")}. ${t("homeV1.search.error")}`
+        : filtered.length === 0
+          ? `${noMatchesTitle}. ${noMatchesLead}`
+          : countText;
+
   function update(patch: Partial<SearchPageParams>, replace = false) {
     setSearchParams(serializeSearchPageParams({ ...params, page: 1, ...patch }), { replace });
   }
@@ -83,6 +102,11 @@ export function SearchPageV1() {
         ]}
       />
 
+      {/* Always mounted: screen readers often skip a live region inserted with its text. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {statusMessage}
+      </p>
+
       <header className="td-list-page__header td-box td-box--light">
         <div className="td-box__container">
           <div className="td-list-page__heading">
@@ -91,11 +115,7 @@ export function SearchPageV1() {
             </h1>
             {/* Hidden while loading: `results` still holds the previous query's matches. */}
             {query && !error && !loading && hasResults && (
-              <p className="td-list-page__count" aria-live="polite">
-                {params.ecosystem
-                  ? t("searchPage.countFiltered", { count: filtered.length, total: results.length })
-                  : t("searchPage.count", { count: results.length })}
-              </p>
+              <p className="td-list-page__count">{countText}</p>
             )}
           </div>
           <SearchFacet
@@ -140,28 +160,24 @@ export function SearchPageV1() {
       <div className="td-box td-box--light td-list-page__body">
         <div className="td-box__container">
           {!query ? (
-            <div className="td-empty" role="status">
+            <div className="td-empty">
               <p className="td-empty__title">{t("searchPage.prompt.title")}</p>
               <p className="td-empty__lead">{t("searchPage.prompt.lead")}</p>
             </div>
           ) : error ? (
-            <div className="td-empty" role="alert">
+            <div className="td-empty">
               <p className="td-empty__title">{t("searchPage.error.title")}</p>
               <p className="td-empty__lead">{t("homeV1.search.error")}</p>
             </div>
           ) : loading && filtered.length === 0 ? (
-            <div className="td-list-loading" role="status" aria-live="polite">
+            <div className="td-list-loading">
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
               <span>{t("homeV1.search.searching")}</span>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="td-empty" role="status" aria-live="polite">
-              <p className="td-empty__title">{t("searchPage.noMatches.title", { query })}</p>
-              <p className="td-empty__lead">
-                {params.ecosystem
-                  ? t("searchPage.noMatches.leadFiltered")
-                  : t("searchPage.noMatches.lead")}
-              </p>
+            <div className="td-empty">
+              <p className="td-empty__title">{noMatchesTitle}</p>
+              <p className="td-empty__lead">{noMatchesLead}</p>
               {params.ecosystem && (
                 <button
                   type="button"

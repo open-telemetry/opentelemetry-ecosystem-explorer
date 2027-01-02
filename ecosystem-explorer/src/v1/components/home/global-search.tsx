@@ -209,8 +209,24 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
   // very first search.
   const isStaleLoading = isSearchPending && hasVisibleResults;
 
+  // Text for the status element below. Pending comes first, so two searches in a row with the
+  // same outcome still change the text and are both announced.
+  const statusMessage = !showDropdown
+    ? ""
+    : isSearchPending
+      ? t("homeV1.search.searching")
+      : error
+        ? t("homeV1.search.error")
+        : hasVisibleResults
+          ? t("homeV1.search.matchCount", { count: totalMatches })
+          : t("homeV1.search.noMatches", { query: query.trim() });
+
   return (
     <div className="td-search">
+      {/* Always mounted: screen readers often skip a live region inserted with its text. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {statusMessage}
+      </p>
       <div ref={containerRef} onBlur={onSearchBlur}>
         <div className="td-search__input-wrapper">
           <Search className="td-search__icon" aria-hidden focusable="false" />
@@ -220,7 +236,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
             type="search"
             role="combobox"
             aria-label={t("homeV1.search.ariaLabel")}
-            aria-expanded={showDropdown}
+            aria-expanded={listboxRendered}
             aria-controls={listboxRendered ? `${idPrefix}-results` : undefined}
             aria-activedescendant={activeOptionId}
             aria-busy={isSearchPending}
@@ -249,13 +265,9 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
           // element, and the arrow keys already scroll this one.
           <div className="td-search__results" tabIndex={-1}>
             {error ? (
-              <p className="td-search__result-empty" role="status">
-                {t("homeV1.search.error")}
-              </p>
+              <p className="td-search__result-empty">{t("homeV1.search.error")}</p>
             ) : isSearchPending && !hasVisibleResults ? (
-              <p className="td-search__result-empty" role="status" aria-live="polite">
-                {t("homeV1.search.searching")}
-              </p>
+              <p className="td-search__result-empty">{t("homeV1.search.searching")}</p>
             ) : !hasVisibleResults ? (
               <p className="td-search__result-empty">
                 {t("homeV1.search.noMatches", { query: query.trim() })}
@@ -333,7 +345,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                   })}
                 </div>
                 {overflowCount > 0 && (
-                  <p className="td-search__result-footer" aria-live="polite">
+                  <p className="td-search__result-footer">
                     {t("homeV1.search.overflowFooter", {
                       visible: visibleResults.length,
                       total: totalMatches,
