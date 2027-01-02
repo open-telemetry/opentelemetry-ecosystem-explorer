@@ -91,6 +91,7 @@
   "configuration": {
     "emptyTitle": "Aún no hay esquema de configuración",
     "emptyLead": "El registro todavía no expone un esquema de configuración para este componente. Mientras tanto, consulta el repositorio de código fuente para ver las claves YAML canónicas.",
+    "scrollAreaLabel": "Tabla de configuración",
     "openSource": "Abrir repositorio de código fuente →",
     "columns": {
       "key": "Clave",
@@ -107,6 +108,7 @@
   "attributes": {
     "emptyTitle": "Los atributos emitidos aún no están catalogados",
     "emptyLead": "El pipeline de datos todavía no expone los atributos emitidos por componente para este componente.",
+    "scrollAreaLabel": "Tabla de atributos",
     "columns": {
       "name": "Nombre",
       "kind": "Tipo",

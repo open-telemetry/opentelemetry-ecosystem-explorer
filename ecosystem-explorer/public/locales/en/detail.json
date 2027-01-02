@@ -91,6 +91,7 @@
   "configuration": {
     "emptyTitle": "No configuration schema yet",
     "emptyLead": "The registry does not yet expose a configuration schema for this component. In the meantime, check the source repository for the canonical YAML keys.",
+    "scrollAreaLabel": "Configuration table",
     "openSource": "Open source repository →",
     "columns": {
       "key": "Key",
@@ -107,6 +108,7 @@
   "attributes": {
     "emptyTitle": "Emitted attributes not catalogued yet",
     "emptyLead": "The data pipeline does not yet surface per-component emitted attributes for this component.",
+    "scrollAreaLabel": "Attributes table",
     "columns": {
       "name": "Name",
       "kind": "Kind",

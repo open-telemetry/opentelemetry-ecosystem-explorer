@@ -19,6 +19,7 @@ import remarkGfm from "remark-gfm";
 import { Loader2, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useComponentReadme } from "@/hooks/use-collector-data";
+import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow";
 
 interface CollectorReadmeTabProps {
   name: string;
@@ -39,15 +40,53 @@ function Anchor({ href, children, ...rest }: ComponentProps<"a">): JSX.Element {
   );
 }
 
+// A README can hold many scroll areas with the same label, so each one is a group and not a region.
+function CodeBlock({ children, className, ...rest }: ComponentProps<"code">): JSX.Element {
+  const { t } = useTranslation("collector");
+  const { ref, overflows } = useHorizontalOverflow();
+  return (
+    <pre
+      ref={ref}
+      className="bg-muted/50 border-border overflow-x-auto rounded-md border p-4 text-sm"
+      {...(overflows && {
+        tabIndex: 0,
+        role: "group",
+        "aria-label": t("explore.readme.codeScrollAreaLabel"),
+      })}
+    >
+      {/* A block as wide as its longest line: the size of an inline element can't be observed. */}
+      <code className={`block w-max ${className}`} {...rest}>
+        {children}
+      </code>
+    </pre>
+  );
+}
+
+function Table({ children }: ComponentProps<"table">): JSX.Element {
+  const { t } = useTranslation("collector");
+  const { ref, overflows } = useHorizontalOverflow();
+  return (
+    <div
+      ref={ref}
+      className="mb-3 overflow-x-auto"
+      {...(overflows && {
+        tabIndex: 0,
+        role: "group",
+        "aria-label": t("explore.readme.tableScrollAreaLabel"),
+      })}
+    >
+      <table className="border-border w-full border-collapse border text-sm">{children}</table>
+    </div>
+  );
+}
+
 function Code({ children, className, ...rest }: ComponentProps<"code">): JSX.Element {
   const isBlock = className?.includes("language-");
   if (isBlock) {
     return (
-      <pre className="bg-muted/50 border-border overflow-x-auto rounded-md border p-4 text-sm">
-        <code className={className} {...rest}>
-          {children}
-        </code>
-      </pre>
+      <CodeBlock className={className} {...rest}>
+        {children}
+      </CodeBlock>
     );
   }
   return (
@@ -108,13 +147,7 @@ export function CollectorReadmeTab({ name, markdownHash }: CollectorReadmeTabPro
             </ol>
           ),
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-          table: ({ children }) => (
-            <div className="mb-3 overflow-x-auto">
-              <table className="border-border w-full border-collapse border text-sm">
-                {children}
-              </table>
-            </div>
-          ),
+          table: Table,
           th: ({ children }) => (
             <th className="border-border bg-muted/50 border px-3 py-2 text-left font-medium">
               {children}

@@ -29,6 +29,7 @@
 
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow";
 
 export type DetailTabId = "configuration" | "readme" | "attributes" | "examples";
 
@@ -102,6 +103,19 @@ export function DetailTabs({ active, onChange, children }: DetailTabsProps) {
 
 /* ---------- Tab content ---------- */
 
+function TableScrollArea({ label, children }: { label: string; children: React.ReactNode }) {
+  const { ref, overflows } = useHorizontalOverflow();
+  return (
+    <div
+      ref={ref}
+      className="td-table-wrap"
+      {...(overflows && { tabIndex: 0, role: "region", "aria-label": label })}
+    >
+      {children}
+    </div>
+  );
+}
+
 export interface ConfigurationRow {
   key: string;
   type?: string;
@@ -135,7 +149,7 @@ export function ConfigurationTab({ rows, hrefSource }: ConfigurationTabProps) {
     );
   }
   return (
-    <div className="td-table-wrap">
+    <TableScrollArea label={t("configuration.scrollAreaLabel")}>
       <table className="td-table">
         <thead>
           <tr>
@@ -158,7 +172,7 @@ export function ConfigurationTab({ rows, hrefSource }: ConfigurationTabProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScrollArea>
   );
 }
 
@@ -209,7 +223,7 @@ export function AttributesTab({ rows }: AttributesTabProps) {
     );
   }
   return (
-    <div className="td-table-wrap">
+    <TableScrollArea label={t("attributes.scrollAreaLabel")}>
       <table className="td-table">
         <thead>
           <tr>
@@ -230,7 +244,7 @@ export function AttributesTab({ rows }: AttributesTabProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScrollArea>
   );
 }
 

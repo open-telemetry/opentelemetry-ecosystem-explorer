@@ -501,7 +501,9 @@
     },
     "readme": {
       "loading": "Cargando documentación del componente...",
-      "error": "La documentación del componente no está disponible para esta versión."
+      "error": "La documentación del componente no está disponible para esta versión.",
+      "codeScrollAreaLabel": "Código del README",
+      "tableScrollAreaLabel": "Tabla del README"
     },
     "loading": "Cargando datos del ecosistema del Collector...",
     "error": "Error al cargar los datos del Collector"
