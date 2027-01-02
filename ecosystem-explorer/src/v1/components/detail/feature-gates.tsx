@@ -16,6 +16,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import type { FeatureGate } from "@/types/collector";
 
 export interface FeatureGatesProps {
@@ -53,7 +54,7 @@ export function FeatureGates({ featureGates }: FeatureGatesProps) {
         aria-labelledby="feature-gates-title"
         tabIndex={0}
       >
-        <table className="td-table td-feature-gates__table" aria-labelledby="feature-gates-title">
+        <table className="td-table" aria-labelledby="feature-gates-title">
           <thead>
             <tr>
               <th scope="col">{t("detail.featureGates.columns.gate")}</th>
@@ -85,12 +86,7 @@ export function FeatureGates({ featureGates }: FeatureGatesProps) {
                       )}
                       {gate.to_version && (
                         <li>
-                          {t(
-                            gate.stage === "deprecated"
-                              ? "detail.featureGatesTab.deprecatedIn"
-                              : "detail.featureGatesTab.stableIn",
-                            { version: gate.to_version }
-                          )}
+                          {t("detail.featureGates.removalPlanned", { version: gate.to_version })}
                         </li>
                       )}
                     </ul>
@@ -99,7 +95,7 @@ export function FeatureGates({ featureGates }: FeatureGatesProps) {
                   )}
                 </td>
                 <td>
-                  {gate.description || "—"}
+                  {gate.description ? renderWithInlineCode(gate.description) : "—"}
                   {/* The URL comes from registry data, so only plain web links are rendered. */}
                   {gate.reference_url && /^https?:\/\//i.test(gate.reference_url) && (
                     <a

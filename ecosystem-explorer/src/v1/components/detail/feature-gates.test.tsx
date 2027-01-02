@@ -23,8 +23,8 @@ import { FeatureGates } from "./feature-gates";
 const gates: FeatureGate[] = [
   {
     id: "receiver.kafka.UseFranzGo",
-    stage: "beta",
-    description: "Use the franz-go client library.",
+    stage: "stable",
+    description: "Use the `franz-go` client library.",
     from_version: "0.120.0",
     to_version: "0.150.0",
     reference_url: "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/1",
@@ -52,23 +52,23 @@ describe("FeatureGates", () => {
     ).toEqual(["Gate", "Stage", "Lifecycle", "Description"]);
 
     const row = within(table).getByRole("row", { name: /receiver\.kafka\.UseFranzGo/ });
-    expect(within(row).getByText("Beta")).toHaveClass("td-pill--beta");
+    expect(within(row).getByText("Stable")).toHaveClass("td-pill--stable");
     expect(within(row).getByText("Introduced in 0.120.0")).toBeInTheDocument();
-    expect(within(row).getByText("Stable in 0.150.0")).toBeInTheDocument();
-    expect(within(row).getByText(/Use the franz-go client library/)).toBeInTheDocument();
+    expect(within(row).getByText("Removal planned in 0.150.0")).toBeInTheDocument();
+    expect(within(row).getByText("franz-go").tagName).toBe("CODE");
     expect(within(row).getByRole("link", { name: "Reference" })).toHaveAttribute(
       "href",
       "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/1"
     );
   });
 
-  it("words the end of a deprecated gate's lifecycle as deprecation", () => {
+  it("words the end of a deprecated gate's lifecycle as its removal", () => {
     render(<FeatureGates featureGates={gates} />);
 
     const row = screen.getByRole("row", { name: /receiver\.kafka\.LegacyMode/ });
     expect(within(row).getByText("Deprecated")).toHaveClass("td-pill--deprecated");
-    expect(within(row).getByText("Deprecated in 0.140.0")).toBeInTheDocument();
-    expect(within(row).queryByText(/Stable in/)).not.toBeInTheDocument();
+    expect(within(row).getByText("Removal planned in 0.140.0")).toBeInTheDocument();
+    expect(within(row).queryByText(/Deprecated in/)).not.toBeInTheDocument();
   });
 
   it("only links http(s) references", () => {

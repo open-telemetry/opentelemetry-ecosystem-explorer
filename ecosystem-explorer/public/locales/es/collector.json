@@ -309,7 +309,8 @@
       }
     },
     "featureGates": {
-      "lead": "Feature gates que define este componente. Actívalos o desactívalos con la opción --feature-gates del Collector.",
+      "lead": "Feature gates que define este componente. Los gates en alfa y beta se pueden activar o desactivar con la opción --feature-gates del Collector.",
+      "removalPlanned": "Eliminación prevista en {{version}}",
       "columns": {
         "gate": "Gate",
         "stage": "Etapa",

@@ -309,7 +309,8 @@
       }
     },
     "featureGates": {
-      "lead": "Feature gates this component defines. Toggle one with the Collector's --feature-gates flag.",
+      "lead": "Feature gates this component defines. Alpha and beta gates can be toggled with the Collector's --feature-gates flag.",
+      "removalPlanned": "Removal planned in {{version}}",
       "columns": {
         "gate": "Gate",
         "stage": "Stage",
