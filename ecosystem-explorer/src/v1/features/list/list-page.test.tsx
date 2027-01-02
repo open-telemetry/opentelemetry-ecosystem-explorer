@@ -13,10 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "i18next";
-import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import {
+  type InitialEntry,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -92,28 +99,26 @@ const deprecatedComponent: DeprecatedIndexComponent = {
 
 function LocationProbe() {
   const location = useLocation();
+  const navigate = useNavigate();
   return (
     <>
       <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
       <div data-testid="location-state">{JSON.stringify(location.state ?? null)}</div>
+      <button onClick={() => navigate(-1)}>Test back</button>
     </>
   );
 }
 
-function renderPage(initialEntry: InitialEntry = "/collector/components") {
+function renderPage(
+  initialEntry: InitialEntry = "/collector/components",
+  history: InitialEntry[] = []
+) {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+    <MemoryRouter initialEntries={[...history, initialEntry]}>
       <Routes>
-        <Route
-          path="/collector/components"
-          element={
-            <>
-              <CollectorListPageV1 />
-              <LocationProbe />
-            </>
-          }
-        />
+        <Route path="/collector/components" element={<CollectorListPageV1 />} />
       </Routes>
+      <LocationProbe />
     </MemoryRouter>
   );
 }
@@ -448,6 +453,64 @@ describe("CollectorListPageV1", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("density=cards");
     expect(window.localStorage.getItem("explorer:listDensity")).toBe("cards");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("keeps one history entry while typing a search with pauses", () => {
+    vi.useFakeTimers();
+    try {
+      renderPage("/collector/components", ["/about"]);
+      const search = screen.getByRole("searchbox", { name: "Search" });
+      for (const value of ["k", "ka", "kaf", "kafk", "kafka"]) {
+        fireEvent.change(search, { target: { value } });
+        act(() => {
+          vi.advanceTimersByTime(250);
+        });
+        expect(screen.getByTestId("location")).toHaveTextContent(new RegExp(`\\?q=${value}$`));
+      }
+
+      fireEvent.click(screen.getByRole("button", { name: "Test back" }));
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/about$/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("adds a history entry for each facet, version, sort and page change", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCollectorComponents).mockReturnValue({
+      data: Array.from({ length: 51 }, (_, i) => ({
+        ...mockComponents[0],
+        id: `core-receiver${i}`,
+        name: `receiver${i}`,
+      })),
+      loading: false,
+      error: null,
+    });
+    renderPage("/collector/components", ["/about"]);
+    const location = () => screen.getByTestId("location").textContent;
+
+    await user.click(screen.getByRole("checkbox", { name: /^Receiver/ }));
+    expect(location()).toBe("/collector/components?type=receiver");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Version" }), "0.149.0");
+    expect(location()).toBe("/collector/components?type=receiver&version=0.149.0");
+    await user.selectOptions(screen.getByRole("combobox", { name: /sort/i }), "stability");
+    expect(location()).toBe("/collector/components?type=receiver&version=0.149.0&sort=stability");
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(location()).toBe(
+      "/collector/components?type=receiver&version=0.149.0&sort=stability&page=2"
+    );
+
+    const back = screen.getByRole("button", { name: "Test back" });
+    for (const previous of [
+      "/collector/components?type=receiver&version=0.149.0&sort=stability",
+      "/collector/components?type=receiver&version=0.149.0",
+      "/collector/components?type=receiver",
+      "/collector/components",
+      "/about",
+    ]) {
+      await user.click(back);
+      expect(location()).toBe(previous);
+    }
   });
 
   describe("in Spanish", () => {

@@ -43,6 +43,8 @@ import { listReturnState } from "@/v1/lib/javascript-detail";
 export interface JavascriptFacetPanelProps {
   filters: JavascriptListFilters;
   onChange: (next: Partial<JavascriptListFilters>) => void;
+  /** Search box edits, which fire on every typing pause. */
+  onSearchChange: (next: Partial<JavascriptListFilters>) => void;
   counts: JavascriptFacetCounts;
   searchResetNonce?: number;
   onPendingChange?: (pending: boolean) => void;
@@ -53,6 +55,7 @@ export interface JavascriptFacetPanelProps {
 export function JavascriptFacetPanel({
   filters,
   onChange,
+  onSearchChange,
   counts,
   searchResetNonce = 0,
   onPendingChange,
@@ -83,7 +86,7 @@ export function JavascriptFacetPanel({
         value={filters.q}
         resetNonce={searchResetNonce}
         onPendingChange={onPendingChange}
-        onChange={(q) => change({ q })}
+        onChange={(q) => onSearchChange({ q, page: 1 })}
       />
 
       <CheckboxFacet

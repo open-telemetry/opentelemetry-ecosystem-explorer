@@ -232,10 +232,10 @@ export function CollectorListPageV1() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function updateFilters(patch: Partial<ListFilters>) {
+  function updateFilters(patch: Partial<ListFilters>, replace = false) {
     const next: ListFilters = { ...filters, ...patch };
     const qs = serializeFilters(next).toString();
-    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" });
+    void navigate({ pathname: "/collector/components", search: qs ? `?${qs}` : "" }, { replace });
     if (patch.density) {
       try {
         window.localStorage.setItem(DENSITY_STORAGE_KEY, patch.density);
@@ -341,6 +341,7 @@ export function CollectorListPageV1() {
             <FacetPanel
               filters={filters}
               onChange={updateFilters}
+              onSearchChange={(next) => updateFilters(next, true)}
               versions={allVersions}
               counts={counts}
               isOpen={drawerOpen}

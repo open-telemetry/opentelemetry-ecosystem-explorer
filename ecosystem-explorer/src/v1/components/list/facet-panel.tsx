@@ -103,6 +103,8 @@ export interface FacetCounts {
 export interface FacetPanelProps {
   filters: ListFilters;
   onChange: (next: Partial<ListFilters>) => void;
+  /** Search box edits, which fire on every typing pause. Defaults to `onChange`. */
+  onSearchChange?: (next: Partial<ListFilters>) => void;
   versions?: string[];
   counts?: FacetCounts;
   /** Mobile: when true the panel is rendered inside a drawer overlay. */
@@ -244,6 +246,7 @@ export function FacetPanelShell({ isOpen = false, onClose, children }: FacetPane
 export function FacetPanel({
   filters,
   onChange,
+  onSearchChange = onChange,
   versions,
   counts,
   isOpen = false,
@@ -282,7 +285,7 @@ export function FacetPanel({
         title={t("facets.search.title")}
         placeholder={t("facets.search.placeholder")}
         value={filters.q}
-        onChange={(q) => change({ q })}
+        onChange={(q) => onSearchChange({ q, page: 1 })}
       />
 
       <CheckboxFacet

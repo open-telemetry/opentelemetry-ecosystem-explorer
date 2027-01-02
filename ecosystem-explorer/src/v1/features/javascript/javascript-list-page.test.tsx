@@ -18,7 +18,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import i18n from "i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import type { JavascriptIndex, JavascriptIndexPackage } from "@/types/javascript";
 import type { DataState } from "@/hooks/data-state";
 import javascriptEs from "../../../../public/locales/es/javascript.json";
@@ -78,23 +78,22 @@ const SAMPLE_PACKAGES: JavascriptIndexPackage[] = [
 
 function LocationProbe() {
   const { pathname, search } = useLocation();
-  return <output data-testid="location">{`${pathname}${search}`}</output>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <output data-testid="location">{`${pathname}${search}`}</output>
+      <button onClick={() => navigate(-1)}>Test back</button>
+    </>
+  );
 }
 
-function renderPage(initialEntry = "/javascript/instrumentation") {
+function renderPage(initialEntry = "/javascript/instrumentation", history: string[] = []) {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+    <MemoryRouter initialEntries={[...history, initialEntry]}>
       <Routes>
-        <Route
-          path="/javascript/instrumentation"
-          element={
-            <>
-              <JavascriptListPageV1 />
-              <LocationProbe />
-            </>
-          }
-        />
+        <Route path="/javascript/instrumentation" element={<JavascriptListPageV1 />} />
       </Routes>
+      <LocationProbe />
     </MemoryRouter>
   );
 }
@@ -298,6 +297,62 @@ describe("JavascriptListPageV1", () => {
       .getAllByRole("link")
       .filter((link) => link.getAttribute("href")?.startsWith("/javascript/instrumentation/"));
     expect(links[0]).toHaveTextContent("@opentelemetry/browser-instrumentation");
+  });
+
+  it("keeps one history entry while typing a search with pauses", () => {
+    vi.useFakeTimers();
+    try {
+      renderPage("/javascript/instrumentation", ["/about"]);
+      const search = screen.getByRole("searchbox", { name: "Search" });
+      for (const value of ["k", "ka", "kaf", "kafk", "kafka"]) {
+        fireEvent.change(search, { target: { value } });
+        act(() => {
+          vi.advanceTimersByTime(250);
+        });
+        expect(screen.getByTestId("location")).toHaveTextContent(new RegExp(`\\?q=${value}$`));
+      }
+
+      fireEvent.click(screen.getByRole("button", { name: "Test back" }));
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/about$/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("adds a history entry for each facet, sort and page change", async () => {
+    const user = userEvent.setup();
+    useJavascriptIndexMock.mockReturnValue({
+      data: {
+        ecosystem: "javascript",
+        packages: Array.from({ length: 61 }, (_, i) => ({
+          ...SAMPLE_PACKAGES[0],
+          name: `pkg-${i}`,
+          npm_package: `@opentelemetry/pkg-${i}`,
+        })),
+      },
+      loading: false,
+      error: null,
+    });
+    renderPage("/javascript/instrumentation", ["/about"]);
+    const location = () => screen.getByTestId("location").textContent;
+
+    await user.click(screen.getByRole("checkbox", { name: /Browser/i }));
+    expect(location()).toBe("/javascript/instrumentation?platform=browser");
+    await user.selectOptions(screen.getByRole("combobox", { name: /Sort by/i }), "releases");
+    expect(location()).toBe("/javascript/instrumentation?platform=browser&sort=releases");
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(location()).toBe("/javascript/instrumentation?platform=browser&sort=releases&page=2");
+
+    const back = screen.getByRole("button", { name: "Test back" });
+    for (const previous of [
+      "/javascript/instrumentation?platform=browser&sort=releases",
+      "/javascript/instrumentation?platform=browser",
+      "/javascript/instrumentation",
+      "/about",
+    ]) {
+      await user.click(back);
+      expect(location()).toBe(previous);
+    }
   });
 
   it("opens the package detail page and hands it the current list filters", async () => {
