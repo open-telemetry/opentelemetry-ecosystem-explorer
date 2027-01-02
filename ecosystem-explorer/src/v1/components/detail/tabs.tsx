@@ -29,6 +29,7 @@
 
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { BreakableText } from "@/v1/components/detail/breakable-text";
 import { renderInlineMarkdown } from "@/v1/lib/render-inline-markdown";
 
 export type DetailTabId = "configuration" | "readme" | "attributes" | "examples";
@@ -223,7 +224,9 @@ export function AttributesTab({ rows }: AttributesTabProps) {
           {rows.map((row) => (
             <tr key={`${row.kind}:${row.name}`}>
               <td>
-                <code>{row.name}</code>
+                <code>
+                  <BreakableText value={row.name} />
+                </code>
               </td>
               <td>{t(`attributes.kinds.${row.kind}`)}</td>
               <td className="td-attributes__description">

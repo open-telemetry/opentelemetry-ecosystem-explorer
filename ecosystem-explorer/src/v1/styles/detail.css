@@ -240,8 +240,10 @@
   outline-offset: 2px;
 }
 
-/* Lets long inline code wrap, so it does not widen the table past its container. */
-.td-attributes__description code {
+/* Wraps long words like metric names and URLs, so they do not widen the table past its container.
+   The minimum keeps the column readable on phones, where the table scrolls instead. */
+.td-attributes__description {
+  min-width: 10rem;
   overflow-wrap: anywhere;
 }
 
