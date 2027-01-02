@@ -298,6 +298,8 @@ export function CollectorDetailPageV1() {
   // per-version change one-liners are deferred. Timeline and diff links target
   // the current component's canonical distribution/name.
   const availableVersions = componentVersionsQ.data ?? [version];
+  const currentIndex = availableVersions.indexOf(version);
+  const previousVersion = availableVersions[currentIndex + 1];
   const versionEntries = availableVersions.map((v) => ({
     version: v,
     summary: v === latestVersion ? t("timeline.latest") : undefined,
@@ -400,7 +402,8 @@ export function CollectorDetailPageV1() {
             // Reset the defaults when presence resolves or the viewed release changes.
             key={`${version}:${availableVersions.join(",")}`}
             versions={availableVersions}
-            defaultTo={version}
+            defaultFrom={previousVersion ?? version}
+            defaultTo={previousVersion ? version : availableVersions.at(-2)}
             buildHref={(from, to) =>
               `${detailBase}/diff?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
             }
