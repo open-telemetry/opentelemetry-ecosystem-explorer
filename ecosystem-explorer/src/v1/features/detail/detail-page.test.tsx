@@ -586,6 +586,19 @@ describe("CollectorDetailPageV1", () => {
     );
   });
 
+  it("compares the oldest release with the next newer release", () => {
+    mockHooks({
+      componentVersionsState: { data: ["0.150.0", "0.149.0", "0.148.0", "0.147.0"] },
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver?version=0.147.0");
+
+    expect(screen.getByRole("link", { name: /Diff/ })).toHaveAttribute(
+      "href",
+      "/collector/components/core/otlpreceiver/diff?from=0.147.0&to=0.148.0"
+    );
+  });
+
   it("wires component telemetry into the attributes tab", async () => {
     const user = userEvent.setup();
     mockHooks();
@@ -701,13 +714,16 @@ describe("Collector detail release changes", () => {
 
   it("follows timeline links and resets the diff defaults to the viewed release", async () => {
     const user = userEvent.setup();
-    mockHooks();
+    mockHooks({
+      componentVersionsState: { data: ["0.150.0", "0.149.0", "0.148.0", "0.147.0"] },
+    });
     renderAtRoute("/collector/components/core/otlpreceiver#attributes");
     await user.click(screen.getByRole("link", { name: "0.149.0" }));
     expect(screen.getByRole("link", { name: "Source" })).toHaveAttribute(
       "href",
       "https://github.com/open-telemetry/opentelemetry-collector/tree/v0.149.0/receiver/otlpreceiver"
     );
+    expect(screen.getByLabelText("From")).toHaveValue("0.148.0");
     expect(screen.getByLabelText("To")).toHaveValue("0.149.0");
     expect(screen.getByRole("link", { name: /kafkareceiver/ })).toHaveAttribute(
       "href",
