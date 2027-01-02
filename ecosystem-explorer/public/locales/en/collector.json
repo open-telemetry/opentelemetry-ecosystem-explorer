@@ -512,7 +512,9 @@
     },
     "readme": {
       "loading": "Loading component documentation...",
-      "error": "Component documentation is not available for this version."
+      "error": "Component documentation is not available for this version.",
+      "codeScrollAreaLabel": "README code",
+      "tableScrollAreaLabel": "README table"
     },
     "loading": "Loading Collector ecosystem data...",
     "error": "Error loading Collector data"

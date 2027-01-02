@@ -16,9 +16,31 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi } from "vite-plus/test";
+import { afterEach, describe, it, expect, vi } from "vite-plus/test";
 
 import { AttributesTab, ConfigurationTab, DetailTabs, ExamplesTab, ReadmeTab } from "./tabs";
+
+/** jsdom has no layout, so this sets the width of the content and of the box around it. */
+function setWidths({ content, box }: { content: number; box: number }) {
+  vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(content);
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(box);
+  // Reports the size once, right away, as browsers do.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe: () => void;
+      constructor(callback: () => void) {
+        this.observe = callback;
+      }
+      disconnect() {}
+    }
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("DetailTabs", () => {
   it("exposes an accessible tablist and reports the active tab", async () => {
@@ -147,6 +169,24 @@ describe("AttributesTab", () => {
       "href",
       "https://example.com/waits"
     );
+  });
+});
+
+describe("table scroll areas", () => {
+  it.each([
+    ["Configuration table", () => <ConfigurationTab rows={[{ key: "endpoint" }]} />],
+    ["Attributes table", () => <AttributesTab rows={[{ name: "transport", kind: "attribute" }]} />],
+  ])("makes the %s a Tab stop only while it doesn't fit", (name, renderTab) => {
+    setWidths({ content: 754, box: 642 });
+    const { unmount } = render(renderTab());
+    expect(screen.getByRole("region", { name })).toHaveAttribute("tabindex", "0");
+    unmount();
+
+    setWidths({ content: 642, box: 642 });
+    const { container } = render(renderTab());
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(container.querySelector("[tabindex]")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
   });
 });
 
