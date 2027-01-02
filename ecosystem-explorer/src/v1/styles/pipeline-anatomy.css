@@ -64,10 +64,17 @@
   }
 }
 
+/* Equal widths in the row layout only: below 768px the stages stack in a
+   column, where a zero flex basis would collapse each card's height. */
+@media (min-width: 768px) {
+  .td-pipeline-stage {
+    flex: 1 1 0;
+  }
+}
+
 .td-pipeline-stage {
   --td-stage-accent: hsl(var(--primary-hsl));
   position: relative;
-  flex: 1 1 0;
   min-width: 160px;
   padding: 1rem 1rem 1rem 1.25rem;
   background-color: hsl(var(--card-hsl));
