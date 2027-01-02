@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { NavLink } from "react-router-dom";
+import { matchPath, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const ECOSYSTEMS = [
@@ -41,6 +41,7 @@ interface EcosystemsMenuProps {
  */
 export function EcosystemsMenu({ onNavigate }: EcosystemsMenuProps) {
   const { t } = useTranslation("layout");
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -67,12 +68,15 @@ export function EcosystemsMenu({ onNavigate }: EcosystemsMenuProps) {
     };
   }, [isOpen]);
 
+  // Same match as the links below, so the button is active whenever one of them is.
+  const isActive = ECOSYSTEMS.some(({ to }) => matchPath({ path: to, end: false }, pathname));
+
   return (
     <div ref={rootRef} className="td-ecosystems-menu">
       <button
         ref={triggerRef}
         type="button"
-        className="nav-link td-ecosystems-menu__trigger"
+        className={`nav-link td-ecosystems-menu__trigger${isActive ? " active" : ""}`}
         aria-controls="td-ecosystems-menu-list"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
