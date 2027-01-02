@@ -435,6 +435,45 @@ describe("CollectorDetailPageV1", () => {
     expect(document.getElementById("stability")).toHaveFocus();
   });
 
+  it("shows internal telemetry with a current view and a comparison switch", async () => {
+    const user = userEvent.setup();
+    mockHooks({
+      componentState: {
+        data: {
+          ...component,
+          telemetry: {
+            metrics: {
+              otelcol_receiver_refused_spans: {
+                description: "Spans that could not be pushed into the pipeline.",
+                enabled: true,
+                unit: "{spans}",
+                sum: { value_type: "int", monotonic: true },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.getByRole("heading", { name: "Internal Telemetry" })).toBeInTheDocument();
+    expect(screen.getByText("otelcol_receiver_refused_spans")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Version Comparison" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Internal telemetry" }));
+    expect(document.getElementById("internal-telemetry")).toHaveFocus();
+  });
+
+  it("omits internal telemetry when the component has none", () => {
+    mockHooks();
+
+    renderAtRoute("/collector/components/core/otlpreceiver");
+
+    expect(screen.queryByRole("heading", { name: "Internal Telemetry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Internal telemetry" })).not.toBeInTheDocument();
+  });
+
   it("shows feature gates and keeps the selected tab when their anchor is clicked", async () => {
     const user = userEvent.setup();
     mockHooks({

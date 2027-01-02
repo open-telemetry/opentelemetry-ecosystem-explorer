@@ -964,6 +964,18 @@
   font-size: var(--td-fs-xs);
 }
 
+/* ---------- Internal telemetry (Collector) ---------- */
+
+.td-internal-telemetry__switch {
+  align-self: flex-start;
+}
+
+.td-internal-telemetry__loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
 /* ---------- Feature gates (Collector) ---------- */
 
 /* Gate ids are long and unbroken; let them wrap instead of stretching the table. */

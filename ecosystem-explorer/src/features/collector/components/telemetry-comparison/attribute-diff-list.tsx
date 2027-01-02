@@ -113,11 +113,11 @@ export function AttributeDiffList({ changes }: AttributeDiffListProps) {
                   </span>
                 </div>
               </td>
-              <td className="p-4 font-mono text-sm line-through opacity-60 md:text-[12px]">
+              <td className="p-4 font-mono text-sm line-through md:text-[12px]">
                 {attr.definition?.name_override ?? attr.key}
               </td>
               <td className="p-4">
-                <span className="bg-muted/50 text-foreground/70 inline-block w-fit rounded px-2 py-1 text-xs font-bold uppercase opacity-60">
+                <span className="bg-muted/50 text-foreground/70 inline-block w-fit rounded px-2 py-1 text-xs font-bold uppercase">
                   {attr.definition?.type ?? "—"}
                 </span>
               </td>
@@ -148,7 +148,7 @@ export function AttributeDiffList({ changes }: AttributeDiffListProps) {
                 <td className="p-4">
                   {typeChanged ? (
                     <div className="flex items-center gap-2">
-                      <span className="bg-muted/50 text-foreground/70 inline-block w-fit rounded px-2 py-1 text-xs font-bold uppercase line-through opacity-60">
+                      <span className="bg-muted/50 text-foreground/70 inline-block w-fit rounded px-2 py-1 text-xs font-bold uppercase line-through">
                         {change.before?.type ?? "—"}
                       </span>
                       <span className="text-muted-foreground text-xs">→</span>

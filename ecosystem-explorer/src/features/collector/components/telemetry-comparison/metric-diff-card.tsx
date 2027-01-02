@@ -88,7 +88,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.descriptionChanged")}
             </span>
             <div className="border-border/30 space-y-1 rounded-lg border bg-black/[0.02] p-3 dark:bg-white/[0.03]">
-              <p className="text-sm text-red-700 line-through opacity-60 dark:text-red-400">
+              <p className="text-sm text-red-700 line-through dark:text-red-400">
                 {changes.description.before}
               </p>
               <p className="text-sm text-green-700 dark:text-green-400">
@@ -104,7 +104,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.extendedDocumentationChanged")}
             </span>
             <div className="border-border/30 space-y-1 rounded-lg border bg-black/[0.02] p-3 dark:bg-white/[0.03]">
-              <p className="text-sm text-red-700 line-through opacity-60 dark:text-red-400">
+              <p className="text-sm text-red-700 line-through dark:text-red-400">
                 {changes.extendedDocumentation.before ?? "—"}
               </p>
               <p className="text-sm text-green-700 dark:text-green-400">
@@ -145,7 +145,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.enabledChanged")}
             </span>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-red-700 line-through opacity-60 dark:text-red-400">
+              <span className="text-red-700 line-through dark:text-red-400">
                 {changes.enabled.before
                   ? t("diffCard.enabledValue.enabled")
                   : t("diffCard.enabledValue.disabled")}
@@ -166,7 +166,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.optionalChanged")}
             </span>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-red-700 line-through opacity-60 dark:text-red-400">
+              <span className="text-red-700 line-through dark:text-red-400">
                 {changes.optional.before
                   ? t("diffCard.optionalValue.yes")
                   : t("diffCard.optionalValue.no")}
@@ -187,7 +187,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.stabilityChanged")}
             </span>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-red-700 line-through opacity-60 dark:text-red-400">
+              <span className="text-red-700 line-through dark:text-red-400">
                 {changes.stability.before ?? "—"}
               </span>
               <span className="text-muted-foreground">→</span>
@@ -204,7 +204,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
               {t("diffCard.deprecatedChanged")}
             </span>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-red-700 line-through opacity-60 dark:text-red-400">
+              <span className="text-red-700 line-through dark:text-red-400">
                 {formatDeprecated(changes.deprecated.before)}
               </span>
               <span className="text-muted-foreground">→</span>
@@ -246,7 +246,7 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
                     <div key={field} className="space-y-1">
                       <span className="text-muted-foreground text-xs">{label}:</span>
                       <div className="border-border/30 space-y-1 rounded-lg border bg-black/[0.02] p-3 dark:bg-white/[0.03]">
-                        <p className="text-sm text-red-700 line-through opacity-60 dark:text-red-400">
+                        <p className="text-sm text-red-700 line-through dark:text-red-400">
                           {beforeValue ?? "—"}
                         </p>
                         <p className="text-sm text-green-700 dark:text-green-400">
@@ -343,9 +343,9 @@ export function MetricDiffCard({ diff }: MetricDiffCardProps) {
             changes.attributes.removed.length > 0 ||
             changes.attributes.changed.length > 0) && (
             <div className="space-y-4">
-              <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
+              <h3 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                 {t("diffCard.attributeChanges")}
-              </h4>
+              </h3>
               <AttributeDiffList changes={changes.attributes} />
             </div>
           )}

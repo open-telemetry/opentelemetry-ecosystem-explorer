@@ -38,7 +38,7 @@ export function DiffResultsSection({ diffResult }: DiffResultsSectionProps) {
           <p className="text-muted-foreground text-lg font-medium">
             {t("diffResults.empty.title")}
           </p>
-          <p className="text-muted-foreground/70 text-sm">{t("diffResults.empty.description")}</p>
+          <p className="text-muted-foreground text-sm">{t("diffResults.empty.description")}</p>
         </div>
       </div>
     );

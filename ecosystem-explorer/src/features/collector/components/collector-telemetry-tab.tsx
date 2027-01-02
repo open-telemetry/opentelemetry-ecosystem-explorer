@@ -24,6 +24,7 @@ interface CollectorTelemetryTabProps {
   metrics: Record<string, CollectorMetric>;
   attributes?: Record<string, CollectorAttribute>;
   resourceAttributes?: Record<string, CollectorAttribute>;
+  defaultExpanded?: boolean;
 }
 
 function getStabilityVariant(
@@ -47,20 +48,20 @@ export function CollectorTelemetryTab({
   metrics,
   attributes,
   resourceAttributes,
+  defaultExpanded = true,
 }: CollectorTelemetryTabProps) {
   const { t } = useTranslation("collector");
   const metricEntries = Object.entries(metrics).sort(([a], [b]) => a.localeCompare(b));
   const totalCount = metricEntries.length;
 
-  const [expandedMetrics, setExpandedMetrics] = useState<Set<string>>(
-    () => new Set(metricEntries.map(([name]) => name))
-  );
+  const initialExpanded = () => new Set(defaultExpanded ? metricEntries.map(([name]) => name) : []);
+  const [expandedMetrics, setExpandedMetrics] = useState<Set<string>>(initialExpanded);
 
   // Synchronize expanded state when metrics prop changes without using useEffect
   const [prevMetrics, setPrevMetrics] = useState(metrics);
   if (metrics !== prevMetrics) {
     setPrevMetrics(metrics);
-    setExpandedMetrics(new Set(metricEntries.map(([name]) => name)));
+    setExpandedMetrics(initialExpanded());
   }
 
   const expandAll = () => setExpandedMetrics(new Set(metricEntries.map(([name]) => name)));
@@ -209,9 +210,9 @@ export function CollectorTelemetryTab({
 
                     {metric.sum && (
                       <div className="space-y-2">
-                        <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
+                        <h3 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                           {t("detail.telemetryTab.aggregation")}
-                        </h4>
+                        </h3>
                         <div className="flex flex-wrap gap-3 text-sm">
                           {metric.sum.aggregation_temporality && (
                             <span className="border-border/30 bg-muted/40 rounded border px-2 py-1 text-xs font-medium capitalize">
@@ -228,9 +229,9 @@ export function CollectorTelemetryTab({
 
                     {metric.histogram && metric.histogram.bucket_boundaries && (
                       <div className="space-y-2">
-                        <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
+                        <h3 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                           {t("detail.telemetryTab.aggregation")}
-                        </h4>
+                        </h3>
                         <code className="border-border/30 bg-muted/40 text-foreground/80 block rounded border px-3 py-2 text-xs">
                           [{metric.histogram.bucket_boundaries.join(", ")}]
                         </code>
@@ -239,10 +240,15 @@ export function CollectorTelemetryTab({
 
                     {resolvedAttributes.length > 0 && (
                       <div className="space-y-4">
-                        <h4 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
+                        <h3 className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                           {t("detail.telemetryTab.attributes")}
-                        </h4>
-                        <div className="border-border/30 overflow-x-auto rounded-lg border">
+                        </h3>
+                        <div
+                          className="border-border/30 overflow-x-auto rounded-lg border"
+                          role="group"
+                          aria-label={t("detail.telemetryTab.attributes")}
+                          tabIndex={0}
+                        >
                           <table
                             aria-label={t("detail.telemetryTab.attributes")}
                             className="w-full min-w-[260px] border-collapse"

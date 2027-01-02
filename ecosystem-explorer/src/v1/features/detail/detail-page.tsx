@@ -57,6 +57,7 @@ import {
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
 import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
+import { InternalTelemetry } from "@/v1/components/detail/internal-telemetry";
 import { FeatureGates } from "@/v1/components/detail/feature-gates";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
@@ -273,6 +274,8 @@ export function CollectorDetailPageV1() {
       : []
   );
 
+  const internalMetrics = component.telemetry?.metrics;
+  const hasInternalTelemetry = Object.keys(internalMetrics ?? {}).length > 0;
   const featureGates = component.feature_gates ?? [];
 
   const anchors: OnPageAnchor[] = [
@@ -282,6 +285,9 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    ...(hasInternalTelemetry
+      ? [{ id: "internal-telemetry", label: t("anchors.internalTelemetry") }]
+      : []),
     ...(featureGates.length > 0 ? [{ id: "feature-gates", label: t("anchors.featureGates") }] : []),
     // The latest image no longer ships a removed component, so no distributions section.
     ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
@@ -383,6 +389,20 @@ export function CollectorDetailPageV1() {
             </DetailTabs>
           </section>
 
+          {internalMetrics && hasInternalTelemetry && (
+            <InternalTelemetry
+              // Reset the view when navigating to another component or release.
+              key={`${component.id}:${version}`}
+              metrics={internalMetrics}
+              attributes={component.attributes}
+              resourceAttributes={component.resource_attributes}
+              distribution={component.distribution}
+              name={component.name}
+              versions={versionsQ.data?.versions}
+              versionsFailed={Boolean(versionsQ.error)}
+              currentVersion={version}
+            />
+          )}
           <FeatureGates featureGates={featureGates} />
 
           {showDistributions && (

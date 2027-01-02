@@ -80,7 +80,8 @@
     "attributes": "Emitted attributes",
     "examples": "Examples",
     "distributions": "Distributions",
-    "featureGates": "Feature gates"
+    "featureGates": "Feature gates",
+    "internalTelemetry": "Internal telemetry"
   },
   "tabs": {
     "ariaLabel": "Component sections",

@@ -109,6 +109,35 @@ describe("CollectorTelemetryTab", () => {
     ).toBeInTheDocument();
   });
 
+  it("starts collapsed when defaultExpanded is false, also after the metrics change", () => {
+    const { rerender } = render(
+      <CollectorTelemetryTab metrics={{ "a.metric": gaugeMetric }} defaultExpanded={false} />
+    );
+    expect(screen.getByRole("button", { name: /a\.metric/ })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    rerender(
+      <CollectorTelemetryTab metrics={{ "b.metric": gaugeMetric }} defaultExpanded={false} />
+    );
+    expect(screen.getByRole("button", { name: /b\.metric/ })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+  });
+
+  it("makes the scrolling attribute table keyboard reachable", () => {
+    render(
+      <CollectorTelemetryTab
+        metrics={{ "a.metric": sumMetric }}
+        attributes={{ bind_type: { description: "Bind type.", type: "string" } }}
+      />
+    );
+
+    expect(screen.getByRole("group", { name: "Attributes" })).toHaveAttribute("tabindex", "0");
+  });
+
   it("starts with all cards expanded by default", () => {
     render(<CollectorTelemetryTab metrics={sampleMetrics} />);
     expect(
