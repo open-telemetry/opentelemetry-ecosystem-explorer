@@ -62,7 +62,7 @@ export function CompactRow({ row }: CompactRowProps) {
       />
       <div className="td-row__main">
         <div className="td-row__title-line">
-          <strong className="td-row__name">{row.displayName}</strong>
+          <strong className="td-row__name">{renderWithInlineCode(row.displayName)}</strong>
           <code className="td-row__slug">{row.name}</code>
         </div>
         {row.description && (
@@ -111,7 +111,7 @@ export function CardView({ rows }: ListViewProps) {
             style={{ backgroundColor: TYPE_STRIPE_COLORS[row.type] }}
           />
           <div className="td-card__head">
-            <strong className="td-card__name">{row.displayName}</strong>
+            <strong className="td-card__name">{renderWithInlineCode(row.displayName)}</strong>
             <StatusPill stability={row.stability} />
           </div>
           <code className="td-card__slug">{row.name}</code>
@@ -160,7 +160,7 @@ export function TableView({ rows }: ListViewProps) {
                     className="td-table__dot"
                     style={{ backgroundColor: TYPE_STRIPE_COLORS[row.type] }}
                   />
-                  <strong>{row.displayName}</strong>
+                  <strong>{renderWithInlineCode(row.displayName)}</strong>
                   <code className="td-table__slug">{row.name}</code>
                 </Link>
               </td>

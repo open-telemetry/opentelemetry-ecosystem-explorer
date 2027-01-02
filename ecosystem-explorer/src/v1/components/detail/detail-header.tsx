@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
 import { GitHubIcon } from "@/v1/components/icons/github-icon";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { renderInlineMarkdown } from "@/v1/lib/render-inline-markdown";
 
 export interface DetailHeaderProps {
@@ -79,7 +80,7 @@ export function DetailHeader({
         <span>{version}</span>
       </div>
       <div className="td-detail-header__title-row">
-        <h1 className="td-detail-header__title">{displayName}</h1>
+        <h1 className="td-detail-header__title">{renderWithInlineCode(displayName)}</h1>
         <span className={PILL_CLASS[stability] ?? "td-pill td-pill--neutral"}>
           {stabilityLabel}
         </span>

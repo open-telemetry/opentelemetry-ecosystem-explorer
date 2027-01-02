@@ -313,7 +313,7 @@ export function CollectorDetailPageV1() {
           { label: t("breadcrumbs.explorer"), href: "/" },
           { label: tc("header.title"), href: "/collector" },
           { label: t("breadcrumbs.components"), href: release.listHref },
-          { label: displayName },
+          { label: displayName.replace(/`/g, "") },
         ]}
       />
 

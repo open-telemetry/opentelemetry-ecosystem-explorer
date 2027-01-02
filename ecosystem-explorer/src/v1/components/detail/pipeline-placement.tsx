@@ -30,6 +30,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { filtersToHref } from "@/v1/lib/list-filters";
 
 const DEFAULT_PIPELINE: CollectorComponentType[] = ["receiver", "processor", "exporter"];
@@ -68,7 +69,9 @@ export function PipelinePlacement({ activeType, activeName }: PipelinePlacementP
               {isActive ? (
                 <div className="td-placement__stage td-placement__stage--active" style={stageStyle}>
                   <span className="td-placement__stage-label">{stageLabel}</span>
-                  <span className="td-placement__stage-active">{activeName}</span>
+                  <span className="td-placement__stage-active">
+                    {renderWithInlineCode(activeName)}
+                  </span>
                 </div>
               ) : (
                 <Link
