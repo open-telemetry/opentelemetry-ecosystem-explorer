@@ -179,6 +179,11 @@ export function activeFilterCount(filters: PythonFilters): number {
   );
 }
 
+/** Python package names treat `-`, `_` and `.` as the same character (PEP 503). */
+function normalizeLibrary(name: string): string {
+  return name.toLowerCase().replace(/[-_.]+/g, "-");
+}
+
 /**
  * Applies the search and facets. The search text also matches the instrumented library names,
  * and the library filter matches only those.
@@ -188,12 +193,15 @@ export function activeFilterCount(filters: PythonFilters): number {
  */
 export function applyFilters(rows: PythonRow[], filters: PythonFilters): PythonRow[] {
   const q = filters.q.trim().toLowerCase();
-  const library = filters.library.trim().toLowerCase();
+  const library = normalizeLibrary(filters.library.trim());
   const filterByLibrary = library !== "" && rows.some((row) => row.libraries.length > 0);
   return rows.filter((row) => {
     if (filters.metrics.length > 0 && !filters.metrics.includes(row.metrics)) return false;
     if (filters.semconv.length > 0 && !filters.semconv.includes(row.semconv)) return false;
-    if (filterByLibrary && !row.libraries.some((name) => name.toLowerCase().includes(library))) {
+    if (
+      filterByLibrary &&
+      !row.libraries.some((name) => normalizeLibrary(name).includes(library))
+    ) {
       return false;
     }
     if (

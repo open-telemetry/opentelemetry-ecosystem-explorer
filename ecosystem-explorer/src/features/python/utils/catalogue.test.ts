@@ -252,6 +252,14 @@ describe("applyFilters, sortRows and counts", () => {
     expect(names("  ")).toHaveLength(3);
   });
 
+  it("treats -, _ and . in library names as the same", () => {
+    const pika = [entry({ instrumented_libraries: ["aio_pika"] })].map(toRow);
+    for (const library of ["aio_pika", "aio-pika", "AIO.Pika"]) {
+      expect(applyFilters(pika, { ...DEFAULT_FILTERS, library })).toHaveLength(1);
+    }
+    expect(applyFilters(pika, { ...DEFAULT_FILTERS, library: "aiopika" })).toEqual([]);
+  });
+
   it("combines the library filter with the search and the facets", () => {
     expect(applyFilters(libraryRows, { ...DEFAULT_FILTERS, library: "flask", q: "click" })).toEqual(
       []
