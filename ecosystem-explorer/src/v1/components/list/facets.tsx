@@ -119,6 +119,8 @@ export interface SearchFacetProps {
   placeholder?: string;
   value: string;
   onChange: (next: string) => void;
+  /** Reports whether the visible input differs from the committed search. */
+  onPendingChange?: (pending: boolean) => void;
   /** Debounce ms before firing onChange. Default 250. */
   debounceMs?: number;
 }
@@ -128,10 +130,13 @@ export function SearchFacet({
   placeholder,
   value,
   onChange,
+  onPendingChange,
   debounceMs = 250,
 }: SearchFacetProps) {
   const headingId = useId();
-  const [local, setLocal] = useState(value);
+  // A paste after Back may repeat the previous settled text. Give each
+  // edit its own identity so the debounce still emits that second edit.
+  const [local, setLocal] = useState({ text: value });
   const [lastProp, setLastProp] = useState(value);
   const debounced = useDebouncedValue(local, debounceMs);
   const [lastDebounced, setLastDebounced] = useState(debounced);
@@ -149,21 +154,27 @@ export function SearchFacet({
     // Our own emit coming back is not an external change: resetting the input
     // to it would drop any key typed since the debounce fired. Compared trimmed
     // because some consumers trim the query on its way through the URL.
-    if (value.trim() !== pendingEcho?.trim()) setLocal(value);
+    if (value.trim() !== pendingEcho?.trim()) setLocal({ text: value });
   }
 
   // Mirrors the emit condition in the effect below.
   if (debounced !== lastDebounced) {
     setLastDebounced(debounced);
-    if (debounced !== value) setPendingEcho(debounced);
+    if (debounced === local && debounced.text !== value) setPendingEcho(debounced.text);
   }
+
+  const pending = local.text.trim() !== value.trim();
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [pending, onPendingChange]);
 
   // Emit only when the user's edits settle. Keyed on `debounced` alone: adding
   // `value` would re-fire the stale pre-clear text when the parent clears.
   useEffect(() => {
-    if (debounced !== value) {
-      if (debounced.trim()) trackEvent("search", { source: "list", query: debounced.trim() });
-      onChange(debounced);
+    if (debounced === local && debounced.text !== value) {
+      if (debounced.text.trim())
+        trackEvent("search", { source: "list", query: debounced.text.trim() });
+      onChange(debounced.text);
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
@@ -179,8 +190,8 @@ export function SearchFacet({
           type="search"
           className="td-facet__search-input"
           placeholder={placeholder}
-          value={local}
-          onChange={(e) => setLocal(e.target.value)}
+          value={local.text}
+          onChange={(e) => setLocal({ text: e.target.value })}
           aria-label={title}
         />
       </div>

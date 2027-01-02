@@ -35,7 +35,7 @@ import { Link } from "react-router-dom";
 export interface PipelineStage {
   id: string;
   label: string;
-  count: number | string;
+  count?: number | string;
   description?: string;
   href: string;
   /** Optional accent color (CSS color value). Defaults to the foreground token. */
@@ -79,7 +79,9 @@ export function PipelineAnatomy({ title, lead, stages, noFlow = false }: Pipelin
               }
             >
               <span className="td-pipeline-stage__edge" aria-hidden />
-              <div className="td-pipeline-stage__count">{stage.count}</div>
+              {stage.count !== undefined && (
+                <div className="td-pipeline-stage__count">{stage.count}</div>
+              )}
               <div className="td-pipeline-stage__label">{stage.label}</div>
               {stage.description && (
                 <div className="td-pipeline-stage__description">{stage.description}</div>

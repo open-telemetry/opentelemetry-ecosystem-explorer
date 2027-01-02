@@ -168,6 +168,9 @@ describe("SearchPageV1", () => {
 
     const stale = rows()[0];
     expect(stale).toHaveAttribute("href", "/java-agent/1");
+    expect(
+      screen.getByRole("navigation", { name: "Pagination" }).closest("[inert]")
+    ).not.toBeNull();
     expect(stale).toHaveAttribute("aria-disabled", "true");
     expect(stale).toHaveAttribute("tabindex", "-1");
 
@@ -310,4 +313,20 @@ describe("SearchPageV1", () => {
 
     expect(document.title).toBe("Search — OpenTelemetry Ecosystem Explorer");
   });
+});
+
+it("blocks the previous search during debounce and restores it on undo", async () => {
+  mockedSearch.mockResolvedValueOnce(MATCHES);
+  renderPage("/search?q=http");
+  await screen.findByText("30 matches");
+  const stale = rows()[0];
+  const input = screen.getByRole("searchbox", { name: "Search" });
+  fireEvent.change(input, { target: { value: "kafka" } });
+  expect(mockedSearch).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("navigation", { name: "Pagination" }).closest("[inert]")).not.toBeNull();
+  expect(stale).toHaveAttribute("aria-disabled", "true");
+  expect(fireEvent.click(stale)).toBe(false);
+  expect(screen.getByTestId("location").textContent).toBe("/search?q=http");
+  fireEvent.change(input, { target: { value: "http" } });
+  expect(stale).toHaveAttribute("aria-disabled", "false");
 });

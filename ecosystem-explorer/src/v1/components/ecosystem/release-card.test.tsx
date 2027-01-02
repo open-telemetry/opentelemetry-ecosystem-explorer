@@ -41,5 +41,15 @@ describe("ReleaseCard", () => {
   it("renders an empty state when no version is provided", () => {
     render(<ReleaseCard version={null} />);
     expect(screen.getByText(/Release information is not yet available/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /View changelog/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps the changelog link in the empty state when hrefChangelog is provided", () => {
+    render(<ReleaseCard version={null} hrefChangelog="https://example.com/changelog" />);
+    expect(screen.getByText(/Release information is not yet available/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View changelog/i })).toHaveAttribute(
+      "href",
+      "https://example.com/changelog"
+    );
   });
 });

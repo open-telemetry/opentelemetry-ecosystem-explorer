@@ -48,20 +48,29 @@ function resolve(tokens: Map<string, string>, name: string): string {
   return reference ? resolve(tokens, reference[1]) : value;
 }
 
-/** Relative luminance of an `H S% L%` triplet, per WCAG 2.1. */
-function luminance(triplet: string): number {
+/** Red, green and blue of an `H S% L%` triplet, each from 0 to 1. */
+function toRgb(triplet: string): number[] {
   const [h, s, l] = triplet.split(/\s+/).map((part) => Number.parseFloat(part));
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
-  const channel = (n: number) => {
+  return [0, 8, 4].map((n) => {
     const k = (n + h / 30) % 12;
-    const value = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+    return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  });
 }
 
-function contrast(a: string, b: string): number {
-  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+/** Relative luminance, per WCAG 2.1. */
+function luminance(rgb: number[]): number {
+  const [r, g, b] = rgb.map((value) =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contrast of two triplets. With `tint`, the second one has that color over it at 10% opacity. */
+function contrast(a: string, b: string, tint = b): number {
+  const over = toRgb(tint);
+  const back = toRgb(b).map((value, i) => 0.9 * value + 0.1 * over[i]);
+  const [lighter, darker] = [luminance(toRgb(a)), luminance(back)].sort((x, y) => y - x);
   return (lighter + 0.05) / (darker + 0.05);
 }
 
@@ -135,4 +144,38 @@ describe("V1 button focus ring", () => {
 
     expect(contrast(ring, hero)).toBeGreaterThanOrEqual(AA_NON_TEXT);
   });
+});
+
+describe("V1 YAML colors", () => {
+  // In light mode both V1 blocks apply, and the light one wins.
+  const v1Themes = [
+    { theme: "dark", base: '[data-theme="dark"]', v1: [".v1-app"] },
+    {
+      theme: "light",
+      base: '[data-theme="light"]',
+      v1: [".v1-app", '[data-theme="light"] .v1-app'],
+    },
+  ].map(({ theme, base, v1 }) => ({
+    theme,
+    tokens: new Map([
+      ...declarations(TOKENS, base),
+      ...v1.flatMap((block) => [...declarations(V1_TOKENS, block)]),
+    ]),
+  }));
+
+  it.each(v1Themes)(
+    "clear WCAG AA in the highlighted section in the $theme theme",
+    ({ tokens }) => {
+      const background = resolve(tokens, "--code-bg-hsl");
+      const highlight = resolve(tokens, "--otel-orange-hsl");
+      const colors = [...tokens.keys()].filter((name) => name.startsWith("--syntax-"));
+
+      expect(colors).toHaveLength(6);
+      for (const name of [...colors, "--foreground-hsl"]) {
+        expect(contrast(resolve(tokens, name), background, highlight), name).toBeGreaterThanOrEqual(
+          AA_TEXT
+        );
+      }
+    }
+  );
 });

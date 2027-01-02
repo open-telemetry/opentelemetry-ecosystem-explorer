@@ -27,9 +27,10 @@
  */
 
 import { Loader2 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { pendingLinkProps } from "@/v1/lib/pending-link";
 import { Seo } from "@/components/seo/seo";
 import { SubNav } from "@/v1/components/layout/sub-nav";
 import { Pagination } from "@/v1/components/list/controls";
@@ -51,7 +52,9 @@ export function SearchPageV1() {
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useMemo(() => parseSearchPageParams(searchParams), [searchParams]);
   const query = params.q.trim();
-  const { data, loading, error } = useSearch(query);
+  const [pending, setPending] = useState(false);
+  const { data, loading: searching, error } = useSearch(query);
+  const loading = pending || searching;
 
   const results = useMemo(() => data ?? [], [data]);
   const counts = useMemo(() => countByEcosystem(results), [results]);
@@ -99,6 +102,7 @@ export function SearchPageV1() {
             title={t("searchPage.inputLabel")}
             placeholder={t("searchPage.placeholder")}
             value={params.q}
+            onPendingChange={setPending}
             onChange={(q) => update({ q }, true)}
           />
           {query && hasResults && (
@@ -185,14 +189,7 @@ export function SearchPageV1() {
                       to={result.path}
                       className="td-search__result-item"
                       title={searchResultHoverTitle(result, t)}
-                      aria-disabled={loading}
-                      tabIndex={loading ? -1 : undefined}
-                      onClick={(e) => {
-                        if (loading) e.preventDefault();
-                      }}
-                      onAuxClick={(e) => {
-                        if (loading) e.preventDefault();
-                      }}
+                      {...pendingLinkProps(loading)}
                     >
                       <SearchResultRow result={result} />
                     </Link>

@@ -113,6 +113,7 @@
     /* Syntax highlight tokens — deepened to clear WCAG AA (4.5:1+) on light code surfaces. */
     --syntax-comment-hsl: 215 16% 36%;
     --syntax-key-hsl: 26 92% 30%;
+    --syntax-string-hsl: 95 50% 28%;
     --syntax-punct-hsl: 215 20% 32%;
 
     /* Cover-block stays dark across themes (per mockup + opentelemetry.io). */
