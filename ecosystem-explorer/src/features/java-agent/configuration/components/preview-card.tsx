@@ -27,6 +27,7 @@ import {
   structuredToString,
   type ConfigurationTarget,
 } from "@/lib/yaml-generator";
+import { isInSection } from "@/lib/yaml-highlight";
 import { downloadText } from "@/lib/download-text";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
@@ -136,6 +137,7 @@ export function PreviewCard({
   );
 
   const yaml = useMemo(() => structuredToString(structured), [structured]);
+  const highlighted = structured.sections.find(({ key }) => isInSection(activePreviewKey, key));
 
   const handleReset = () => {
     if (state.isDirty) {
@@ -218,7 +220,7 @@ export function PreviewCard({
         className="bg-code-bg text-code-fg max-h-[calc(100vh-8rem)] min-h-0 overflow-auto rounded-md p-4 font-mono text-xs"
       />
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {activePreviewKey ? t("builder.preview.highlighting", { section: activePreviewKey }) : ""}
+        {highlighted ? t("builder.preview.highlighting", { section: highlighted.key }) : ""}
       </div>
     </section>
   );

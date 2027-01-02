@@ -186,6 +186,7 @@ function SdkTabContent({ schema, javaAgentVersion, activeTab, target }: SdkTabCo
 interface InstrumentationTabContentProps {
   schema: GroupNode;
   javaAgentVersion: string;
+  javaAgentVersionsError: Error | null;
   activeTab: string;
   target: ConfigurationTarget;
 }
@@ -193,6 +194,7 @@ interface InstrumentationTabContentProps {
 function InstrumentationTabContent({
   schema,
   javaAgentVersion,
+  javaAgentVersionsError,
   activeTab,
   target,
 }: InstrumentationTabContentProps) {
@@ -210,6 +212,7 @@ function InstrumentationTabContent({
       schema={schema}
       generalNode={generalNode}
       javaAgentVersion={javaAgentVersion}
+      javaAgentVersionsError={javaAgentVersionsError}
       target={target}
     />
   );
@@ -220,6 +223,7 @@ interface InstrumentationTabBodyProps {
   schema: GroupNode;
   generalNode: GroupNode | null;
   javaAgentVersion: string;
+  javaAgentVersionsError: Error | null;
   target: ConfigurationTarget;
 }
 
@@ -228,6 +232,7 @@ function InstrumentationTabBody({
   schema,
   generalNode,
   javaAgentVersion,
+  javaAgentVersionsError,
   target,
 }: InstrumentationTabBodyProps) {
   const { t } = useTranslation("java-agent");
@@ -347,8 +352,10 @@ function InstrumentationTabBody({
             </GeneralSectionCard>
             <InstrumentationBrowser
               instrumentations={instrumentationsState.data}
-              loading={instrumentationsState.loading}
-              error={instrumentationsState.error}
+              loading={
+                instrumentationsState.loading || (!javaAgentVersion && !javaAgentVersionsError)
+              }
+              error={instrumentationsState.error ?? javaAgentVersionsError}
               search={search}
               statusFilter={statusFilter}
               onJumpToGeneral={scrollToSection}
@@ -370,7 +377,9 @@ interface ConfigurationBuilderProps {
   schema: GroupNode;
   schemaVersion: string;
   starter: ConfigStarter | null;
+  /** Empty until the versions are in, and when they fail to load. */
   javaAgentVersion: string;
+  javaAgentVersionsError: Error | null;
   target: ConfigurationTarget;
   /** Held by the page, so that the tab outlives the reload after a schema change. */
   activeTab: string;
@@ -390,11 +399,27 @@ export function ConfigurationBuilder({
   schemaVersion,
   starter,
   javaAgentVersion,
+  javaAgentVersionsError,
   target,
   activeTab,
   onTabChange,
 }: ConfigurationBuilderProps) {
   const tabProps = { schema, javaAgentVersion, activeTab, target };
+
+  // Each panel has its own copy of the tab list, so a switch removes the tab that
+  // has the focus. The new copy gets it, with a ring only after a key press. Without
+  // this, the arrow keys work only once.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const focusVisible = useRef(false);
+  const switchTab = (tab: string) => {
+    onTabChange(tab);
+    setTimeout(() =>
+      tabsRef.current
+        ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        ?.focus({ focusVisible: focusVisible.current })
+    );
+  };
+
   return (
     <ConfigurationBuilderProvider
       key={schemaVersion}
@@ -402,12 +427,21 @@ export function ConfigurationBuilder({
       version={schemaVersion}
       starter={starter}
     >
-      <Tabs value={activeTab} onValueChange={onTabChange}>
+      <Tabs
+        ref={tabsRef}
+        value={activeTab}
+        onValueChange={switchTab}
+        onKeyDownCapture={() => (focusVisible.current = true)}
+        onMouseDownCapture={() => (focusVisible.current = false)}
+      >
         <TabsContent value="sdk">
           <SdkTabContent {...tabProps} />
         </TabsContent>
         <TabsContent value="instrumentation">
-          <InstrumentationTabContent {...tabProps} />
+          <InstrumentationTabContent
+            {...tabProps}
+            javaAgentVersionsError={javaAgentVersionsError}
+          />
         </TabsContent>
       </Tabs>
     </ConfigurationBuilderProvider>
@@ -523,6 +557,7 @@ export function ConfigurationBuilderPage() {
             schemaVersion={schemaVersion}
             starter={starter.data}
             javaAgentVersion={javaAgentVersion}
+            javaAgentVersionsError={javaAgentVersionsState.error}
             target={target}
             activeTab={activeTab}
             onTabChange={setActiveTab}

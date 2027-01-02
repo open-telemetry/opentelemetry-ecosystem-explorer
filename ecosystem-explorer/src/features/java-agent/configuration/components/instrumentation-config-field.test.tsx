@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import i18n from "i18next";
 import type { Configuration } from "@/types/javaagent";
 import type { ConfigurationBuilderState, ConfigValue } from "@/types/configuration-builder";
 import type { AggregatedConfig } from "@/lib/configurations-aggregate";
@@ -34,6 +35,7 @@ vi.mock("@/hooks/use-configuration-builder", () => ({
 }));
 
 import { InstrumentationConfigField } from "./instrumentation-config-field";
+import javaAgentEs from "../../../../../public/locales/es/java-agent.json";
 
 const baseState: ConfigurationBuilderState = {
   version: "1.0.0",
@@ -423,6 +425,39 @@ describe("InstrumentationConfigField — map entries grow", () => {
   });
 });
 
+describe("InstrumentationConfigField — editors with several fields", () => {
+  beforeEach(() => {
+    mockState = {
+      ...baseState,
+      values: {
+        "instrumentation/development": { java: { common: { mapping: { a: "b" }, rules: [] } } },
+      },
+    };
+  });
+
+  it("names the group of map entries after the option", () => {
+    const cfg = makeAggregated({
+      declarative_name: "java.common.mapping",
+      type: "map",
+      default: "",
+    });
+    render(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
+    expect(screen.getByRole("group", { name: "java.common.mapping" })).toBeInTheDocument();
+  });
+
+  it("names the group of structured list items after the option", () => {
+    const cfg = makeAggregated({
+      declarative_name: "java.common.rules",
+      type: "list",
+      default: "",
+    });
+    cfg.entry.declarative_type = "structured_list";
+    cfg.entry.declarative_schema = { type: "object", properties: { name: { type: "string" } } };
+    render(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
+    expect(screen.getByRole("group", { name: "java.common.rules" })).toBeInTheDocument();
+  });
+});
+
 describe("InstrumentationConfigField — config without a default", () => {
   const jdbcQuerySanitization = makeAggregated({
     name: "otel.instrumentation.jdbc.query-sanitization.enabled",
@@ -450,6 +485,27 @@ describe("InstrumentationConfigField — config without a default", () => {
     expect(screen.getByRole("button", { name: /customize/i })).toBeInTheDocument();
   });
 
+  it("allows the Spanish action and long descriptions to wrap inside the card", async () => {
+    i18n.addResourceBundle("es", "java-agent", javaAgentEs);
+    await i18n.changeLanguage("es");
+    try {
+      const config = makeAggregated({
+        declarative_name: "general.db.semconv.version",
+        description: "java.jdbc.sqlcommenter/development.enabled",
+        type: "int",
+      });
+      const jump = vi.fn();
+      render(<InstrumentationConfigField config={config} onJumpToGeneral={jump} />);
+      const button = screen.getByRole("button", { name: /Editar en configuración general/ });
+      expect(button).toHaveClass("whitespace-normal", "wrap-anywhere");
+      expect(screen.getByText(config.entry.description)).toHaveClass("wrap-anywhere");
+      await userEvent.setup().click(button);
+      expect(jump).toHaveBeenCalledWith("general");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
   it("renders no control for a read-only config without a default or a value", () => {
     render(<InstrumentationConfigField config={dbSemconvVersion} onJumpToGeneral={vi.fn()} />);
     expect(screen.queryByRole("spinbutton")).toBeNull();
@@ -475,6 +531,32 @@ describe("InstrumentationConfigField — config without a default", () => {
     });
     render(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
     expect(screen.getByText("default: (empty)")).toBeInTheDocument();
+  });
+
+  it("shows the default of a list option", () => {
+    const cfg = makeAggregated({
+      declarative_name: "java.common.http.known_methods",
+      type: "list",
+      default: "GET,POST",
+    });
+    render(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
+    expect(screen.getByText("default: GET,POST")).toBeInTheDocument();
+  });
+
+  it("translates the empty default", async () => {
+    i18n.addResourceBundle("es", "java-agent", javaAgentEs);
+    await i18n.changeLanguage("es");
+    try {
+      const cfg = makeAggregated({
+        declarative_name: "java.executors.include",
+        type: "string",
+        default: "",
+      });
+      render(<InstrumentationConfigField config={cfg} onJumpToGeneral={vi.fn()} />);
+      expect(screen.getByText("predeterminado: (vacío)")).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("Customize on a boolean opens an unset select without writing a value", async () => {

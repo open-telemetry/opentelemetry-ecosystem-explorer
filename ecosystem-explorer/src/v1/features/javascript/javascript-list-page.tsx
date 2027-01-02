@@ -50,6 +50,7 @@ export function JavascriptListPageV1() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseJavascriptFilters(searchParams), [searchParams]);
+  const [pending, setPending] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchResetNonce, setSearchResetNonce] = useState(0);
 
@@ -161,6 +162,7 @@ export function JavascriptListPageV1() {
               onChange={updateFilters}
               counts={counts}
               searchResetNonce={searchResetNonce}
+              onPendingChange={setPending}
               isOpen={drawerOpen}
               onClose={() => setDrawerOpen(false)}
             />
@@ -206,13 +208,25 @@ export function JavascriptListPageV1() {
             {!error && !loading && filteredPackages.length > 0 && (
               <>
                 {filters.density === "compact" && (
-                  <JavascriptCompactList packages={pagedPackages} query={filters.q} />
+                  <JavascriptCompactList
+                    packages={pagedPackages}
+                    pending={pending}
+                    query={filters.q}
+                  />
                 )}
                 {filters.density === "cards" && (
-                  <JavascriptCardView packages={pagedPackages} query={filters.q} />
+                  <JavascriptCardView
+                    packages={pagedPackages}
+                    pending={pending}
+                    query={filters.q}
+                  />
                 )}
                 {filters.density === "table" && (
-                  <JavascriptTableView packages={pagedPackages} query={filters.q} />
+                  <JavascriptTableView
+                    packages={pagedPackages}
+                    pending={pending}
+                    query={filters.q}
+                  />
                 )}
                 <Pagination
                   page={safePage}

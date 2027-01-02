@@ -15,6 +15,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { GroupNode } from "@/types/configuration";
 import { ConfigurationBuilderPage } from "./configuration-builder-page";
@@ -123,5 +124,14 @@ describe("ConfigurationBuilderPage loading/error states", () => {
     expect(screen.getByText("Failed to load starter template.")).toBeInTheDocument();
     // The builder tabs must not render while the starter is in an error state.
     expect(screen.queryByRole("tab")).toBeNull();
+  });
+
+  it("shows an error in the Instrumentation tab when the agent versions fail to load", async () => {
+    mocks.configVersions = VERSIONS_OK;
+    mocks.configSchema = { data: ROOT_SCHEMA, loading: false, error: null };
+    mocks.agentVersions = { data: null, loading: false, error: new Error("boom") };
+    renderPage();
+    await userEvent.click(screen.getByRole("tab", { name: "Instrumentation" }));
+    expect(screen.getByText("Failed to load instrumentations.")).toBeInTheDocument();
   });
 });
