@@ -51,6 +51,7 @@ import type {
   JavascriptPackageConformance,
 } from "@/types/javascript";
 import { BreakableText } from "@/v1/components/detail/breakable-text";
+import { InstallSection } from "@/v1/components/detail/install-section";
 import {
   OnPageAnchors,
   SiblingNavigator,
@@ -215,7 +216,10 @@ export function JavascriptDetailPageV1() {
   const pkg = releaseQ.data;
   const description = pkg?.description?.trim() || entry.description?.trim() || null;
   const isBrowser = (pkg?.platform ?? entry.platform) === "browser";
-  const npmHref = npmReleaseUrl(pkg?.npm_package ?? entry.npm_package, release.version);
+  const npmPackage = pkg?.npm_package?.trim() || entry.npm_package?.trim() || null;
+  const npmHref = npmReleaseUrl(npmPackage, release.version);
+  // Pinned to the release on screen, so the command installs exactly what this page describes.
+  const installCommand = npmPackage ? `npm install ${npmPackage}@${release.version}` : null;
   const sourceHref = pkg ? githubPathUrl(pkg.repository, pkg.source_path) : null;
   const modules = pkg?.modules ?? [];
   const related = entry.related ?? [];
@@ -234,6 +238,7 @@ export function JavascriptDetailPageV1() {
   const anchors: OnPageAnchor[] = pkg
     ? [
         { id: "overview", label: t("detail.anchors.overview") },
+        ...(installCommand ? [{ id: "install", label: t("detail.anchors.install") }] : []),
         ...(related.length > 0 ? [{ id: "related", label: t("detail.anchors.related") }] : []),
         ...(pkg.supported_versions
           ? [{ id: "supported", label: t("detail.anchors.supported") }]
@@ -381,6 +386,7 @@ export function JavascriptDetailPageV1() {
               pkg={pkg}
               version={release.version}
               isLatest={release.isLatest}
+              installCommand={installCommand}
               conformance={isBrowser ? conformance : null}
             />
           )}
@@ -408,6 +414,7 @@ function ReleaseSections({
   pkg,
   version,
   isLatest,
+  installCommand,
   conformance,
 }: {
   entry: JavascriptIndexPackage;
@@ -415,12 +422,24 @@ function ReleaseSections({
   pkg: JavascriptPackage;
   version: string;
   isLatest: boolean;
+  installCommand: string | null;
   conformance: DataState<JavascriptPackageConformance> | null;
 }) {
+  const { t } = useTranslation("javascript");
   const related = entry.related ?? [];
   return (
     <>
       <OverviewSection entry={entry} pkg={pkg} version={version} isLatest={isLatest} />
+      {installCommand && (
+        <InstallSection
+          id="install"
+          className="td-js-detail-section"
+          title={t("detail.install.title")}
+          description={t("detail.install.description")}
+          command={installCommand}
+          copyLabel={t("detail.install.copy")}
+        />
+      )}
       {related.length > 0 && <RelatedSection related={related} index={index} />}
       {pkg.supported_versions && (
         <SupportedVersionsSection rows={pkg.supported_versions} pkg={pkg} />

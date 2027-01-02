@@ -33,6 +33,7 @@ import {
   semconvOptions,
   serializeFilters,
   sortRows,
+  pypiUrl,
   sourceUrl,
   toRow,
 } from "./catalogue";
@@ -431,6 +432,18 @@ describe("sourceUrl", () => {
     ["javascript:alert(1)//x", "instrumentation/x"],
   ])("never turns %s + %s into a link", (repository, source_path) => {
     expect(sourceUrl({ repository, source_path })).toBeNull();
+  });
+});
+
+describe("pypiUrl", () => {
+  it("links to the given release", () => {
+    expect(pypiUrl("opentelemetry-instrumentation-flask", "0.66b2")).toBe(
+      "https://pypi.org/project/opentelemetry-instrumentation-flask/0.66b2/"
+    );
+  });
+
+  it("escapes both parts", () => {
+    expect(pypiUrl("a/b", "1?x")).toBe("https://pypi.org/project/a%2Fb/1%3Fx/");
   });
 });
 
