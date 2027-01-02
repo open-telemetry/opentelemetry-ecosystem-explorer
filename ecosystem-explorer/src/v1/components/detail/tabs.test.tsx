@@ -123,6 +123,14 @@ describe("AttributesTab", () => {
     expect(screen.getByText("Resource attribute")).toBeInTheDocument();
   });
 
+  it("lets long names wrap after a dot", () => {
+    const { container } = render(
+      <AttributesTab rows={[{ name: "mysql.buffer_pool.usage", kind: "metric" }]} />
+    );
+
+    expect(container.querySelector("td code")).toContainHTML("mysql.<wbr>buffer_pool.<wbr>usage");
+  });
+
   it("renders inline code and links in descriptions", () => {
     render(
       <AttributesTab
