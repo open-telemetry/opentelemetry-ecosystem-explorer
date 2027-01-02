@@ -119,8 +119,8 @@ export interface SearchFacetProps {
   placeholder?: string;
   value: string;
   onChange: (next: string) => void;
-  /** Reports whether the visible input differs from the committed search. */
-  onPendingChange?: (pending: boolean) => void;
+  /** Reports whether the visible input differs from the committed search, and whether it has text. */
+  onPendingChange?: (pending: boolean, hasText: boolean) => void;
   /** Debounce ms before firing onChange. Default 250. */
   debounceMs?: number;
 }
@@ -164,9 +164,10 @@ export function SearchFacet({
   }
 
   const pending = local.text.trim() !== value.trim();
+  const hasText = local.text.trim() !== "";
   useEffect(() => {
-    onPendingChange?.(pending);
-  }, [pending, onPendingChange]);
+    onPendingChange?.(pending, hasText);
+  }, [pending, hasText, onPendingChange]);
 
   // Emit only when the user's edits settle. Keyed on `debounced` alone: adding
   // `value` would re-fire the stale pre-clear text when the parent clears.

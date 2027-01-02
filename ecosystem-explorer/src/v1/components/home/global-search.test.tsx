@@ -213,7 +213,7 @@ describe("GlobalSearch", () => {
 
     await screen.findByRole("option", { name: /\bResult 1\b/i });
     expect(screen.getAllByRole("option")).toHaveLength(10);
-    expect(screen.getByText(/Showing 10 of 23 matches/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 10 of 23 matches/i, VISIBLE)).toBeInTheDocument();
   });
 
   it("links the overflow footer to the results page for the typed query", async () => {
@@ -376,7 +376,7 @@ describe("GlobalSearch", () => {
 
     fireEvent.change(input, { target: { value: "http" } });
     expect(status).toHaveTextContent(/^Searching…$/);
-    await waitFor(() => expect(status).toHaveTextContent(/^23 matches$/));
+    await waitFor(() => expect(status).toHaveTextContent(/^Showing 10 of 23 matches$/));
 
     fireEvent.change(input, { target: { value: "zzz" } });
     expect(status).toHaveTextContent(/^Searching…$/);

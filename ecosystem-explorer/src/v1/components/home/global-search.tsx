@@ -218,7 +218,12 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
       : error
         ? t("homeV1.search.error")
         : hasVisibleResults
-          ? t("homeV1.search.matchCount", { count: totalMatches })
+          ? overflowCount > 0
+            ? t("homeV1.search.overflowFooter", {
+                visible: visibleResults.length,
+                total: totalMatches,
+              })
+            : t("homeV1.search.matchCount", { count: totalMatches })
           : t("homeV1.search.noMatches", { query: query.trim() });
 
   return (

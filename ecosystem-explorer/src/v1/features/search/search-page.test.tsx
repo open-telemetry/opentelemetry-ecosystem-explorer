@@ -321,6 +321,7 @@ describe("SearchPageV1", () => {
     expect(status).toBeEmptyDOMElement();
 
     fireEvent.change(input, { target: { value: "http" } });
+    expect(status).toHaveTextContent(/^Searching…$/);
     await waitFor(() => expect(status).toHaveTextContent(/^30 matches$/));
 
     fireEvent.change(input, { target: { value: "zzz" } });
@@ -332,6 +333,19 @@ describe("SearchPageV1", () => {
 
     expect(screen.getByRole("status")).toBe(status);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("announces the prompt, not a search, when the query is cleared", async () => {
+    mockedSearch.mockResolvedValue(MATCHES);
+    renderPage("/search?q=http");
+    await screen.findByText("30 matches", VISIBLE);
+    const status = screen.getByRole("status");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), { target: { value: "" } });
+    expect(status).toBeEmptyDOMElement();
+
+    await waitFor(() => expect(status).toHaveTextContent(/^Search the ecosystem\./));
+    expect(location()).toBe("/search");
   });
 
   it("announces the filtered count when an ecosystem is selected", async () => {
