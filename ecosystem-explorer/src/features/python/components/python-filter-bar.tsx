@@ -27,9 +27,14 @@ interface PythonFilterBarProps {
   filters: PythonFilters;
   /** Search text as typed, which can differ from `filters.q` by surrounding whitespace. */
   search: string;
+  /** Library filter text as typed. */
+  library: string;
   semconvOptions: string[];
+  /** Library names to suggest. The library filter is only shown when there are some. */
+  libraryOptions: string[];
   counts: FacetCounts;
   onSearchChange: (value: string) => void;
+  onLibraryChange: (value: string) => void;
   onChange: (patch: Partial<PythonFilters>) => void;
   onReset: () => void;
 }
@@ -39,20 +44,27 @@ function toggle<T extends string>(values: readonly T[], value: T): T[] {
 }
 
 // Layout only: each option's colours come from its tone, as in the Java agent filter bar.
+const INPUT =
+  "border-border/60 bg-background/80 placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 flex h-[42px] w-full rounded-lg border px-4 py-2 text-sm focus:ring-2 focus:outline-none";
+
 const BUTTON =
   "rounded-lg border-2 px-4 py-2 text-sm font-medium transition-all duration-200 focus:ring-2 focus:ring-primary/40 focus:outline-none";
 
 export function PythonFilterBar({
   filters,
   search,
+  library,
   semconvOptions,
+  libraryOptions,
   counts,
   onSearchChange,
+  onLibraryChange,
   onChange,
   onReset,
 }: PythonFilterBarProps) {
   const { t } = useTranslation("python");
-  const hasActive = activeFilterCount(filters) > 0 || search.trim() !== "";
+  const hasActive = activeFilterCount(filters) > 0 || search.trim() !== "" || library.trim() !== "";
+  const showLibrary = libraryOptions.length > 0;
 
   return (
     <div
@@ -72,18 +84,42 @@ export function PythonFilterBar({
         </div>
       )}
 
-      <div className="space-y-2">
-        <label htmlFor="python-search" className="text-muted-foreground text-sm font-medium">
-          {t("list.filters.searchLabel")}
-        </label>
-        <input
-          id="python-search"
-          type="text"
-          value={search}
-          placeholder={t("list.filters.searchPlaceholder")}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="border-border/60 bg-background/80 placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 flex h-[42px] w-full rounded-lg border px-4 py-2 text-sm focus:ring-2 focus:outline-none"
-        />
+      <div className={`grid gap-6 ${showLibrary ? "md:grid-cols-2" : ""}`}>
+        <div className="space-y-2">
+          <label htmlFor="python-search" className="text-muted-foreground text-sm font-medium">
+            {t("list.filters.searchLabel")}
+          </label>
+          <input
+            id="python-search"
+            type="text"
+            value={search}
+            placeholder={t("list.filters.searchPlaceholder")}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className={INPUT}
+          />
+        </div>
+
+        {showLibrary && (
+          <div className="space-y-2">
+            <label htmlFor="python-library" className="text-muted-foreground text-sm font-medium">
+              {t("list.filters.libraryLabel")}
+            </label>
+            <input
+              id="python-library"
+              type="text"
+              list="python-library-options"
+              value={library}
+              placeholder={t("list.filters.libraryPlaceholder")}
+              onChange={(e) => onLibraryChange(e.target.value)}
+              className={INPUT}
+            />
+            <datalist id="python-library-options">
+              {libraryOptions.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

@@ -25,6 +25,7 @@ import { usePythonIndex } from "@/hooks/use-python-data";
 import {
   applyFilters,
   computeCounts,
+  libraryOptions as libraryOptionsOf,
   paginate,
   parseFilters,
   semconvOptions,
@@ -38,8 +39,28 @@ import { PythonPackageCard } from "./components/python-package-card";
 import { PythonPagination } from "./components/python-pagination";
 
 /**
+ * Text typed into a filter input. The URL holds the trimmed value, so the typed text is kept here.
+ * The router updates the URL in a transition: until the location changes, the URL is still behind
+ * the draft.
+ */
+function useDraftText(urlText: string) {
+  const location = useLocation();
+  const [draft, setDraft] = useState<{ text: string; locationKey: string } | null>(null);
+  const text =
+    draft && (draft.locationKey === location.key || draft.text.trim() === urlText)
+      ? draft.text
+      : urlText;
+  return {
+    text,
+    type: (value: string) => setDraft({ text: value, locationKey: location.key }),
+    clear: () => setDraft(null),
+  };
+}
+
+/**
  * Legacy-theme Python instrumentation catalogue. Reads and writes the same URL contract as
- * the V1 page (`q`, `metrics`, `semconv`, `page`), so a shared link opens the same view in either.
+ * the V1 page (`q`, `library`, `metrics`, `semconv`, `page`), so a shared link opens the same
+ * view in either.
  */
 export function PythonListPage() {
   const { t } = useTranslation("python");
@@ -47,15 +68,8 @@ export function PythonListPage() {
   const { data: index, loading, error } = usePythonIndex();
 
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
-  const location = useLocation();
-
-  // The URL holds the trimmed query, so the typed text is kept here. The router updates the URL in
-  // a transition: until the location changes, the URL is still behind the draft.
-  const [draft, setDraft] = useState<{ text: string; locationKey: string } | null>(null);
-  const search =
-    draft && (draft.locationKey === location.key || draft.text.trim() === filters.q)
-      ? draft.text
-      : filters.q;
+  const search = useDraftText(filters.q);
+  const library = useDraftText(filters.library);
 
   function updateFilters(patch: Partial<PythonFilters>) {
     const qs = serializeFilters({ ...filters, ...patch, page: 1 }).toString();
@@ -66,6 +80,7 @@ export function PythonListPage() {
   const filtered = useMemo(() => sortRows(applyFilters(rows, filters)), [rows, filters]);
   const counts = useMemo(() => computeCounts(rows), [rows]);
   const semconv = useMemo(() => semconvOptions(rows), [rows]);
+  const libraries = useMemo(() => libraryOptionsOf(rows), [rows]);
 
   const {
     items: visible,
@@ -92,17 +107,24 @@ export function PythonListPage() {
 
         <PythonFilterBar
           filters={filters}
-          search={search}
+          search={search.text}
+          library={library.text}
           semconvOptions={semconv}
+          libraryOptions={libraries}
           counts={counts}
           onSearchChange={(value) => {
-            setDraft({ text: value, locationKey: location.key });
+            search.type(value);
             updateFilters({ q: value });
+          }}
+          onLibraryChange={(value) => {
+            library.type(value);
+            updateFilters({ library: value });
           }}
           onChange={updateFilters}
           onReset={() => {
-            setDraft(null);
-            updateFilters({ q: "", metrics: [], semconv: [] });
+            search.clear();
+            library.clear();
+            updateFilters({ q: "", library: "", metrics: [], semconv: [] });
           }}
         />
 
