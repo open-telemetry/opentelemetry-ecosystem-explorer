@@ -844,6 +844,7 @@
   margin: 0;
   font-size: var(--td-fs-h2);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .td-diff__versions {
