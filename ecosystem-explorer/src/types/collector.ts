@@ -193,7 +193,7 @@ export interface FeatureGate {
   description?: string;
   /** Version when the feature gate was introduced. */
   from_version?: string;
-  /** Version when the feature gate reached stable/deprecated status. */
+  /** Release in which a stable or deprecated gate is planned to be removed. */
   to_version?: string;
   /** URL with contextual information about the feature gate (e.g., a GitHub issue). */
   reference_url?: string;

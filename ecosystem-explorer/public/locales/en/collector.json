@@ -207,7 +207,8 @@
       "linksResources": "Links & Resources",
       "stabilityLevels": "Stability Levels",
       "stabilityLegend": "Stability Legend",
-      "distributionAvailability": "Distribution Availability"
+      "distributionAvailability": "Distribution Availability",
+      "featureGates": "Feature Gates"
     },
     "labels": {
       "type": "Type",
@@ -304,6 +305,16 @@
       "table": {
         "key": "Key",
         "type": "Type",
+        "description": "Description"
+      }
+    },
+    "featureGates": {
+      "lead": "Feature gates this component defines. Alpha and beta gates can be toggled with the Collector's --feature-gates flag.",
+      "removalPlanned": "Removal planned in {{version}}",
+      "columns": {
+        "gate": "Gate",
+        "stage": "Stage",
+        "lifecycle": "Lifecycle",
         "description": "Description"
       }
     },
