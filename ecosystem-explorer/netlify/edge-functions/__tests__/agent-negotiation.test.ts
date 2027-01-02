@@ -363,6 +363,51 @@ describe("agent-negotiation HTML metadata injection", () => {
     expect(await res!.text()).not.toContain("Page not found");
   });
 
+  it("treats removed Collector component paths with ?version=deprecated as known (200)", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    for (const name of [
+      "dynamicsamplingprocessor",
+      "jmxreceiver",
+      "kafkatopicsobserver",
+      "mezmoexporter",
+      "signalfxreceiver",
+      "wavefrontreceiver",
+    ]) {
+      const res = await handler(
+        get(`/collector/components/contrib/${name}?version=deprecated`),
+        context
+      );
+      expect(res?.status).toBe(200);
+      expect(await res!.text()).not.toContain("Page not found");
+    }
+  });
+
+  it("treats a removed Collector component path with a pinned ?version= as known (200)", async () => {
+    const handler = await freshHandler();
+    const context = htmlContext({ "/": { title: "Home", description: "d" } });
+    const pinned = await handler(
+      get("/collector/components/contrib/signalfxreceiver?version=0.164.1"),
+      context
+    );
+    expect(pinned?.status).toBe(200);
+    expect(await pinned!.text()).not.toContain("Page not found");
+    const vPrefixed = await handler(
+      get("/collector/components/contrib/signalfxreceiver?version=v0.164.1"),
+      context
+    );
+    expect(vPrefixed?.status).toBe(200);
+  });
+
+  it("still returns 404 for an unknown Collector component without a version param", async () => {
+    const handler = await freshHandler();
+    const res = await handler(
+      get("/collector/components/contrib/nope"),
+      htmlContext({ "/": { title: "Home", description: "d" } })
+    );
+    expect(res?.status).toBe(404);
+  });
+
   it("treats a historical/removed Java instrumentation path with ?version= as known (200)", async () => {
     const handler = await freshHandler();
     const res = await handler(

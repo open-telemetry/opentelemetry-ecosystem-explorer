@@ -128,14 +128,23 @@ async function fetchMarkdown(context: Context, mdPath: string): Promise<string |
 
 // Parameterized routes that are valid but not enumerated in routes.json (they
 // resolve client-side): versioned Collector lists, Collector component diffs,
-// the Java instrumentation version list, and historical Java instrumentation
-// detail pages (?version=<version>, e.g. instrumentations removed before the
-// latest release). Python package pages are enumerated from the package index.
+// historical Collector component detail pages (?version=deprecated or a pinned
+// release, e.g. components removed before the latest release), the Java
+// instrumentation version list, and historical Java instrumentation detail
+// pages (?version=<version>, e.g. instrumentations removed before the latest
+// release). Python package pages are enumerated from the package index.
 const JAVA_VERSION_PARAM = /^\d[\w.+-]*$/;
+const COLLECTOR_VERSION_PARAM = /^(deprecated|v?\d[\w.+-]*)$/;
 
 function isDynamicKnownRoute(pathname: string, searchParams?: URLSearchParams): boolean {
   if (/^\/collector\/components\/[^/]+$/.test(pathname)) return true;
   if (/^\/collector\/components\/[^/]+\/[^/]+\/diff$/.test(pathname)) return true;
+  if (
+    /^\/collector\/components\/[^/]+\/[^/]+$/.test(pathname) &&
+    COLLECTOR_VERSION_PARAM.test(searchParams?.get("version")?.trim() ?? "")
+  ) {
+    return true;
+  }
   if (/^\/java-agent\/instrumentation\/(latest|\d[\w.+-]*)$/.test(pathname)) return true;
   if (
     /^\/java-agent\/instrumentation\/[^/]+$/.test(pathname) &&
