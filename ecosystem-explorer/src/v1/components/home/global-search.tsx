@@ -38,7 +38,7 @@ import { trackEvent } from "@/lib/telemetry";
 import { SearchResultRow } from "@/v1/components/search/search-result-row";
 import { useSearch } from "@/v1/hooks/use-search";
 import { searchPageHref } from "@/v1/lib/search-page-params";
-import { searchResultDescription } from "@/v1/lib/search-result-description";
+import { searchResultHoverTitle } from "@/v1/lib/search-result-description";
 
 const STORAGE_KEY = "explorer:lastSearch";
 const SEARCH_DEBOUNCE_MS = 200;
@@ -287,7 +287,7 @@ export function GlobalSearch({ placeholder, onSelect }: GlobalSearchProps) {
                         tabIndex={-1}
                         aria-selected={isActive && !isSearchPending}
                         aria-disabled={isSearchPending}
-                        title={searchResultDescription(r, t)}
+                        title={searchResultHoverTitle(r, t)}
                         className={
                           "td-search__result-item" +
                           (isActive ? " td-search__result-item--active" : "")

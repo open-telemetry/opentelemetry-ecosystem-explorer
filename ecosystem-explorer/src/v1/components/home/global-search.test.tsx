@@ -110,6 +110,21 @@ describe("GlobalSearch", () => {
     expect(within(option).getByText("Collector · receiver · v0.150.0")).toBeInTheDocument();
   });
 
+  it("renders backticks as inline code and keeps the hover title plain text", async () => {
+    mockedSearch.mockResolvedValueOnce([
+      makeResult({ description: "Fetches stats using the `server-status?auto` endpoint." }),
+    ]);
+    renderSearch();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "kafka" } });
+
+    const option = await screen.findByRole("option", { name: /Kafka Receiver/i });
+    expect(
+      within(option).getByText("server-status?auto", { selector: "code" })
+    ).toBeInTheDocument();
+    expect(option).not.toHaveTextContent("`");
+    expect(option).toHaveAttribute("title", "Fetches stats using the server-status?auto endpoint.");
+  });
+
   it("fills in the ecosystem's translated fallback for a result with no description", async () => {
     mockedSearch.mockResolvedValueOnce([
       makeResult({

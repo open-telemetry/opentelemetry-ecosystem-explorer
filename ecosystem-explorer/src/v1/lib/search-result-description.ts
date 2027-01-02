@@ -29,3 +29,8 @@ export function searchResultDescription(result: SearchResult, t: TFunction<"home
       : "")
   );
 }
+
+/** The same description for a `title` attribute, which shows backticks literally. */
+export function searchResultHoverTitle(result: SearchResult, t: TFunction<"home">): string {
+  return searchResultDescription(result, t).replace(/`([^`]+)`/g, "$1");
+}
