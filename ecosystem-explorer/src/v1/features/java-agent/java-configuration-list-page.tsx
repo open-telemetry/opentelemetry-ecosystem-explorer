@@ -23,9 +23,9 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { YamlCodeBlock } from "@/features/java-agent/configuration/components/yaml-code-block";
 import { formatDeclarativeYaml, getStabilityLabel } from "@/features/java-agent/utils/format";
 import { loadGlobalConfigurations } from "@/lib/api/javaagent-data";
-import { renderWithInlineCode } from "@/lib/render-inline-code";
 import type { Configuration } from "@/types/javaagent";
 import { SubNav } from "@/v1/components/layout/sub-nav";
+import { renderInlineMarkdown } from "@/v1/lib/render-inline-markdown";
 import { Pagination } from "@/v1/components/list/controls";
 import { FacetPanelShell } from "@/v1/components/list/facet-panel";
 import { CheckboxFacet, SearchFacet, type FacetOption } from "@/v1/components/list/facets";
@@ -147,7 +147,7 @@ function ConfigCardV1({ config, format }: ConfigCardV1Props) {
       </div>
 
       {config.description?.trim() && (
-        <p className="td-jcfg-card__desc">{renderWithInlineCode(config.description)}</p>
+        <p className="td-jcfg-card__desc">{renderInlineMarkdown(config.description)}</p>
       )}
 
       {hasDefault && (
