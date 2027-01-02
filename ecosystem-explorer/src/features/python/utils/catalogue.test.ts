@@ -24,6 +24,7 @@ import {
   describeReleases,
   detailPath,
   displayNameOf,
+  libraryOptions,
   metricsFacet,
   paginate,
   parseFilters,
@@ -32,6 +33,7 @@ import {
   semconvOptions,
   serializeFilters,
   sortRows,
+  pypiUrl,
   sourceUrl,
   toRow,
 } from "./catalogue";
@@ -68,6 +70,21 @@ const rows = [
   }),
 ].map(toRow);
 
+// The same packages from an index that lists the instrumented libraries.
+const libraryRows = [
+  entry({ instrumented_libraries: ["flask", "werkzeug"] }),
+  entry({
+    name: "opentelemetry-instrumentation-click",
+    description: "Click CLI instrumentation",
+    instrumented_libraries: ["click"],
+  }),
+  entry({
+    name: "opentelemetry-instrumentation-threading",
+    description: "Threading instrumentation",
+    instrumented_libraries: [],
+  }),
+].map(toRow);
+
 describe("metricsFacet and semconvFacet", () => {
   it("keeps null and undefined as unknown, never false", () => {
     expect(metricsFacet(true)).toBe("supported");
@@ -94,6 +111,16 @@ describe("toRow", () => {
       semconv: "migration",
       href: "/python/instrumentation/opentelemetry-instrumentation-flask",
     });
+  });
+
+  it("takes the instrumented libraries from the index, or none when it has no such field", () => {
+    expect(toRow(entry({ instrumented_libraries: ["flask", "werkzeug"] })).libraries).toEqual([
+      "flask",
+      "werkzeug",
+    ]);
+    expect(toRow(entry({ instrumented_libraries: [] })).libraries).toEqual([]);
+    // An index built before the field existed has no key at all.
+    expect(toRow(entry()).libraries).toEqual([]);
   });
 
   it("falls back to the package name when there is no display name", () => {
@@ -127,10 +154,11 @@ describe("parseFilters and serializeFilters", () => {
 
   it("reads every filter, accepting CSV and repeated params", () => {
     const filters = parseFilters(
-      "?q=%20flask%20&metrics=supported,unknown&metrics=Unsupported&semconv=migration&page=2&density=table"
+      "?q=%20flask%20&library=%20Werkzeug%20&metrics=supported,unknown&metrics=Unsupported&semconv=migration&page=2&density=table"
     );
     expect(filters).toEqual({
       q: "flask",
+      library: "Werkzeug",
       metrics: ["supported", "unknown", "unsupported"],
       semconv: ["migration"],
       page: 2,
@@ -168,11 +196,14 @@ describe("parseFilters and serializeFilters", () => {
   it("omits defaults and empty values when writing", () => {
     expect(serializeFilters(DEFAULT_FILTERS).toString()).toBe("");
     expect(serializeFilters({ q: "  flask ", page: 1 }).toString()).toBe("q=flask");
+    expect(serializeFilters({ library: "   " }).toString()).toBe("");
+    expect(serializeFilters({ library: " werkzeug " }).toString()).toBe("library=werkzeug");
   });
 
   it("round-trips a full filter set", () => {
     const filters = {
       q: "flask",
+      library: "werkzeug",
       metrics: ["supported", "unknown"] as const,
       semconv: ["migration", "unknown"],
       page: 3,
@@ -188,6 +219,11 @@ describe("parseFilters and serializeFilters", () => {
       activeFilterCount({ ...DEFAULT_FILTERS, q: "x", metrics: ["supported"], semconv: ["a", "b"] })
     ).toBe(4);
   });
+
+  it("counts the library filter as active, unless it is only whitespace", () => {
+    expect(activeFilterCount({ ...DEFAULT_FILTERS, library: "flask" })).toBe(1);
+    expect(activeFilterCount({ ...DEFAULT_FILTERS, library: "  " })).toBe(0);
+  });
 });
 
 describe("applyFilters, sortRows and counts", () => {
@@ -197,6 +233,54 @@ describe("applyFilters, sortRows and counts", () => {
       "opentelemetry-instrumentation-click",
     ]);
     expect(applyFilters(rows, { ...DEFAULT_FILTERS, q: "nothing-matches" })).toEqual([]);
+  });
+
+  it("searches the instrumented libraries as well as the name and description", () => {
+    // "werkzeug" is in no name or description, only in the flask package's libraries.
+    expect(
+      applyFilters(libraryRows, { ...DEFAULT_FILTERS, q: "WERKZEUG" }).map((r) => r.name)
+    ).toEqual(["opentelemetry-instrumentation-flask"]);
+  });
+
+  it("filters on the instrumented libraries only, by part of a name, ignoring case", () => {
+    const names = (library: string) =>
+      applyFilters(libraryRows, { ...DEFAULT_FILTERS, library }).map((r) => r.name);
+
+    expect(names("Werk")).toEqual(["opentelemetry-instrumentation-flask"]);
+    expect(names("click")).toEqual(["opentelemetry-instrumentation-click"]);
+    // Every description says "instrumentation", but no library name does.
+    expect(names("instrumentation")).toEqual([]);
+    expect(names("  ")).toHaveLength(3);
+  });
+
+  it("treats -, _ and . in library names as the same", () => {
+    const pika = [entry({ instrumented_libraries: ["aio_pika"] })].map(toRow);
+    for (const library of ["aio_pika", "aio-pika", "AIO.Pika"]) {
+      expect(applyFilters(pika, { ...DEFAULT_FILTERS, library })).toHaveLength(1);
+    }
+    expect(applyFilters(pika, { ...DEFAULT_FILTERS, library: "aiopika" })).toEqual([]);
+  });
+
+  it("combines the library filter with the search and the facets", () => {
+    expect(applyFilters(libraryRows, { ...DEFAULT_FILTERS, library: "flask", q: "click" })).toEqual(
+      []
+    );
+    expect(
+      applyFilters(libraryRows, { ...DEFAULT_FILTERS, library: "flask", metrics: ["supported"] })
+    ).toHaveLength(1);
+    expect(
+      applyFilters(libraryRows, { ...DEFAULT_FILTERS, library: "flask", metrics: ["unsupported"] })
+    ).toEqual([]);
+  });
+
+  it("skips the library filter for an index that lists no libraries, instead of hiding everything", () => {
+    expect(applyFilters(rows, { ...DEFAULT_FILTERS, library: "flask" })).toHaveLength(rows.length);
+  });
+
+  it("lists every library once, sorted, and none for an index without them", () => {
+    expect(libraryOptions(libraryRows)).toEqual(["click", "flask", "werkzeug"]);
+    expect(libraryOptions(rows)).toEqual([]);
+    expect(libraryOptions([])).toEqual([]);
   });
 
   it("searches the display name as well as the package name", () => {
@@ -348,6 +432,18 @@ describe("sourceUrl", () => {
     ["javascript:alert(1)//x", "instrumentation/x"],
   ])("never turns %s + %s into a link", (repository, source_path) => {
     expect(sourceUrl({ repository, source_path })).toBeNull();
+  });
+});
+
+describe("pypiUrl", () => {
+  it("links to the given release", () => {
+    expect(pypiUrl("opentelemetry-instrumentation-flask", "0.66b2")).toBe(
+      "https://pypi.org/project/opentelemetry-instrumentation-flask/0.66b2/"
+    );
+  });
+
+  it("escapes both parts", () => {
+    expect(pypiUrl("a/b", "1?x")).toBe("https://pypi.org/project/a%2Fb/1%3Fx/");
   });
 });
 

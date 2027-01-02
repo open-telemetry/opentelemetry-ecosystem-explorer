@@ -24,8 +24,8 @@ import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { TYPE_STRIPE_COLORS } from "@/components/ui/type-stripe-colors";
 import type { CollectorComponentType } from "@/components/ui/type-stripe-colors";
-import { renderWithInlineCode } from "@/lib/render-inline-code";
 import { GitHubIcon } from "@/v1/components/icons/github-icon";
+import { renderInlineMarkdown } from "@/v1/lib/render-inline-markdown";
 
 export interface DetailHeaderProps {
   type: CollectorComponentType;
@@ -86,7 +86,7 @@ export function DetailHeader({
       </div>
       <code className="td-detail-header__slug">{slug}</code>
       {description && (
-        <p className="td-detail-header__description">{renderWithInlineCode(description)}</p>
+        <p className="td-detail-header__description">{renderInlineMarkdown(description)}</p>
       )}
       {signals.length > 0 && (
         <div className="td-detail-header__signals">

@@ -19,8 +19,9 @@
  * LegacyApp and V1App so both read the same URLs and apply the same filters.
  *
  * Nothing here is derived from data the database does not have: the title is the display name
- * the database publishes (the package name when it has none), and null flags stay "unknown"
- * rather than becoming false.
+ * the database publishes (the package name when it has none), null flags stay "unknown"
+ * rather than becoming false, and a package has no libraries to match when the index predates
+ * `instrumented_libraries`.
  */
 
 import type { PythonIndexPackage, PythonPackage, PythonRelease } from "@/types/python";
@@ -50,11 +51,15 @@ export interface PythonRow {
   metrics: MetricsFacet;
   /** The status string, or UNKNOWN_SEMCONV when the registry has none. */
   semconv: string;
+  /** Names of the libraries the package instruments. Empty when the index has none. */
+  libraries: string[];
   href: string;
 }
 
 export interface PythonFilters {
   q: string;
+  /** Text matched against the instrumented library names. Empty means no library filter. */
+  library: string;
   metrics: MetricsFacet[];
   /** Status strings plus UNKNOWN_SEMCONV; lowercased. */
   semconv: string[];
@@ -64,6 +69,7 @@ export interface PythonFilters {
 
 export const DEFAULT_FILTERS: PythonFilters = {
   q: "",
+  library: "",
   metrics: [],
   semconv: [],
   page: 1,
@@ -102,6 +108,7 @@ export function toRow(entry: PythonIndexPackage): PythonRow {
     releaseCount: entry.releases?.length ?? 0,
     metrics: metricsFacet(entry.supports_metrics),
     semconv: semconvFacet(entry.semantic_convention_status),
+    libraries: entry.instrumented_libraries ?? [],
     href: detailPath(entry.name),
   };
 }
@@ -134,6 +141,7 @@ export function parseFilters(input: string | URLSearchParams): PythonFilters {
   const density = params.get("density")?.trim().toLowerCase() ?? "";
   return {
     q: params.get("q")?.trim() ?? "",
+    library: params.get("library")?.trim() ?? "",
     metrics: parseCsv(params.getAll("metrics")).filter((v): v is MetricsFacet =>
       (METRICS_FACETS as readonly string[]).includes(v)
     ),
@@ -151,6 +159,8 @@ export function serializeFilters(filters: Partial<PythonFilters>): URLSearchPara
   const params = new URLSearchParams();
   const q = merged.q.trim();
   if (q) params.set("q", q);
+  const library = merged.library.trim();
+  if (library) params.set("library", library);
   if (merged.metrics.length > 0)
     params.set("metrics", [...new Set(merged.metrics)].sort().join(","));
   if (merged.semconv.length > 0)
@@ -161,15 +171,45 @@ export function serializeFilters(filters: Partial<PythonFilters>): URLSearchPara
 }
 
 export function activeFilterCount(filters: PythonFilters): number {
-  return filters.metrics.length + filters.semconv.length + (filters.q.trim() ? 1 : 0);
+  return (
+    filters.metrics.length +
+    filters.semconv.length +
+    (filters.q.trim() ? 1 : 0) +
+    (filters.library.trim() ? 1 : 0)
+  );
 }
 
+/** Python package names treat `-`, `_` and `.` as the same character (PEP 503). */
+function normalizeLibrary(name: string): string {
+  return name.toLowerCase().replace(/[-_.]+/g, "-");
+}
+
+/**
+ * Applies the search and facets. The search text also matches the instrumented library names,
+ * and the library filter matches only those.
+ *
+ * An index built before `instrumented_libraries` existed has no library names at all. The
+ * library filter is skipped then, rather than hiding every package.
+ */
 export function applyFilters(rows: PythonRow[], filters: PythonFilters): PythonRow[] {
   const q = filters.q.trim().toLowerCase();
+  const library = normalizeLibrary(filters.library.trim());
+  const filterByLibrary = library !== "" && rows.some((row) => row.libraries.length > 0);
   return rows.filter((row) => {
     if (filters.metrics.length > 0 && !filters.metrics.includes(row.metrics)) return false;
     if (filters.semconv.length > 0 && !filters.semconv.includes(row.semconv)) return false;
-    if (q && !`${row.displayName} ${row.name} ${row.description ?? ""}`.toLowerCase().includes(q)) {
+    if (
+      filterByLibrary &&
+      !row.libraries.some((name) => normalizeLibrary(name).includes(library))
+    ) {
+      return false;
+    }
+    if (
+      q &&
+      !`${row.displayName} ${row.name} ${row.description ?? ""} ${row.libraries.join(" ")}`
+        .toLowerCase()
+        .includes(q)
+    ) {
       return false;
     }
     return true;
@@ -224,6 +264,14 @@ export function semconvOptions(rows: PythonRow[]): string[] {
   return present.has(UNKNOWN_SEMCONV) ? [...known, UNKNOWN_SEMCONV] : known;
 }
 
+/**
+ * Every instrumented library name in the data, sorted, for the library filter's suggestions.
+ * Empty when no package has any, so the filter is not offered for an index that predates them.
+ */
+export function libraryOptions(rows: PythonRow[]): string[] {
+  return [...new Set(rows.flatMap((row) => row.libraries))].sort();
+}
+
 export function paginate<T>(
   items: T[],
   page: number
@@ -253,6 +301,11 @@ export function sourceUrl(pkg: Pick<PythonPackage, "repository" | "source_path">
   const segments = sourcePath.split("/");
   if (segments.some((s) => !PATH_SEGMENT.test(s) || s === "." || s === "..")) return null;
   return `https://github.com/${repository}/tree/main/${segments.join("/")}`;
+}
+
+/** The PyPI page of one release of a package. */
+export function pypiUrl(name: string, version: string): string {
+  return `https://pypi.org/project/${encodeURIComponent(name)}/${encodeURIComponent(version)}/`;
 }
 
 export interface ReleaseRow extends PythonRelease {

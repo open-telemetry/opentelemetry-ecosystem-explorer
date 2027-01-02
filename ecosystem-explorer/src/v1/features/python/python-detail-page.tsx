@@ -32,7 +32,6 @@ import { useMemo } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/seo/seo";
-import { CopyButton } from "@/components/ui/copy-button";
 import { derivePythonPackageMeta } from "@/lib/seo/derive";
 import { usePythonIndex, usePythonPackage } from "@/hooks/use-python-data";
 import {
@@ -40,6 +39,7 @@ import {
   detailPath,
   displayNameOf,
   metricsFacet,
+  pypiUrl,
   resolveVersion,
   semconvFacet,
   sourceUrl,
@@ -47,6 +47,7 @@ import {
 import type { PythonInstrumentedLibrary } from "@/types/python";
 import { METRICS_PILL } from "@/v1/components/python/metrics-pill";
 import { SubNav } from "@/v1/components/layout/sub-nav";
+import { InstallSection } from "@/v1/components/detail/install-section";
 import { SiblingNavigator, type SiblingItem } from "@/v1/components/detail/sibling-navigator";
 import { VersionTimeline } from "@/v1/components/detail/version-timeline";
 import { pythonListHref } from "@/v1/lib/python-list-return";
@@ -225,8 +226,17 @@ export function PythonDetailPageV1() {
                 </span>
               )}
             </div>
-            {source && (
-              <div className="td-detail-header__actions">
+            <div className="td-detail-header__actions flex-wrap">
+              <a
+                className="td-btn td-btn--outline-regular"
+                href={pypiUrl(entry.name, resolved.version)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("detail.overview.pypiLink")}
+                <ExternalLink className="h-4 w-4" aria-hidden focusable="false" />
+              </a>
+              {source && (
                 <a
                   className="td-btn td-btn--outline-regular"
                   href={source}
@@ -236,8 +246,8 @@ export function PythonDetailPageV1() {
                   {t("detail.overview.sourceLink")}
                   <ExternalLink className="h-4 w-4" aria-hidden focusable="false" />
                 </a>
-              </div>
-            )}
+              )}
+            </div>
           </header>
 
           <section aria-labelledby="python-overview" className="td-detail-section">
@@ -259,22 +269,13 @@ export function PythonDetailPageV1() {
             </dl>
           </section>
 
-          <section aria-labelledby="python-install" className="td-detail-section">
-            <h2 id="python-install" className="td-detail-section__title">
-              {t("detail.install.title")}
-            </h2>
-            <p className="td-detail-section__lead">{t("detail.install.description")}</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <pre className="td-example__code min-w-60 flex-1 wrap-anywhere">
-                <code>{installCommand}</code>
-              </pre>
-              <CopyButton
-                text={installCommand}
-                label={t("detail.install.copy")}
-                className="td-btn td-btn--outline-regular"
-              />
-            </div>
-          </section>
+          <InstallSection
+            id="install"
+            title={t("detail.install.title")}
+            description={t("detail.install.description")}
+            command={installCommand}
+            copyLabel={t("detail.install.copy")}
+          />
 
           <section aria-labelledby="python-instruments" className="td-detail-section">
             <h2 id="python-instruments" className="td-detail-section__title">

@@ -58,6 +58,7 @@ import {
 } from "@/v1/components/detail/version-timeline";
 import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
 import { InternalTelemetry } from "@/v1/components/detail/internal-telemetry";
+import { FeatureGates } from "@/v1/components/detail/feature-gates";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
   type OnPageAnchor,
@@ -275,6 +276,7 @@ export function CollectorDetailPageV1() {
 
   const internalMetrics = component.telemetry?.metrics;
   const hasInternalTelemetry = Object.keys(internalMetrics ?? {}).length > 0;
+  const featureGates = component.feature_gates ?? [];
 
   const anchors: OnPageAnchor[] = [
     { id: "placement", label: t("anchors.placement") },
@@ -286,6 +288,7 @@ export function CollectorDetailPageV1() {
     ...(hasInternalTelemetry
       ? [{ id: "internal-telemetry", label: t("anchors.internalTelemetry") }]
       : []),
+    ...(featureGates.length > 0 ? [{ id: "feature-gates", label: t("anchors.featureGates") }] : []),
     // The latest image no longer ships a removed component, so no distributions section.
     ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
   ];
@@ -400,6 +403,7 @@ export function CollectorDetailPageV1() {
               currentVersion={version}
             />
           )}
+          <FeatureGates featureGates={featureGates} />
 
           {showDistributions && (
             <DistributionAvailability distributions={component.status?.distributions} />

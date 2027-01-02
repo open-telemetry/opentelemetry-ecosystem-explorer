@@ -29,6 +29,7 @@
 
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { renderInlineMarkdown } from "@/v1/lib/render-inline-markdown";
 
 export type DetailTabId = "configuration" | "readme" | "attributes" | "examples";
 
@@ -225,7 +226,9 @@ export function AttributesTab({ rows }: AttributesTabProps) {
                 <code>{row.name}</code>
               </td>
               <td>{t(`attributes.kinds.${row.kind}`)}</td>
-              <td>{row.description ?? "—"}</td>
+              <td className="td-attributes__description">
+                {row.description ? renderInlineMarkdown(row.description) : "—"}
+              </td>
             </tr>
           ))}
         </tbody>
