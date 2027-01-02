@@ -50,6 +50,21 @@ const expansionDefaults = {
 } as const;
 
 describe("InstrumentationRow", () => {
+  it("wraps long tokens in the expanded module description", () => {
+    const description = "java.jdbc.sqlcommenter/development.enabled";
+    render(
+      <InstrumentationRow
+        {...expansionDefaults}
+        module={moduleFixture("jdbc", [entry("jdbc", { description })])}
+        status="none"
+        isExpanded
+        onSetEnabled={vi.fn()}
+        onRemoveCustomization={vi.fn()}
+      />
+    );
+    expect(screen.getByText(description)).toHaveClass("wrap-anywhere");
+  });
+
   it("renders the module name as the primary label", () => {
     render(
       <InstrumentationRow
@@ -271,6 +286,21 @@ describe("InstrumentationRow — expansion", () => {
     expect(screen.queryByTestId("form-stub-cassandra")).toBeNull();
     rerender(<InstrumentationRow {...props} isExpanded={true} />);
     expect(screen.getByTestId("form-stub-cassandra")).toBeInTheDocument();
+  });
+
+  it("cuts a long version list only while the row is collapsed", () => {
+    const props = {
+      module: moduleFixture("cassandra", [entry("cassandra-3.0"), entry("cassandra-4.4")]),
+      status: "none" as const,
+      onSetEnabled: vi.fn(),
+      onRemoveCustomization: vi.fn(),
+      onToggleExpand: vi.fn(),
+      onJumpToGeneral: vi.fn(),
+    };
+    const { rerender } = render(<InstrumentationRow {...props} isExpanded={false} />);
+    expect(screen.getByText("covers 3.0, 4.4")).toHaveClass("truncate");
+    rerender(<InstrumentationRow {...props} isExpanded={true} />);
+    expect(screen.getByText("covers 3.0, 4.4")).not.toHaveClass("truncate");
   });
 
   it("exposes data-expanded and rotates the chevron icon when expanded", () => {

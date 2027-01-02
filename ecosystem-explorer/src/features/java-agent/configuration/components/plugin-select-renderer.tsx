@@ -39,8 +39,7 @@ function resolveSelectedKey(value: unknown, options: ConfigNode[]): string | nul
   return match ? match.key : keys[0];
 }
 
-const TAB_BASE =
-  "px-3 py-1.5 text-xs font-medium border-b-2 -mb-px transition-colors focus:outline-none focus-visible:text-foreground";
+const TAB_BASE = "px-3 py-1.5 text-xs font-medium border-b-2 -mb-px transition-colors";
 const TAB_ACTIVE = "border-primary text-primary";
 const TAB_INACTIVE = "border-transparent text-muted-foreground hover:text-foreground";
 
@@ -137,7 +136,7 @@ export function PluginSelectRenderer({
       id={customPanelId}
       role="tabpanel"
       aria-labelledby={customTabId}
-      className="flex items-center gap-2"
+      className="flex flex-wrap items-center gap-2"
     >
       <input
         type="text"
@@ -154,27 +153,29 @@ export function PluginSelectRenderer({
             customDirtyRef.current = true;
           }
         }}
-        className="border-border/60 bg-background/80 flex-1 rounded-md border px-3 py-1.5 text-sm"
+        className="border-border/60 bg-background/80 placeholder:text-muted-foreground min-w-0 flex-1 basis-40 rounded-md border px-3 py-1.5 text-sm"
       />
-      <button
-        type="button"
-        onClick={() => {
-          if (customDirtyRef.current) {
-            setValue(path, customBackup as ConfigValue);
-          }
-          closeCustomPicker();
-        }}
-        className="border-border/60 bg-card text-muted-foreground hover:bg-card/80 rounded-md border px-3 py-1.5 text-xs"
-      >
-        {t("builder.pluginSelect.cancel")}
-      </button>
-      <button
-        type="button"
-        onClick={closeCustomPicker}
-        className="border-border/60 bg-card text-foreground hover:bg-card/80 rounded-md border px-3 py-1.5 text-xs"
-      >
-        {t("builder.pluginSelect.done")}
-      </button>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (customDirtyRef.current) {
+              setValue(path, customBackup as ConfigValue);
+            }
+            closeCustomPicker();
+          }}
+          className="border-border/60 bg-card text-muted-foreground hover:bg-card/80 rounded-md border px-3 py-1.5 text-xs"
+        >
+          {t("builder.pluginSelect.cancel")}
+        </button>
+        <button
+          type="button"
+          onClick={closeCustomPicker}
+          className="border-border/60 bg-card text-foreground hover:bg-card/80 rounded-md border px-3 py-1.5 text-xs"
+        >
+          {t("builder.pluginSelect.done")}
+        </button>
+      </div>
     </div>
   ) : null;
 

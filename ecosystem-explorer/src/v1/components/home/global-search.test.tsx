@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -336,5 +337,123 @@ describe("GlobalSearch", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(input).not.toHaveAttribute("aria-controls");
     expect(input).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  describe("focus", () => {
+    async function openResults(props: Parameters<typeof GlobalSearch>[0] = {}) {
+      mockedSearch.mockResolvedValue(
+        Array.from({ length: 14 }, (_, i) =>
+          makeResult({ title: `Result ${i + 1}`, path: `/r/${i + 1}` })
+        )
+      );
+      const user = userEvent.setup();
+      render(
+        <MemoryRouter>
+          <button type="button">Before</button>
+          <GlobalSearch {...props} />
+        </MemoryRouter>
+      );
+      const input = screen.getByRole("combobox");
+      await user.type(input, "kafka");
+      const seeAll = await screen.findByRole("link", { name: "See all 14 results" });
+      return { user, input, seeAll };
+    }
+
+    it("tabs from the input to the results-page link, then to the first chip with the panel closed", async () => {
+      const { user, input, seeAll } = await openResults();
+
+      await user.tab();
+      expect(seeAll).toHaveFocus();
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+      await user.tab();
+      expect(screen.getByRole("link", { name: "kafka" })).toHaveFocus();
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("keeps the results and their scrollable panel out of the Tab order", async () => {
+      await openResults();
+
+      const listbox = screen.getByRole("listbox");
+      // jsdom has no layout, so it never adds the Tab stop that browsers give a scrollable panel.
+      expect(listbox.parentElement).toHaveAttribute("tabindex", "-1");
+      for (const option of within(listbox).getAllByRole("option")) {
+        expect(option).toHaveAttribute("tabindex", "-1");
+      }
+    });
+
+    it("closes the panel when Shift+Tab leaves the input", async () => {
+      const { user } = await openResults();
+
+      await user.tab({ shift: true });
+      expect(screen.getByRole("button", { name: "Before" })).toHaveFocus();
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("keeps the panel open when the window loses focus", async () => {
+      const { input } = await openResults();
+
+      // Switching to another window blurs the input without a `relatedTarget`.
+      fireEvent.blur(input);
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    });
+
+    it("closes the panel on Escape and keeps focus in the input", async () => {
+      const { user, input } = await openResults();
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(input).toHaveFocus();
+    });
+
+    it("returns focus to the input when Escape is pressed on the results-page link", async () => {
+      const { user, input, seeAll } = await openResults();
+
+      await user.tab();
+      expect(seeAll).toHaveFocus();
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(input).toHaveFocus();
+    });
+
+    it("reopens the results on a click or Ctrl+K after Escape", async () => {
+      const { user, input } = await openResults();
+
+      await user.keyboard("{Escape}");
+      await user.click(input);
+      expect(await screen.findByRole("listbox")).toBeInTheDocument();
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      await user.keyboard("{Control>}k{/Control}");
+      expect(await screen.findByRole("listbox")).toBeInTheDocument();
+    });
+
+    it("closes the panel on a press next to the suggestion chips", async () => {
+      const { user } = await openResults();
+
+      await user.click(screen.getByText("Try:"));
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("moves through results with the arrow keys and opens one with Enter", async () => {
+      const onSelect = vi.fn();
+      const { user, input } = await openResults({ onSelect });
+
+      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowUp}");
+      expect(input).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith("/r/2");
+    });
+
+    it("opens a result on a mouse click", async () => {
+      const onSelect = vi.fn();
+      const { user } = await openResults({ onSelect });
+
+      await user.click(screen.getByRole("option", { name: /\bResult 3\b/ }));
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith("/r/3");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
   });
 });

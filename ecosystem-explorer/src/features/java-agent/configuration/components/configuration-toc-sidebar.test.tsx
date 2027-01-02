@@ -158,5 +158,18 @@ describe("ConfigurationTocSidebar", () => {
       await user.click(chip);
       expect(onStatusFilterChange).toHaveBeenCalledWith("all");
     });
+
+    it("keeps the Customized chip after the last reset while its filter is on", () => {
+      renderSidebar({
+        activeTab: "instrumentation",
+        sections: instrumentationSections,
+        activeKey: "general",
+        customizationCount: 0,
+        statusFilter: "customized",
+      });
+      expect(screen.getByRole("button", { name: /Customized/i, pressed: true })).toHaveTextContent(
+        "0"
+      );
+    });
   });
 });

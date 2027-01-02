@@ -167,7 +167,7 @@ export function InstrumentationBrowser({
       {loading ? (
         <Loader size="sm" label={t("builder.browser.loading")} />
       ) : error ? (
-        <p className="text-sm text-red-400">{t("builder.browser.error")}</p>
+        <p className="text-sm text-red-700 dark:text-red-400">{t("builder.browser.error")}</p>
       ) : (
         <Body
           total={modules.length}

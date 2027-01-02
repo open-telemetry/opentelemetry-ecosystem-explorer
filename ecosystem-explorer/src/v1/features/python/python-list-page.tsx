@@ -74,6 +74,7 @@ export function PythonListPageV1() {
   const [searchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [searchResetNonce, setSearchResetNonce] = useState(0);
+  const [pending, setPending] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { data: index, loading, error } = usePythonIndex();
 
@@ -202,6 +203,7 @@ export function PythonListPageV1() {
             <FacetPanelShell isOpen={drawerOpen} onClose={() => setDrawerOpen(false)}>
               <SearchFacet
                 key={searchResetNonce}
+                onPendingChange={setPending}
                 title={t("list.filters.searchLabel")}
                 placeholder={t("list.filters.searchPlaceholder")}
                 value={filters.q}
@@ -293,9 +295,11 @@ export function PythonListPageV1() {
 
             {!error && !loading && filteredRows.length > 0 && (
               <>
-                {density === "cards" && <PythonCardView rows={paged.items} />}
-                {density === "compact" && <PythonCompactList rows={paged.items} />}
-                {density === "table" && <PythonTableView rows={paged.items} />}
+                {density === "cards" && <PythonCardView rows={paged.items} pending={pending} />}
+                {density === "compact" && (
+                  <PythonCompactList rows={paged.items} pending={pending} />
+                )}
+                {density === "table" && <PythonTableView rows={paged.items} pending={pending} />}
                 <Pagination
                   page={paged.page}
                   totalPages={paged.totalPages}

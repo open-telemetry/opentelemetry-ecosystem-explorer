@@ -26,7 +26,9 @@ const schema: ConfigNode = {
   key: "root",
   label: "Root",
   path: "",
-  children: [],
+  children: [
+    { controlType: "group", key: "resource", label: "Resource", path: "resource", children: [] },
+  ],
 };
 
 const enableAllSections = vi.fn();
@@ -35,6 +37,7 @@ const validateAll = vi.fn();
 const confirmSpy = vi.fn(() => true);
 let mockValidationErrors: Record<string, string> = {};
 let mockIsDirty = false;
+let mockEnabledSections: Record<string, boolean> = {};
 
 vi.stubGlobal("confirm", confirmSpy);
 
@@ -42,7 +45,7 @@ vi.mock("@/hooks/use-configuration-builder", () => ({
   useConfigurationBuilder: () => ({
     state: {
       values: {},
-      enabledSections: {},
+      enabledSections: mockEnabledSections,
       validationErrors: mockValidationErrors,
       version: "1.0.0",
       isDirty: mockIsDirty,
@@ -63,6 +66,7 @@ describe("PreviewCard", () => {
     downloadSpy.mockClear();
     mockValidationErrors = {};
     mockIsDirty = false;
+    mockEnabledSections = {};
   });
 
   afterAll(() => {
@@ -96,6 +100,7 @@ describe("PreviewCard", () => {
     await i18n.changeLanguage("es");
     try {
       mockIsDirty = true;
+      mockEnabledSections = { resource: true };
       resetToDefaults.mockClear();
       confirmSpy.mockReturnValueOnce(false);
       render(<PreviewCard schema={schema} javaAgentVersion="2.27.0" activePreviewKey="resource" />);
@@ -109,6 +114,18 @@ describe("PreviewCard", () => {
     } finally {
       await i18n.changeLanguage("en");
     }
+  });
+
+  it("announces only sections that are in the YAML", () => {
+    const card = () => (
+      <PreviewCard schema={schema} javaAgentVersion="2.27.0" activePreviewKey="resource" />
+    );
+    const { rerender } = render(card());
+    expect(screen.queryByText(/^Highlighting/)).toBeNull();
+
+    mockEnabledSections = { resource: true };
+    rerender(card());
+    expect(screen.getByText("Highlighting resource section")).toBeInTheDocument();
   });
 
   it("triggers validateAll on Copy click regardless of clipboard availability", () => {

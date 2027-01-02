@@ -13,7 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import i18n from "i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -36,7 +37,7 @@ vi.mock("@/hooks/use-configuration-data", () => ({
 
 vi.mock("@/hooks/use-javaagent-data", () => ({
   useVersions: () => mocks.agentVersions,
-  useInstrumentations: () => LOADING,
+  useInstrumentations: (version: string) => (version ? LOADING : loaded(null)),
 }));
 
 const LOADING = { data: null, loading: true, error: null };
@@ -102,6 +103,44 @@ describe("JavaConfigurationBuilderPageV1", () => {
       "href",
       "https://github.com/open-telemetry/opentelemetry-ecosystem-explorer/issues/new"
     );
+  });
+
+  it("shows development status and updates the YAML when editing an SDK section", () => {
+    const schema: GroupNode = {
+      ...SCHEMA,
+      children: [
+        {
+          controlType: "group",
+          key: "resource",
+          label: "Resource",
+          path: "resource",
+          stability: "development",
+          children: [
+            {
+              controlType: "text_input",
+              key: "schema_url",
+              label: "Schema URL",
+              path: "resource.schema_url",
+            },
+          ],
+        },
+      ],
+    };
+    mocks.schema = loaded(schema);
+    renderPage();
+
+    expect(screen.getByRole("tab", { name: "SDK" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Development")).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Enable Resource" });
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Schema URL" }));
+    const input = screen.getByRole("textbox", { name: "Schema URL" });
+    fireEvent.change(input, { target: { value: "https://example.org/schema" } });
+    fireEvent.blur(input);
+    const preview = screen.getByRole("region", { name: "Generated YAML" });
+    expect(preview).toHaveTextContent("https://example.org/schema");
+    fireEvent.click(toggle);
+    expect(preview).not.toHaveTextContent("https://example.org/schema");
   });
 
   it("offers every version and target, starting with the latest versions", () => {
@@ -174,6 +213,48 @@ describe("JavaConfigurationBuilderPageV1", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Failed to load available versions.");
     expect(screen.getByRole("tab", { name: "SDK" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each([
+    ["load", LOADING, "Loading instrumentations…"],
+    ["fail to load", FAILED, "Failed to load instrumentations."],
+  ])(
+    "says so in the Instrumentation tab while the agent versions %s",
+    async (_, state, message) => {
+      mocks.agentVersions = state;
+      renderPage();
+      await userEvent.click(screen.getByRole("tab", { name: "Instrumentation" }));
+
+      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(screen.queryByText("No instrumentations available.")).toBeNull();
+    }
+  );
+
+  it("keeps the focus on the tabs, with a ring only after the arrow keys", async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    const expectFocusOn = (name: string, focusVisible: boolean) =>
+      waitFor(() => {
+        expect(screen.getByRole("tab", { name, selected: true })).toHaveFocus();
+        expect(focus).toHaveBeenLastCalledWith({ focusVisible });
+      });
+    try {
+      renderPage();
+      expect(document.body).toHaveFocus();
+
+      await userEvent.click(screen.getByRole("tab", { name: "Instrumentation" }));
+      await expectFocusOn("Instrumentation", false);
+
+      await userEvent.keyboard("{ArrowLeft}");
+      await expectFocusOn("SDK", true);
+
+      await userEvent.keyboard("{ArrowRight}");
+      await expectFocusOn("Instrumentation", true);
+
+      await userEvent.click(screen.getByRole("tab", { name: "SDK" }));
+      await expectFocusOn("SDK", false);
+    } finally {
+      focus.mockRestore();
+    }
   });
 
   it("names the heading, the selects, the toolbar and the YAML region in Spanish", async () => {

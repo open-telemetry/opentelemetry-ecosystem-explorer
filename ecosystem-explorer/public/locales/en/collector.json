@@ -242,6 +242,9 @@
       "unmaintained": "Unmaintained",
       "development": "In Development"
     },
+    "signalLabels": {
+      "extension": "Extension"
+    },
     "stabilityDescriptions": {
       "development": "Not all pieces of the component are in place yet. The component should not be used in production.",
       "alpha": "The component is ready to be used for limited non-critical workloads and the authors of this component would welcome your feedback.",

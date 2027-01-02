@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { ConfigNodeBase, Constraints } from "@/types/configuration";
 import type { ConfigValue } from "@/types/configuration-builder";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
-import { StabilityBadge } from "@/components/ui/stability-badge";
+import { StatusPill } from "@/components/ui/status-pill";
 import { FieldMeta } from "./field-meta";
 
 interface ControlWrapperProps {
@@ -115,11 +115,11 @@ export function ControlWrapper({
             <span className="text-foreground text-sm font-medium">{node.label}</span>
           )}
           {node.required && (
-            <span className="text-sm text-red-400" aria-hidden="true">
+            <span className="text-sm text-red-700 dark:text-red-400" aria-hidden="true">
               *
             </span>
           )}
-          <StabilityBadge stability={node.stability} />
+          {node.stability && <StatusPill stability={node.stability} />}
           {node.description && (
             <InfoTooltip text={node.description} describedById={descriptionId} />
           )}
@@ -150,7 +150,7 @@ export function ControlWrapper({
         }}
       />
       {error ? (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-xs text-red-700 dark:text-red-400">
           {error}
         </p>
       ) : null}

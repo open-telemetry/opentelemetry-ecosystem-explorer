@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { Fragment, useMemo, useEffect, useRef, type JSX } from "react";
-import { tokenize, type Token } from "@/lib/yaml-highlight";
+import { isInSection, tokenize, type Token } from "@/lib/yaml-highlight";
 import type { StructuredYaml } from "@/lib/yaml-generator";
 
 interface YamlCodeBlockProps {
@@ -58,9 +58,7 @@ export function YamlCodeBlock({
     }));
   }, [finalStructured.sections]);
 
-  const isSectionActive = (secKey: string) => {
-    return activePreviewKey === secKey || activePreviewKey?.startsWith(`${secKey}.`);
-  };
+  const isSectionActive = (secKey: string) => isInSection(activePreviewKey, secKey);
   const renderLines = (lines: Token[][]) => {
     return lines.map((tokens, i) => (
       <Fragment key={i}>
@@ -86,7 +84,7 @@ export function YamlCodeBlock({
     const sections = containerRef.current.querySelectorAll("[data-yaml-section]");
     const activeSection = Array.from(sections).find((el) => {
       const key = el.getAttribute("data-yaml-section");
-      return key && (activePreviewKey === key || activePreviewKey.startsWith(`${key}.`));
+      return key && isInSection(activePreviewKey, key);
     });
 
     if (activeSection) {
