@@ -722,4 +722,15 @@ describe("Collector detail release changes", () => {
       "true"
     );
   });
+
+  it("renders the main content and right rail before the sibling list in DOM order", () => {
+    mockHooks();
+    const { container } = renderAtRoute("/collector/components/core/otlpreceiver");
+    const layout = container.querySelector(".td-detail__layout");
+    expect(Array.from(layout?.children ?? [], (el) => el.className)).toEqual([
+      "td-detail__main",
+      "td-detail__rail-right",
+      "td-detail__rail-left",
+    ]);
+  });
 });

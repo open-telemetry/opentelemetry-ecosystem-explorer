@@ -22,20 +22,6 @@
  * down to 320px without horizontal overflow.
  */
 
-@media (width < 992px) {
-  .td-java-detail__main {
-    order: 1;
-  }
-
-  .td-java-detail__rail-right {
-    order: 2;
-  }
-
-  .td-java-detail__rail-left {
-    order: 3;
-  }
-}
-
 @media (width < 640px) {
   .td-java-detail__layout {
     padding: 1.5rem 1rem 2.5rem;
