@@ -106,11 +106,8 @@ export function getStabilityLabel(declarativeName: string): string | null {
 }
 
 export function formatDeclarativeYaml(declarativeName: string, value: string): string {
-  const baseName = declarativeName.includes("/")
-    ? declarativeName.slice(0, declarativeName.indexOf("/"))
-    : declarativeName;
-  const parts = baseName.split(".");
-  return parts
+  return declarativeName
+    .split(".")
     .map((part, i) => `${"  ".repeat(i)}${part}:`)
     .join("\n")
     .replace(/:$/, `: ${value}`);

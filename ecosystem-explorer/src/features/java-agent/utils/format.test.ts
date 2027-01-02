@@ -199,14 +199,25 @@ describe("formatDeclarativeYaml", () => {
     );
   });
 
-  it("strips the stability suffix before formatting", () => {
+  it("keeps the /development suffix in the key", () => {
     expect(
       formatDeclarativeYaml(
         "java.common.http.client.emit_experimental_telemetry/development",
         "<value>"
       )
     ).toBe(
-      "java:\n  common:\n    http:\n      client:\n        emit_experimental_telemetry: <value>"
+      "java:\n  common:\n    http:\n      client:\n        emit_experimental_telemetry/development: <value>"
+    );
+  });
+
+  it("nests a setting that follows the /development suffix", () => {
+    expect(
+      formatDeclarativeYaml(
+        "java.common.messaging.receive_telemetry/development.enabled",
+        "<value>"
+      )
+    ).toBe(
+      "java:\n  common:\n    messaging:\n      receive_telemetry/development:\n        enabled: <value>"
     );
   });
 });
