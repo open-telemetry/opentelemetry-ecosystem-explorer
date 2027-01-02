@@ -94,6 +94,7 @@ export function InternalTelemetry({
           metrics={metrics}
           attributes={attributes}
           resourceAttributes={resourceAttributes}
+          defaultExpanded={false}
         />
       ) : versions ? (
         <TelemetryComparisonSection

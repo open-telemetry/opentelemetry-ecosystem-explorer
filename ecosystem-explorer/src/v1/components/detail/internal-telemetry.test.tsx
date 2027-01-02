@@ -77,6 +77,17 @@ describe("InternalTelemetry", () => {
     expect(screen.queryByTestId("comparison")).not.toBeInTheDocument();
   });
 
+  it("starts with the metric cards collapsed", async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    const card = screen.getByRole("button", { name: /otelcol_receiver_accepted_spans/ });
+    expect(card).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(card);
+    expect(card).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("switches to the release comparison and back", async () => {
     const user = userEvent.setup();
     renderSection();
