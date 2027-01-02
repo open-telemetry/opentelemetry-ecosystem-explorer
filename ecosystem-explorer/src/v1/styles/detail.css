@@ -240,6 +240,11 @@
   outline-offset: 2px;
 }
 
+/* Lets long inline code wrap, so it does not widen the table past its container. */
+.td-attributes__description code {
+  overflow-wrap: anywhere;
+}
+
 .td-detail-header__signals {
   display: flex;
   flex-wrap: wrap;

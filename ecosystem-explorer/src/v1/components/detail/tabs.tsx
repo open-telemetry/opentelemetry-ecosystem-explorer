@@ -226,7 +226,9 @@ export function AttributesTab({ rows }: AttributesTabProps) {
                 <code>{row.name}</code>
               </td>
               <td>{t(`attributes.kinds.${row.kind}`)}</td>
-              <td>{row.description ? renderInlineMarkdown(row.description) : "—"}</td>
+              <td className="td-attributes__description">
+                {row.description ? renderInlineMarkdown(row.description) : "—"}
+              </td>
             </tr>
           ))}
         </tbody>
