@@ -79,7 +79,8 @@
     "readme": "README",
     "attributes": "Atributos emitidos",
     "examples": "Ejemplos",
-    "distributions": "Distribuciones"
+    "distributions": "Distribuciones",
+    "featureGates": "Feature gates"
   },
   "tabs": {
     "ariaLabel": "Secciones del componente",

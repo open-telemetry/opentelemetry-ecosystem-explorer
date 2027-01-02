@@ -116,6 +116,113 @@ describe("PythonListPage", () => {
     });
   });
 
+  describe("with instrumented libraries", () => {
+    const libraries: Record<string, string[]> = {
+      flask: ["flask", "werkzeug"],
+      click: ["click"],
+      asyncpg: ["asyncpg"],
+    };
+    const withLibraries = {
+      ...pythonIndex,
+      packages: pythonIndex.packages.map((pkg) => ({
+        ...pkg,
+        instrumented_libraries: libraries[pkg.name.replace("opentelemetry-instrumentation-", "")],
+      })),
+    };
+
+    beforeEach(() => {
+      mockIndex.mockReturnValue({ data: withLibraries, loading: false, error: null });
+    });
+
+    it("finds a package by a library it instruments from the search box", () => {
+      // "werkzeug" is in no package name or description.
+      renderPage("/python/instrumentation?q=werkzeug");
+
+      expect(names()).toEqual(["opentelemetry-instrumentation-flask"]);
+    });
+
+    it("applies the library filter from the URL and shows it in the input", () => {
+      renderPage("/python/instrumentation?library=werkzeug");
+
+      expect(names()).toEqual(["opentelemetry-instrumentation-flask"]);
+      expect(screen.getByLabelText("Instrumented library")).toHaveValue("werkzeug");
+      expect(screen.getByText("Showing 1 of 1 (3 total)")).toBeInTheDocument();
+    });
+
+    it("filters on library names only, not on descriptions", () => {
+      // Every description says "instrumentation"; no library name does.
+      renderPage("/python/instrumentation?library=instrumentation");
+
+      expect(screen.getByText("No packages match")).toBeInTheDocument();
+    });
+
+    it("writes the library filter to the URL as it is typed", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.type(screen.getByLabelText("Instrumented library"), "werk");
+
+      expect(screen.getByLabelText("Instrumented library")).toHaveValue("werk");
+      expect(screen.getByTestId("location")).toHaveTextContent("?library=werk");
+      expect(names()).toEqual(["opentelemetry-instrumentation-flask"]);
+    });
+
+    it("keeps the search and the library filter together in the URL", async () => {
+      const user = userEvent.setup();
+      renderPage("/python/instrumentation?library=flask");
+
+      await user.type(screen.getByLabelText("Search"), "click");
+
+      expect(screen.getByTestId("location")).toHaveTextContent("?q=click&library=flask");
+      expect(screen.getByText("No packages match")).toBeInTheDocument();
+    });
+
+    it("suggests every library, sorted", () => {
+      renderPage();
+
+      const options = [...document.querySelectorAll("#python-library-options option")];
+      expect(options.map((option) => option.getAttribute("value"))).toEqual([
+        "asyncpg",
+        "click",
+        "flask",
+        "werkzeug",
+      ]);
+      expect(screen.getByLabelText("Instrumented library")).toHaveAttribute(
+        "list",
+        "python-library-options"
+      );
+    });
+
+    it("clears the library filter with Reset filters", async () => {
+      const user = userEvent.setup();
+      renderPage("/python/instrumentation?library=werkzeug");
+
+      await user.click(screen.getByRole("button", { name: "Reset filters" }));
+
+      expect(names()).toHaveLength(3);
+      expect(screen.getByLabelText("Instrumented library")).toHaveValue("");
+      expect(screen.getByTestId("location")).toHaveTextContent(/^\/python\/instrumentation$/);
+    });
+
+    it("clears the typed library text when the URL changes for another reason", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.type(screen.getByLabelText("Instrumented library"), "f");
+      await user.click(screen.getByRole("link", { name: "Unfiltered catalogue" }));
+
+      expect(screen.getByLabelText("Instrumented library")).toHaveValue("");
+    });
+  });
+
+  it("offers no library filter, and ignores ?library=, when the index lists no libraries", () => {
+    // An index built before the field existed.
+    renderPage("/python/instrumentation?library=flask");
+
+    expect(screen.queryByLabelText("Instrumented library")).not.toBeInTheDocument();
+    expect(names()).toHaveLength(3);
+  });
+
   it("does not repeat the package name under a card that has no display name", () => {
     renderPage();
 

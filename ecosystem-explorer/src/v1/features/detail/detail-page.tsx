@@ -57,6 +57,7 @@ import {
   VersionTimeline,
 } from "@/v1/components/detail/version-timeline";
 import { DistributionAvailability } from "@/v1/components/detail/distribution-availability";
+import { FeatureGates } from "@/v1/components/detail/feature-gates";
 import { DetailHeader } from "@/v1/components/detail/detail-header";
 import {
   type OnPageAnchor,
@@ -272,6 +273,8 @@ export function CollectorDetailPageV1() {
       : []
   );
 
+  const featureGates = component.feature_gates ?? [];
+
   const anchors: OnPageAnchor[] = [
     { id: "placement", label: t("anchors.placement") },
     { id: "stability", label: t("anchors.stability") },
@@ -279,6 +282,7 @@ export function CollectorDetailPageV1() {
     { id: "readme", label: t("anchors.readme"), tab: "readme" },
     { id: "attributes", label: t("anchors.attributes"), tab: "attributes" },
     { id: "examples", label: t("anchors.examples"), tab: "examples" },
+    ...(featureGates.length > 0 ? [{ id: "feature-gates", label: t("anchors.featureGates") }] : []),
     // The latest image no longer ships a removed component, so no distributions section.
     ...(showDistributions ? [{ id: "distributions", label: t("anchors.distributions") }] : []),
   ];
@@ -378,6 +382,8 @@ export function CollectorDetailPageV1() {
               {activeTab === "examples" && <ExamplesTab snippets={[]} hrefExamples={href} />}
             </DetailTabs>
           </section>
+
+          <FeatureGates featureGates={featureGates} />
 
           {showDistributions && (
             <DistributionAvailability distributions={component.status?.distributions} />

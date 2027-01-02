@@ -16,6 +16,7 @@
 import { useTranslation } from "react-i18next";
 import { GlowBadge } from "@/components/ui/glow-badge";
 import { StatusPill } from "@/components/ui/status-pill";
+import { renderWithInlineCode } from "@/lib/render-inline-code";
 import type { SearchResult, SearchResultEcosystem } from "@/lib/search";
 import { searchResultDescription } from "@/v1/lib/search-result-description";
 
@@ -57,7 +58,9 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
       </div>
       <div className="td-search__result-body">
         <div className="td-search__result-title">{result.title}</div>
-        <div className="td-search__result-description">{searchResultDescription(result, t)}</div>
+        <div className="td-search__result-description">
+          {renderWithInlineCode(searchResultDescription(result, t))}
+        </div>
         <div className="td-search__result-meta">{meta}</div>
       </div>
       <div className="td-search__result-pill td-search__result-pill--trail">

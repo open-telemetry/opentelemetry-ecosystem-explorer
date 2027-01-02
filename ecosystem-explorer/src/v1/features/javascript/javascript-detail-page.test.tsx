@@ -314,6 +314,42 @@ describe("JavascriptDetailPageV1", () => {
     );
   });
 
+  it.each([
+    ["", "0.74.0"],
+    ["?version=0.73.0", "0.73.0"],
+  ])("shows an npm install command pinned to the release on screen (%s)", (search, version) => {
+    renderDetail(`/javascript/instrumentation/instrumentation-express${search}`);
+
+    const install = screen.getByRole("region", { name: "Install" });
+    expect(
+      within(install).getByText(`npm install @opentelemetry/instrumentation-express@${version}`)
+    ).toBeInTheDocument();
+    expect(within(install).getByRole("button", { name: "Copy command" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Install" })).toHaveAttribute("href", "#install");
+  });
+
+  it("leaves out the install section for a package that is not on npm", () => {
+    const name = "instrumentation-express";
+    useJavascriptIndexMock.mockReturnValue({
+      data: {
+        ...INDEX,
+        packages: INDEX.packages.map((p) => (p.name === name ? { ...p, npm_package: "" } : p)),
+      },
+      loading: false,
+      error: null,
+    });
+    useJavascriptPackageMock.mockReturnValue({
+      data: { ...EXPRESS, npm_package: "" },
+      loading: false,
+      error: null,
+    });
+    renderDetail(`/javascript/instrumentation/${name}`);
+
+    expect(screen.getByRole("region", { name: "Overview" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Install" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Install" })).not.toBeInTheDocument();
+  });
+
   it("renders bundled browser modules and the unversioned conformance summary", () => {
     renderDetail("/javascript/instrumentation/browser-instrumentation");
 

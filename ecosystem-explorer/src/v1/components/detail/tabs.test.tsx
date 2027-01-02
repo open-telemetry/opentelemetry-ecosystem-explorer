@@ -144,6 +144,32 @@ describe("AttributesTab", () => {
     expect(screen.getByText("Attribute")).toBeInTheDocument();
     expect(screen.getByText("Resource attribute")).toBeInTheDocument();
   });
+
+  it("renders inline code and links in descriptions", () => {
+    render(
+      <AttributesTab
+        rows={[
+          {
+            name: "postgresql.function.calls",
+            kind: "metric",
+            description: "Requires `track_functions=pl|all`.",
+          },
+          {
+            name: "wait.type",
+            kind: "attribute",
+            description: "View [WaitTypes documentation](https://example.com/waits) for more info.",
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByText("track_functions=pl|all", { selector: "code" })).toBeInTheDocument();
+    expect(screen.queryByText(/`/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "WaitTypes documentation" })).toHaveAttribute(
+      "href",
+      "https://example.com/waits"
+    );
+  });
 });
 
 describe("table scroll areas", () => {
