@@ -217,4 +217,24 @@ describe("JavaConfigurationListPageV1", () => {
 
     consoleSpy.mockRestore();
   });
+
+  it("renders Markdown links in descriptions as links, keeping inline code", async () => {
+    loadGlobalConfigurationsMock.mockResolvedValue([
+      {
+        name: "otel.instrumentation.jdbc.experimental.sqlcommenter.enabled",
+        description:
+          "See [sqlcommenter](https://google.github.io/sqlcommenter/) for more info. Set `true` to enable.",
+        type: "boolean",
+        default: false,
+        instrumentations: ["jdbc"],
+      },
+    ]);
+    const { container } = renderPage();
+
+    const link = await screen.findByRole("link", { name: "sqlcommenter" });
+    expect(link).toHaveAttribute("href", "https://google.github.io/sqlcommenter/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(container.textContent).not.toContain("[sqlcommenter]");
+    expect(screen.getByText("true").tagName).toBe("CODE");
+  });
 });
