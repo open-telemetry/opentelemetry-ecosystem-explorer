@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { JSX, ComponentProps } from "react";
+import { isValidElement, type JSX, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Loader2, AlertCircle } from "lucide-react";
@@ -41,9 +41,13 @@ function Anchor({ href, children, ...rest }: ComponentProps<"a">): JSX.Element {
 }
 
 // A README can hold many scroll areas with the same label, so each one is a group and not a region.
-function CodeBlock({ children, className, ...rest }: ComponentProps<"code">): JSX.Element {
+function CodeBlock({ children }: ComponentProps<"pre">): JSX.Element {
   const { t } = useTranslation("collector");
   const { ref, overflows } = useHorizontalOverflow();
+  // Markdown puts one <code> in each <pre>. Take its content, so it doesn't get the inline style.
+  const code = isValidElement<ComponentProps<"code">>(children)
+    ? children.props.children
+    : children;
   return (
     <pre
       ref={ref}
@@ -55,9 +59,7 @@ function CodeBlock({ children, className, ...rest }: ComponentProps<"code">): JS
       })}
     >
       {/* A block as wide as its longest line: the size of an inline element can't be observed. */}
-      <code className={`block w-max ${className}`} {...rest}>
-        {children}
-      </code>
+      <code className="block w-max">{code}</code>
     </pre>
   );
 }
@@ -80,15 +82,7 @@ function Table({ children }: ComponentProps<"table">): JSX.Element {
   );
 }
 
-function Code({ children, className, ...rest }: ComponentProps<"code">): JSX.Element {
-  const isBlock = className?.includes("language-");
-  if (isBlock) {
-    return (
-      <CodeBlock className={className} {...rest}>
-        {children}
-      </CodeBlock>
-    );
-  }
+function Code({ children, ...rest }: ComponentProps<"code">): JSX.Element {
   return (
     <code className="bg-muted/50 rounded px-1.5 py-0.5 font-mono text-[0.85em]" {...rest}>
       {children}
@@ -125,7 +119,7 @@ export function CollectorReadmeTab({ name, markdownHash }: CollectorReadmeTabPro
         components={{
           a: Anchor,
           code: Code,
-          pre: ({ children }) => <>{children}</>,
+          pre: CodeBlock,
           h1: ({ children }) => (
             <h1 className="text-foreground mt-6 mb-3 text-2xl font-bold first:mt-0">{children}</h1>
           ),
